@@ -1,0 +1,75 @@
+import { once } from "node:events";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import request from "supertest";
+
+// These tests need a database file. With a database in memory, Sequelize uses one connection
+// for everything, so votes at the same moment cannot lock each other, and the tests always pass.
+const databaseFolder = fs.mkdtempSync(path.join(os.tmpdir(), "pull-the-lever-test-"));
+process.env.DATABASE_FILE = path.join(databaseFolder, "game.db");
+
+// Import the app after the setting above, because the database connection reads it at import.
+const { default: app } = await import("../src/app.js");
+const { sequelize, Vote } = await import("../src/models/index.js");
+const { createDilemma } = await import("../src/services/dilemmas.js");
+
+let server;
+let dilemma;
+
+beforeAll(async () => {
+  await sequelize.sync({ force: true });
+  // Start the server once. Without this, supertest starts it for each request.
+  server = app.listen(0);
+  await once(server, "listening");
+  dilemma = await createDilemma(
+    "Five or one?",
+    { trackLabel: "5 people", peopleOnTrack: 5 },
+    { trackLabel: "1 person", peopleOnTrack: 1 },
+  );
+});
+
+afterAll(async () => {
+  server.close();
+  await sequelize.close();
+  fs.rmSync(databaseFolder, { recursive: true, force: true });
+});
+
+function sendVote(player, optionId) {
+  return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId });
+}
+
+describe("votes at the same moment", () => {
+  test("saves the vote of every new player", async () => {
+    const [doNothing] = dilemma.Options;
+    // request(server) sends no cookie, so each request is a new player.
+    const players = Array.from({ length: 30 }, () => request(server));
+
+    const responses = await Promise.all(players.map((player) => sendVote(player, doNothing.id)));
+
+    expect(responses.map((response) => response.status)).toEqual(Array(30).fill(200));
+    expect(await Vote.count({ where: { dilemmaId: dilemma.id } })).toBe(30);
+  });
+
+  test("keeps one vote when one player sends many", async () => {
+    const [doNothing, pullTheLever] = dilemma.Options;
+    const player = request.agent(server);
+    // Get the player cookie first, so every vote below comes from the same player.
+    const firstResponse = await player.get("/api/dilemmas").expect(200);
+    const playerId = firstResponse.headers["set-cookie"][0].split(";")[0].split("=")[1];
+
+    const optionIds = Array.from({ length: 10 }, (_, index) =>
+      index % 2 === 0 ? doNothing.id : pullTheLever.id,
+    );
+    const responses = await Promise.all(optionIds.map((optionId) => sendVote(player, optionId)));
+
+    expect(responses.map((response) => response.status)).toEqual(Array(10).fill(200));
+    const savedVotes = await Vote.findAll({ where: { playerId, dilemmaId: dilemma.id } });
+    expect(savedVotes).toHaveLength(1);
+    // Every answer names the vote that was saved first.
+    for (const response of responses) {
+      expect(response.body.pickedOptionId).toBe(savedVotes[0].optionId);
+    }
+  });
+});

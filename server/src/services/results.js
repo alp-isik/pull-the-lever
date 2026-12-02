@@ -1,3 +1,4 @@
+import { UniqueConstraintError } from "sequelize";
 import { Dilemma, Option, Vote, sequelize } from "../models/index.js";
 
 // Below this many votes, the percentages say too little about other players.
@@ -60,6 +61,22 @@ async function getDilemmaResults(dilemmaId) {
   };
 }
 
+// Save the vote and return it. If the player voted on this dilemma before, keep and return
+// the first vote: a player cannot change an answer.
+// The database has a unique key on player and dilemma, so a second vote fails to save.
+// This is safe when votes arrive at the same moment. Do not use findOrCreate here: on SQLite
+// it opens a transaction on a new connection, and parallel votes then lock each other.
+async function saveFirstVote(playerId, dilemmaId, optionId) {
+  try {
+    return await Vote.create({ playerId, dilemmaId, optionId });
+  } catch (error) {
+    if (!(error instanceof UniqueConstraintError)) {
+      throw error;
+    }
+    return Vote.findOne({ where: { playerId, dilemmaId } });
+  }
+}
+
 // Save the player's vote and return how everyone voted on this dilemma.
 // Return null if the option does not belong to this dilemma.
 export async function castVote(playerId, dilemmaId, optionId) {
@@ -68,11 +85,7 @@ export async function castVote(playerId, dilemmaId, optionId) {
     return null;
   }
 
-  // Keep the first vote. A player cannot change an answer.
-  const [vote] = await Vote.findOrCreate({
-    where: { playerId, dilemmaId },
-    defaults: { optionId },
-  });
+  const vote = await saveFirstVote(playerId, dilemmaId, optionId);
   const results = await getDilemmaResults(dilemmaId);
   const pickedResult = results.options.find((result) => result.id === vote.optionId);
 

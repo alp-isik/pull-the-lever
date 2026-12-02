@@ -68,7 +68,7 @@ Run these from the project root.
 | ---------------- | ------------------------------------------------------------- |
 | `npm run dev`    | Starts the API on port 3000 and the client on port 5173.      |
 | `npm run seed`   | Adds the starter dilemmas, but only if the database is empty. |
-| `npm test`       | Runs the API tests on a separate database in memory.          |
+| `npm test`       | Runs the API tests on separate test databases, never yours.   |
 | `npm run build`  | Builds the client into `client/dist`.                         |
 | `npm start`      | Starts the server. It also serves `client/dist` if it exists. |
 | `npm run format` | Formats every file with Prettier.                             |
@@ -96,6 +96,8 @@ server/                 Express API
   src/db/dilemmas.json  The starter dilemmas
   test/                 API tests
 docs/screenshots/       Images for this README
+PLAN.md                 What comes next, and the decisions made
+devlog/README.md        What happened in each work session
 IDEAS.md                Ideas for later
 ```
 
@@ -118,6 +120,8 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.   |
 
 A player can vote only once on each dilemma. A second vote keeps the first answer.
+
+An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
 
 A new dilemma has its text and who is on each track. Each track needs a `trackLabel` (up to 30 characters) and `peopleOnTrack` (1 to 5). The server adds the two answers itself.
 
