@@ -10,15 +10,23 @@ async function readJson(response) {
   }
 }
 
+const SERVER_DOWN_MESSAGE = "Could not reach the server. Try again.";
+
 async function request(path, options = {}) {
-  const response = await fetch(`/api${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json" },
-  });
+  let response;
+  try {
+    response = await fetch(`/api${path}`, {
+      ...options,
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch {
+    // fetch fails when there is no answer at all, for example when the server is down.
+    throw new Error(SERVER_DOWN_MESSAGE);
+  }
   const data = await readJson(response);
 
   if (!response.ok) {
-    throw new Error(data.error || "Could not reach the server. Try again.");
+    throw new Error(data.error || SERVER_DOWN_MESSAGE);
   }
   return data;
 }

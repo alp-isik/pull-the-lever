@@ -109,6 +109,48 @@ describe("POST /api/dilemmas/:id/votes", () => {
   test("rejects a vote without an option", async () => {
     await newPlayer().post(`/api/dilemmas/${firstDilemma.id}/votes`).send({}).expect(400);
   });
+
+  test("rejects an option ID that is not a whole number or a string of digits", async () => {
+    const [doNothing] = firstDilemma.Options;
+    const badOptionIds = [
+      { toString: 1 },
+      [doNothing.id],
+      `${doNothing.id}e0`,
+      ` ${doNothing.id}`,
+      `${doNothing.id}.0`,
+      `0x${doNothing.id}`,
+      true,
+      -doNothing.id,
+      1.5,
+    ];
+    for (const optionId of badOptionIds) {
+      await newPlayer()
+        .post(`/api/dilemmas/${firstDilemma.id}/votes`)
+        .send({ optionId })
+        .expect(400);
+    }
+  });
+
+  test("rejects a dilemma ID that is not a string of digits", async () => {
+    const [doNothing] = firstDilemma.Options;
+    const badDilemmaIds = [`${firstDilemma.id}e0`, `0x${firstDilemma.id}`, `${firstDilemma.id}.0`];
+    for (const dilemmaId of badDilemmaIds) {
+      await newPlayer()
+        .post(`/api/dilemmas/${dilemmaId}/votes`)
+        .send({ optionId: doNothing.id })
+        .expect(400);
+    }
+  });
+
+  test("accepts an option ID sent as a string of digits", async () => {
+    const [doNothing] = firstDilemma.Options;
+    const response = await newPlayer()
+      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
+      .send({ optionId: String(doNothing.id) })
+      .expect(200);
+
+    expect(response.body.pickedOptionId).toBe(doNothing.id);
+  });
 });
 
 describe("POST /api/suggestions", () => {

@@ -6,10 +6,20 @@ export const MIN_PEOPLE_ON_TRACK = 1;
 export const MAX_PEOPLE_ON_TRACK = 5;
 export const MAX_SUGGESTION_LENGTH = 300;
 
+const DIGITS_ONLY = /^[0-9]+$/;
+
 // Turn a route parameter or body value into a positive whole number, or null.
+// Accept only a number, such as 3, or a string of digits, such as "3".
+// Anything else is not an ID: "1e0", "0x1", " 1", "1.0", [3] or an object.
 export function parseId(value) {
-  const id = Number(value);
-  if (Number.isInteger(id) && id > 0) {
+  let id = null;
+  if (typeof value === "number") {
+    id = value;
+  } else if (typeof value === "string" && DIGITS_ONLY.test(value)) {
+    id = Number(value);
+  }
+
+  if (Number.isSafeInteger(id) && id > 0) {
     return id;
   }
   return null;
