@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-04
+
+- Removed 7 comments that only repeat the code, and fixed one that named a Submit button the front page does not have. Only comments changed: tests, lint and build pass.
+
 ## 2026-12-02
 
 - Ran a full test of the app: API, browser, hostile input, load and a server that is down.

@@ -44,7 +44,6 @@ function isValidPeopleCount(value) {
   return false;
 }
 
-// A track needs a label and the number of people to draw on it.
 function isValidTrack(track) {
   if (typeof track !== "object" || track === null) {
     return false;
@@ -58,7 +57,6 @@ function isValidTrack(track) {
   return true;
 }
 
-// A dilemma needs its text and what stands on each of the two tracks.
 export function isValidDilemma(text, doNothing, pullTheLever) {
   if (!isValidText(text, MAX_DILEMMA_LENGTH)) {
     return false;

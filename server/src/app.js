@@ -34,7 +34,6 @@ app.use(helmet());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-// API
 app.use("/api", identifyPlayer);
 app.use("/api/dilemmas", dilemmasRouter);
 app.use("/api/players", playersRouter);
