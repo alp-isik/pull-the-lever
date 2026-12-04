@@ -198,7 +198,6 @@ function getSleeperStyle(isFaded) {
 // paper-colored line on top, and the sleepers again in that paper-colored middle.
 // The dark line that shows on each side looks like two rails, and the sleepers run under both.
 // The second set of sleepers uses the same path and dashes, so they line up with the first.
-// A faded track gets light rails and pale sleepers.
 const TRACK_LAYERS = [
   {
     attributes: { strokeWidth: 26, ...SLEEPER_DASHES },
@@ -328,7 +327,6 @@ function Wagon() {
   );
 }
 
-// One car of the train: the trolley or a wagon.
 function TrainCar({ kind }) {
   if (kind === "trolley") {
     return <Trolley />;
@@ -744,8 +742,7 @@ function SwitchAndLever({ isPulled, stickerFilter }) {
 
   return (
     <g ref={groupRef}>
-      {/* Switch: a piece of track with red rails that bends from straight into the curve.
-          Like the tracks, it is a wide red line with a thinner paper-colored line on top. */}
+      {/* Switch: a piece of track with red rails that bends from straight into the curve. */}
       {SWITCH_LAYERS.map((layer) => (
         <path
           key={layer.color}

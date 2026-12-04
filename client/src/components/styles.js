@@ -6,7 +6,7 @@ export const primaryButton =
 export const secondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-semibold transition hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
-// Bigger versions for the main choices on a screen, such as Play and Submit on the front page.
+// Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
 export const largePrimaryButton = `${primaryButton} px-10 text-lg`;
 
 export const largeSecondaryButton = `${secondaryButton} text-lg`;

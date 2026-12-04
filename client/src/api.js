@@ -35,8 +35,6 @@ function sendJson(method, path, body) {
   return request(path, { method, body: JSON.stringify(body) });
 }
 
-// Game
-
 export function getDilemmas() {
   return request("/dilemmas");
 }
@@ -52,8 +50,6 @@ export function getPlayerSummary() {
 export function sendSuggestion(text) {
   return sendJson("POST", "/suggestions", { text });
 }
-
-// Admin
 
 export function getAdminSession() {
   return request("/admin/session");
