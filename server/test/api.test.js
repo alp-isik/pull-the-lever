@@ -49,8 +49,8 @@ describe("GET /api/dilemmas", () => {
     expect(response.body[0].text).toBe("Five or one?");
     expect(response.body[0].pickedOptionId).toBeNull();
     expect(response.body[0].options).toMatchObject([
-      { text: "Do nothing", trackLabel: "5 people", peopleOnTrack: 5 },
-      { text: "Pull the lever", trackLabel: "1 person", peopleOnTrack: 1 },
+      { text: "Do nothing", position: 0, trackLabel: "5 people", peopleOnTrack: 5 },
+      { text: "Pull the lever", position: 1, trackLabel: "1 person", peopleOnTrack: 1 },
     ]);
     expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
   });
@@ -204,8 +204,8 @@ describe("admin", () => {
     const list = await newPlayer().get("/api/dilemmas");
     expect(list.body).toHaveLength(3);
     expect(list.body[2].options).toMatchObject([
-      { text: "Do nothing", trackLabel: "3 people", peopleOnTrack: 3 },
-      { text: "Pull the lever", trackLabel: "2 people", peopleOnTrack: 2 },
+      { text: "Do nothing", position: 0, trackLabel: "3 people", peopleOnTrack: 3 },
+      { text: "Pull the lever", position: 1, trackLabel: "2 people", peopleOnTrack: 2 },
     ]);
   });
 

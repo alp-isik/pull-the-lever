@@ -6,15 +6,24 @@ import SummaryScreen from "../components/SummaryScreen.jsx";
 import TrackFork from "../components/TrackFork.jsx";
 import { primaryButton } from "../components/styles.js";
 
-// The first option takes the top branch, the second takes the bottom branch.
-// The top branch goes straight on: it is where the trolley goes if nobody acts.
+// An option's position says its track: 0 is the top track, 1 the bottom track.
+// The top track goes straight on: it is where the trolley goes if nobody acts.
 const SIDES = ["top", "bottom"];
+const SIDE_LABELS = { top: "Top", bottom: "Bottom" };
+
+function findOptionOnSide(options, side) {
+  return options.find((option) => SIDES[option.position] === side);
+}
+
+function toStake(option) {
+  return { label: option.trackLabel, people: option.peopleOnTrack };
+}
 
 // What stands on each track, in the shape TrackFork uses.
 function getStakes(options) {
   return {
-    top: { label: options[0].trackLabel, people: options[0].peopleOnTrack },
-    bottom: { label: options[1].trackLabel, people: options[1].peopleOnTrack },
+    top: toStake(findOptionOnSide(options, "top")),
+    bottom: toStake(findOptionOnSide(options, "bottom")),
   };
 }
 
@@ -32,11 +41,11 @@ function findUnansweredIndex(dilemmas, startIndex) {
 
 // The track of an option: "top", "bottom", or null when no option is given.
 function getSide(options, optionId) {
-  const index = options.findIndex((option) => option.id === optionId);
-  if (index === -1) {
+  const option = options.find((option) => option.id === optionId);
+  if (!option) {
     return null;
   }
-  return SIDES[index];
+  return SIDES[option.position];
 }
 
 // The server sorts the pick into a category, so this page and the end screen always agree.
@@ -151,18 +160,21 @@ export default function PlayPage() {
       </h1>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-6">
-        {dilemma.options.map((option, index) => (
-          <OptionCard
-            key={option.id}
-            label={index === 0 ? "Top" : "Bottom"}
-            option={option}
-            isPicked={option.id === pickedOptionId}
-            isLocked={pickedOptionId !== null}
-            result={findOptionResult(option.id)}
-            onPick={pickOption}
-            onPointAt={setPointedOptionId}
-          />
-        ))}
+        {SIDES.map((side) => {
+          const option = findOptionOnSide(dilemma.options, side);
+          return (
+            <OptionCard
+              key={option.id}
+              label={SIDE_LABELS[side]}
+              option={option}
+              isPicked={option.id === pickedOptionId}
+              isLocked={pickedOptionId !== null}
+              result={findOptionResult(option.id)}
+              onPick={pickOption}
+              onPointAt={setPointedOptionId}
+            />
+          );
+        })}
       </div>
 
       {/* This space is kept free before the vote, so the page does not jump when the result appears. */}
