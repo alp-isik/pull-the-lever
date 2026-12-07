@@ -3,7 +3,8 @@ import { getDilemmas, sendVote } from "../api.js";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import TrackFork, { getResultsDelaySeconds } from "../components/TrackFork.jsx";
+import TrackFork from "../components/track/TrackFork.jsx";
+import { getResultsDelaySeconds } from "../components/track/timing.js";
 import { primaryButton } from "../components/styles.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
