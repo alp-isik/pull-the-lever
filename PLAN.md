@@ -18,7 +18,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 - **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` does not change them. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
 - **Tidy:** `deleteDilemma` and `deleteSuggestion` do the same job in two different ways.
 - **Tidy (small):** the vote tests in `api.test.js` count toward the vote limit of 60 a minute. Many more vote tests there would get a 429. Move new vote tests to their own file, or reset the limit between files.
-- **Tidy (small):** the curve length 148 is measured by hand, `matchMedia` runs many times per render, and the admin page reloads both lists after an add.
+- **Tidy (small):** the curve length 148 is measured by hand, and `matchMedia` runs many times per render.
 
 ## Decisions
 
