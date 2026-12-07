@@ -13,9 +13,9 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README.
 - **CI.** A GitHub Actions workflow that runs `npm run lint`, `npm test`, `npm run build` and `prettier --check .` on every push. Add a status badge to the README.
 - **Fix: a player gets stuck** if the admin deletes the dilemma they are on. The vote returns 404 and there is no way forward.
+- **Fix: a vote on a dilemma that the admin deletes in the same moment** gives a 500 (foreign key error) instead of a 404. Fix with the item about a player who gets stuck.
 - **Fix: the drawing can jump** to the other track mid-drive when the server keeps an older vote, for example after a vote in a second tab.
 - **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` does not change them. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
-- **Test:** the suggestion rate-limit test does not test the limit of 10, because earlier tests use up 4 requests.
 - **Tidy:** `deleteDilemma` and `deleteSuggestion` do the same job in two different ways.
 - **Tidy (small):** the curve length 148 is measured by hand, `matchMedia` runs many times per render, and the admin page reloads both lists after an add.
 
@@ -23,5 +23,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 - **Hosting is shelved.** The game needs a running Node server and a disk that keeps the SQLite file between deploys. Fly.io with a volume fits, but the owner does not know it yet and wants a stack they trust first.
 - **A vote is a plain `create`, not `findOrCreate`.** The unique key on player and dilemma blocks a second vote, and the server then returns the first one. On SQLite, `findOrCreate` opens a transaction on its own connection, so votes at the same moment locked each other: 500 errors, and a burst froze the server. Without a transaction, all queries share one connection. If a transaction comes back in the server code, test parallel votes again (`server/test/parallel-votes.test.js`).
+- **Votes: 60 a minute per IP address.** Without a limit, a script without a cookie is a new player on each request and can fill the results. A real player needs a few seconds for each dilemma. Players behind one shared IP address (a school network) share the limit, so raise it if a class ever hits it.
 - **An ID is a whole number or a string of digits.** Anything else gets 400. `Number()` accepted "1e0", "0x1", " 1" and [3], and threw an error on some objects.
 - **Prettier `endOfLine: "auto"`, not a `.gitattributes` file.** Git on Windows (`core.autocrlf=true`) checks files out with CRLF line endings. A `.gitattributes` with `eol=lf` needs every file written again in each checkout, on both PCs. With "auto", Prettier keeps the line endings of the checkout, so the check passes on Windows and Linux without changes. Git still stores LF.

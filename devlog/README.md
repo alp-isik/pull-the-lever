@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-07
+
+- Fixed 8 findings from a code review.
+- Votes have a rate limit: 60 a minute per IP address. Before, a script could stuff the results, because each request without a cookie is a new player.
+- The admin page shows the login form when the session ends during an action, and a "Try again" button when the session check fails.
+- Each option in the API has its track `position`. The Play page draws the options by it, not by array order.
+- The results after a vote wait for the trolley: the delay comes from the train timing, not a copied 1.2 s.
+- Split `TrackFork.jsx` (941 lines) into `client/src/components/track/`, one file per part. The drawing is the same (checked with a render before and after).
+- New API tests: resume after a reload, vote categories with 5 or more votes, bad dilemma bodies, expired and wrong-role admin tokens. The rate-limit tests have their own file, so each limit starts at zero.
+- README: a new structure tree, the share text, and Node.js 22.9 or newer.
+
 ## 2026-12-04
 
 - Removed 7 comments that only repeat the code, and fixed one that named a Submit button the front page does not have. Only comments changed: tests, lint and build pass.
