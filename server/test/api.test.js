@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
+import jwt from "jsonwebtoken";
 import app from "../src/app.js";
 import { sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
@@ -31,8 +32,20 @@ beforeEach(async () => {
 });
 
 // A supertest agent keeps cookies between requests, like one browser.
+// Every request in this file comes from one IP address. Keep the votes in this file under the
+// vote limit of 60 a minute, or the last ones get 429. The limits are tested in rate-limits.test.js.
 function newPlayer() {
   return request.agent(app);
+}
+
+function sendVote(player, dilemma, option) {
+  return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
+}
+
+// An admin cookie with a token signed with the test secret, like the server's own tokens.
+function adminCookie(payload, options) {
+  const token = jwt.sign(payload, process.env.JWT_SECRET, options);
+  return `adminToken=${token}`;
 }
 
 async function loginAsAdmin() {
@@ -53,6 +66,16 @@ describe("GET /api/dilemmas", () => {
       { text: "Pull the lever", position: 1, trackLabel: "1 person", peopleOnTrack: 1 },
     ]);
     expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
+  });
+
+  test("returns the player's pick after a vote, so a reload resumes the game", async () => {
+    const player = newPlayer();
+    const [, pullTheLever] = firstDilemma.Options;
+    await sendVote(player, firstDilemma, pullTheLever).expect(200);
+
+    const response = await player.get("/api/dilemmas").expect(200);
+
+    expect(response.body.map((dilemma) => dilemma.pickedOptionId)).toEqual([pullTheLever.id, null]);
   });
 });
 
@@ -142,6 +165,22 @@ describe("POST /api/dilemmas/:id/votes", () => {
     }
   });
 
+  test("sorts the pick into a category once the dilemma has 5 votes", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    for (const option of [doNothing, pullTheLever, pullTheLever]) {
+      await sendVote(newPlayer(), firstDilemma, option).expect(200);
+    }
+
+    // 4 votes: too few to sort the pick.
+    const fourthVote = await sendVote(newPlayer(), firstDilemma, doNothing).expect(200);
+    expect(fourthVote.body.category).toBe("notEnoughData");
+
+    // 5 votes: 3 of 5 (60%) picked "Do nothing", so this pick is mainstream.
+    const fifthVote = await sendVote(newPlayer(), firstDilemma, doNothing).expect(200);
+    expect(fifthVote.body.totalVotes).toBe(5);
+    expect(fifthVote.body.category).toBe("mainstream");
+  });
+
   test("accepts an option ID sent as a string of digits", async () => {
     const [doNothing] = firstDilemma.Options;
     const response = await newPlayer()
@@ -197,6 +236,20 @@ describe("admin", () => {
       .expect(401);
   });
 
+  test("accepts a valid admin token, but not an expired one or one with another role", async () => {
+    const validToken = adminCookie({ role: "admin" }, { expiresIn: "1h" });
+    await request(app).get("/api/admin/suggestions").set("Cookie", validToken).expect(200);
+
+    const oneMinuteAgo = Math.floor(Date.now() / 1000) - 60;
+    const expiredToken = adminCookie({ role: "admin", exp: oneMinuteAgo });
+    await request(app).get("/api/admin/suggestions").set("Cookie", expiredToken).expect(401);
+
+    const playerToken = adminCookie({ role: "player" }, { expiresIn: "1h" });
+    await request(app).get("/api/admin/suggestions").set("Cookie", playerToken).expect(401);
+    const session = await request(app).get("/api/admin/session").set("Cookie", playerToken);
+    expect(session.body).toEqual({ isAdmin: false });
+  });
+
   test("adding a dilemma puts it in the game with the two fixed answers", async () => {
     const admin = await loginAsAdmin();
     await admin.post("/api/admin/dilemmas").send(newDilemma).expect(201);
@@ -207,6 +260,34 @@ describe("admin", () => {
       { text: "Do nothing", position: 0, trackLabel: "3 people", peopleOnTrack: 3 },
       { text: "Pull the lever", position: 1, trackLabel: "2 people", peopleOnTrack: 2 },
     ]);
+  });
+
+  test("rejects a dilemma without text or with text over 200 characters", async () => {
+    const admin = await loginAsAdmin();
+    await admin
+      .post("/api/admin/dilemmas")
+      .send({ ...newDilemma, text: undefined })
+      .expect(400);
+    await admin
+      .post("/api/admin/dilemmas")
+      .send({ ...newDilemma, text: "x".repeat(201) })
+      .expect(400);
+  });
+
+  test("rejects a track that is not an object", async () => {
+    const admin = await loginAsAdmin();
+    await admin
+      .post("/api/admin/dilemmas")
+      .send({ ...newDilemma, doNothing: "5 people" })
+      .expect(400);
+  });
+
+  test("rejects a number of people sent as a string", async () => {
+    const admin = await loginAsAdmin();
+    await admin
+      .post("/api/admin/dilemmas")
+      .send({ ...newDilemma, pullTheLever: { trackLabel: "3 people", peopleOnTrack: "3" } })
+      .expect(400);
   });
 
   test("rejects a track without people", async () => {
@@ -295,6 +376,42 @@ describe("GET /api/players/me/summary", () => {
     // One vote is not enough to say anything yet.
     expect(response.body.counts.notEnoughData).toBe(1);
   });
+
+  test("sorts the player's picks by how many players agreed", async () => {
+    const [firstDoNothing, firstPull] = firstDilemma.Options;
+    const [secondDoNothing, secondPull] = secondDilemma.Options;
+    const players = Array.from({ length: 6 }, () => newPlayer());
+
+    // First dilemma: 3 of 5 do nothing (60%), 2 of 5 pull (40%).
+    const firstPicks = [firstDoNothing, firstPull, firstPull, firstDoNothing, firstDoNothing];
+    for (let index = 0; index < firstPicks.length; index++) {
+      await sendVote(players[index], firstDilemma, firstPicks[index]).expect(200);
+    }
+    // Second dilemma: 3 of 6 do nothing and 3 of 6 pull (50% each).
+    const secondPicks = [secondDoNothing, secondDoNothing, secondPull, secondPull, secondPull];
+    for (let index = 0; index < secondPicks.length; index++) {
+      await sendVote(players[index], secondDilemma, secondPicks[index]).expect(200);
+    }
+    await sendVote(players[5], secondDilemma, secondDoNothing).expect(200);
+
+    const firstPlayer = await players[0].get("/api/players/me/summary").expect(200);
+    expect(firstPlayer.body.counts).toEqual({
+      mainstream: 1,
+      closeCall: 1,
+      hotTake: 0,
+      notEnoughData: 0,
+    });
+    expect(firstPlayer.body.picks).toMatchObject([
+      { dilemmaId: firstDilemma.id, agreePercent: 60, totalVotes: 5, category: "mainstream" },
+      { dilemmaId: secondDilemma.id, agreePercent: 50, totalVotes: 6, category: "closeCall" },
+    ]);
+
+    const secondPlayer = await players[1].get("/api/players/me/summary").expect(200);
+    expect(secondPlayer.body.picks).toMatchObject([
+      { dilemmaId: firstDilemma.id, agreePercent: 40, category: "hotTake" },
+      { dilemmaId: secondDilemma.id, agreePercent: 50, category: "closeCall" },
+    ]);
+  });
 });
 
 describe("classifyPick", () => {
@@ -311,30 +428,4 @@ describe("classifyPick", () => {
 test("unknown API paths return JSON 404", async () => {
   const response = await request(app).get("/api/nope").expect(404);
   expect(response.body.error).toBeTruthy();
-});
-
-// Keep these tests last. The limits count requests across the whole file, so they would block
-// the tests after them.
-describe("rate limits", () => {
-  test("blocks admin login after 5 failed attempts, even with the right password", async () => {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      await request(app).post("/api/admin/login").send({ password: "wrong" });
-    }
-
-    const response = await request(app)
-      .post("/api/admin/login")
-      .send({ password: "test-admin-password" })
-      .expect(429);
-    expect(response.body.error).toMatch(/Too many failed logins/);
-  });
-
-  test("blocks a player after 10 suggestions in an hour", async () => {
-    const suggestion = { text: "A trolley is heading toward my homework." };
-    for (let attempt = 0; attempt < 10; attempt++) {
-      await request(app).post("/api/suggestions").send(suggestion);
-    }
-
-    const response = await request(app).post("/api/suggestions").send(suggestion).expect(429);
-    expect(response.body.error).toBeTruthy();
-  });
 });
