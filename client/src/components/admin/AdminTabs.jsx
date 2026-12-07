@@ -31,9 +31,10 @@ function nextTabIndex(pressedKey, index, tabCount) {
 }
 
 const tabClasses =
-  "-mb-0.5 flex-1 rounded-t-lg border-b-4 px-2 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-none sm:px-1 sm:text-base";
+  "-mb-0.5 grow rounded-t-lg border-b-4 px-1 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:grow-0 sm:text-base";
 
-// tabs: [{ key, label }]. onSelect(key) runs when the admin picks a tab.
+// tabs: [{ key, label, shortLabel }]. shortLabel is optional: small screens show it instead of label.
+// onSelect(key) runs when the admin picks a tab.
 export default function AdminTabs({ tabs, activeTab, onSelect }) {
   function handleKeyDown(event) {
     const index = tabs.findIndex((tab) => tab.key === activeTab);
@@ -52,7 +53,7 @@ export default function AdminTabs({ tabs, activeTab, onSelect }) {
     <div
       role="tablist"
       aria-label="Admin sections"
-      className="flex gap-2 border-b-2 border-line sm:gap-8"
+      className="flex gap-0.5 border-b-2 border-line sm:gap-8"
       onKeyDown={handleKeyDown}
     >
       {tabs.map((tab) => {
@@ -66,10 +67,19 @@ export default function AdminTabs({ tabs, activeTab, onSelect }) {
             aria-selected={isSelected}
             aria-controls={panelId(tab.key)}
             tabIndex={isSelected ? 0 : -1}
+            // The full label is the tab's name for screen readers on every screen size.
+            aria-label={tab.label}
             className={`${tabClasses} ${isSelected ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
             onClick={() => onSelect(tab.key)}
           >
-            {tab.label}
+            {tab.shortLabel ? (
+              <>
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </>
+            ) : (
+              tab.label
+            )}
           </button>
         );
       })}

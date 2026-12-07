@@ -3,7 +3,8 @@ import Notice from "../Notice.jsx";
 import { card } from "../styles.js";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 
-// The dilemmas in play order. onDelete(id) deletes one and handles its own errors.
+// The dilemmas in play order.
+// onDelete(id) deletes one, returns true if it worked and handles its own errors.
 export default function DilemmaList({ dilemmas, onDelete }) {
   if (dilemmas.length === 0) {
     return <Notice>The game has no dilemmas yet. Write one in the "Add a dilemma" tab.</Notice>;

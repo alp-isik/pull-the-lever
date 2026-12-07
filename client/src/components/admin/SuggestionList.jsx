@@ -10,7 +10,8 @@ function formatDate(isoDate) {
   });
 }
 
-// The players' ideas, oldest first. onDelete(id) deletes one and handles its own errors.
+// The players' ideas, oldest first.
+// onDelete(id) deletes one, returns true if it worked and handles its own errors.
 export default function SuggestionList({ suggestions, onDelete }) {
   if (suggestions.length === 0) {
     return (
