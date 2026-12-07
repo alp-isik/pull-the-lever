@@ -128,10 +128,12 @@ body {
   scale: 1.2;
 }
 
-/* Result bars grow from 0 to the width set in their style attribute.
-   They wait 1.2s, so the trolley hits the first person before the results show. */
+/* The results after a vote wait --results-delay, until the trolley hits the first person.
+   PlayPage.jsx sets it from the train timing in TrackFork.jsx. */
+
+/* Result bars grow from 0 to the width set in their style attribute. */
 .bar-grow {
-  animation: bar-grow 0.7s ease-out 1.2s backwards;
+  animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
 }
 
 @keyframes bar-grow {
@@ -142,7 +144,7 @@ body {
 
 /* Short fade-in for things that appear after a vote. */
 .fade-up {
-  animation: fade-up 0.4s ease-out 1.2s backwards;
+  animation: fade-up 0.4s ease-out var(--results-delay, 0s) backwards;
 }
 
 @keyframes fade-up {
