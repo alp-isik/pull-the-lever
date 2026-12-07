@@ -119,6 +119,8 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.          |
 | DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.   |
 
+Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
+
 A player can vote only once on each dilemma. A second vote keeps the first answer.
 
 An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.

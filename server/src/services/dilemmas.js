@@ -28,6 +28,8 @@ export function toDilemmaJson(dilemma) {
     options: dilemma.Options.map((option) => ({
       id: option.id,
       text: option.text,
+      // The client draws the option on this track: 0 is the top track, 1 the bottom track.
+      position: option.position,
       trackLabel: option.trackLabel,
       peopleOnTrack: option.peopleOnTrack,
     })),
