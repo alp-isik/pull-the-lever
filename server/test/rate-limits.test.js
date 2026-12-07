@@ -36,4 +36,26 @@ describe("rate limits", () => {
       .expect(429);
     expect(response.body.error).toMatch(/voted very fast/);
   });
+
+  test("blocks admin login after 5 failed attempts, even with the right password", async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await request(app).post("/api/admin/login").send({ password: "wrong" }).expect(401);
+    }
+
+    const response = await request(app)
+      .post("/api/admin/login")
+      .send({ password: "test-admin-password" })
+      .expect(429);
+    expect(response.body.error).toMatch(/Too many failed logins/);
+  });
+
+  test("blocks a player after 10 suggestions in an hour", async () => {
+    const suggestion = { text: "A trolley is heading toward my homework." };
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await request(app).post("/api/suggestions").send(suggestion).expect(201);
+    }
+
+    const response = await request(app).post("/api/suggestions").send(suggestion).expect(429);
+    expect(response.body.error).toMatch(/a lot of ideas/);
+  });
 });
