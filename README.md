@@ -54,11 +54,13 @@ You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists
 
 5. Open http://localhost:5173.
 
-The admin page has no link in the game. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD`. There you can:
+The admin page has no link in the game. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). The page has three tabs:
 
-- Add a dilemma: write the text, then say who is on the "do nothing" track and on the "pull the lever" track.
-- Read the players' suggestions, and mark each one as done.
-- Delete a dilemma from the game. This also deletes its votes.
+- **Dilemmas:** every dilemma in play order. Delete one from the game. This also deletes its votes.
+- **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
+- **Add a dilemma:** write the text, then say who is on the "do nothing" track and on the "pull the lever" track.
+
+A delete asks first, on its own row.
 
 ## Commands
 
@@ -88,6 +90,7 @@ client/                    React app
   src/pages/               One file for each page (Home, Play, Suggest, Admin)
   src/components/          Shared parts: layout, option cards, end screen, styles
   src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
+  src/components/admin/    The admin page parts: login, tabs, lists, add form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
   src/server.js            Starts the server
