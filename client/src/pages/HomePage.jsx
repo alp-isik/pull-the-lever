@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import TrackFork from "../components/TrackFork.jsx";
+import TrackFork from "../components/track/TrackFork.jsx";
 import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
 
 const steps = [

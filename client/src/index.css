@@ -10,9 +10,9 @@
   --color-line: #d9d3c7;
   --color-accent: #d7263d;
   --color-accent-soft: #fbdde1;
-  /* The wooden sleepers under the rails in TrackFork.jsx. */
+  /* The wooden sleepers under the rails in components/track/. */
   --color-wood: #c9a97f;
-  /* The people on the tracks in TrackFork.jsx. Dark mode does not change these,
+  /* The people on the tracks in components/track/. Dark mode does not change these,
      so the people look the same in both modes. */
   --color-figure-fill: #fffdf9;
   --color-figure-line: #1c1a17;
@@ -55,7 +55,7 @@ body {
   color: var(--color-ink);
 }
 
-/* The waiting train in TrackFork.jsx rocks a little forward and back.
+/* The waiting train in track/Train.jsx rocks a little forward and back.
    Its drive along the track is an SVG <animateMotion>, not CSS. */
 .trolley-wait {
   animation: trolley-wait 1.6s ease-in-out infinite;
@@ -68,14 +68,14 @@ body {
 }
 
 /* A person the trolley ran over fades under the splash.
-   TrackFork.jsx sets the delay for each person: the moment the trolley reaches them. */
+   track/Stake.jsx sets the delay for each person: the moment the trolley reaches them. */
 .person-hit {
   opacity: 0.3;
   transition: opacity 0.15s ease-out;
 }
 
 /* The head with X eyes shows up on top of the splash at the same moment.
-   TrackFork.jsx sets the delay. "backwards" hides the head until then. */
+   track/Stake.jsx sets the delay. "backwards" hides the head until then. */
 .dead-head {
   animation: dead-head 0.1s ease-out backwards;
 }
@@ -87,7 +87,7 @@ body {
 }
 
 /* The blood splash pops in a little too big, then settles.
-   TrackFork.jsx sets the delay. "backwards" hides the splash until then. */
+   track/Stake.jsx sets the delay. "backwards" hides the splash until then. */
 .splash {
   transform-box: fill-box;
   transform-origin: center;
@@ -102,7 +102,7 @@ body {
 }
 
 /* Each drop flies out from near the middle of the splash to its place.
-   TrackFork.jsx sets --from-x and --from-y for each drop. */
+   track/Stake.jsx sets --from-x and --from-y for each drop. */
 .splash-drop {
   transform-box: fill-box;
   transform-origin: center;
@@ -129,7 +129,7 @@ body {
 }
 
 /* The results after a vote wait --results-delay, until the trolley hits the first person.
-   PlayPage.jsx sets it from the train timing in TrackFork.jsx. */
+   PlayPage.jsx sets it from the train timing in track/timing.js. */
 
 /* Result bars grow from 0 to the width set in their style attribute. */
 .bar-grow {
