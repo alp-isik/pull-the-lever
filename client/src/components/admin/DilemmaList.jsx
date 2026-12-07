@@ -7,7 +7,7 @@ import ConfirmDelete from "./ConfirmDelete.jsx";
 // onDelete(id) deletes one, returns true if it worked and handles its own errors.
 export default function DilemmaList({ dilemmas, onDelete }) {
   if (dilemmas.length === 0) {
-    return <Notice>The game has no dilemmas yet. Write one in the "Add a dilemma" tab.</Notice>;
+    return <Notice>The game has no dilemmas yet. Write one in the "Add" tab.</Notice>;
   }
 
   return (

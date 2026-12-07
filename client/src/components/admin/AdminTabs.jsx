@@ -31,7 +31,7 @@ function nextTabIndex(pressedKey, index, tabCount) {
 }
 
 const tabClasses =
-  "-mb-0.5 grow rounded-t-lg border-b-4 px-1 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:grow-0 sm:text-base";
+  "-mb-0.5 grow rounded-t-lg border-b-4 px-1 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold whitespace-nowrap max-[360px]:text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:grow-0 sm:text-base";
 
 // tabs: [{ key, label, shortLabel }]. shortLabel is optional: small screens show it instead of label.
 // onSelect(key) runs when the admin picks a tab.
