@@ -148,6 +148,7 @@ A pick counts once its dilemma has at least 5 votes:
 - Rate limits count requests per IP address:
   - Admin login: 5 failed attempts per 15 minutes.
   - Suggestions: 10 per hour.
+  - Votes: 60 per minute. A real player needs a few seconds for each dilemma, so only a script that fakes new players hits it.
 - The limits are kept in memory, so they reset when the server restarts.
 - Behind a hosting proxy, every request seems to come from the proxy's IP address. Then one person can use up a limit for everyone. Set `TRUST_PROXY=1` in `.env` when you deploy, so the limits see each player's real IP address.
 - The server sends security headers with [helmet](https://helmetjs.github.io/), for example a Content Security Policy.

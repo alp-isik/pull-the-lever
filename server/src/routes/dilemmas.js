@@ -3,6 +3,7 @@ import { httpError } from "../errors.js";
 import { parseId } from "../validation.js";
 import { findAllDilemmas, findPicksByPlayer, toDilemmaJson } from "../services/dilemmas.js";
 import { castVote } from "../services/results.js";
+import { voteLimit } from "../middleware/rateLimits.js";
 
 const router = Router();
 
@@ -22,7 +23,7 @@ router.get("/", async (req, res) => {
 
 // POST /api/dilemmas/:id/votes  { optionId }
 // Save the player's vote and return how everyone voted.
-router.post("/:id/votes", async (req, res) => {
+router.post("/:id/votes", voteLimit, async (req, res) => {
   const dilemmaId = parseId(req.params.id);
   const optionId = parseId(req.body?.optionId);
   if (!dilemmaId || !optionId) {
