@@ -26,7 +26,10 @@ async function request(path, options = {}) {
   const data = await readJson(response);
 
   if (!response.ok) {
-    throw new Error(data.error || SERVER_DOWN_MESSAGE);
+    // The status lets a page act on the kind of error, for example show the login form on a 401.
+    const error = new Error(data.error || SERVER_DOWN_MESSAGE);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
   addDilemma,
   deleteDilemma,
@@ -37,6 +37,14 @@ const emptyDilemmaForm = {
   pullTheLeverLabel: "",
   pullTheLeverPeople: "1",
 };
+
+// A 401 means the admin session ended, for example after 8 hours or a logout in another tab.
+function isSessionEnded(error) {
+  if (error.status === 401) {
+    return true;
+  }
+  return false;
+}
 
 // Turn the fields of one track into the shape the API expects.
 function toTrack(form, answer) {
@@ -120,7 +128,8 @@ function TrackFields({ answer, title, hint, form, onChange }) {
   );
 }
 
-function AddDilemmaForm({ onAdded }) {
+// onSessionEnded(error) runs when the session ended, so the page can show the login form.
+function AddDilemmaForm({ onAdded, onSessionEnded }) {
   const [form, setForm] = useState(emptyDilemmaForm);
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -138,6 +147,10 @@ function AddDilemmaForm({ onAdded }) {
       setForm(emptyDilemmaForm);
       onAdded();
     } catch (error) {
+      if (isSessionEnded(error)) {
+        onSessionEnded(error);
+        return;
+      }
       setErrorMessage(error.message);
     } finally {
       setIsSending(false);
@@ -253,28 +266,47 @@ export default function AdminPage() {
   const [dilemmas, setDilemmas] = useState([]);
   const [errorMessage, setErrorMessage] = useState(null);
 
+  // Show the error. If the session ended, show the login form again.
+  function showError(error) {
+    setErrorMessage(error.message);
+    if (isSessionEnded(error)) {
+      setIsAdmin(false);
+      setSuggestions([]);
+      setDilemmas([]);
+    }
+  }
+
   async function loadAdminData() {
     try {
       const [suggestionList, dilemmaList] = await Promise.all([getSuggestions(), getDilemmas()]);
       setSuggestions(suggestionList);
       setDilemmas(dilemmaList);
     } catch (error) {
-      setErrorMessage(error.message);
+      showError(error);
     }
   }
 
-  useEffect(() => {
+  function checkSession() {
     getAdminSession()
       .then((session) => {
+        setErrorMessage(null);
         setIsAdmin(session.isAdmin);
         if (session.isAdmin) {
           loadAdminData();
         }
       })
       .catch((error) => setErrorMessage(error.message));
+  }
+
+  // checkSession is a new function on every render. useEffectEvent lets the effect call it once,
+  // at page load, without listing it as a dependency. The "Try again" button calls it too.
+  const checkSessionOnLoad = useEffectEvent(checkSession);
+  useEffect(() => {
+    checkSessionOnLoad();
   }, []);
 
   function handleLogin() {
+    setErrorMessage(null);
     setIsAdmin(true);
     loadAdminData();
   }
@@ -301,7 +333,7 @@ export default function AdminPage() {
         currentSuggestions.filter((suggestion) => suggestion.id !== suggestionId),
       );
     } catch (error) {
-      setErrorMessage(error.message);
+      showError(error);
     }
   }
 
@@ -317,7 +349,7 @@ export default function AdminPage() {
         currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId),
       );
     } catch (error) {
-      setErrorMessage(error.message);
+      showError(error);
     }
   }
 
@@ -333,13 +365,19 @@ export default function AdminPage() {
       </header>
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
+      {/* The session check failed, for example because the server is down. */}
+      {isAdmin === null && errorMessage && (
+        <button type="button" className={`${secondaryButton} self-start`} onClick={checkSession}>
+          Try again
+        </button>
+      )}
       {isAdmin === false && <LoginForm onLogin={handleLogin} />}
 
       {isAdmin && (
         <>
           <div className="flex flex-col gap-4">
             <h2 className="text-2xl font-bold">Add a dilemma</h2>
-            <AddDilemmaForm onAdded={loadAdminData} />
+            <AddDilemmaForm onAdded={loadAdminData} onSessionEnded={showError} />
           </div>
 
           <div className="flex flex-col gap-4">
