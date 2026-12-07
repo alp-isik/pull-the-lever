@@ -182,6 +182,15 @@ function getSecondsUntilHit(side, x) {
   return getStartDelaySeconds(side) + driveDistance / TROLLEY_SPEED;
 }
 
+// How long the vote results wait before they show, in seconds: until the trolley reaches the
+// first person, on the side where that takes longer. PlayPage passes it to index.css.
+export function getResultsDelaySeconds() {
+  return Math.max(
+    getSecondsUntilHit("top", FIRST_PERSON_X),
+    getSecondsUntilHit("bottom", FIRST_PERSON_X),
+  );
+}
+
 // The track the trolley did not take fades out.
 function isFadedTrack(side, pickedSide) {
   if (pickedSide && pickedSide !== side) {

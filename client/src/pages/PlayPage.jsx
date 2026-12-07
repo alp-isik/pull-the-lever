@@ -3,7 +3,7 @@ import { getDilemmas, sendVote } from "../api.js";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import TrackFork from "../components/TrackFork.jsx";
+import TrackFork, { getResultsDelaySeconds } from "../components/TrackFork.jsx";
 import { primaryButton } from "../components/styles.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
@@ -135,7 +135,11 @@ export default function PlayPage() {
 
   return (
     // The track takes the height that is left over, so the whole game fits on one screen.
-    <section className="flex flex-1 flex-col gap-3 sm:gap-4">
+    // --results-delay: the results in index.css wait for the trolley.
+    <section
+      className="flex flex-1 flex-col gap-3 sm:gap-4"
+      style={{ "--results-delay": `${getResultsDelaySeconds()}s` }}
+    >
       <p className="text-center text-sm font-semibold text-muted">
         Dilemma {currentIndex + 1} of {dilemmas.length}
       </p>
