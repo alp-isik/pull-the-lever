@@ -40,17 +40,22 @@ async function countVotesByOption(dilemmaIds) {
   return new Map(rows.map((row) => [row.optionId, Number(row.votes)]));
 }
 
+// The votes of all these options added up.
+function sumVotes(options, votesByOption) {
+  let totalVotes = 0;
+  for (const option of options) {
+    totalVotes += votesByOption.get(option.id) || 0;
+  }
+  return totalVotes;
+}
+
 async function getDilemmaResults(dilemmaId) {
   const options = await Option.findAll({
     where: { dilemmaId },
     order: [["position", "ASC"]],
   });
   const votesByOption = await countVotesByOption([dilemmaId]);
-
-  let totalVotes = 0;
-  for (const option of options) {
-    totalVotes += votesByOption.get(option.id) || 0;
-  }
+  const totalVotes = sumVotes(options, votesByOption);
 
   return {
     totalVotes,
@@ -97,7 +102,6 @@ export async function castVote(playerId, dilemmaId, optionId) {
 }
 
 export async function getPlayerSummary(playerId) {
-  const totalDilemmas = await Dilemma.count();
   const playerVotes = await Vote.findAll({
     where: { playerId },
     include: [{ model: Dilemma, include: Option }, { model: Option }],
@@ -109,7 +113,6 @@ export async function getPlayerSummary(playerId) {
 
   const summary = {
     answered: playerVotes.length,
-    totalDilemmas,
     minVotesForResult: MIN_VOTES_FOR_RESULT,
     mainstreamPercent: MAINSTREAM_PERCENT,
     hotTakePercent: HOT_TAKE_PERCENT,
@@ -118,10 +121,7 @@ export async function getPlayerSummary(playerId) {
   };
 
   for (const vote of playerVotes) {
-    let totalVotes = 0;
-    for (const option of vote.Dilemma.Options) {
-      totalVotes += votesByOption.get(option.id) || 0;
-    }
+    const totalVotes = sumVotes(vote.Dilemma.Options, votesByOption);
     const agreePercent = toPercent(votesByOption.get(vote.optionId) || 0, totalVotes);
     const category = classifyPick(agreePercent, totalVotes);
 
