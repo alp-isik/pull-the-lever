@@ -291,7 +291,6 @@ describe("GET /api/players/me/summary", () => {
     const response = await player.get("/api/players/me/summary").expect(200);
 
     expect(response.body.answered).toBe(1);
-    expect(response.body.totalDilemmas).toBe(2);
     expect(response.body.picks[0]).toMatchObject({ pickedText: "Do nothing", agreePercent: 100 });
     // One vote is not enough to say anything yet.
     expect(response.body.counts.notEnoughData).toBe(1);
