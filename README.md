@@ -4,7 +4,7 @@ A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.f
 
 Every dilemma has the same two answers: **Do nothing** or **Pull the lever**. If you do nothing, the trolley goes straight on. If you pull, it takes the side track. Each track shows who is on it: 1 to 5 people tied across the rails and a short label, for example "5 strangers" or "Your child". Point at an answer, and the people on its track grow a little, so you see who would die.
 
-You pick an answer. If you pull the lever, the operator next to the track pulls it and the switch moves. Then the trolley and its wagon run over the people on that track (cartoon blood and X eyes) and drive off, and you see how many other players chose the same. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes.
+You pick an answer. If you pull the lever, the operator next to the track pulls it and the switch moves. Then the trolley and its wagon run over the people on that track (cartoon blood and X eyes) and drive off, and you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 
@@ -27,7 +27,7 @@ Players do not log in. Each browser gets a random player ID in a cookie, and vot
 
 ## Get started
 
-You need Node.js 22 or newer.
+You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists` flag, which came in Node.js 22.9.0.
 
 1. Install the packages:
 
@@ -81,24 +81,32 @@ The server creates missing tables at start-up, but it does not add new columns t
 ## Project structure
 
 ```
-client/                 React app
-  src/api.js            Every call to the API
-  src/limits.js         Copy of the server's text limits
-  src/pages/            One file for each page (Home, Play, Suggest, Admin)
-  src/components/       Shared parts: layout, track drawing, option cards, end screen
-server/                 Express API
-  src/app.js            Routes and middleware
-  src/server.js         Starts the server
-  src/config.js         Every setting from .env
-  src/models/           Dilemma, Option, Vote and Suggestion tables
-  src/routes/           One file for each group of endpoints
-  src/services/         Game logic: dilemmas, votes and results, suggestions
-  src/db/dilemmas.json  The starter dilemmas
-  test/                 API tests
-docs/screenshots/       Images for this README
-PLAN.md                 What comes next, and the decisions made
-devlog/README.md        What happened in each work session
-IDEAS.md                Ideas for later
+client/                    React app
+  public/theme.js          Sets the light or dark mode before the page draws
+  src/api.js               Every call to the API
+  src/limits.js            Copy of the server's text limits
+  src/pages/               One file for each page (Home, Play, Suggest, Admin)
+  src/components/          Shared parts: layout, option cards, end screen, styles
+  src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
+server/                    Express API
+  src/app.js               Routes and middleware
+  src/server.js            Starts the server
+  src/config.js            Every setting from .env
+  src/cookies.js           Cookie settings
+  src/errors.js            httpError and the error handler
+  src/validation.js        Text limits and input checks
+  src/middleware/          Player cookie, admin login check, rate limits
+  src/models/              Dilemma, Option, Vote and Suggestion tables
+  src/routes/              One file for each group of endpoints
+  src/services/            Game logic: dilemmas, votes and results, suggestions
+  src/db/connection.js     The SQLite connection
+  src/db/dilemmas.json     The starter dilemmas
+  src/db/seed.js           Adds the starter dilemmas (npm run seed)
+  test/                    API tests
+docs/screenshots/          Images for this README
+PLAN.md                    What comes next, and the decisions made
+devlog/README.md           What happened in each work session
+IDEAS.md                   Ideas for later
 ```
 
 ## API
