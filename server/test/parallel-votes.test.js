@@ -15,6 +15,8 @@ const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
 const { createDilemma } = await import("../src/services/dilemmas.js");
 
+// Every request here comes from one IP address. Keep the votes in this file (now 40) under the
+// vote limit of 60 a minute, or the last ones get 429.
 let server;
 let dilemma;
 
