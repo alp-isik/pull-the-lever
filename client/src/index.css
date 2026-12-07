@@ -55,6 +55,21 @@ body {
   color: var(--color-ink);
 }
 
+/* Only <main> scrolls (see Layout.jsx). The stable gutter keeps room for its scroll bar on every page,
+   so the content does not move sideways when a scroll bar comes or goes.
+   Phones draw the scroll bar over the page, so they get no gutter. */
+main {
+  scrollbar-gutter: stable;
+}
+
+/* On a wide screen the content sits in the middle. A gutter of the same width on the left
+   keeps it in line with the header. */
+@media (min-width: 60rem) {
+  main {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
 /* The waiting train in track/Train.jsx rocks a little forward and back.
    Its drive along the track is an SVG <animateMotion>, not CSS. */
 .trolley-wait {

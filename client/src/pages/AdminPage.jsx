@@ -112,8 +112,10 @@ export default function AdminPage() {
         currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId),
       );
       setAddedNumber(null);
+      return true;
     } catch (error) {
       showError(error);
+      return false;
     }
   }
 
@@ -124,8 +126,10 @@ export default function AdminPage() {
       setSuggestions((currentSuggestions) =>
         currentSuggestions.filter((suggestion) => suggestion.id !== suggestionId),
       );
+      return true;
     } catch (error) {
       showError(error);
+      return false;
     }
   }
 
@@ -182,7 +186,7 @@ export default function AdminPage() {
             tabs={[
               { key: "dilemmas", label: `Dilemmas (${dilemmas.length})` },
               { key: "suggestions", label: `Suggestions (${suggestions.length})` },
-              { key: "add", label: "Add a dilemma" },
+              { key: "add", label: "Add a dilemma", shortLabel: "Add" },
             ]}
             activeTab={activeTab}
             onSelect={handleSelectTab}

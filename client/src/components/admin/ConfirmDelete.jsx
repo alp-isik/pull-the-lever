@@ -2,8 +2,21 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { smallDangerButton, smallSecondaryButton } from "../styles.js";
 
-// A Delete button at the end of a list row. It asks first, in the same place.
-// onConfirm runs the delete. It handles its own errors.
+// After a delete, the focus goes to the Delete button of the next row, or of the row before
+// if this was the last one. In an empty list it goes to the tab of the list's panel.
+function findFocusAfterDelete(row) {
+  const nearRow = row.nextElementSibling ?? row.previousElementSibling;
+  if (nearRow) {
+    // The last button is Delete, or Cancel if that row asks too.
+    const buttons = nearRow.querySelectorAll("button");
+    return buttons[buttons.length - 1];
+  }
+  const panel = row.closest('[role="tabpanel"]');
+  return document.getElementById(panel.getAttribute("aria-labelledby"));
+}
+
+// A Delete button at the end of a list row (<li>) in a tab panel. It asks first, in the same place.
+// onConfirm runs the delete and returns true if it worked. It handles its own errors.
 export default function ConfirmDelete({ question, onConfirm }) {
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -16,10 +29,16 @@ export default function ConfirmDelete({ question, onConfirm }) {
     deleteButton.current.focus();
   }
 
-  async function handleConfirm() {
+  async function handleConfirm(event) {
+    // Find the next focus now, while this row is still in the list.
+    const nextFocus = findFocusAfterDelete(event.currentTarget.closest("li"));
     setIsDeleting(true);
-    await onConfirm();
-    // After a delete the row is gone. If the delete failed, the row stays with its Delete button.
+    const isDeleted = await onConfirm();
+    if (isDeleted) {
+      nextFocus.focus();
+      return;
+    }
+    // The delete failed, so the row stays with its Delete button.
     setIsDeleting(false);
     setIsAsking(false);
   }
