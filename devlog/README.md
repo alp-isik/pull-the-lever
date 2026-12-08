@@ -12,6 +12,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - Speed and privacy: the server compresses its answers, the built files are cached for a year, and the font comes from the app instead of Google Fonts. Unknown pages get a Not found page with status 404.
 - Cleanup with `/simplify`: shared `LoadError`, `FieldError` and test helpers, one `parseText` check, and one page path list for the client and the server.
 - Checks: 58 tests (39 before), lint, Prettier and the build pass, and a browser run of every page passed. Not checked: a real screen reader and a real phone.
+- Later that day: an Admin link in the header that only a logged-in admin sees. Every pill button got optical side padding (`r × (1 − π/4)` added for the round ends), and the solid and outlined buttons have the same height now.
 
 ## 2026-12-07
 

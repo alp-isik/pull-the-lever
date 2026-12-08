@@ -55,7 +55,7 @@ You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists
 
 5. Open http://localhost:5173.
 
-The admin page has no link in the game. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). The page has three tabs:
+Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has three tabs:
 
 - **Dilemmas:** every dilemma in play order. Delete one from the game. This also deletes its votes.
 - **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
