@@ -1,3 +1,5 @@
+import path from "node:path";
+
 // How many proxies sit in front of the server. 0 means none.
 // Stop at start-up on a value such as "true", so a typo does not turn the setting off without a warning.
 function readTrustProxyHops() {
@@ -21,17 +23,35 @@ const config = {
   jwtSecret: process.env.JWT_SECRET,
   isProduction: process.env.NODE_ENV === "production",
   trustProxyHops: readTrustProxyHops(),
+  // The built React app. Tests set CLIENT_BUILD_FOLDER to a folder of test files.
+  clientBuildFolder:
+    process.env.CLIENT_BUILD_FOLDER ||
+    path.resolve(import.meta.dirname, "..", "..", "client", "dist"),
 };
 
-const requiredSettings = ["ADMIN_PASSWORD", "JWT_SECRET"];
+// A short secret can be guessed. .env.example lists the same minimums.
+const requiredSettings = [
+  { name: "ADMIN_PASSWORD", minLength: 12 },
+  { name: "JWT_SECRET", minLength: 32 },
+];
 
-// Stop the server at start-up if a required setting is missing.
+// Stop the server at start-up if a required setting is missing or too short.
 export function checkRequiredSettings() {
-  const missingSettings = requiredSettings.filter((name) => !process.env[name]);
+  const missingSettings = requiredSettings
+    .filter((setting) => !process.env[setting.name])
+    .map((setting) => setting.name);
   if (missingSettings.length > 0) {
     throw new Error(
       `Missing settings: ${missingSettings.join(", ")}. Copy .env.example to .env and fill them in.`,
     );
+  }
+
+  for (const setting of requiredSettings) {
+    if (process.env[setting.name].length < setting.minLength) {
+      throw new Error(
+        `${setting.name} is too short. Use at least ${setting.minLength} characters in .env.`,
+      );
+    }
   }
 }
 

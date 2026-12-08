@@ -13,6 +13,8 @@ import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
 import SuggestionList from "../components/admin/SuggestionList.jsx";
+import usePageTitle from "../usePageTitle.js";
+import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import { secondaryButton } from "../components/styles.js";
 
@@ -23,16 +25,18 @@ export default function AdminPage() {
   const [dilemmas, setDilemmas] = useState(null);
   const [suggestions, setSuggestions] = useState(null);
   const [activeTab, setActiveTab] = useState("dilemmas");
-  // The number of the dilemma the admin just added, for the success message.
-  const [addedNumber, setAddedNumber] = useState(null);
+  // The ID of the dilemma the admin just added, for the success message.
+  const [addedDilemmaId, setAddedDilemmaId] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+
+  usePageTitle("Admin");
 
   function showLoginForm() {
     setIsAdmin(false);
     setDilemmas(null);
     setSuggestions(null);
     setActiveTab("dilemmas");
-    setAddedNumber(null);
+    setAddedDilemmaId(null);
   }
 
   // Show the error. If the session ended, show the login form again.
@@ -92,12 +96,20 @@ export default function AdminPage() {
 
   function handleSelectTab(tabKey) {
     setActiveTab(tabKey);
-    setAddedNumber(null);
+    setAddedDilemmaId(null);
   }
 
   function handleAdded(dilemma) {
-    setDilemmas([...dilemmas, dilemma]);
-    setAddedNumber(dilemmas.length + 1);
+    // Add to the newest list, not the list from the time of the click.
+    // Then a dilemma deleted while the add was on its way does not come back.
+    setDilemmas((currentDilemmas) => {
+      // The admin logged out while the add was on its way, so there is no list to add to.
+      if (currentDilemmas === null) {
+        return null;
+      }
+      return [...currentDilemmas, dilemma];
+    });
+    setAddedDilemmaId(dilemma.id);
     setActiveTab("dilemmas");
     focusTab("dilemmas");
   }
@@ -111,7 +123,7 @@ export default function AdminPage() {
       setDilemmas((currentDilemmas) =>
         currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId),
       );
-      setAddedNumber(null);
+      setAddedDilemmaId(null);
       return true;
     } catch (error) {
       showError(error);
@@ -142,21 +154,20 @@ export default function AdminPage() {
   }
 
   const isLoaded = dilemmas !== null;
+  // The number from the list on screen now. 0 if there is no added dilemma to tell about.
+  const addedNumber = isLoaded
+    ? dilemmas.findIndex((dilemma) => dilemma.id === addedDilemmaId) + 1
+    : 0;
   // The session check or the first load failed, for example because the server is down.
   const canTryAgain = errorMessage !== null && !isLoaded;
 
   if (isAdmin === null) {
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-4 py-6">
-        {errorMessage ? (
-          <Notice tone="error">{errorMessage}</Notice>
+        {canTryAgain ? (
+          <LoadError message={errorMessage} onTryAgain={checkSession} />
         ) : (
           <p className="text-muted">Checking the admin session…</p>
-        )}
-        {canTryAgain && (
-          <button type="button" className={secondaryButton} onClick={checkSession}>
-            Try again
-          </button>
         )}
       </section>
     );
@@ -171,12 +182,8 @@ export default function AdminPage() {
         </button>
       </header>
 
-      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
-      {canTryAgain && (
-        <button type="button" className={`${secondaryButton} self-start`} onClick={checkSession}>
-          Try again
-        </button>
-      )}
+      {canTryAgain && <LoadError message={errorMessage} onTryAgain={checkSession} />}
+      {errorMessage && !canTryAgain && <Notice tone="error">{errorMessage}</Notice>}
 
       {!isLoaded && !errorMessage && <p className="text-muted">Loading…</p>}
 
@@ -193,7 +200,7 @@ export default function AdminPage() {
           />
 
           <TabPanel tabKey="dilemmas" activeTab={activeTab}>
-            {addedNumber && (
+            {addedNumber > 0 && (
               <Notice tone="success">
                 Added. It is dilemma {addedNumber}, the last one in the list.
               </Notice>

@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import { sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
+import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 let firstDilemma;
 let secondDilemma;
@@ -19,11 +20,7 @@ const newDilemma = {
 beforeEach(async () => {
   // Start every test with empty tables.
   await sequelize.sync({ force: true });
-  firstDilemma = await createDilemma(
-    "Five or one?",
-    { trackLabel: "5 people", peopleOnTrack: 5 },
-    { trackLabel: "1 person", peopleOnTrack: 1 },
-  );
+  firstDilemma = await createFiveOrOneDilemma();
   secondDilemma = await createDilemma(
     "Two or one?",
     { trackLabel: "2 people", peopleOnTrack: 2 },
@@ -46,12 +43,6 @@ function sendVote(player, dilemma, option) {
 function adminCookie(payload, options) {
   const token = jwt.sign(payload, process.env.JWT_SECRET, options);
   return `adminToken=${token}`;
-}
-
-async function loginAsAdmin() {
-  const admin = request.agent(app);
-  await admin.post("/api/admin/login").send({ password: "test-admin-password" }).expect(200);
-  return admin;
 }
 
 describe("GET /api/dilemmas", () => {
@@ -123,10 +114,12 @@ describe("POST /api/dilemmas/:id/votes", () => {
 
   test("rejects an option from another dilemma", async () => {
     const [otherOption] = secondDilemma.Options;
-    await newPlayer()
+    const response = await newPlayer()
       .post(`/api/dilemmas/${firstDilemma.id}/votes`)
       .send({ optionId: otherOption.id })
       .expect(404);
+
+    expect(response.body.error).toBe("This option does not exist.");
   });
 
   test("rejects a vote without an option", async () => {
@@ -199,7 +192,7 @@ describe("POST /api/suggestions", () => {
       .send({ text: "  A trolley is heading toward my cat.  " })
       .expect(201);
 
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     const suggestions = await admin.get("/api/admin/suggestions").expect(200);
     expect(suggestions.body.map((suggestion) => suggestion.text)).toEqual([
       "A trolley is heading toward my cat.",
@@ -208,6 +201,24 @@ describe("POST /api/suggestions", () => {
 
   test("rejects an empty suggestion", async () => {
     await newPlayer().post("/api/suggestions").send({ text: "   " }).expect(400);
+  });
+
+  test("removes control and text-direction characters, and turns a line break into a space", async () => {
+    // U+202E flips the text direction, U+2066 starts an isolate, U+0007 rings a bell.
+    // 300 characters once they are cleaned, so only the clean text counts for the limit.
+    const text = "\u202Eturned\u2066 around\u0007\nnext line\u2069\u202C";
+    await newPlayer()
+      .post("/api/suggestions")
+      .send({ text: `${text}${"x".repeat(277)}` })
+      .expect(201);
+
+    const admin = await loginAsAdmin(app);
+    const suggestions = await admin.get("/api/admin/suggestions").expect(200);
+    expect(suggestions.body[0].text).toBe(`turned around next line${"x".repeat(277)}`);
+  });
+
+  test("rejects a suggestion of only control and text-direction characters", async () => {
+    await newPlayer().post("/api/suggestions").send({ text: "\u202E\u0000\u2066" }).expect(400);
   });
 
   test("rejects a suggestion that is too long", async () => {
@@ -237,11 +248,11 @@ describe("admin", () => {
   });
 
   test("accepts a valid admin token, but not an expired one or one with another role", async () => {
-    const validToken = adminCookie({ role: "admin" }, { expiresIn: "1h" });
+    const validToken = adminCookie({ role: "admin", loginAt: Date.now() }, { expiresIn: "1h" });
     await request(app).get("/api/admin/suggestions").set("Cookie", validToken).expect(200);
 
     const oneMinuteAgo = Math.floor(Date.now() / 1000) - 60;
-    const expiredToken = adminCookie({ role: "admin", exp: oneMinuteAgo });
+    const expiredToken = adminCookie({ role: "admin", loginAt: Date.now(), exp: oneMinuteAgo });
     await request(app).get("/api/admin/suggestions").set("Cookie", expiredToken).expect(401);
 
     const playerToken = adminCookie({ role: "player" }, { expiresIn: "1h" });
@@ -251,7 +262,7 @@ describe("admin", () => {
   });
 
   test("adding a dilemma puts it in the game with the two fixed answers", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin.post("/api/admin/dilemmas").send(newDilemma).expect(201);
 
     const list = await newPlayer().get("/api/dilemmas");
@@ -263,7 +274,7 @@ describe("admin", () => {
   });
 
   test("rejects a dilemma without text or with text over 200 characters", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, text: undefined })
@@ -275,7 +286,7 @@ describe("admin", () => {
   });
 
   test("rejects a track that is not an object", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, doNothing: "5 people" })
@@ -283,7 +294,7 @@ describe("admin", () => {
   });
 
   test("rejects a number of people sent as a string", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, pullTheLever: { trackLabel: "3 people", peopleOnTrack: "3" } })
@@ -291,7 +302,7 @@ describe("admin", () => {
   });
 
   test("rejects a track without people", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, doNothing: { trackLabel: "Nobody", peopleOnTrack: 0 } })
@@ -299,7 +310,7 @@ describe("admin", () => {
   });
 
   test("rejects more than 5 people on a track", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, pullTheLever: { trackLabel: "6 people", peopleOnTrack: 6 } })
@@ -307,7 +318,7 @@ describe("admin", () => {
   });
 
   test("rejects a track label that is too long", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, doNothing: { trackLabel: "x".repeat(31), peopleOnTrack: 1 } })
@@ -320,7 +331,7 @@ describe("admin", () => {
       .post(`/api/dilemmas/${firstDilemma.id}/votes`)
       .send({ optionId: doNothing.id });
 
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin.delete(`/api/admin/dilemmas/${firstDilemma.id}`).expect(204);
 
     const list = await newPlayer().get("/api/dilemmas");
@@ -331,7 +342,7 @@ describe("admin", () => {
   test("deleting a suggestion removes it from the list", async () => {
     const sent = await newPlayer().post("/api/suggestions").send({ text: "An idea" });
 
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin.delete(`/api/admin/suggestions/${sent.body.id}`).expect(204);
 
     const suggestions = await admin.get("/api/admin/suggestions");
@@ -339,7 +350,7 @@ describe("admin", () => {
   });
 
   test("returns 404 when the thing to delete does not exist", async () => {
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     await admin.delete("/api/admin/dilemmas/9999").expect(404);
     await admin.delete("/api/admin/suggestions/9999").expect(404);
   });
@@ -348,14 +359,14 @@ describe("admin", () => {
     const guest = await request(app).get("/api/admin/session").expect(200);
     expect(guest.body).toEqual({ isAdmin: false });
 
-    const admin = await loginAsAdmin();
+    const admin = await loginAsAdmin(app);
     const session = await admin.get("/api/admin/session").expect(200);
     expect(session.body).toEqual({ isAdmin: true });
   });
 
   test("logout ends the admin session", async () => {
-    const admin = await loginAsAdmin();
-    await admin.post("/api/admin/logout").expect(200);
+    const admin = await loginAsAdmin(app);
+    await admin.post("/api/admin/logout").send({}).expect(200);
 
     const session = await admin.get("/api/admin/session");
     expect(session.body).toEqual({ isAdmin: false });

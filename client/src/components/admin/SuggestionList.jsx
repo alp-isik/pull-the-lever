@@ -34,6 +34,7 @@ export default function SuggestionList({ suggestions, onDelete }) {
           </div>
           <ConfirmDelete
             question="Delete this suggestion?"
+            itemKind="suggestion"
             onConfirm={() => onDelete(suggestion.id)}
           />
         </li>

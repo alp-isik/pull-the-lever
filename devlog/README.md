@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-08
+
+- Ran a full review with 4 checks at once: code review, security, UI and accessibility, and a user test in the browser. It found 6 bugs, 5 security risks and about 25 UI and accessibility problems. Every README feature worked.
+- Fixed the bugs: a vote while the admin deletes the dilemma gave a 500 (20 of 20 tries), a player got stuck on a deleted dilemma, a deleted dilemma came back on the admin page after an add, a long word broke the Play page, there was no "Try again" when loading failed, and "1 of your picks have".
+- Security: secrets must be at least 12 and 32 characters, a logout ends every admin session (also a copied token), only a logged-in admin can log out, and control and text-direction characters are removed from text.
+- Accessibility: red text in dark mode and the field borders pass contrast now, the focus goes to the new question after "Next dilemma", screen readers hear the vote result and every message, each page has its own tab title, and each form error shows next to its field.
+- Look: the track label shows on each answer card, the waiting trolley stops after 3 rocks, and the theme switch no longer fades the rails.
+- Speed and privacy: the server compresses its answers, the built files are cached for a year, and the font comes from the app instead of Google Fonts. Unknown pages get a Not found page with status 404.
+- Cleanup with `/simplify`: shared `LoadError`, `FieldError` and test helpers, one `parseText` check, and one page path list for the client and the server.
+- Checks: 58 tests (39 before), lint, Prettier and the build pass, and a browser run of every page passed. Not checked: a real screen reader and a real phone.
+
 ## 2026-12-07
 
 - New admin page. The login is a centered card with a show and hide button for the password and clear messages for a wrong password and too many tries.

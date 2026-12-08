@@ -1,12 +1,16 @@
 // What stands on a track: the people tied across the rails, their label, and the blood splash
 // when the trolley hits them.
+import { useLayoutEffect, useRef } from "react";
 import { FIRST_PERSON_X, LIMB, SKIN } from "./constants.js";
 import { getSecondsUntilHit } from "./timing.js";
 
 const TRACK_Y = { top: 50, bottom: 150 };
 // The label goes above the top track and below the bottom track, away from the other track.
 const LABEL_Y = { top: 17, bottom: 192 };
+// The label may run from LABEL_LEFT_X to LABEL_RIGHT_X. A wider label is squeezed to fit.
+const LABEL_LEFT_X = 8;
 const LABEL_RIGHT_X = 492;
+const LABEL_MAX_WIDTH = LABEL_RIGHT_X - LABEL_LEFT_X;
 const PERSON_SPACING = 26;
 
 // The dashes make the rope look twisted.
@@ -182,6 +186,31 @@ function Splash({ seed, delaySeconds }) {
   );
 }
 
+// A label of 30 wide letters, such as "W", is wider than the drawing. Its width is only known once
+// the browser has drawn it, so measure it then. textLength squeezes it to the room it has.
+// Measure again when the web font has loaded, because the font changes the width.
+// A label that fits keeps its natural spacing.
+function useLabelThatFits(label) {
+  const labelRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const textElement = labelRef.current;
+    if (!textElement) {
+      return;
+    }
+    function fit() {
+      textElement.removeAttribute("textLength");
+      if (textElement.getComputedTextLength() > LABEL_MAX_WIDTH) {
+        textElement.setAttribute("textLength", LABEL_MAX_WIDTH);
+      }
+    }
+    fit();
+    document.fonts.ready.then(fit);
+  }, [label]);
+
+  return labelRef;
+}
+
 // What stands on one track: up to 5 people and a short label.
 // "people-at-risk" (index.css): the player points at this track's option, so the people grow.
 // When the trolley takes this track, each person fades under a splash when the trolley reaches
@@ -189,6 +218,7 @@ function Splash({ seed, delaySeconds }) {
 // stickerFilter: the sticker border filter from TrackFork, for the people.
 export default function Stake({ side, stake, isHit, isAtRisk, stickerFilter }) {
   const people = Array.from({ length: stake.people }, (_, index) => index);
+  const labelRef = useLabelThatFits(stake.label);
 
   return (
     <>
@@ -220,12 +250,14 @@ export default function Stake({ side, stake, isHit, isAtRisk, stickerFilter }) {
       </g>
       {stake.label && (
         <text
+          ref={labelRef}
           x={LABEL_RIGHT_X}
           y={LABEL_Y[side]}
           textAnchor="end"
           fontSize="17"
           fontWeight="700"
           fill="var(--color-ink)"
+          lengthAdjust="spacingAndGlyphs"
         >
           {stake.label}
         </text>

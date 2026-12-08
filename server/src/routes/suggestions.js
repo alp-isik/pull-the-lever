@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { httpError } from "../errors.js";
-import { isValidText, MAX_SUGGESTION_LENGTH } from "../validation.js";
+import { MAX_SUGGESTION_LENGTH, parseText } from "../validation.js";
 import { createSuggestion } from "../services/suggestions.js";
 import { suggestionLimit } from "../middleware/rateLimits.js";
 
@@ -9,8 +9,8 @@ const router = Router();
 // POST /api/suggestions  { text }
 // A player sends an idea for a dilemma. Only the admin sees it.
 router.post("/", suggestionLimit, async (req, res) => {
-  const text = req.body?.text;
-  if (!isValidText(text, MAX_SUGGESTION_LENGTH)) {
+  const text = parseText(req.body?.text, MAX_SUGGESTION_LENGTH);
+  if (!text) {
     throw httpError(400, `Write your idea in up to ${MAX_SUGGESTION_LENGTH} characters.`);
   }
 

@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { loginAsAdmin } from "../../api.js";
 import Notice from "../Notice.jsx";
-import { card, primaryButton, textField } from "../styles.js";
+import { card, inFieldButton, primaryButton, textField } from "../styles.js";
 
 // A wrong password gets 401. After 5 wrong ones the server sends 429, with the wait time in its message.
 function loginErrorMessage(error) {
@@ -18,6 +18,8 @@ export default function LoginForm({ notice, onLogin }) {
   const [isSending, setIsSending] = useState(false);
   const [loginError, setLoginError] = useState(null);
   const passwordField = useRef(null);
+  const passwordId = useId();
+  const errorId = useId();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -48,17 +50,18 @@ export default function LoginForm({ notice, onLogin }) {
       {notice && <Notice>{notice}</Notice>}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="admin-password" className="font-semibold">
+        <label htmlFor={passwordId} className="font-semibold">
           Password
         </label>
         <div className="relative">
           <input
-            id="admin-password"
+            id={passwordId}
             ref={passwordField}
             type={isPasswordShown ? "text" : "password"}
             required
             autoComplete="current-password"
             aria-invalid={loginError?.status === 401}
+            aria-describedby={errorId}
             className={`${textField} pr-20`}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -66,7 +69,7 @@ export default function LoginForm({ notice, onLogin }) {
           <button
             type="button"
             aria-label={isPasswordShown ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-sm font-semibold text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            className={inFieldButton}
             onClick={() => setIsPasswordShown(!isPasswordShown)}
           >
             {isPasswordShown ? "Hide" : "Show"}
@@ -74,7 +77,11 @@ export default function LoginForm({ notice, onLogin }) {
         </div>
       </div>
 
-      {loginError && <Notice tone="error">{loginErrorMessage(loginError)}</Notice>}
+      {loginError && (
+        <Notice tone="error">
+          <span id={errorId}>{loginErrorMessage(loginError)}</span>
+        </Notice>
+      )}
 
       <button type="submit" className={`${primaryButton} w-full`} disabled={isSending}>
         {isSending ? "Logging in…" : "Log in"}

@@ -2,7 +2,9 @@
 
 /* Colors and font for the whole app. Tailwind makes classes from these, for example bg-paper and text-ink. */
 @theme {
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  /* main.jsx loads the font files from @fontsource-variable/bricolage-grotesque, so no request goes
+     to another site. */
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --color-paper: #f7f4ee;
   --color-card: #fffdf9;
   --color-ink: #1c1a17;
@@ -10,6 +12,11 @@
   --color-line: #d9d3c7;
   --color-accent: #d7263d;
   --color-accent-soft: #fbdde1;
+  /* The accent color for text. In dark mode the fill red is too dark for small text (WCAG needs
+     4.5:1), so text gets a lighter red there. */
+  --color-accent-text: #d7263d;
+  /* The edge of a text field. It needs 3:1 against the card (WCAG), so it is darker than --color-line. */
+  --color-field-border: #8c857a;
   /* The wooden sleepers under the rails in components/track/. */
   --color-wood: #c9a97f;
   /* The people on the tracks in components/track/. Dark mode does not change these,
@@ -41,6 +48,8 @@
   --color-line: #3d3832;
   --color-accent: #d7263d;
   --color-accent-soft: #3d1a1f;
+  --color-accent-text: #ef5f71;
+  --color-field-border: #7a746a;
   --color-wood: #5c4734;
 }
 
@@ -70,10 +79,11 @@ main {
   }
 }
 
-/* The waiting train in track/Train.jsx rocks a little forward and back.
+/* The waiting train in track/Train.jsx rocks a little forward and back, 3 times, then stands still.
+   Motion that runs longer than 5 seconds needs a way to pause it (WCAG), so it stops on its own.
    Its drive along the track is an SVG <animateMotion>, not CSS. */
 .trolley-wait {
-  animation: trolley-wait 1.6s ease-in-out infinite;
+  animation: trolley-wait 1.6s ease-in-out 3;
 }
 
 @keyframes trolley-wait {
@@ -167,6 +177,13 @@ main {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+/* ThemeToggle.jsx sets this class for one moment while it switches the mode.
+   Then every color flips at once, and nothing fades from the old colors. */
+.no-transitions,
+.no-transitions * {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

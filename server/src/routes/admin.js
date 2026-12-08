@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { httpError } from "../errors.js";
 import {
-  isValidDilemma,
   MAX_DILEMMA_LENGTH,
   MAX_PEOPLE_ON_TRACK,
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
   parseId,
+  parseText,
+  parseTrack,
 } from "../validation.js";
 import { createDilemma, deleteDilemma, toDilemmaJson } from "../services/dilemmas.js";
 import { deleteSuggestion, findAllSuggestions, toSuggestionJson } from "../services/suggestions.js";
@@ -37,8 +38,12 @@ router.post("/login", adminLoginLimit, (req, res) => {
 });
 
 // POST /api/admin/logout
+// Logout ends every admin session, so only the admin may do it. Without a valid admin cookie
+// nothing changes: a stranger cannot log the admin out.
 router.post("/logout", (req, res) => {
-  endAdminSession(res);
+  if (isAdminRequest(req)) {
+    endAdminSession(res);
+  }
   res.json({ isAdmin: false });
 });
 
@@ -46,10 +51,10 @@ router.post("/logout", (req, res) => {
 // { text, doNothing: { trackLabel, peopleOnTrack }, pullTheLever: { trackLabel, peopleOnTrack } }
 // Add a dilemma to the game.
 router.post("/dilemmas", requireAdmin, async (req, res) => {
-  const text = req.body?.text;
-  const doNothing = req.body?.doNothing;
-  const pullTheLever = req.body?.pullTheLever;
-  if (!isValidDilemma(text, doNothing, pullTheLever)) {
+  const text = parseText(req.body?.text, MAX_DILEMMA_LENGTH);
+  const doNothing = parseTrack(req.body?.doNothing);
+  const pullTheLever = parseTrack(req.body?.pullTheLever);
+  if (!text || !doNothing || !pullTheLever) {
     throw httpError(
       400,
       `Write a dilemma (up to ${MAX_DILEMMA_LENGTH} characters). Each track needs a label ` +

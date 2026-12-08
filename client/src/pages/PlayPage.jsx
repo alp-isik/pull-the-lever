@@ -1,16 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { getDilemmas, sendVote } from "../api.js";
+import { announce } from "../announce.js";
+import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
 import TrackFork from "../components/track/TrackFork.jsx";
 import { getResultsDelaySeconds } from "../components/track/timing.js";
 import { primaryButton } from "../components/styles.js";
+import usePageTitle from "../usePageTitle.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
 // The top track goes straight on: it is where the trolley goes if nobody acts.
 const SIDES = ["top", "bottom"];
 const SIDE_LABELS = { top: "Top", bottom: "Bottom" };
+
+const REMOVED_DILEMMA_MESSAGE = {
+  tone: "info",
+  text: "That dilemma was removed. Here is the next one.",
+};
 
 function findOptionOnSide(options, side) {
   return options.find((option) => SIDES[option.position] === side);
@@ -49,6 +58,18 @@ function getSide(options, optionId) {
   return SIDES[option.position];
 }
 
+// After a failed vote the cards unlock again, so the next step is to pick again.
+// A 4xx message from the server already says what to do, for example to wait a minute.
+function getVoteErrorMessage(error) {
+  if (!error.status) {
+    return "Could not reach the server. Check your connection, then pick a track again.";
+  }
+  if (error.status < 500) {
+    return error.message;
+  }
+  return "Your vote was not saved. Pick a track to try again.";
+}
+
 // The server sorts the pick into a category, so this page and the end screen always agree.
 function describeAgreement(category, agreePercent, totalVotes) {
   if (totalVotes <= 1) {
@@ -73,20 +94,48 @@ export default function PlayPage() {
   // The option under the mouse or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
+  // The results fade in when the trolley hits (index.css). Until then the Next button is inert:
+  // it cannot get the focus or a click, so a fast Enter does not skip the results.
+  const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
-  const [voteError, setVoteError] = useState(null);
+  // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
+  // ("info"), for example that the admin removed a dilemma. null when there is none.
+  const [message, setMessage] = useState(null);
+  // True once the player has moved on from a dilemma. The end screen then takes the focus.
+  const [hasMovedOn, setHasMovedOn] = useState(false);
+  const questionRef = useRef(null);
+  const nextButtonRef = useRef(null);
 
-  useEffect(() => {
+  const isFinished = dilemmas !== null && dilemmas.length > 0 && currentIndex >= dilemmas.length;
+  usePageTitle(isFinished ? "Your results" : "Play");
+
+  function loadDilemmas() {
     getDilemmas()
       .then((list) => {
         setDilemmas(list);
         setCurrentIndex(findUnansweredIndex(list, 0));
       })
       .catch((error) => setLoadError(error.message));
+  }
+
+  // useEffectEvent lets the effect call loadDilemmas once, at the start, without listing it as a
+  // dependency. The "Try again" button calls it too.
+  const loadDilemmasOnMount = useEffectEvent(loadDilemmas);
+  useEffect(() => {
+    loadDilemmasOnMount();
   }, []);
 
+  function tryAgain() {
+    setLoadError(null);
+    loadDilemmas();
+  }
+
   if (loadError) {
-    return <Notice tone="error">{loadError}</Notice>;
+    return (
+      <section className="pt-6">
+        <LoadError message={loadError} onTryAgain={tryAgain} />
+      </section>
+    );
   }
   if (!dilemmas) {
     return <p className="text-muted">Loading the tracks…</p>;
@@ -94,33 +143,54 @@ export default function PlayPage() {
   if (dilemmas.length === 0) {
     return <Notice>There are no dilemmas yet. Come back soon.</Notice>;
   }
-  if (currentIndex >= dilemmas.length) {
-    return <SummaryScreen />;
+  if (isFinished) {
+    return <SummaryScreen focusOnLoad={hasMovedOn} />;
   }
 
   const dilemma = dilemmas[currentIndex];
   const nextIndex = findUnansweredIndex(dilemmas, currentIndex + 1);
   const isLastDilemma = nextIndex === dilemmas.length;
 
+  // Show the dilemma at index in list, or the end screen when index is past the end.
+  // flushSync draws the new dilemma at once, so its question can take the focus.
+  function moveTo(list, index, newMessage) {
+    flushSync(() => {
+      setDilemmas(list);
+      setCurrentIndex(index);
+      setPickedOptionId(null);
+      setPointedOptionId(null);
+      setResults(null);
+      setAreResultsShown(false);
+      setMessage(newMessage);
+      setHasMovedOn(true);
+    });
+    // The end screen has no question. It moves the focus itself when its numbers have loaded.
+    questionRef.current?.focus();
+  }
+
   async function pickOption(optionId) {
     // Start the trolley at once. The results come in while it drives.
     setPickedOptionId(optionId);
-    setVoteError(null);
+    setMessage(null);
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
       setPickedOptionId(voteResults.pickedOptionId);
       setResults(voteResults);
     } catch (error) {
+      // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
+      // fail, so drop it and go on to the next one.
+      if (error.status === 404) {
+        const remaining = dilemmas.filter((item) => item.id !== dilemma.id);
+        moveTo(remaining, findUnansweredIndex(remaining, currentIndex), REMOVED_DILEMMA_MESSAGE);
+        return;
+      }
       setPickedOptionId(null);
-      setVoteError(error.message);
+      setMessage({ tone: "error", text: getVoteErrorMessage(error) });
     }
   }
 
   function goToNextDilemma() {
-    setPickedOptionId(null);
-    setPointedOptionId(null);
-    setResults(null);
-    setCurrentIndex(nextIndex);
+    moveTo(dilemmas, nextIndex, null);
   }
 
   function findOptionResult(optionId) {
@@ -131,6 +201,20 @@ export default function PlayPage() {
   }
 
   const pickedResult = findOptionResult(pickedOptionId);
+  const resultSentence = results
+    ? describeAgreement(results.category, pickedResult.percent, results.totalVotes)
+    : null;
+  const voteCount = results
+    ? `${results.totalVotes} ${results.totalVotes === 1 ? "vote" : "votes"} so far`
+    : null;
+
+  // Runs when the results have faded in: the Next button can now be used, and takes the focus.
+  // Screen readers read the result out (see announce.js).
+  function showResults() {
+    flushSync(() => setAreResultsShown(true));
+    nextButtonRef.current.focus();
+    announce(`${resultSentence} ${voteCount}.`);
+  }
   // Before the vote, the people on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
@@ -160,7 +244,12 @@ export default function PlayPage() {
       </div>
 
       {/* The question sits right above the answers, so the player reads it next to the two options. */}
-      <h1 className="min-h-[2lh] text-center text-xl leading-tight font-extrabold tracking-tight text-balance sm:text-3xl lg:text-4xl">
+      {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
+      <h1
+        ref={questionRef}
+        tabIndex={-1}
+        className="min-h-[2lh] text-center text-xl leading-tight font-extrabold tracking-tight text-balance wrap-break-word outline-none sm:text-3xl lg:text-4xl"
+      >
         {dilemma.text}
       </h1>
 
@@ -184,20 +273,27 @@ export default function PlayPage() {
 
       {/* This space is kept free before the vote, so the page does not jump when the result appears. */}
       <div className="flex min-h-32 flex-col items-center justify-start gap-2 text-center">
-        {voteError && <Notice tone="error">{voteError}</Notice>}
+        {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-        {!results && !voteError && <p className="text-muted">Pick a track.</p>}
+        {!results && !message && <p className="text-muted">Pick a track.</p>}
 
+        {/* onAnimationEnd: the "fade-up" animation has ended, so the results are on screen. */}
         {results && (
-          <div className="fade-up flex flex-col items-center gap-2">
-            <p className="text-lg font-bold text-balance sm:text-2xl">
-              {describeAgreement(results.category, pickedResult.percent, results.totalVotes)}
-            </p>
-            <p className="text-sm text-muted">
-              {results.totalVotes} {results.totalVotes === 1 ? "vote" : "votes"} so far
-            </p>
-            <button type="button" className={primaryButton} onClick={goToNextDilemma} autoFocus>
-              {isLastDilemma ? "See your results" : "Next dilemma"} →
+          <div
+            className="fade-up flex flex-col items-center gap-2"
+            onAnimationEnd={showResults}
+            inert={!areResultsShown}
+          >
+            <p className="text-lg font-bold text-balance sm:text-2xl">{resultSentence}</p>
+            <p className="text-sm text-muted">{voteCount}</p>
+            <button
+              ref={nextButtonRef}
+              type="button"
+              className={primaryButton}
+              onClick={goToNextDilemma}
+            >
+              {isLastDilemma ? "See your results" : "Next dilemma"}{" "}
+              <span aria-hidden="true">→</span>
             </button>
           </div>
         )}

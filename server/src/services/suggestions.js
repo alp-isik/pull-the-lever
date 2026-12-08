@@ -1,7 +1,8 @@
 import { Suggestion } from "../models/index.js";
 
+// text: clean text from parseText in validation.js.
 export async function createSuggestion(text) {
-  return Suggestion.create({ text: text.trim() });
+  return Suggestion.create({ text });
 }
 
 // Oldest first, so the admin reads them in the order they came in.

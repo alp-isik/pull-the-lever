@@ -1,4 +1,4 @@
-import { UniqueConstraintError } from "sequelize";
+import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
 import { Dilemma, Option, Vote, sequelize } from "../models/index.js";
 
 // Below this many votes, the percentages say too little about other players.
@@ -71,10 +71,14 @@ async function getDilemmaResults(dilemmaId) {
 // The database has a unique key on player and dilemma, so a second vote fails to save.
 // This is safe when votes arrive at the same moment. Do not use findOrCreate here: on SQLite
 // it opens a transaction on a new connection, and parallel votes then lock each other.
+// Return null if the admin deleted the dilemma during the vote.
 async function saveFirstVote(playerId, dilemmaId, optionId) {
   try {
     return await Vote.create({ playerId, dilemmaId, optionId });
   } catch (error) {
+    if (error instanceof ForeignKeyConstraintError) {
+      return null;
+    }
     if (!(error instanceof UniqueConstraintError)) {
       throw error;
     }
@@ -83,7 +87,8 @@ async function saveFirstVote(playerId, dilemmaId, optionId) {
 }
 
 // Save the player's vote and return how everyone voted on this dilemma.
-// Return null if the option does not belong to this dilemma.
+// Return null if the option does not belong to this dilemma, or if the admin deleted the
+// dilemma before or during the vote. The delete can come between any two steps below.
 export async function castVote(playerId, dilemmaId, optionId) {
   const option = await Option.findOne({ where: { id: optionId, dilemmaId } });
   if (!option) {
@@ -91,8 +96,14 @@ export async function castVote(playerId, dilemmaId, optionId) {
   }
 
   const vote = await saveFirstVote(playerId, dilemmaId, optionId);
+  if (!vote) {
+    return null;
+  }
   const results = await getDilemmaResults(dilemmaId);
   const pickedResult = results.options.find((result) => result.id === vote.optionId);
+  if (!pickedResult) {
+    return null;
+  }
 
   return {
     pickedOptionId: vote.optionId,

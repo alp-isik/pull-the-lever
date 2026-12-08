@@ -39,7 +39,14 @@ export default function ThemeToggle() {
   const nextTheme = theme === "dark" ? "light" : "dark";
 
   function switchTheme() {
-    document.documentElement.dataset.theme = nextTheme;
+    // "no-transitions" (index.css) turns off every transition while the colors change, so they all
+    // flip at once. It goes away two frames later: the first frame draws the new colors without it.
+    const root = document.documentElement;
+    root.classList.add("no-transitions");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => root.classList.remove("no-transitions"));
+    });
+    root.dataset.theme = nextTheme;
     saveTheme(nextTheme);
     setTheme(nextTheme);
   }

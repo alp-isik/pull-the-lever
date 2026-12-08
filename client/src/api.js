@@ -10,7 +10,7 @@ async function readJson(response) {
   }
 }
 
-const SERVER_DOWN_MESSAGE = "Could not reach the server.";
+const SERVER_DOWN_MESSAGE = "Could not reach the server. Check your connection and try again.";
 
 async function request(path, options = {}) {
   let response;
