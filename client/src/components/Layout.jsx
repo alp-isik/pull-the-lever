@@ -1,14 +1,46 @@
-import { Link, Outlet } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router";
 import { ALERT_REGION_ID, STATUS_REGION_ID } from "../announce.js";
+import { getAdminSession } from "../api.js";
+import { pagePaths } from "../pagePaths.js";
+import { headerButton } from "./styles.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function Layout() {
+  const { pathname } = useLocation();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Check the admin session on every page change, so the link shows after a login on the admin
+  // page and goes away after a logout.
+  useEffect(() => {
+    // A slow answer from an earlier page must not overwrite the answer for this page.
+    let isCurrentPage = true;
+    getAdminSession()
+      .then((session) => {
+        if (isCurrentPage) {
+          setIsAdmin(session.isAdmin);
+        }
+      })
+      .catch(() => {
+        // The link is only a shortcut. Without an answer, hide it.
+        if (isCurrentPage) {
+          setIsAdmin(false);
+        }
+      });
+    return () => {
+      isCurrentPage = false;
+    };
+  }, [pathname]);
+
+  // Players never see the link. The admin page itself needs no link to it.
+  const showAdminLink = isAdmin && pathname !== pagePaths.admin;
+
   return (
     // The page is exactly one screen high, and only <main> scrolls.
     // Then the Play page can share out the screen height and fit without scrolling.
     <div className="flex h-dvh flex-col">
-      {/* The logo on the left, the light and dark mode switch on the right.
-          The front page has the Play and Suggest buttons. */}
+      {/* The logo on the left, the light and dark mode switch on the right, with the Admin link
+          next to it when the admin is logged in. The front page has the Play and Suggest buttons. */}
       <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4">
         <Link
           to="/"
@@ -17,7 +49,14 @@ export default function Layout() {
           <img src="/favicon.svg" alt="" className="logo-tile size-8" />
           Pull the Lever
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          {showAdminLink && (
+            <Link to={pagePaths.admin} className={headerButton}>
+              Admin
+            </Link>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto">

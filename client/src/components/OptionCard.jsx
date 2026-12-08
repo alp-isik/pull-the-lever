@@ -38,7 +38,8 @@ export default function OptionCard({
       <span className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold tracking-widest text-muted uppercase">
         {label}
         {isPicked && (
-          <span className="rounded-full bg-accent px-2 py-0.5 whitespace-nowrap text-on-accent">
+          // 20px tall: 8 + 10 × (1 − π/4) = 10 (px-2.5). See the pill note in styles.js.
+          <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
             Your pick
           </span>
         )}
