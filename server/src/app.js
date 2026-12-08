@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import config from "./config.js";
@@ -10,8 +11,10 @@ import dilemmasRouter from "./routes/dilemmas.js";
 import playersRouter from "./routes/players.js";
 import suggestionsRouter from "./routes/suggestions.js";
 import adminRouter from "./routes/admin.js";
+import { pagePaths } from "../../client/src/pagePaths.js";
 
-const clientBuildFolder = path.resolve(import.meta.dirname, "..", "..", "client", "dist");
+// The pages of the React app, such as "/play". They get index.html with status 200.
+const clientPages = Object.values(pagePaths);
 
 // A page route such as /play has no file extension. A file such as /assets/app.js has one.
 function isPageRoute(req) {
@@ -19,6 +22,13 @@ function isPageRoute(req) {
     return true;
   }
   return false;
+}
+
+// no-cache: the browser asks each time if index.html changed, so a new build shows at once.
+function sendIndexPage(res, status) {
+  res.status(status).sendFile(path.join(config.clientBuildFolder, "index.html"), {
+    headers: { "Cache-Control": "no-cache" },
+  });
 }
 
 const app = express();
@@ -31,6 +41,7 @@ if (config.trustProxyHops > 0) {
 // helmet sets security headers, for example a Content Security Policy that blocks scripts from other sites.
 // It also removes the X-Powered-By header.
 app.use(helmet());
+app.use(compression());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
@@ -44,15 +55,29 @@ app.use("/api", () => {
 });
 
 // The built React app. In development, Vite serves it instead.
-if (fs.existsSync(clientBuildFolder)) {
-  app.use(express.static(clientBuildFolder));
-  // React handles page routes such as /play, so they get index.html.
-  // A missing file gets a 404, not the page.
+if (fs.existsSync(config.clientBuildFolder)) {
+  // Vite puts a hash of each file's content in its name in assets/. A changed file gets a new
+  // name, so the browser can keep a file for a year and never ask again.
+  app.use(
+    "/assets",
+    express.static(path.join(config.clientBuildFolder, "assets"), {
+      maxAge: "1y",
+      immutable: true,
+    }),
+  );
+  app.use(express.static(config.clientBuildFolder, { index: false }));
+
+  // React shows the page. Express also matches a page with a trailing slash, as React Router does.
+  app.get(clientPages, (req, res) => {
+    sendIndexPage(res, 200);
+  });
+  // Any other page does not exist: React shows its not-found page, with status 404.
+  // A missing file gets a plain 404, not the page.
   app.get("/{*path}", (req, res, next) => {
     if (!isPageRoute(req)) {
       return next();
     }
-    res.sendFile(path.join(clientBuildFolder, "index.html"));
+    sendIndexPage(res, 404);
   });
 }
 

@@ -13,7 +13,7 @@ process.env.DATABASE_FILE = path.join(databaseFolder, "game.db");
 // Import the app after the setting above, because the database connection reads it at import.
 const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
-const { createDilemma } = await import("../src/services/dilemmas.js");
+const { createFiveOrOneDilemma } = await import("./helpers.js");
 
 // Every request here comes from one IP address. Keep the votes in this file (now 40) under the
 // vote limit of 60 a minute, or the last ones get 429.
@@ -25,11 +25,7 @@ beforeAll(async () => {
   // Start the server once. Without this, supertest starts it for each request.
   server = app.listen(0);
   await once(server, "listening");
-  dilemma = await createDilemma(
-    "Five or one?",
-    { trackLabel: "5 people", peopleOnTrack: 5 },
-    { trackLabel: "1 person", peopleOnTrack: 1 },
-  );
+  dilemma = await createFiveOrOneDilemma();
 });
 
 afterAll(async () => {

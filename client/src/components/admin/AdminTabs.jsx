@@ -1,6 +1,8 @@
 // The tabs on the admin page, by the ARIA tabs pattern: only the selected tab is in the Tab order,
 // and the arrow keys, Home and End move to another tab.
 
+import { selectedTab, unselectedTab } from "../styles.js";
+
 function tabId(key) {
   return `admin-tab-${key}`;
 }
@@ -29,9 +31,6 @@ function nextTabIndex(pressedKey, index, tabCount) {
   }
   return null;
 }
-
-const tabClasses =
-  "-mb-0.5 grow rounded-t-lg border-b-4 px-1 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold whitespace-nowrap max-[360px]:text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:grow-0 sm:text-base";
 
 // tabs: [{ key, label, shortLabel }]. shortLabel is optional: small screens show it instead of label.
 // onSelect(key) runs when the admin picks a tab.
@@ -69,7 +68,7 @@ export default function AdminTabs({ tabs, activeTab, onSelect }) {
             tabIndex={isSelected ? 0 : -1}
             // The full label is the tab's name for screen readers on every screen size.
             aria-label={tab.label}
-            className={`${tabClasses} ${isSelected ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            className={isSelected ? selectedTab : unselectedTab}
             onClick={() => onSelect(tab.key)}
           >
             {tab.shortLabel ? (

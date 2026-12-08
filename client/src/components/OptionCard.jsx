@@ -10,7 +10,7 @@ function getCardClass(isPicked, isLocked) {
   if (isLocked) {
     return `${baseClass} border-line bg-card/60 text-muted`;
   }
-  return `${baseClass} cursor-pointer border-ink bg-card hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+  return `${baseClass} cursor-pointer border-ink bg-card motion-safe:hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 }
 
 // onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
@@ -44,9 +44,16 @@ export default function OptionCard({
         )}
       </span>
 
-      <span className="text-base leading-snug font-semibold sm:text-xl">{option.text}</span>
-      {/* The track drawing is hidden from screen readers, so they read what is at stake here. */}
-      {option.trackLabel && <span className="sr-only">On this track: {option.trackLabel}.</span>}
+      <span className="flex flex-col gap-0.5">
+        <span className="text-base leading-snug font-semibold sm:text-xl">{option.text}</span>
+        {/* Who is on this option's track. The drawing shows it too, but it is small on a phone,
+            and screen readers do not read the drawing. */}
+        {option.trackLabel && (
+          <span className="text-sm leading-snug wrap-break-word text-muted">
+            On this track: <span className="font-semibold">{option.trackLabel}</span>
+          </span>
+        )}
+      </span>
 
       {result && (
         <span className="flex flex-col gap-2">

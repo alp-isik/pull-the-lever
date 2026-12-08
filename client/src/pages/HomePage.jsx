@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import TrackFork from "../components/track/TrackFork.jsx";
 import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
+import usePageTitle from "../usePageTitle.js";
 
 const steps = [
   { title: "Pick a track", text: "Do nothing, or pull the lever. No right answers." },
@@ -18,10 +19,13 @@ const classicStakes = {
 };
 
 export default function HomePage() {
+  // The front page has only the app name as its title.
+  usePageTitle(null);
+
   return (
     <section className="flex flex-1 flex-col items-center gap-6 pt-4 text-center sm:pt-8">
       <div className="flex flex-col items-center gap-4">
-        <p className="text-sm font-bold tracking-widest text-accent uppercase">
+        <p className="text-sm font-bold tracking-widest text-accent-text uppercase">
           A game of trolley problems
         </p>
         <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">

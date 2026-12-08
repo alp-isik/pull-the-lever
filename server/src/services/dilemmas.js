@@ -4,14 +4,15 @@ import { Dilemma, Option, Vote } from "../models/index.js";
 const ANSWERS = ["Do nothing", "Pull the lever"];
 
 // doNothing and pullTheLever: what stands on each track, as { trackLabel, peopleOnTrack }.
+// The text and the labels must be clean already (parseText and parseTrack in validation.js).
 export async function createDilemma(text, doNothing, pullTheLever) {
   const tracks = [doNothing, pullTheLever];
   return Dilemma.create(
     {
-      text: text.trim(),
+      text,
       Options: tracks.map((track, position) => ({
         text: ANSWERS[position],
-        trackLabel: track.trackLabel.trim(),
+        trackLabel: track.trackLabel,
         peopleOnTrack: track.peopleOnTrack,
         position,
       })),
@@ -45,6 +46,14 @@ export async function findAllDilemmas() {
       [Option, "position", "ASC"],
     ],
   });
+}
+
+export async function dilemmaExists(dilemmaId) {
+  const dilemma = await Dilemma.findByPk(dilemmaId);
+  if (!dilemma) {
+    return false;
+  }
+  return true;
 }
 
 // Delete a dilemma with its options and votes. Return false if the dilemma does not exist.

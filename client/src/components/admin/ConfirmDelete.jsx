@@ -2,51 +2,71 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { smallDangerButton, smallSecondaryButton } from "../styles.js";
 
-// After a delete, the focus goes to the Delete button of the next row, or of the row before
-// if this was the last one. In an empty list it goes to the tab of the list's panel.
-function findFocusAfterDelete(row) {
-  const nearRow = row.nextElementSibling ?? row.previousElementSibling;
-  if (nearRow) {
-    // The last button is Delete, or Cancel if that row asks too.
-    const buttons = nearRow.querySelectorAll("button");
-    return buttons[buttons.length - 1];
+// The rows that can take the focus after this row's delete: first the rows after it, nearest first,
+// then the rows before it, nearest first. Read them before the delete, while the row is in the list.
+function nearRowsInFocusOrder(row) {
+  const rows = [...row.parentElement.children];
+  const index = rows.indexOf(row);
+  return [...rows.slice(index + 1), ...rows.slice(0, index).reverse()];
+}
+
+// Run after the delete, because other rows can change while it runs.
+// The focus goes to the last button of the nearest row that can take it: Delete, or Cancel if that
+// row asks too. A row is skipped if it left the page, or if its own running delete disabled its
+// buttons. With no such row, the focus goes to the tab of the list's panel.
+function findFocusAfterDelete(nearRows, panelTab) {
+  for (const row of nearRows) {
+    const buttons = row.querySelectorAll("button");
+    const lastButton = buttons[buttons.length - 1];
+    if (row.isConnected && lastButton && !lastButton.disabled) {
+      return lastButton;
+    }
   }
-  const panel = row.closest('[role="tabpanel"]');
-  return document.getElementById(panel.getAttribute("aria-labelledby"));
+  return panelTab;
 }
 
 // A Delete button at the end of a list row (<li>) in a tab panel. It asks first, in the same place.
+// itemKind names what the row holds, for example "dilemma", for the confirm button.
 // onConfirm runs the delete and returns true if it worked. It handles its own errors.
-export default function ConfirmDelete({ question, onConfirm }) {
+export default function ConfirmDelete({ question, itemKind, onConfirm }) {
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteButton = useRef(null);
   const questionId = useId();
 
-  function handleCancel() {
-    // Draw the Delete button again now, so it can take the focus back.
-    flushSync(() => setIsAsking(false));
-    deleteButton.current.focus();
+  // Draw the Delete button again now, so it can take the focus back.
+  function showDeleteButtonWithFocus() {
+    flushSync(() => {
+      setIsDeleting(false);
+      setIsAsking(false);
+    });
+    // No button if the list left the page during the delete, for example for the login form after a 401.
+    deleteButton.current?.focus();
   }
 
   async function handleConfirm(event) {
-    // Find the next focus now, while this row is still in the list.
-    const nextFocus = findFocusAfterDelete(event.currentTarget.closest("li"));
+    // Read the rows and the tab now, while this row is still in the list.
+    const row = event.currentTarget.closest("li");
+    const nearRows = nearRowsInFocusOrder(row);
+    const panel = row.closest('[role="tabpanel"]');
+    const panelTab = document.getElementById(panel.getAttribute("aria-labelledby"));
+
     setIsDeleting(true);
     const isDeleted = await onConfirm();
     if (isDeleted) {
-      nextFocus.focus();
+      findFocusAfterDelete(nearRows, panelTab).focus();
       return;
     }
     // The delete failed, so the row stays with its Delete button.
-    setIsDeleting(false);
-    setIsAsking(false);
+    showDeleteButtonWithFocus();
   }
 
   function handleKeyDown(event) {
-    if (event.key === "Escape") {
-      handleCancel();
+    // A running delete cannot be stopped, so Escape must not look like it did.
+    if (event.key !== "Escape" || isDeleting) {
+      return;
     }
+    showDeleteButtonWithFocus();
   }
 
   if (!isAsking) {
@@ -78,7 +98,7 @@ export default function ConfirmDelete({ question, onConfirm }) {
         disabled={isDeleting}
         onClick={handleConfirm}
       >
-        {isDeleting ? "Deleting…" : "Yes, delete"}
+        {isDeleting ? "Deleting…" : `Delete ${itemKind}`}
       </button>
       {/* Cancel takes the focus, so a stray Enter does not delete. */}
       <button
@@ -86,7 +106,7 @@ export default function ConfirmDelete({ question, onConfirm }) {
         autoFocus
         className={smallSecondaryButton}
         disabled={isDeleting}
-        onClick={handleCancel}
+        onClick={showDeleteButtonWithFocus}
       >
         Cancel
       </button>

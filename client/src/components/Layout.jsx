@@ -1,4 +1,5 @@
 import { Link, Outlet } from "react-router";
+import { ALERT_REGION_ID, STATUS_REGION_ID } from "../announce.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function Layout() {
@@ -24,6 +25,11 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+
+      {/* Screen readers read these out when their text changes (see announce.js).
+          They stay on the page, so the reader knows them before a message comes. */}
+      <div id={STATUS_REGION_ID} role="status" className="sr-only" />
+      <div id={ALERT_REGION_ID} role="alert" className="sr-only" />
     </div>
   );
 }

@@ -35,7 +35,8 @@ You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists
    npm install
    ```
 
-2. Copy `.env.example` to `.env`. Fill in `ADMIN_PASSWORD` and `JWT_SECRET`. The other settings are optional:
+2. Copy `.env.example` to `.env`. Fill in `ADMIN_PASSWORD` (at least 12 characters) and `JWT_SECRET` (at least 32 characters). The server does not start with shorter values. The other settings are optional:
+   - `NODE_ENV`: set it to `production` on the live server. See [Commands](#commands).
    - `PORT`: the API port. The default is 3000.
    - `DATABASE_FILE`: where the SQLite file goes, from the `server` folder. The default is `data/game.db`.
    - `TRUST_PROXY`: set it to 1 behind a hosting proxy. See [Security](#security).
@@ -76,7 +77,7 @@ Run these from the project root.
 | `npm run format` | Formats every file with Prettier.                             |
 | `npm run lint`   | Checks the code for likely bugs with ESLint.                  |
 
-To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game.
+To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
 The server creates missing tables at start-up, but it does not add new columns to tables that already exist. After a change to a model in `server/src/models/`, delete the database file (`server/data/game.db`) and run `npm run seed` again. This deletes all votes, suggestions and dilemmas that you added on the admin page.
 
@@ -87,7 +88,10 @@ client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
   src/api.js               Every call to the API
   src/limits.js            Copy of the server's text limits
-  src/pages/               One file for each page (Home, Play, Suggest, Admin)
+  src/pagePaths.js         The page paths, shared with the server
+  src/usePageTitle.js      Sets the browser tab title for each page
+  src/announce.js          Reads messages out to screen readers
+  src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
   src/components/          Shared parts: layout, option cards, end screen, styles
   src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
   src/components/admin/    The admin page parts: login, tabs, lists, add form, delete confirm
@@ -116,23 +120,25 @@ IDEAS.md                   Ideas for later
 
 All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 
-| Method | Path                     | What it does                                                       |
-| ------ | ------------------------ | ------------------------------------------------------------------ |
-| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.           |
-| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.            |
-| GET    | `/players/me/summary`    | Shows how often this player agreed with everyone else.             |
-| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars. |
-| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                         |
-| POST   | `/admin/logout`          | Logs out.                                                          |
-| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.           |
-| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                    |
-| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                       |
-| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.          |
-| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.   |
+| Method | Path                     | What it does                                                             |
+| ------ | ------------------------ | ------------------------------------------------------------------------ |
+| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                 |
+| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                  |
+| GET    | `/players/me/summary`    | Shows how often this player agreed with everyone else.                   |
+| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.       |
+| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                               |
+| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing. |
+| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                 |
+| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                          |
+| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                             |
+| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                |
+| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.         |
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
-A player can vote only once on each dilemma. A second vote keeps the first answer.
+A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one.
+
+A page path that the game does not have gets the Not found page with HTTP status 404.
 
 An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
 
@@ -156,8 +162,10 @@ A pick counts once its dilemma has at least 5 votes:
 
 ## Security
 
-- The admin password and the JWT secret come from `.env`. The server does not start without them.
-- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours.
+- The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
+- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token.
+- Text from players and the admin loses control and text-direction characters before it is saved. React shows all text as text, never as HTML.
+- The font comes from the game's own server, so no visitor data goes to Google Fonts.
 - Rate limits count requests per IP address:
   - Admin login: 5 failed attempts per 15 minutes.
   - Suggestions: 10 per hour.

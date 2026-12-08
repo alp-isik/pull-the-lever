@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { addDilemma } from "../../api.js";
 import {
   MAX_DILEMMA_LENGTH,
@@ -6,6 +6,7 @@ import {
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
 } from "../../limits.js";
+import FieldError from "../FieldError.jsx";
 import Notice from "../Notice.jsx";
 import { card, primaryButton, textField } from "../styles.js";
 import { isSessionEnded } from "./session.js";
@@ -24,6 +25,21 @@ const emptyDilemmaForm = {
   pullTheLeverPeople: "1",
 };
 
+// A message for each text field that is empty or only spaces, by field name.
+// The fields cannot get too long, because maxLength stops the typing. The server checks again.
+function findFieldErrors(form) {
+  const fieldErrors = {};
+  if (form.text.trim() === "") {
+    fieldErrors.text = "Write the dilemma.";
+  }
+  for (const name of ["doNothingLabel", "pullTheLeverLabel"]) {
+    if (form[name].trim() === "") {
+      fieldErrors[name] = "Write who is on this track.";
+    }
+  }
+  return fieldErrors;
+}
+
 // Turn the fields of one track into the shape the API expects.
 function toTrack(form, answer) {
   return {
@@ -34,23 +50,32 @@ function toTrack(form, answer) {
 
 // The fields for one track: what stands on it and how many people to draw.
 // answer is "doNothing" or "pullTheLever".
-function TrackFields({ answer, title, hint, form, onChange }) {
+function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
+  const labelName = `${answer}Label`;
+  const labelFieldId = useId();
+  const labelErrorId = useId();
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="font-semibold">{title}</legend>
       <p className="text-sm text-muted">{hint}</p>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm">Who is on this track?</span>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={labelFieldId} className="text-sm">
+          Who is on this track?
+        </label>
         <input
-          name={`${answer}Label`}
+          id={labelFieldId}
+          name={labelName}
           required
           maxLength={MAX_TRACK_LABEL_LENGTH}
           placeholder={answer === "doNothing" ? "5 people" : "1 person"}
+          aria-invalid={Boolean(fieldErrors[labelName])}
+          aria-describedby={labelErrorId}
           className={textField}
-          value={form[`${answer}Label`]}
+          value={form[labelName]}
           onChange={onChange}
         />
-      </label>
+        <FieldError id={labelErrorId} message={fieldErrors[labelName]} />
+      </div>
       <label className="flex flex-col gap-1">
         <span className="text-sm">People to draw</span>
         <select
@@ -74,17 +99,35 @@ function TrackFields({ answer, title, hint, form, onChange }) {
 // onSessionEnded(error) runs when the session ended, so the page can show the login form.
 export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
   const [form, setForm] = useState(emptyDilemmaForm);
+  // A message next to each field the admin must fix, by field name.
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isSending, setIsSending] = useState(false);
+  // An error only the server can find, for example when it is down.
   const [errorMessage, setErrorMessage] = useState(null);
+  const textFieldId = useId();
+  const textCounterId = useId();
+  const textErrorId = useId();
 
   function updateField(event) {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    const { name, value } = event.target;
+    setForm({ ...form, [name]: value });
+    // The admin is fixing this field, so its old message goes.
+    setFieldErrors({ ...fieldErrors, [name]: undefined });
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setIsSending(true);
     setErrorMessage(null);
+    const newFieldErrors = findFieldErrors(form);
+    setFieldErrors(newFieldErrors);
+    const firstInvalidName = Object.keys(newFieldErrors)[0];
+    if (firstInvalidName) {
+      // Each field's name is the key of its message, so the form finds the field by that name.
+      event.currentTarget.elements[firstInvalidName].focus();
+      return;
+    }
+
+    setIsSending(true);
     try {
       const dilemma = await addDilemma(
         form.text,
@@ -104,26 +147,34 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
     }
   }
 
+  // noValidate: the form shows its own message next to each field, not the browser's bubble.
   return (
-    <form onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
-      <label className="flex flex-col gap-2">
-        <span className="flex justify-between font-semibold">
-          The dilemma
-          <span className="text-sm font-normal text-muted tabular-nums">
+    <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between gap-4">
+          <label htmlFor={textFieldId} className="font-semibold">
+            The dilemma
+          </label>
+          <span id={textCounterId} className="text-sm text-muted tabular-nums">
             {form.text.length}/{MAX_DILEMMA_LENGTH}
+            <span className="sr-only"> characters</span>
           </span>
-        </span>
+        </div>
         <textarea
+          id={textFieldId}
           name="text"
           rows="3"
           required
           maxLength={MAX_DILEMMA_LENGTH}
           placeholder="A trolley is heading toward five people. Pull the lever and it hits…"
+          aria-invalid={Boolean(fieldErrors.text)}
+          aria-describedby={`${textCounterId} ${textErrorId}`}
           className={textField}
           value={form.text}
           onChange={updateField}
         />
-      </label>
+        <FieldError id={textErrorId} message={fieldErrors.text} />
+      </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <TrackFields
@@ -131,6 +182,7 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
           title="Do nothing"
           hint="The straight track: who the trolley hits if nobody acts."
           form={form}
+          fieldErrors={fieldErrors}
           onChange={updateField}
         />
         <TrackFields
@@ -138,6 +190,7 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
           title="Pull the lever"
           hint="The side track: who the trolley hits if the player pulls."
           form={form}
+          fieldErrors={fieldErrors}
           onChange={updateField}
         />
       </div>

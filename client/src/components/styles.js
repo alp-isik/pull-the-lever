@@ -24,6 +24,22 @@ export const iconButton =
   "inline-flex size-10 items-center justify-center rounded-full border-2 border-line transition hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export const textField =
-  "w-full rounded-xl border-2 border-line bg-card px-4 py-3 text-base transition placeholder:text-muted/70 focus:border-ink focus:outline-none";
+  "w-full rounded-xl border-2 border-field-border bg-card px-4 py-3 text-base transition placeholder:text-muted focus:border-ink focus:outline-none";
+
+// A text button inside the right end of a text field, such as Show on the password field.
+// The field needs room for it, for example pr-20.
+export const inFieldButton =
+  "absolute inset-y-0 right-0 rounded-r-xl px-4 text-sm font-semibold text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
+
+// A message under a form field that the user must fix.
+export const fieldError = "text-sm font-semibold text-accent-text";
+
+// A tab in a row of tabs, such as the sections of the admin page.
+const tabBase =
+  "-mb-0.5 grow rounded-t-lg border-b-4 px-1 pt-1 pb-2.5 text-center text-sm leading-tight font-semibold whitespace-nowrap max-[360px]:text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:grow-0 sm:text-base";
+
+export const selectedTab = `${tabBase} border-ink text-ink`;
+
+export const unselectedTab = `${tabBase} border-transparent text-muted hover:text-ink`;
 
 export const card = "rounded-2xl border-2 border-line bg-card p-6";

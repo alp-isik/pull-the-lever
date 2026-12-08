@@ -7,6 +7,11 @@ export const MAX_PEOPLE_ON_TRACK = 5;
 export const MAX_SUGGESTION_LENGTH = 300;
 
 const DIGITS_ONLY = /^[0-9]+$/;
+// The text shows on one line, so a line break or a tab becomes a space.
+const LINE_BREAKS_AND_TABS = /[\t\n\v\f\r]/g;
+// Other control characters, and the characters that flip the direction of the text around them
+// (U+202A to U+202E, U+2066 to U+2069). They could hide or reorder text on the admin page.
+const HIDDEN_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
 
 // Turn a route parameter or body value into a positive whole number, or null.
 // Accept only a number, such as 3, or a string of digits, such as "3".
@@ -25,16 +30,23 @@ export function parseId(value) {
   return null;
 }
 
-export function isValidText(value, maxLength) {
+// Remove the characters above and the spaces at both ends.
+function cleanText(text) {
+  return text.replace(LINE_BREAKS_AND_TABS, " ").replace(HIDDEN_CHARACTERS, "").trim();
+}
+
+// Turn a body value into clean text, or null.
+// null when it is not a string, is empty once cleaned, or is longer than maxLength once cleaned.
+export function parseText(value, maxLength) {
   if (typeof value !== "string") {
-    return false;
+    return null;
   }
 
-  const trimmedText = value.trim();
-  if (trimmedText.length === 0 || trimmedText.length > maxLength) {
-    return false;
+  const text = cleanText(value);
+  if (text.length === 0 || text.length > maxLength) {
+    return null;
   }
-  return true;
+  return text;
 }
 
 function isValidPeopleCount(value) {
@@ -44,25 +56,15 @@ function isValidPeopleCount(value) {
   return false;
 }
 
-function isValidTrack(track) {
+// Turn a track from the body into { trackLabel, peopleOnTrack } with a clean label, or null.
+export function parseTrack(track) {
   if (typeof track !== "object" || track === null) {
-    return false;
+    return null;
   }
-  if (!isValidText(track.trackLabel, MAX_TRACK_LABEL_LENGTH)) {
-    return false;
-  }
-  if (!isValidPeopleCount(track.peopleOnTrack)) {
-    return false;
-  }
-  return true;
-}
 
-export function isValidDilemma(text, doNothing, pullTheLever) {
-  if (!isValidText(text, MAX_DILEMMA_LENGTH)) {
-    return false;
+  const trackLabel = parseText(track.trackLabel, MAX_TRACK_LABEL_LENGTH);
+  if (!trackLabel || !isValidPeopleCount(track.peopleOnTrack)) {
+    return null;
   }
-  if (!isValidTrack(doNothing) || !isValidTrack(pullTheLever)) {
-    return false;
-  }
-  return true;
+  return { trackLabel, peopleOnTrack: track.peopleOnTrack };
 }

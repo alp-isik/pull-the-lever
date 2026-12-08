@@ -7,7 +7,7 @@ import ConfirmDelete from "./ConfirmDelete.jsx";
 // onDelete(id) deletes one, returns true if it worked and handles its own errors.
 export default function DilemmaList({ dilemmas, onDelete }) {
   if (dilemmas.length === 0) {
-    return <Notice>The game has no dilemmas yet. Write one in the "Add" tab.</Notice>;
+    return <Notice>The game has no dilemmas yet. Write the first one in the last tab.</Notice>;
   }
 
   return (
@@ -21,7 +21,7 @@ export default function DilemmaList({ dilemmas, onDelete }) {
             <p className="font-semibold wrap-break-word">
               <span className="text-muted tabular-nums">{index + 1}.</span> {dilemma.text}
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
               {dilemma.options.map((option) => (
                 <Fragment key={option.id}>
                   <dt className="text-muted">{option.text}</dt>
@@ -35,6 +35,7 @@ export default function DilemmaList({ dilemmas, onDelete }) {
           </div>
           <ConfirmDelete
             question="Delete this dilemma and its votes?"
+            itemKind="dilemma"
             onConfirm={() => onDelete(dilemma.id)}
           />
         </li>

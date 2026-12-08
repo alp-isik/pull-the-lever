@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
+import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
 import { card, largePrimaryButton, largeSecondaryButton } from "./styles.js";
 
@@ -20,6 +21,13 @@ function findHottestTakes(picks) {
     .slice(0, HOT_TAKES_TO_SHOW);
 }
 
+function describeUnsortedPicks(count, minVotes) {
+  if (count === 1) {
+    return `1 of your picks has fewer than ${minVotes} votes, so it is not sorted yet. Come back later to see where it lands.`;
+  }
+  return `${count} of your picks have fewer than ${minVotes} votes, so they are not sorted yet. Come back later to see where they land.`;
+}
+
 function StatTile({ value, label, hint }) {
   return (
     <div className={card}>
@@ -31,18 +39,43 @@ function StatTile({ value, label, hint }) {
 }
 
 // The end screen: how often the player agreed with everyone else.
-export default function SummaryScreen() {
+// focusOnLoad: the player came here with "See your results", so the focus goes to the heading
+// once the numbers have loaded. Without it, the focus would be lost on the page.
+export default function SummaryScreen({ focusOnLoad = false }) {
   const [summary, setSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const headingRef = useRef(null);
 
-  useEffect(() => {
+  function loadSummary() {
     getPlayerSummary()
       .then(setSummary)
       .catch((error) => setErrorMessage(error.message));
+  }
+
+  // useEffectEvent lets the effect call loadSummary once, at the start, without listing it as a
+  // dependency. The "Try again" button calls it too.
+  const loadSummaryOnMount = useEffectEvent(loadSummary);
+  useEffect(() => {
+    loadSummaryOnMount();
   }, []);
 
+  function tryAgain() {
+    setErrorMessage(null);
+    loadSummary();
+  }
+
+  useEffect(() => {
+    if (summary && focusOnLoad) {
+      headingRef.current.focus();
+    }
+  }, [summary, focusOnLoad]);
+
   if (errorMessage) {
-    return <Notice tone="error">{errorMessage}</Notice>;
+    return (
+      <section className="pt-6">
+        <LoadError message={errorMessage} onTryAgain={tryAgain} />
+      </section>
+    );
   }
   if (!summary) {
     return <p className="text-muted">Counting your votes…</p>;
@@ -53,8 +86,14 @@ export default function SummaryScreen() {
   return (
     <section className="flex flex-col gap-10 pt-6">
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-bold tracking-widest text-accent uppercase">End of the line</p>
-        <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+        <p className="text-sm font-bold tracking-widest text-accent-text uppercase">
+          End of the line
+        </p>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-4xl font-extrabold tracking-tight text-balance outline-none sm:text-5xl"
+        >
           You made {summary.answered} {summary.answered === 1 ? "decision" : "decisions"}.
         </h1>
         <p className="max-w-xl text-lg text-muted">
@@ -78,8 +117,7 @@ export default function SummaryScreen() {
 
       {summary.counts.notEnoughData > 0 && (
         <Notice>
-          {summary.counts.notEnoughData} of your picks have fewer than {summary.minVotesForResult}{" "}
-          votes, so they are not sorted yet. Come back later to see where they land.
+          {describeUnsortedPicks(summary.counts.notEnoughData, summary.minVotesForResult)}
         </Notice>
       )}
 
@@ -88,7 +126,7 @@ export default function SummaryScreen() {
           <h2 className="text-2xl font-bold">Your hottest takes</h2>
           {hottestTakes.map((pick) => (
             <div key={pick.dilemmaId} className={card}>
-              <p className="text-muted">{pick.dilemmaText}</p>
+              <p className="wrap-break-word text-muted">{pick.dilemmaText}</p>
               <p className="mt-2 font-semibold">
                 You picked "{pick.pickedText}". Only {pick.agreePercent}% agreed.
               </p>
@@ -105,7 +143,7 @@ export default function SummaryScreen() {
               key={pick.dilemmaId}
               className="flex flex-col gap-1 py-3 sm:flex-row sm:justify-between sm:gap-6"
             >
-              <span className="text-muted">{pick.dilemmaText}</span>
+              <span className="min-w-0 wrap-break-word text-muted">{pick.dilemmaText}</span>
               <span className="shrink-0 font-semibold">
                 {pick.pickedText} · {pick.agreePercent}% · {categoryLabels[pick.category]}
               </span>

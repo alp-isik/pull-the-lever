@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { httpError } from "../errors.js";
 import { parseId } from "../validation.js";
-import { findAllDilemmas, findPicksByPlayer, toDilemmaJson } from "../services/dilemmas.js";
+import {
+  dilemmaExists,
+  findAllDilemmas,
+  findPicksByPlayer,
+  toDilemmaJson,
+} from "../services/dilemmas.js";
 import { castVote } from "../services/results.js";
 import { voteLimit } from "../middleware/rateLimits.js";
 
@@ -32,6 +37,10 @@ router.post("/:id/votes", voteLimit, async (req, res) => {
 
   const results = await castVote(req.playerId, dilemmaId, optionId);
   if (!results) {
+    // The client moves the player on to the next dilemma when the admin removed this one.
+    if (!(await dilemmaExists(dilemmaId))) {
+      throw httpError(404, "This dilemma is no longer in the game.");
+    }
     throw httpError(404, "This option does not exist.");
   }
 

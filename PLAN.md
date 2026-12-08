@@ -10,17 +10,24 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 - **Host the game (shelved on 2026-12-02).** It needs a server, so GitHub Pages does not work. Fly.io with a 1 GB volume for the SQLite file was the pick, but the owner wants a stack they trust first. Look again after the ChoreSync frontend.
   - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
-  - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README.
+  - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
+  - Trap: the Dockerfile must also copy `client/src`, because `server/src/app.js` imports `client/src/pagePaths.js`. Without it, the server does not start.
 - **CI.** A GitHub Actions workflow that runs `npm run lint`, `npm test`, `npm run build` and `prettier --check .` on every push. Add a status badge to the README.
-- **Fix: a player gets stuck** if the admin deletes the dilemma they are on. The vote returns 404 and there is no way forward.
-- **Fix: a vote on a dilemma that the admin deletes in the same moment** gives a 500 (foreign key error) instead of a 404. Fix with the item about a player who gets stuck.
 - **Fix: the drawing can jump** to the other track mid-drive when the server keeps an older vote, for example after a vote in a second tab.
-- **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` does not change them. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
+- **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` only moves tar to 7.5.24, and the high stays: the fix is tar 8, which sqlite3 does not take yet. tar runs only at install, never in the server. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
 - **Tidy:** `deleteDilemma` and `deleteSuggestion` do the same job in two different ways.
 - **Tidy (small):** the vote tests in `api.test.js` count toward the vote limit of 60 a minute. Many more vote tests there would get a 429. Move new vote tests to their own file, or reset the limit between files.
 - **Tidy (small):** the curve length 148 is measured by hand, and `matchMedia` runs many times per render.
+- **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
+  - `castVote` returns one `null` for "wrong option" and "dilemma deleted", so the vote route runs a second query (`dilemmaExists`) for the message. Return the reason instead, and give a wrong option 400.
+  - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
+  - `PlayPage.jsx` keeps the results `inert` until the fade-in animation ends. If `.fade-up` ever gets `animation: none`, the player is stuck. Mount the results after a JS timer from `getResultsDelaySeconds()` instead.
+  - `Stake.jsx` measures the label again after `document.fonts.ready` on every label change. Wait only while the font is still loading.
+- **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
 
 ## Decisions
+
+- **Review fixes (2026-12-08).** Logout: the server keeps the last logout time in memory and refuses tokens made before it, so a logout ends the admin session on every device. Only a request with a valid admin cookie can log out. After a restart an old token works again until it expires, which is accepted. Text from users loses control and text-direction characters, and a line break becomes a space. The page paths live in `client/src/pagePaths.js`, which the client and the server share. Compression with the `compression` package (MIT, by the Express team). The font is hosted in the app, not by Google: no visitor IP goes to Google. The track label shows as text on each answer card. The waiting trolley stops after 3 rocks (WCAG: motion that runs over 5 s needs a pause). Left out: vote stuffing stays accepted (see the vote limit below), `og:image` waits for the live URL.
 
 - **Hosting is shelved.** The game needs a running Node server and a disk that keeps the SQLite file between deploys. Fly.io with a volume fits, but the owner does not know it yet and wants a stack they trust first.
 - **A vote is a plain `create`, not `findOrCreate`.** The unique key on player and dilemma blocks a second vote, and the server then returns the first one. On SQLite, `findOrCreate` opens a transaction on its own connection, so votes at the same moment locked each other: 500 errors, and a burst froze the server. Without a transaction, all queries share one connection. If a transaction comes back in the server code, test parallel votes again (`server/test/parallel-votes.test.js`).
