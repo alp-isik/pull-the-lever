@@ -117,9 +117,9 @@ describe("POST /api/dilemmas/:id/votes", () => {
     const response = await newPlayer()
       .post(`/api/dilemmas/${firstDilemma.id}/votes`)
       .send({ optionId: otherOption.id })
-      .expect(404);
+      .expect(400);
 
-    expect(response.body.error).toBe("This option does not exist.");
+    expect(response.body.error).toBe("This option is not part of this dilemma.");
   });
 
   test("rejects a vote without an option", async () => {

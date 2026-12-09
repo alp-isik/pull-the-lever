@@ -6,6 +6,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 - A port in use now stops the server with code 1 and the reason. Before, it said "Server runs" and quit with code 0, so nothing listened (Express 5 passes the listen error to the callback). Checked on a used port and a free one.
 - `deleteDilemma` works like `deleteSuggestion` now: one delete by id, and the database deletes the options and votes.
+- `castVote` throws the reason itself: 404 when the dilemma is gone, 400 for an option of another dilemma (was 404). The vote route no longer asks the database a second time, and `dilemmaExists` is gone.
 
 ## 2026-12-08
 
