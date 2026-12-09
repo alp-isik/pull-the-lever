@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-10
+
+- Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after (afk run).
+
 ## 2026-12-09
 
 - A port in use now stops the server with code 1 and the reason. Before, it said "Server runs" and quit with code 0, so nothing listened (Express 5 passes the listen error to the callback). Checked on a used port and a free one.

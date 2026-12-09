@@ -21,6 +21,11 @@ const REMOVED_DILEMMA_MESSAGE = {
   text: "That dilemma was removed. Here is the next one.",
 };
 
+const EARLIER_VOTE_MESSAGE = {
+  tone: "info",
+  text: "You answered this one before, so your first pick counts.",
+};
+
 function findOptionOnSide(options, side) {
   return options.find((option) => SIDES[option.position] === side);
 }
@@ -103,6 +108,8 @@ export default function PlayPage() {
   const [message, setMessage] = useState(null);
   // True once the player has moved on from a dilemma. The end screen then takes the focus.
   const [hasMovedOn, setHasMovedOn] = useState(false);
+  // Goes up when the trolley must start its drive again (see pickOption).
+  const [driveCount, setDriveCount] = useState(0);
   const questionRef = useRef(null);
   const nextButtonRef = useRef(null);
 
@@ -174,6 +181,12 @@ export default function PlayPage() {
     setMessage(null);
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
+      // The server keeps the first vote, for example one from another tab. The trolley then
+      // starts again on the track of that vote, so it never jumps to the other track mid-drive.
+      if (voteResults.pickedOptionId !== optionId) {
+        setDriveCount((count) => count + 1);
+        setMessage(EARLIER_VOTE_MESSAGE);
+      }
       setPickedOptionId(voteResults.pickedOptionId);
       setResults(voteResults);
     } catch (error) {
@@ -233,9 +246,10 @@ export default function PlayPage() {
           free space only, and the drawing shrinks to fit inside it. */}
       <div className="relative min-h-28 flex-1">
         <div className="absolute inset-0">
-          {/* key: a new dilemma gets a new track, so the trolley starts at the left again. */}
+          {/* key: a new dilemma, or a new drive, gets a new track, so the trolley starts at the
+              left again. */}
           <TrackFork
-            key={dilemma.id}
+            key={`${dilemma.id}-${driveCount}`}
             pickedSide={getSide(dilemma.options, pickedOptionId)}
             stakes={getStakes(dilemma.options)}
             atRiskSide={atRiskSide}
