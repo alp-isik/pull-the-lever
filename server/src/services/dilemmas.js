@@ -56,14 +56,13 @@ export async function dilemmaExists(dilemmaId) {
   return true;
 }
 
-// Delete a dilemma with its options and votes. Return false if the dilemma does not exist.
+// Delete a dilemma. The database deletes its options and votes too (CASCADE).
+// Return false if the dilemma does not exist.
 export async function deleteDilemma(dilemmaId) {
-  const dilemma = await Dilemma.findByPk(dilemmaId);
-  if (!dilemma) {
+  const deletedCount = await Dilemma.destroy({ where: { id: dilemmaId } });
+  if (deletedCount === 0) {
     return false;
   }
-
-  await dilemma.destroy();
   return true;
 }
 

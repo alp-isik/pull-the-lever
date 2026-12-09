@@ -17,7 +17,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 - **CI.** A GitHub Actions workflow that runs `npm run lint`, `npm test`, `npm run build` and `prettier --check .` on every push. Add a status badge to the README.
 - **Fix: the drawing can jump** to the other track mid-drive when the server keeps an older vote, for example after a vote in a second tab.
 - **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` only moves tar to 7.5.24, and the high stays: the fix is tar 8, which sqlite3 does not take yet. tar runs only at install, never in the server. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
-- **Tidy:** `deleteDilemma` and `deleteSuggestion` do the same job in two different ways.
 - **Tidy (small):** the vote tests in `api.test.js` count toward the vote limit of 60 a minute. Many more vote tests there would get a 429. Move new vote tests to their own file, or reset the limit between files.
 - **Tidy (small):** the curve length 148 is measured by hand, and `matchMedia` runs many times per render.
 - **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
