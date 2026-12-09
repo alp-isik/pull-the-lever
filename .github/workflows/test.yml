@@ -1,0 +1,26 @@
+# Runs the lint, the Prettier check, the API tests and the client build on every push and pull
+# request, so a broken change shows up on GitHub at once. The tests use their own settings and a
+# database in memory (server/vitest.config.js), so no secrets are needed.
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx prettier --check .
+      - run: npm test
+      - run: npm run build
