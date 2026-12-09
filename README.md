@@ -77,6 +77,8 @@ Run these from the project root.
 | `npm run format` | Formats every file with Prettier.                             |
 | `npm run lint`   | Checks the code for likely bugs with ESLint.                  |
 
+On GitHub, every push runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
+
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
 The server creates missing tables at start-up, but it does not add new columns to tables that already exist. After a change to a model in `server/src/models/`, delete the database file (`server/data/game.db`) and run `npm run seed` again. This deletes all votes, suggestions and dilemmas that you added on the admin page.
@@ -110,6 +112,7 @@ server/                    Express API
   src/db/dilemmas.json     The starter dilemmas
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
   test/                    API tests
+.github/workflows/test.yml The checks GitHub runs on every push
 docs/screenshots/          Images for this README
 PLAN.md                    What comes next, and the decisions made
 devlog/README.md           What happened in each work session
