@@ -9,7 +9,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Next
 
-- **Fix: `app.listen` with no error callback** in `server/src/server.js`. In Express 5 a failed listen (port in use) goes to the callback, so today the log says "Server runs" and nothing listens. Fix as in ChoreSync's `backend/server.js`. This is the second repo with the mistake, so add a check that catches it (see `code-mistakes.md`).
 - **Host the game (shelved on 2026-12-02).** It needs a server, so GitHub Pages does not work. Fly.io with a 1 GB volume for the SQLite file was the pick, but the owner wants a stack they trust first. Look again after the ChoreSync frontend.
   - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
   - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
