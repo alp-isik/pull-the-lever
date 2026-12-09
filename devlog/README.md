@@ -4,6 +4,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 ## 2026-12-10
 
+- New README screenshots: the front page, a vote with its results (dark mode, the track label on each card) and the end screen.
 
 ## 2026-12-09
 
