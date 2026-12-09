@@ -136,7 +136,7 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
-A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one.
+A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
 
 A page path that the game does not have gets the Not found page with HTTP status 404.
 

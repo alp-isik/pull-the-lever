@@ -20,7 +20,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 - **Tidy (small):** the vote tests in `api.test.js` count toward the vote limit of 60 a minute. Many more vote tests there would get a 429. Move new vote tests to their own file, or reset the limit between files.
 - **Tidy (small):** the curve length 148 is measured by hand, and `matchMedia` runs many times per render.
 - **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
-  - `castVote` returns one `null` for "wrong option" and "dilemma deleted", so the vote route runs a second query (`dilemmaExists`) for the message. Return the reason instead, and give a wrong option 400.
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
   - `PlayPage.jsx` keeps the results `inert` until the fade-in animation ends. If `.fade-up` ever gets `animation: none`, the player is stuck. Mount the results after a JS timer from `getResultsDelaySeconds()` instead.
   - `Stake.jsx` measures the label again after `document.fonts.ready` on every label change. Wait only while the font is still loading.

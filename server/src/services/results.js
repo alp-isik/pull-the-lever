@@ -1,5 +1,6 @@
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
 import { Dilemma, Option, Vote, sequelize } from "../models/index.js";
+import { httpError } from "../errors.js";
 
 // Below this many votes, the percentages say too little about other players.
 export const MIN_VOTES_FOR_RESULT = 5;
@@ -86,23 +87,32 @@ async function saveFirstVote(playerId, dilemmaId, optionId) {
   }
 }
 
+// The client moves the player on to the next dilemma when the admin removed this one.
+function dilemmaGoneError() {
+  return httpError(404, "This dilemma is no longer in the game.");
+}
+
 // Save the player's vote and return how everyone voted on this dilemma.
-// Return null if the option does not belong to this dilemma, or if the admin deleted the
+// Throw 400 if the option belongs to another dilemma, and 404 if the admin deleted the
 // dilemma before or during the vote. The delete can come between any two steps below.
 export async function castVote(playerId, dilemmaId, optionId) {
   const option = await Option.findOne({ where: { id: optionId, dilemmaId } });
   if (!option) {
-    return null;
+    // Its options go with a deleted dilemma, so check which case this is.
+    if (!(await Dilemma.findByPk(dilemmaId))) {
+      throw dilemmaGoneError();
+    }
+    throw httpError(400, "This option is not part of this dilemma.");
   }
 
   const vote = await saveFirstVote(playerId, dilemmaId, optionId);
   if (!vote) {
-    return null;
+    throw dilemmaGoneError();
   }
   const results = await getDilemmaResults(dilemmaId);
   const pickedResult = results.options.find((result) => result.id === vote.optionId);
   if (!pickedResult) {
-    return null;
+    throw dilemmaGoneError();
   }
 
   return {
