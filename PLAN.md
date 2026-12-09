@@ -4,7 +4,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Now
 
-- **README screenshots** show the look before the 2026-12-08 fixes: the answer cards now show the track label, and the red text in dark mode is lighter. Take new ones with the `write-readme` skill.
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data.
 
 ## Next
