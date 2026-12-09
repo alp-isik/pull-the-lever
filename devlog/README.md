@@ -2,6 +2,9 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-10
+
+
 ## 2026-12-09
 
 - A port in use now stops the server with code 1 and the reason. Before, it said "Server runs" and quit with code 0, so nothing listened (Express 5 passes the listen error to the callback). Checked on a used port and a free one.
