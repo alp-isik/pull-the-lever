@@ -6,9 +6,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 - **Open questions from the afk run of 2026-12-10:**
   - A CI status badge in the README? The plan asked for one, but the README rule says no badges, so it is left out.
-  - Migrations need a tool (sequelize-cli or umzug), a new package no other repo uses yet. Which one?
 
-- **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data.
+- **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreSync can use the same tool later.
 
 ## Next
 
