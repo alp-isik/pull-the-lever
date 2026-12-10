@@ -17,8 +17,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 - **Track size after a vote.** The answer cards grow by about 61px when the results come (the percent and the bar), so the track drawing shrinks in every vote, mid-drive on a slow network. The kept-vote note ("your first pick counts") also does not fit the 128px results room (`min-h-32`), so the drawing shrinks then too. A 176px room was tried on 2026-12-10, but it made the drawing 48px smaller in every vote on laptop screens, so it was undone. Fix both with one layout where the track keeps its size.
 - **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
-  - `PlayPage.jsx` keeps the results `inert` until the fade-in animation ends. If `.fade-up` ever gets `animation: none`, the player is stuck. Mount the results after a JS timer from `getResultsDelaySeconds()` instead.
-  - `Stake.jsx` measures the label again after `document.fonts.ready` on every label change. Wait only while the font is still loading.
 - **Open choice: concentric card corners.** Where a pill sits in a card corner (Your pick, Delete, the form buttons), the card radius should be pill radius + padding + border (28 to 52 px instead of 16). Either make those cards rounder, or move the buttons off the corners. Not decided.
 - **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
 

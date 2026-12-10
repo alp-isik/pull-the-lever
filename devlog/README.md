@@ -6,6 +6,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 - Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
 - Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
+- From the 2026-12-08 review: the results show after a timer from `getResultsDelaySeconds()`, not at the end of the fade-in, so a missing animation can never keep the player from going on. The Next button comes with them and takes the focus, and screen readers hear the result as before. A track label waits for the web font only while it still loads. Checked in Chrome with and without reduced motion.
 
 ## 2026-12-10
 
