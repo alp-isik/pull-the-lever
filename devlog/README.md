@@ -2,6 +2,9 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+
+- Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
+
 ## 2026-12-10
 
 - A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Not run on GitHub yet.

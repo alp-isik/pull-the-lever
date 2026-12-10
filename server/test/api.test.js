@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import { sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
+import { voteLimit } from "../src/middleware/rateLimits.js";
 import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 let firstDilemma;
@@ -17,9 +18,13 @@ const newDilemma = {
   pullTheLever: { trackLabel: "2 people", peopleOnTrack: 2 },
 };
 
+// Every request in this file comes from one IP address, the key of the rate limits.
+const TEST_IP = "127.0.0.1";
+
 beforeEach(async () => {
-  // Start every test with empty tables.
+  // Start every test with empty tables, and with no votes counted toward the vote limit.
   await sequelize.sync({ force: true });
+  await voteLimit.resetKey(TEST_IP);
   firstDilemma = await createFiveOrOneDilemma();
   secondDilemma = await createDilemma(
     "Two or one?",
@@ -29,8 +34,7 @@ beforeEach(async () => {
 });
 
 // A supertest agent keeps cookies between requests, like one browser.
-// Every request in this file comes from one IP address. Keep the votes in this file under the
-// vote limit of 60 a minute, or the last ones get 429. The limits are tested in rate-limits.test.js.
+// Each test may send up to 60 votes, the vote limit. The limits are tested in rate-limits.test.js.
 function newPlayer() {
   return request.agent(app);
 }
