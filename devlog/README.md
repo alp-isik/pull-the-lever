@@ -3,6 +3,9 @@
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
 
+- The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.
+
+
 - Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
 - Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
 - From the 2026-12-08 review: the results show after a timer from `getResultsDelaySeconds()`, not at the end of the fade-in, so a missing animation can never keep the player from going on. The Next button comes with them and takes the focus, and screen readers hear the result as before. A track label waits for the web font only while it still loads. Checked in Chrome with and without reduced motion. Until the hit the results are invisible but take their room, so the track does not shrink at the hit when the sentence takes 2 lines (code review; measured on a 360px phone: 153.5 to 137.5px before the fix, no change at the hit after).
