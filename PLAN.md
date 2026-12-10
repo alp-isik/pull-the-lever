@@ -8,11 +8,11 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - With reduce motion on, the note "your first pick counts" and the results announce at once, and a screen reader can miss one (`client/src/pages/PlayPage.jsx`, `client/src/announce.js`).
   - The note and the results together are taller than the `min-h-32` room, so the track drawing shrinks while the trolley drives again.
 
-- **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreSync can use the same tool later.
+- **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreLog can use the same tool later.
 
 ## Next
 
-- **Host the game (shelved on 2026-12-02).** It needs a server, so GitHub Pages does not work. Fly.io with a 1 GB volume for the SQLite file was the pick, but the owner wants a stack they trust first. Look again after the ChoreSync frontend.
+- **Host the game (shelved on 2026-12-02).** It needs a server, so GitHub Pages does not work. Fly.io with a 1 GB volume for the SQLite file was the pick, but the owner wants a stack they trust first. Look again after the ChoreLog frontend.
   - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
   - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
   - Start the Dockerfile from my bed-2 file `1st-semester/13-ci-class-demo/class-demo/Dockerfile` and its `.dockerignore`. Use `node:22-slim`, not Alpine: sqlite3 is a native module, and Alpine can break it.
