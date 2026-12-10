@@ -1,6 +1,6 @@
 // The switch at the fork and the operator at the lever. They move together when the player pulls.
 import { useLayoutEffect, useRef } from "react";
-import { CURVE_POINTS, LIMB, SKIN, SLEEPER_DASHES } from "./constants.js";
+import { CURVE_POINTS, getCurveStart, LIMB, SKIN, SLEEPER_DASHES } from "./constants.js";
 import { getSwitchSeconds } from "./timing.js";
 
 // The switch: a short piece of track at the fork. Before the pull it runs straight on, toward
@@ -10,20 +10,6 @@ const SWITCH_PIVOT = CURVE_POINTS[0];
 const SWITCH_CURVE_SHARE = 0.22;
 // The straight switch has about the same length as that part of the curve.
 const SWITCH_STRAIGHT_LENGTH = 29;
-
-// The first part of a curve, up to share (0 to 1) of the way, as its four Bézier points.
-// This is de Casteljau's method: take the point that is share of the way along each line between
-// the control points, then along the lines between those points, and so on, down to one point.
-function getCurveStart(points, share) {
-  const between = (a, b) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
-  const [p0, p1, p2, p3] = points;
-  const p01 = between(p0, p1);
-  const p12 = between(p1, p2);
-  const p23 = between(p2, p3);
-  const p012 = between(p01, p12);
-  const p123 = between(p12, p23);
-  return [p0, p01, p012, between(p012, p123)];
-}
 
 function toCurvePath([start, control1, control2, end]) {
   const format = (point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
