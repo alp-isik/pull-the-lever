@@ -29,7 +29,7 @@ Players do not log in. Each browser gets a random player ID in a cookie, and vot
 
 ## Get started
 
-You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists` flag, which came in Node.js 22.9.0.
+You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 24.
 
 1. Install the packages:
 
@@ -168,7 +168,7 @@ A pick counts once its dilemma has at least 5 votes:
 ## Security
 
 - The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
-- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token.
+- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.
 - Text from players and the admin loses control and text-direction characters before it is saved. React shows all text as text, never as HTML.
 - The font comes from the game's own server, so no visitor data goes to Google Fonts.
 - Rate limits count requests per IP address:

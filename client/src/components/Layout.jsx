@@ -43,7 +43,7 @@ export default function Layout() {
           next to it when the admin is logged in. The front page has the Play and Suggest buttons. */}
       <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4">
         <Link
-          to="/"
+          to={pagePaths.home}
           className="flex items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
         >
           <img src="/favicon.svg" alt="" className="logo-tile size-8" />
