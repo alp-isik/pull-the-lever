@@ -4,18 +4,22 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Now
 
-- **First: review the `afk` branch** before new work here. It holds an `/afk` run (2026-12-10), pushed to GitHub. Its report and questions are in `HANDOFF.md` on that branch: `git fetch`, then `git switch afk`.
-
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreLog can use the same tool later.
+  - Open question (afk sceptic, 2026-12-10): sequelize-cli is not the easy path here. `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug alone can use the app's own sequelize and ES files with one small script. Proposal: host first, then add migrations with umzug at the first model change after the deploy.
 
 ## Next
 
 - **Host the game (shelved on 2026-12-02).** It needs a server, so GitHub Pages does not work. Fly.io with a 1 GB volume for the SQLite file was the pick, but the owner wants a stack they trust first. Look again after the ChoreLog frontend.
+  - Open question (afk, 2026-12-10): the ChoreLog frontend is built now, and nobody can play the game without a live link. Options: Fly.io with a volume (below), or the Azure flow from class (check that SQLite file locks work on an Azure Files mount with one test deploy).
   - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
   - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
   - Start the Dockerfile from my bed-2 file `1st-semester/13-ci-class-demo/class-demo/Dockerfile` and its `.dockerignore`. Use `node:22-slim`, not Alpine: sqlite3 is a native module, and Alpine can break it.
   - Trap: the Dockerfile must also copy `client/src`, because `server/src/app.js` imports `client/src/pagePaths.js`. Without it, the server does not start.
 - **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` only moves tar to 7.5.24, and the high stays: the fix is tar 8, which sqlite3 does not take yet. tar runs only at install, never in the server. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
+- **Smooth animation (FPS).** The trolley, the switch and the hit must run very clean, with no dropped frames. Measure first (Chrome DevTools Performance panel, also with CPU slowdown), then fix what drops frames. Alp (2026-12-10): "i want it running very clean".
+- **README first screen** (afk sceptic, 2026-12-10). A recruiter reads about 200 words before the first picture, and no picture shows the trolley move. Proposal: a GIF of one vote at the top, the rules as 3 bullets, and a short list of what is interesting in the code. Use /write-readme. `docs/screenshots/play.png` also shows the old answer cards.
+- **Results timing** (afk, 2026-12-10). (a) The percent on each card shows when the answer comes, before the hit: show it with the bar? (b) Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
+- **Smaller choices** (afk, 2026-12-10): client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; a LICENSE file (the repo is public with none, MIT fits); one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen); move `IDEAS.md` into PLAN; the profile README alt text says 84% but `play.png` shows 39%; CI runs only Node 24, not the 22.22 minimum.
 - **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
 - **Open choice: concentric card corners.** Where a pill sits in a card corner (Your pick, Delete, the form buttons), the card radius should be pill radius + padding + border (28 to 52 px instead of 16). Either make those cards rounder, or move the buttons off the corners. Not decided.
