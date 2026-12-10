@@ -168,8 +168,9 @@ main {
 }
 
 /* Short fade-in for things that appear after a vote. */
+/* The results text: PlayPage.jsx shows it when the trolley hits, so it fades in at once. */
 .fade-up {
-  animation: fade-up 0.4s ease-out var(--results-delay, 0s) backwards;
+  animation: fade-up 0.4s ease-out backwards;
 }
 
 @keyframes fade-up {

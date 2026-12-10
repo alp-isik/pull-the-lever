@@ -92,6 +92,16 @@ function describeAgreement(category, agreePercent, totalVotes) {
   return `${agreePercent}% agree with you. People are split on this one.`;
 }
 
+// The result of a vote in words: how many agree with the kept pick, and the number of votes.
+function describeResults(results) {
+  const pickedResult = results.options.find((option) => option.id === results.pickedOptionId);
+  const votes = results.totalVotes === 1 ? "vote" : "votes";
+  return {
+    sentence: describeAgreement(results.category, pickedResult.percent, results.totalVotes),
+    voteCount: `${results.totalVotes} ${votes} so far`,
+  };
+}
+
 export default function PlayPage() {
   const [dilemmas, setDilemmas] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -99,8 +109,8 @@ export default function PlayPage() {
   // The option under the mouse or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
-  // The results fade in when the trolley hits (index.css). Until then the Next button is inert:
-  // it cannot get the focus or a click, so a fast Enter does not skip the results.
+  // The results show when the trolley hits (see the effect below). Until then there is no Next
+  // button, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
@@ -131,6 +141,23 @@ export default function PlayPage() {
   useEffect(() => {
     loadDilemmasOnMount();
   }, []);
+
+  // When the trolley hits: show the results, give the Next button the focus, and let screen
+  // readers read the result out (see announce.js). A timer, not the end of the fade-in, so a
+  // missing animation can never keep the player from going on.
+  const showResults = useEffectEvent(() => {
+    flushSync(() => setAreResultsShown(true));
+    nextButtonRef.current.focus();
+    const { sentence, voteCount } = describeResults(results);
+    announce(`${sentence} ${voteCount}.`);
+  });
+  useEffect(() => {
+    if (results === null) {
+      return;
+    }
+    const timer = setTimeout(showResults, getResultsDelaySeconds() * 1000);
+    return () => clearTimeout(timer);
+  }, [results]);
 
   function tryAgain() {
     setLoadError(null);
@@ -213,21 +240,7 @@ export default function PlayPage() {
     return results.options.find((option) => option.id === optionId);
   }
 
-  const pickedResult = findOptionResult(pickedOptionId);
-  const resultSentence = results
-    ? describeAgreement(results.category, pickedResult.percent, results.totalVotes)
-    : null;
-  const voteCount = results
-    ? `${results.totalVotes} ${results.totalVotes === 1 ? "vote" : "votes"} so far`
-    : null;
-
-  // Runs when the results have faded in: the Next button can now be used, and takes the focus.
-  // Screen readers read the result out (see announce.js).
-  function showResults() {
-    flushSync(() => setAreResultsShown(true));
-    nextButtonRef.current.focus();
-    announce(`${resultSentence} ${voteCount}.`);
-  }
+  const resultTexts = areResultsShown ? describeResults(results) : null;
   // Before the vote, the people on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
@@ -291,15 +304,10 @@ export default function PlayPage() {
 
         {!results && !message && <p className="text-muted">Pick a track.</p>}
 
-        {/* onAnimationEnd: the "fade-up" animation has ended, so the results are on screen. */}
-        {results && (
-          <div
-            className="fade-up flex flex-col items-center gap-2"
-            onAnimationEnd={showResults}
-            inert={!areResultsShown}
-          >
-            <p className="text-lg font-bold text-balance sm:text-2xl">{resultSentence}</p>
-            <p className="text-sm text-muted">{voteCount}</p>
+        {areResultsShown && (
+          <div className="fade-up flex flex-col items-center gap-2">
+            <p className="text-lg font-bold text-balance sm:text-2xl">{resultTexts.sentence}</p>
+            <p className="text-sm text-muted">{resultTexts.voteCount}</p>
             <button
               ref={nextButtonRef}
               type="button"

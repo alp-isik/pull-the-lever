@@ -188,7 +188,7 @@ function Splash({ seed, delaySeconds }) {
 
 // A label of 30 wide letters, such as "W", is wider than the drawing. Its width is only known once
 // the browser has drawn it, so measure it then. textLength squeezes it to the room it has.
-// Measure again when the web font has loaded, because the font changes the width.
+// While the web font still loads, measure again when it has loaded, because the font changes the width.
 // A label that fits keeps its natural spacing.
 function useLabelThatFits(label) {
   const labelRef = useRef(null);
@@ -205,7 +205,9 @@ function useLabelThatFits(label) {
       }
     }
     fit();
-    document.fonts.ready.then(fit);
+    if (document.fonts.status === "loading") {
+      document.fonts.ready.then(fit);
+    }
   }, [label]);
 
   return labelRef;
