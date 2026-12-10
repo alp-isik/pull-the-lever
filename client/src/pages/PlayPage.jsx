@@ -117,8 +117,9 @@ export default function PlayPage() {
   // The option under the mouse or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
-  // The results show when the trolley hits (see the effect below). Until then there is no Next
-  // button, so a fast Enter does not skip the results.
+  // The results show when the trolley hits (see the effect below). Until then they are invisible:
+  // they take their room, so the track does not shrink at the hit, but the Next button can not get
+  // the focus, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
@@ -241,7 +242,7 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null);
   }
 
-  const resultTexts = areResultsShown ? describeResults(results) : null;
+  const resultTexts = results ? describeResults(results) : null;
   // Before the vote, the people on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
@@ -305,8 +306,10 @@ export default function PlayPage() {
 
         {!results && !message && <p className="text-muted">Pick a track.</p>}
 
-        {areResultsShown && (
-          <div className="fade-up flex flex-col items-center gap-2">
+        {results && (
+          <div
+            className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
+          >
             <p className="text-lg font-bold text-balance sm:text-2xl">{resultTexts.sentence}</p>
             <p className="text-sm text-muted">{resultTexts.voteCount}</p>
             <button
