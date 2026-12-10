@@ -6,6 +6,7 @@
     "dev": "node --watch --env-file-if-exists=../.env src/server.js",
     "start": "node --env-file-if-exists=../.env src/server.js",
     "seed": "node --env-file-if-exists=../.env src/db/seed.js",
+    "seed:votes": "node --env-file-if-exists=../.env src/db/seed-votes.js",
     "test": "vitest run"
   },
   "devDependencies": {

@@ -1,9 +1,10 @@
 // One of the two answers. Before the vote it is a button.
-// After the vote it shows the share of players who picked it.
+// After the vote it shows the share of players who picked it. The card has the same size all the
+// time: before and after the vote, and for every dilemma.
 
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "group relative flex min-h-28 w-full flex-col justify-between gap-2 overflow-hidden rounded-2xl border-2 p-4 text-left sm:min-h-32 sm:gap-3 sm:p-5 transition";
+    "group relative flex w-full flex-col gap-1 overflow-hidden rounded-2xl border-2 px-4 py-3 text-left sm:px-5 transition";
   if (isPicked) {
     return `${baseClass} border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]`;
   }
@@ -35,38 +36,50 @@ export default function OptionCard({
       onFocus={() => onPointAt(option.id)}
       onBlur={() => onPointAt(null)}
     >
-      <span className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold tracking-widest text-muted uppercase">
-        {label}
-        {isPicked && (
+      {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
+          it would wrap to a second row on a phone. min-h-5 keeps room for the pill from the start. */}
+      <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
+        {isPicked ? (
           // 20px tall: 8 + 10 × (1 − π/4) = 10 (px-2.5). See the pill note in styles.js.
           <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
             Your pick
           </span>
+        ) : (
+          label
         )}
       </span>
 
-      <span className="flex flex-col gap-0.5">
-        <span className="text-base leading-snug font-semibold sm:text-xl">{option.text}</span>
-        {/* Who is on this option's track. The drawing shows it too, but it is small on a phone,
-            and screen readers do not read the drawing. */}
-        {option.trackLabel && (
-          <span className="text-sm leading-snug wrap-break-word text-muted">
-            On this track: <span className="font-semibold">{option.trackLabel}</span>
-          </span>
-        )}
+      {/* The percent has its room from the start, so the card does not change at the vote.
+          "invisible" hides it from the eye and from screen readers until the result comes. */}
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="min-w-0 text-base leading-snug font-semibold sm:text-xl">
+          {option.text}
+        </span>
+        <span
+          className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${result ? "" : "invisible"}`}
+        >
+          {result ? result.percent : 0}%
+        </span>
       </span>
 
+      {/* Who is on this option's track. The drawing shows it too, but it is small on a phone,
+          and screen readers do not read the drawing. One line, so every card has the same size:
+          a long label is cut, but screen readers still read all of it. On a phone the words
+          "On this track" are only for screen readers, so the label itself has the room. */}
+      {option.trackLabel && (
+        <span className="truncate text-sm leading-snug text-muted">
+          <span className="sr-only sm:not-sr-only">On this track: </span>
+          <span className="font-semibold">{option.trackLabel}</span>
+        </span>
+      )}
+
+      {/* The result bar runs along the bottom edge of the card, so it takes no room. */}
       {result && (
-        <span className="flex flex-col gap-2">
-          <span className="text-2xl font-extrabold tabular-nums sm:text-3xl">
-            {result.percent}%
-          </span>
-          <span className="h-2 w-full overflow-hidden rounded-full bg-line">
-            <span
-              className={`bar-grow block h-full rounded-full ${isPicked ? "bg-accent" : "bg-muted"}`}
-              style={{ width: `${result.percent}%` }}
-            />
-          </span>
+        <span className="absolute inset-x-0 bottom-0 h-1.5 bg-line">
+          <span
+            className={`bar-grow block h-full ${isPicked ? "bg-accent" : "bg-muted"}`}
+            style={{ width: `${result.percent}%` }}
+          />
         </span>
       )}
     </button>

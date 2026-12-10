@@ -153,10 +153,8 @@ main {
   scale: 1.2;
 }
 
-/* The results after a vote wait --results-delay, until the trolley hits the first person.
-   PlayPage.jsx sets it from the train timing in track/timing.js. */
-
-/* Result bars grow from 0 to the width set in their style attribute. */
+/* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
+   until the trolley hits the first person. PlayPage.jsx sets it from track/timing.js. */
 .bar-grow {
   animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
 }
@@ -167,9 +165,10 @@ main {
   }
 }
 
-/* Short fade-in for things that appear after a vote. */
+/* Short fade-in for things that appear after a vote. PlayPage.jsx shows the results text when
+   the trolley hits, so it fades in at once. */
 .fade-up {
-  animation: fade-up 0.4s ease-out var(--results-delay, 0s) backwards;
+  animation: fade-up 0.4s ease-out backwards;
 }
 
 @keyframes fade-up {
@@ -194,7 +193,6 @@ main {
   .bar-grow,
   .fade-up {
     animation-duration: 1ms;
-    animation-delay: 0s;
   }
 
   .person-hit,

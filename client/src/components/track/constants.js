@@ -12,6 +12,20 @@ export const CURVE_POINTS = [
 export const CURVE = `C${CURVE_POINTS.slice(1)
   .map((point) => `${point.x} ${point.y}`)
   .join(" ")}`;
+// The first part of a curve, up to share (0 to 1) of the way, as its four Bézier points.
+// This is de Casteljau's method: take the point that is share of the way along each line between
+// the control points, then along the lines between those points, and so on, down to one point.
+export function getCurveStart(points, share) {
+  const between = (a, b) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
+  const [p0, p1, p2, p3] = points;
+  const p01 = between(p0, p1);
+  const p12 = between(p1, p2);
+  const p23 = between(p2, p3);
+  const p012 = between(p01, p12);
+  const p123 = between(p12, p23);
+  return [p0, p01, p012, between(p012, p123)];
+}
+
 // The wooden sleepers are a dashed line: each dash is one sleeper across the track.
 export const SLEEPER_DASHES = { strokeDasharray: "4 9", strokeLinecap: "butt" };
 

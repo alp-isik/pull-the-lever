@@ -5,6 +5,7 @@ import { announce } from "../announce.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
+import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
 import TrackFork from "../components/track/TrackFork.jsx";
 import { getResultsDelaySeconds } from "../components/track/timing.js";
@@ -21,10 +22,7 @@ const REMOVED_DILEMMA_MESSAGE = {
   text: "That dilemma was removed. Here is the next one.",
 };
 
-const EARLIER_VOTE_MESSAGE = {
-  tone: "info",
-  text: "You answered this one before, so your first pick counts.",
-};
+const EARLIER_VOTE_NOTE = "You answered this one before, so your first pick counts.";
 
 function findOptionOnSide(options, side) {
   return options.find((option) => SIDES[option.position] === side);
@@ -92,6 +90,29 @@ function describeAgreement(category, agreePercent, totalVotes) {
   return `${agreePercent}% agree with you. People are split on this one.`;
 }
 
+// The vote result of one option, or null before the vote.
+function findOptionResult(results, optionId) {
+  if (!results) {
+    return null;
+  }
+  return results.options.find((option) => option.id === optionId);
+}
+
+// The result of a vote in words: how many agree with the kept pick, and below it the number of
+// votes, with a note when the server kept an earlier vote.
+function describeResults(results) {
+  const pickedResult = findOptionResult(results, results.pickedOptionId);
+  const votes = results.totalVotes === 1 ? "vote" : "votes";
+  let details = `${results.totalVotes} ${votes} so far.`;
+  if (results.isEarlierVote) {
+    details = `${details} ${EARLIER_VOTE_NOTE}`;
+  }
+  return {
+    sentence: describeAgreement(results.category, pickedResult.percent, results.totalVotes),
+    details,
+  };
+}
+
 export default function PlayPage() {
   const [dilemmas, setDilemmas] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -99,8 +120,9 @@ export default function PlayPage() {
   // The option under the mouse or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
-  // The results fade in when the trolley hits (index.css). Until then the Next button is inert:
-  // it cannot get the focus or a click, so a fast Enter does not skip the results.
+  // The results show when the trolley hits (see the effect below). Until then they are invisible:
+  // they take their room, so the track does not shrink at the hit, but the Next button can not get
+  // the focus, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
@@ -131,6 +153,23 @@ export default function PlayPage() {
   useEffect(() => {
     loadDilemmasOnMount();
   }, []);
+
+  // When the trolley hits: show the results, give the Next button the focus, and let screen
+  // readers read the result out (see announce.js). A timer, not the end of the fade-in, so a
+  // missing animation can never keep the player from going on.
+  const showResults = useEffectEvent(() => {
+    flushSync(() => setAreResultsShown(true));
+    nextButtonRef.current.focus();
+    const { sentence, details } = describeResults(results);
+    announce(`${sentence} ${details}`);
+  });
+  useEffect(() => {
+    if (results === null) {
+      return;
+    }
+    const timer = setTimeout(showResults, getResultsDelaySeconds() * 1000);
+    return () => clearTimeout(timer);
+  }, [results]);
 
   function tryAgain() {
     setLoadError(null);
@@ -182,13 +221,14 @@ export default function PlayPage() {
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
       // The server keeps the first vote, for example one from another tab. The trolley then
-      // starts again on the track of that vote, so it never jumps to the other track mid-drive.
-      if (voteResults.pickedOptionId !== optionId) {
+      // starts again on the track of that vote, so it never jumps to the other track mid-drive,
+      // and the results get a note.
+      const isEarlierVote = voteResults.pickedOptionId !== optionId;
+      if (isEarlierVote) {
         setDriveCount((count) => count + 1);
-        setMessage(EARLIER_VOTE_MESSAGE);
       }
       setPickedOptionId(voteResults.pickedOptionId);
-      setResults(voteResults);
+      setResults({ ...voteResults, isEarlierVote });
     } catch (error) {
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
       // fail, so drop it and go on to the next one.
@@ -206,34 +246,14 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null);
   }
 
-  function findOptionResult(optionId) {
-    if (!results) {
-      return null;
-    }
-    return results.options.find((option) => option.id === optionId);
-  }
-
-  const pickedResult = findOptionResult(pickedOptionId);
-  const resultSentence = results
-    ? describeAgreement(results.category, pickedResult.percent, results.totalVotes)
-    : null;
-  const voteCount = results
-    ? `${results.totalVotes} ${results.totalVotes === 1 ? "vote" : "votes"} so far`
-    : null;
-
-  // Runs when the results have faded in: the Next button can now be used, and takes the focus.
-  // Screen readers read the result out (see announce.js).
-  function showResults() {
-    flushSync(() => setAreResultsShown(true));
-    nextButtonRef.current.focus();
-    announce(`${resultSentence} ${voteCount}.`);
-  }
+  const resultTexts = results ? describeResults(results) : null;
   // Before the vote, the people on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
-    // The track takes the height that is left over, so the whole game fits on one screen.
-    // --results-delay: the results in index.css wait for the trolley.
+    // The track takes the height that is left over, so the whole game fits on one screen. Every
+    // other part has a fixed height, so the track keeps its size: at the vote and on every dilemma.
+    // --results-delay: the result bars in index.css wait for the trolley.
     <section
       className="flex flex-1 flex-col gap-3 sm:gap-4"
       style={{ "--results-delay": `${getResultsDelaySeconds()}s` }}
@@ -257,15 +277,7 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* The question sits right above the answers, so the player reads it next to the two options. */}
-      {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
-      <h1
-        ref={questionRef}
-        tabIndex={-1}
-        className="min-h-[2lh] text-center text-xl leading-tight font-extrabold tracking-tight text-balance wrap-break-word outline-none sm:text-3xl lg:text-4xl"
-      >
-        {dilemma.text}
-      </h1>
+      <Question text={dilemma.text} ref={questionRef} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-6">
         {SIDES.map((side) => {
@@ -277,7 +289,7 @@ export default function PlayPage() {
               option={option}
               isPicked={option.id === pickedOptionId}
               isLocked={pickedOptionId !== null}
-              result={findOptionResult(option.id)}
+              result={findOptionResult(results, option.id)}
               onPick={pickOption}
               onPointAt={setPointedOptionId}
             />
@@ -285,21 +297,19 @@ export default function PlayPage() {
         })}
       </div>
 
-      {/* This space is kept free before the vote, so the page does not jump when the result appears. */}
-      <div className="flex min-h-32 flex-col items-center justify-start gap-2 text-center">
+      {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
+          On a phone the rare note about an earlier vote runs 20px into the page padding below. */}
+      <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30">
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
         {!results && !message && <p className="text-muted">Pick a track.</p>}
 
-        {/* onAnimationEnd: the "fade-up" animation has ended, so the results are on screen. */}
         {results && (
           <div
-            className="fade-up flex flex-col items-center gap-2"
-            onAnimationEnd={showResults}
-            inert={!areResultsShown}
+            className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
           >
-            <p className="text-lg font-bold text-balance sm:text-2xl">{resultSentence}</p>
-            <p className="text-sm text-muted">{voteCount}</p>
+            <p className="text-lg font-bold text-balance sm:text-2xl">{resultTexts.sentence}</p>
+            <p className="text-sm text-balance text-muted">{resultTexts.details}</p>
             <button
               ref={nextButtonRef}
               type="button"
