@@ -4,6 +4,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Now
 
+- **First: review the `afk` branch** before new work here. It holds an `/afk` run (2026-12-10), pushed to GitHub. Its report and questions are in `HANDOFF.md` on that branch: `git fetch`, then `git switch afk`.
+
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreLog can use the same tool later.
 
 ## Next
