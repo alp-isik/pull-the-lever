@@ -4,6 +4,10 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Now
 
+- **Fixes from the code review of the afk branch** (2026-12-10):
+  - With reduce motion on, the note "your first pick counts" and the results announce at once, and a screen reader can miss one (`client/src/pages/PlayPage.jsx`, `client/src/announce.js`).
+  - The note and the results together are taller than the `min-h-32` room, so the track drawing shrinks while the trolley drives again.
+
 - **Open questions from the afk run of 2026-12-10:**
   - A CI status badge in the README? The plan asked for one, but the README rule says no badges, so it is left out.
 
