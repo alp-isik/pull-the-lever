@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-10 (afk run, night)
+
+- Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
+
 ## 2026-12-10
 
 - Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after (afk run).
