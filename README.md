@@ -1,5 +1,7 @@
 # Pull the Lever
 
+[![Tests](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml)
+
 A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). The starter set has 25 serious ones: the classics, such as the switch, the loop and the trapdoor, and variants that ask who you would save.
 
 Every dilemma has the same two answers: **Do nothing** or **Pull the lever**. If you do nothing, the trolley goes straight on. If you pull, it takes the side track. Each track shows who is on it: 1 to 5 people tied across the rails and a short label, for example "5 strangers" or "Your child". Point at an answer, and the people on its track grow a little, so you see who would die.

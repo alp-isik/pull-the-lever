@@ -9,7 +9,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - The note and the results together are taller than the `min-h-32` room, so the track drawing shrinks while the trolley drives again.
 
 - **Open questions from the afk run of 2026-12-10:**
-  - A CI status badge in the README? The plan asked for one, but the README rule says no badges, so it is left out.
 
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreSync can use the same tool later.
 
