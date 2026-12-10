@@ -285,8 +285,10 @@ export default function PlayPage() {
         })}
       </div>
 
-      {/* This space is kept free before the vote, so the page does not jump when the result appears. */}
-      <div className="flex min-h-32 flex-col items-center justify-start gap-2 text-center">
+      {/* This space is kept free before the vote, so the page does not jump when the result appears.
+          176px (min-h-44): the results and a one-line note above them, such as "your first pick
+          counts". With less room, the track drawing shrinks when the note comes. */}
+      <div className="flex min-h-44 flex-col items-center justify-start gap-2 text-center">
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
         {!results && !message && <p className="text-muted">Pick a track.</p>}

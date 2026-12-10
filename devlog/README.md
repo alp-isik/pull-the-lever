@@ -7,6 +7,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after (afk run).
 - A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Not run on GitHub yet.
 - New README screenshots: the front page, a vote with its results (dark mode, the track label on each card) and the end screen.
+- Fixed (code review of the afk branch): with reduce motion on, screen readers now read the note and the results together. `announce()` adds a new message to one that still waits, and no longer drops it. The room under the answers is 176px (`min-h-44`), so the note and the results fit, and the note no longer shrinks the track drawing. Checked with two tabs in Playwright.
 
 ## 2026-12-09
 

@@ -9,14 +9,22 @@ export const ALERT_REGION_ID = "alert-announcer";
 // read out twice.
 const SET_DELAY_MS = 100;
 const pendingTimers = {};
+// The text that waits for its timer in each region, or null when none waits.
+const pendingTexts = {};
 
 // isUrgent: an error. Screen readers read it at once, and stop what they were reading.
+// A message that comes while an earlier one still waits is added after it, so both are read.
+// Example: with reduce motion on, the Play page's note and its results come at the same moment.
 export function announce(message, isUrgent = false) {
   const regionId = isUrgent ? ALERT_REGION_ID : STATUS_REGION_ID;
   const region = document.getElementById(regionId);
+  const waitingText = pendingTexts[regionId];
+  const text = waitingText ? `${waitingText} ${message}` : message;
   clearTimeout(pendingTimers[regionId]);
   region.textContent = "";
+  pendingTexts[regionId] = text;
   pendingTimers[regionId] = setTimeout(() => {
-    region.textContent = message;
+    region.textContent = text;
+    pendingTexts[regionId] = null;
   }, SET_DELAY_MS);
 }

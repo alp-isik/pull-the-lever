@@ -4,10 +4,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Now
 
-- **Fixes from the code review of the afk branch** (2026-12-10):
-  - With reduce motion on, the note "your first pick counts" and the results announce at once, and a screen reader can miss one (`client/src/pages/PlayPage.jsx`, `client/src/announce.js`).
-  - The note and the results together are taller than the `min-h-32` room, so the track drawing shrinks while the trolley drives again.
-
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreLog can use the same tool later.
 
 ## Next
@@ -17,9 +13,10 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. A `fly.toml` that mounts the volume and sets `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT` and `DATABASE_FILE`. `ADMIN_PASSWORD` and `JWT_SECRET` as Fly secrets. One `npm run seed` on the volume after the first deploy. The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
   - Start the Dockerfile from my bed-2 file `1st-semester/13-ci-class-demo/class-demo/Dockerfile` and its `.dockerignore`. Use `node:22-slim`, not Alpine: sqlite3 is a native module, and Alpine can break it.
   - Trap: the Dockerfile must also copy `client/src`, because `server/src/app.js` imports `client/src/pagePaths.js`. Without it, the server does not start.
-- **CI: check the first run on GitHub** after the push of `.github/workflows/test.yml` (afk run, 2026-12-10). The plan asked for a status badge, but the README rule says no badges: decide.
+- **CI: check the first run on GitHub** after the push of `.github/workflows/test.yml` (afk run, 2026-12-10).
 - **Audit.** `npm audit --omit=dev` still lists tar (high, through sqlite3) and uuid (moderate, through sequelize). `npm audit fix` only moves tar to 7.5.24, and the high stays: the fix is tar 8, which sqlite3 does not take yet. tar runs only at install, never in the server. `npm audit fix --force` would install sequelize 3, which breaks the app. Check again when sqlite3 or sequelize has a new release.
 - **Tidy (small):** the vote tests in `api.test.js` count toward the vote limit of 60 a minute. Many more vote tests there would get a 429. Move new vote tests to their own file, or reset the limit between files.
+- **Track size after a vote.** The answer cards grow by about 61px when the results come (the percent and the bar), so the track drawing shrinks in every vote, mid-drive on a slow network. The results room is 176px (`min-h-44`), so the kept-vote note fits: that costs the drawing 48px before every vote on laptop screens (1366x768, 1280x800). Decide: keep room for the card results too, or a layout where the track keeps its size.
 - **Tidy (small):** the curve length 148 is measured by hand, and `matchMedia` runs many times per render.
 - **Deeper rewrites from the 2026-12-08 review** (skipped that night, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
