@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-10 (afk review)
+
+- The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.
+- Fixed: CI failed on the afk branch, because Prettier wanted blank lines in HANDOFF.md.
+
 ## 2026-12-10 (afk run, night)
 
 - Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.

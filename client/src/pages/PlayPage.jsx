@@ -5,6 +5,7 @@ import { announce } from "../announce.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
+import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
 import TrackFork from "../components/track/TrackFork.jsx";
 import { getResultsDelaySeconds } from "../components/track/timing.js";
@@ -21,10 +22,7 @@ const REMOVED_DILEMMA_MESSAGE = {
   text: "That dilemma was removed. Here is the next one.",
 };
 
-const EARLIER_VOTE_MESSAGE = {
-  tone: "info",
-  text: "You answered this one before, so your first pick counts.",
-};
+const EARLIER_VOTE_NOTE = "You answered this one before, so your first pick counts.";
 
 function findOptionOnSide(options, side) {
   return options.find((option) => SIDES[option.position] === side);
@@ -100,13 +98,18 @@ function findOptionResult(results, optionId) {
   return results.options.find((option) => option.id === optionId);
 }
 
-// The result of a vote in words: how many agree with the kept pick, and the number of votes.
+// The result of a vote in words: how many agree with the kept pick, and below it the number of
+// votes, with a note when the server kept an earlier vote.
 function describeResults(results) {
   const pickedResult = findOptionResult(results, results.pickedOptionId);
   const votes = results.totalVotes === 1 ? "vote" : "votes";
+  let details = `${results.totalVotes} ${votes} so far.`;
+  if (results.isEarlierVote) {
+    details = `${details} ${EARLIER_VOTE_NOTE}`;
+  }
   return {
     sentence: describeAgreement(results.category, pickedResult.percent, results.totalVotes),
-    voteCount: `${results.totalVotes} ${votes} so far`,
+    details,
   };
 }
 
@@ -157,8 +160,8 @@ export default function PlayPage() {
   const showResults = useEffectEvent(() => {
     flushSync(() => setAreResultsShown(true));
     nextButtonRef.current.focus();
-    const { sentence, voteCount } = describeResults(results);
-    announce(`${sentence} ${voteCount}.`);
+    const { sentence, details } = describeResults(results);
+    announce(`${sentence} ${details}`);
   });
   useEffect(() => {
     if (results === null) {
@@ -218,13 +221,14 @@ export default function PlayPage() {
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
       // The server keeps the first vote, for example one from another tab. The trolley then
-      // starts again on the track of that vote, so it never jumps to the other track mid-drive.
-      if (voteResults.pickedOptionId !== optionId) {
+      // starts again on the track of that vote, so it never jumps to the other track mid-drive,
+      // and the results get a note.
+      const isEarlierVote = voteResults.pickedOptionId !== optionId;
+      if (isEarlierVote) {
         setDriveCount((count) => count + 1);
-        setMessage(EARLIER_VOTE_MESSAGE);
       }
       setPickedOptionId(voteResults.pickedOptionId);
-      setResults(voteResults);
+      setResults({ ...voteResults, isEarlierVote });
     } catch (error) {
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
       // fail, so drop it and go on to the next one.
@@ -247,7 +251,8 @@ export default function PlayPage() {
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
-    // The track takes the height that is left over, so the whole game fits on one screen.
+    // The track takes the height that is left over, so the whole game fits on one screen. Every
+    // other part has a fixed height, so the track keeps its size: at the vote and on every dilemma.
     // --results-delay: the result bars in index.css wait for the trolley.
     <section
       className="flex flex-1 flex-col gap-3 sm:gap-4"
@@ -272,15 +277,7 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* The question sits right above the answers, so the player reads it next to the two options. */}
-      {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
-      <h1
-        ref={questionRef}
-        tabIndex={-1}
-        className="min-h-[2lh] text-center text-xl leading-tight font-extrabold tracking-tight text-balance wrap-break-word outline-none sm:text-3xl lg:text-4xl"
-      >
-        {dilemma.text}
-      </h1>
+      <Question text={dilemma.text} ref={questionRef} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-6">
         {SIDES.map((side) => {
@@ -300,8 +297,9 @@ export default function PlayPage() {
         })}
       </div>
 
-      {/* This space is kept free before the vote, so the page does not jump when the result appears. */}
-      <div className="flex min-h-32 flex-col items-center justify-start gap-2 text-center">
+      {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
+          On a phone the rare note about an earlier vote runs 20px into the page padding below. */}
+      <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30">
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
         {!results && !message && <p className="text-muted">Pick a track.</p>}
@@ -311,7 +309,7 @@ export default function PlayPage() {
             className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
           >
             <p className="text-lg font-bold text-balance sm:text-2xl">{resultTexts.sentence}</p>
-            <p className="text-sm text-muted">{resultTexts.voteCount}</p>
+            <p className="text-sm text-balance text-muted">{resultTexts.details}</p>
             <button
               ref={nextButtonRef}
               type="button"
