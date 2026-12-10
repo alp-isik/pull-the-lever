@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
+import { pagePaths } from "../pagePaths.js";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
 import { card, largePrimaryButton, largeSecondaryButton } from "./styles.js";
@@ -154,10 +155,10 @@ export default function SummaryScreen({ focusOnLoad = false }) {
 
       {/* Same buttons as on the front page: the main action on the left, Suggest on the right. */}
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to="/" className={largePrimaryButton}>
+        <Link to={pagePaths.home} className={largePrimaryButton}>
           Back to the start
         </Link>
-        <Link to="/suggest" className={largeSecondaryButton}>
+        <Link to={pagePaths.suggest} className={largeSecondaryButton}>
           Suggest a dilemma
         </Link>
       </div>
