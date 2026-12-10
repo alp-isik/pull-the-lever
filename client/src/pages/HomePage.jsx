@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import TrackFork from "../components/track/TrackFork.jsx";
+import { pagePaths } from "../pagePaths.js";
 import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
 
@@ -41,10 +42,10 @@ export default function HomePage() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to="/play" className={largePrimaryButton}>
+        <Link to={pagePaths.play} className={largePrimaryButton}>
           Play
         </Link>
-        <Link to="/suggest" className={largeSecondaryButton}>
+        <Link to={pagePaths.suggest} className={largeSecondaryButton}>
           Suggest a dilemma
         </Link>
       </div>

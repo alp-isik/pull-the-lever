@@ -29,7 +29,7 @@ Players do not log in. Each browser gets a random player ID in a cookie, and vot
 
 ## Get started
 
-You need Node.js 22.9 or newer. The server scripts use the `--env-file-if-exists` flag, which came in Node.js 22.9.0.
+You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 24.
 
 1. Install the packages:
 
@@ -69,15 +69,16 @@ A delete asks first, on its own row.
 
 Run these from the project root.
 
-| Command          | What it does                                                  |
-| ---------------- | ------------------------------------------------------------- |
-| `npm run dev`    | Starts the API on port 3000 and the client on port 5173.      |
-| `npm run seed`   | Adds the starter dilemmas, but only if the database is empty. |
-| `npm test`       | Runs the API tests on separate test databases, never yours.   |
-| `npm run build`  | Builds the client into `client/dist`.                         |
-| `npm start`      | Starts the server. It also serves `client/dist` if it exists. |
-| `npm run format` | Formats every file with Prettier.                             |
-| `npm run lint`   | Checks the code for likely bugs with ESLint.                  |
+| Command              | What it does                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                               |
+| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                          |
+| `npm run seed:votes` | Adds fake votes, so the results look like a busy game. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
+| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                            |
+| `npm run build`      | Builds the client into `client/dist`.                                                                                                                  |
+| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                          |
+| `npm run format`     | Formats every file with Prettier.                                                                                                                      |
+| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                           |
 
 On GitHub, every push runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 
@@ -96,7 +97,7 @@ client/                    React app
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
-  src/components/          Shared parts: layout, option cards, end screen, styles
+  src/components/          Shared parts: layout, question, option cards, end screen, styles
   src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
   src/components/admin/    The admin page parts: login, tabs, lists, add form, delete confirm
 server/                    Express API
@@ -113,6 +114,7 @@ server/                    Express API
   src/db/connection.js     The SQLite connection
   src/db/dilemmas.json     The starter dilemmas
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
+  src/db/seed-votes.js     Adds fake votes for local work (npm run seed:votes)
   test/                    API tests
 .github/workflows/test.yml The checks GitHub runs on every push
 docs/screenshots/          Images for this README
@@ -168,7 +170,7 @@ A pick counts once its dilemma has at least 5 votes:
 ## Security
 
 - The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
-- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token.
+- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.
 - Text from players and the admin loses control and text-direction characters before it is saved. React shows all text as text, never as HTML.
 - The font comes from the game's own server, so no visitor data goes to Google Fonts.
 - Rate limits count requests per IP address:

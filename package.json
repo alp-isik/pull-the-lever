@@ -7,13 +7,14 @@
     "server"
   ],
   "engines": {
-    "node": ">=22.9.0"
+    "node": ">=22.22.0"
   },
   "scripts": {
     "dev": "concurrently --names server,client --prefix-colors blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "seed": "npm run seed -w server",
+    "seed:votes": "npm run seed:votes -w server --",
     "test": "npm test -w server",
     "format": "prettier --write .",
     "lint": "eslint ."

@@ -2,10 +2,22 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-10 (afk review)
+
+- The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.
+- Fixed: CI failed on the afk branch, because Prettier wanted blank lines in HANDOFF.md.
+- New `npm run seed:votes`: fake votes (20 to 400 per dilemma, a random split), so the results can be seen as in a busy game. Fake players have IDs that start with `fake-`, so a new run replaces them and `--remove` removes them.
+
+## 2026-12-10 (afk run, night)
+
+- Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
+- Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
+- From the 2026-12-08 review: the results show after a timer from `getResultsDelaySeconds()`, not at the end of the fade-in, so a missing animation can never keep the player from going on. The Next button comes with them and takes the focus, and screen readers hear the result as before. A track label waits for the web font only while it still loads. Checked in Chrome with and without reduced motion. Until the hit the results are invisible but take their room, so the track does not shrink at the hit when the sentence takes 2 lines (code review; measured on a 360px phone: 153.5 to 137.5px before the fix, no change at the hit after).
+
 ## 2026-12-10
 
 - Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after (afk run).
-- A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Not run on GitHub yet.
+- A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Its first run on GitHub passed.
 - New README screenshots: the front page, a vote with its results (dark mode, the track label on each card) and the end screen.
 - Fixed (code review of the afk branch): with reduce motion on, screen readers now read the note and the results together. `announce()` adds a new message to one that still waits, and no longer drops it. Checked with two tabs in Playwright. Tried: a 176px room under the answers, so the note fits, but it made the track drawing 48px smaller in every vote on a laptop, so it was undone (PLAN Next). Fixed: Dark Reader repainted the page, which has its own dark mode (`darkreader-lock`).
 
