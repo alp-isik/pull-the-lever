@@ -8,8 +8,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - With reduce motion on, the note "your first pick counts" and the results announce at once, and a screen reader can miss one (`client/src/pages/PlayPage.jsx`, `client/src/announce.js`).
   - The note and the results together are taller than the `min-h-32` room, so the track drawing shrinks while the trolley drives again.
 
-- **Open questions from the afk run of 2026-12-10:**
-
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). Alp (2026-12-10): "i think sequelize if its easy". ChoreSync can use the same tool later.
 
 ## Next
