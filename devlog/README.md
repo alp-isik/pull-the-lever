@@ -5,6 +5,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 ## 2026-12-10 (afk run, night)
 
 - Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
+- Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
 
 ## 2026-12-10
 
