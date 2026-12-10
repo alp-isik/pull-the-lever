@@ -92,9 +92,17 @@ function describeAgreement(category, agreePercent, totalVotes) {
   return `${agreePercent}% agree with you. People are split on this one.`;
 }
 
+// The vote result of one option, or null before the vote.
+function findOptionResult(results, optionId) {
+  if (!results) {
+    return null;
+  }
+  return results.options.find((option) => option.id === optionId);
+}
+
 // The result of a vote in words: how many agree with the kept pick, and the number of votes.
 function describeResults(results) {
-  const pickedResult = results.options.find((option) => option.id === results.pickedOptionId);
+  const pickedResult = findOptionResult(results, results.pickedOptionId);
   const votes = results.totalVotes === 1 ? "vote" : "votes";
   return {
     sentence: describeAgreement(results.category, pickedResult.percent, results.totalVotes),
@@ -233,20 +241,13 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null);
   }
 
-  function findOptionResult(optionId) {
-    if (!results) {
-      return null;
-    }
-    return results.options.find((option) => option.id === optionId);
-  }
-
   const resultTexts = areResultsShown ? describeResults(results) : null;
   // Before the vote, the people on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
     // The track takes the height that is left over, so the whole game fits on one screen.
-    // --results-delay: the results in index.css wait for the trolley.
+    // --results-delay: the result bars in index.css wait for the trolley.
     <section
       className="flex flex-1 flex-col gap-3 sm:gap-4"
       style={{ "--results-delay": `${getResultsDelaySeconds()}s` }}
@@ -290,7 +291,7 @@ export default function PlayPage() {
               option={option}
               isPicked={option.id === pickedOptionId}
               isLocked={pickedOptionId !== null}
-              result={findOptionResult(option.id)}
+              result={findOptionResult(results, option.id)}
               onPick={pickOption}
               onPointAt={setPointedOptionId}
             />

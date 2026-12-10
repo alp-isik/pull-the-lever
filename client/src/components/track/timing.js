@@ -1,19 +1,14 @@
 // When the train and the switch move, in seconds. The results on the Play page wait for it too.
-import { CURVE_POINTS, FIRST_PERSON_X, ROUTE_END_X, START_X } from "./constants.js";
+import { CURVE_POINTS, FIRST_PERSON_X, getCurveStart, ROUTE_END_X, START_X } from "./constants.js";
 
 // The length of a Bézier curve from its four points: the sum of many short straight steps along it.
-function getCurveLength([p0, p1, p2, p3]) {
+function getCurveLength(points) {
   const steps = 200;
   let length = 0;
-  let previous = p0;
+  let previous = points[0];
   for (let step = 1; step <= steps; step++) {
-    const t = step / steps;
-    const u = 1 - t;
-    // The cubic Bézier formula: each point weighted by how near t is to it.
-    const point = {
-      x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-      y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
-    };
+    // The last point of the curve's first part is the point that far along the curve.
+    const point = getCurveStart(points, step / steps)[3];
     length += Math.hypot(point.x - previous.x, point.y - previous.y);
     previous = point;
   }
@@ -89,7 +84,8 @@ export function getSecondsUntilHit(side, x) {
 }
 
 // How long the vote results wait before they show, in seconds: until the trolley reaches the
-// first person, on the side where that takes longer. PlayPage passes it to index.css.
+// first person, on the side where that takes longer. PlayPage passes it to index.css for the bars,
+// and waits for it before it shows the results.
 export function getResultsDelaySeconds() {
   return Math.max(
     getSecondsUntilHit("top", FIRST_PERSON_X),

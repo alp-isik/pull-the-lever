@@ -5,7 +5,7 @@ import app from "../src/app.js";
 import { sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
-import { voteLimit } from "../src/middleware/rateLimits.js";
+import { adminLoginLimit, suggestionLimit, voteLimit } from "../src/middleware/rateLimits.js";
 import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 let firstDilemma;
@@ -22,9 +22,11 @@ const newDilemma = {
 const TEST_IP = "127.0.0.1";
 
 beforeEach(async () => {
-  // Start every test with empty tables, and with no votes counted toward the vote limit.
+  // Start every test with empty tables, and with no requests counted toward the rate limits.
   await sequelize.sync({ force: true });
-  await voteLimit.resetKey(TEST_IP);
+  for (const limit of [adminLoginLimit, suggestionLimit, voteLimit]) {
+    await limit.resetKey(TEST_IP);
+  }
   firstDilemma = await createFiveOrOneDilemma();
   secondDilemma = await createDilemma(
     "Two or one?",
