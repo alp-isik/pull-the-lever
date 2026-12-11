@@ -27,4 +27,10 @@ export default [
     files: ["server/**/*.js", "*.js", "client/vite.config.js"],
     languageOptions: { globals: globals.node },
   },
+
+  // The scripts run in Node, and send some functions to run in the browser.
+  {
+    files: ["scripts/**/*.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ];
