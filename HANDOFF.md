@@ -59,6 +59,7 @@ Decided work from `PLAN.md` Next.
 - `npm install` (npm 11.19 on this PC) warned that it skipped the sqlite3 install script (`npm install-scripts approve sqlite3` allows it). sqlite3 was built already, the tests pass, and CI passed on each `afk` push with a fresh install. If a fresh clone on a PC fails to load sqlite3, run that approve command.
 - No stash. Test data: 89 votes in the dev database from the user test (2026-12-11, 04:15 to 04:29, 9 new player cookies); the speed script uses a temp database and removes it.
 - From the user test, not fixed: a broken address like `/%E0%A4%A` gets a 400 with JSON on the built server, not the Not found page (only a typo or a script makes it); a reload in the middle of a vote saves the vote and goes on, so that dilemma's result shows only on the end screen; two clicks in the same tick from a script send 2 votes and show the "first pick counts" note (real double clicks send 1).
+- Task 5: no fresh review agent, since it changes one Tailwind class; I checked the built CSS and the field in Chrome with High Contrast on and off.
 - Task 4: a real phone, a screen reader and Chrome's dark mode with Dark Reader were not checked.
 
 - From `/simplify`, small, not done: the ESLint block lets every file in `scripts/` use browser globals (only the 2 in-page functions need them); the seed and server commands copy the flags of the `seed` and `start` scripts.
