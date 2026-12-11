@@ -7,6 +7,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
 - User test in Chrome (all pages, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server): no console errors. Fixed: during a slow vote the line under the cards still said "Pick a track." while the trolley drove; it now shows only before a pick.
 - Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
+- New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
 
 
 - The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.

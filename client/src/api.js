@@ -71,6 +71,11 @@ export function addDilemma(text, doNothing, pullTheLever) {
   return sendJson("POST", "/admin/dilemmas", { text, doNothing, pullTheLever });
 }
 
+// Change the text and the tracks of a dilemma. Its votes stay.
+export function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
+  return sendJson("PUT", `/admin/dilemmas/${dilemmaId}`, { text, doNothing, pullTheLever });
+}
+
 export function deleteDilemma(dilemmaId) {
   return request(`/admin/dilemmas/${dilemmaId}`, { method: "DELETE" });
 }
