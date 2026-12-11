@@ -38,7 +38,7 @@ export const headerButton =
   "inline-flex h-10 items-center justify-center rounded-full border-2 border-line px-5 text-sm font-semibold transition hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export const textField =
-  "w-full rounded-xl border-2 border-field-border bg-card px-4 py-3 text-base transition placeholder:text-muted focus:border-ink focus:outline-none";
+  "w-full rounded-xl border-2 border-field-border bg-card px-4 py-3 text-base transition placeholder:text-muted focus:border-ink focus:outline-hidden";
 
 // A text button inside the right end of a text field, such as Show on the password field.
 // The field needs room for it, for example pr-20.
