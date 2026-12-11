@@ -302,7 +302,7 @@ export default function PlayPage() {
       <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30">
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-        {!results && !message && <p className="text-muted">Pick a track.</p>}
+        {pickedOptionId === null && !message && <p className="text-muted">Pick a track.</p>}
 
         {results && (
           <div
