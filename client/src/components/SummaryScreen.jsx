@@ -117,13 +117,13 @@ export default function SummaryScreen({ focusOnLoad = false }) {
         />
       </div>
 
-      <ShareVerdict counts={summary.counts} />
-
       {summary.counts.notEnoughData > 0 && (
         <Notice>
           {describeUnsortedPicks(summary.counts.notEnoughData, summary.minVotesForResult)}
         </Notice>
       )}
+
+      <ShareVerdict counts={summary.counts} />
 
       {hottestTakes.length > 0 && (
         <div className="flex flex-col gap-4">
