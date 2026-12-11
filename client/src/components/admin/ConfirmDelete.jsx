@@ -75,7 +75,7 @@ export default function ConfirmDelete({ question, itemKind, onConfirm }) {
       <button
         ref={deleteButton}
         type="button"
-        className={`${smallSecondaryButton} shrink-0 self-end sm:self-start`}
+        className={smallSecondaryButton}
         onClick={() => setIsAsking(true)}
       >
         Delete
