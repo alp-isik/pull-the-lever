@@ -69,17 +69,17 @@ A delete asks first, on its own row.
 
 Run these from the project root.
 
-| Command              | What it does                                                                                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                                                                  |
-| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                                                             |
-| `npm run seed:votes` | Adds fake votes, so the results look like a busy game. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production.                                    |
-| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                               |
-| `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                     |
-| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                             |
-| `npm run format`     | Formats every file with Prettier.                                                                                                                                                         |
-| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                                                              |
-| `npm run speed`      | Measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frames of 3 votes. Run `npm run build` first. It uses its own database in the temp folder. |
+| Command              | What it does                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                               |
+| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                          |
+| `npm run seed:votes` | Adds fake votes, so the results look like a busy game. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
+| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                            |
+| `npm run build`      | Builds the client into `client/dist`.                                                                                                                  |
+| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                          |
+| `npm run format`     | Formats every file with Prettier.                                                                                                                      |
+| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                           |
+| `npm run speed`      | Measures the speed of the Play page on a slow phone. Run `npm run build` first.                                                                        |
 
 On GitHub, every push runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 

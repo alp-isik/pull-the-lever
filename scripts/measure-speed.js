@@ -13,8 +13,13 @@ const PORT = 4180;
 const BASE_URL = `http://localhost:${PORT}`;
 const CPU_SLOWDOWN = 4;
 const VOTES = 3;
-// The time a vote has for the switch, the drive, the hit and the results.
-const VOTE_MS = 6000;
+// The time for one frame at 60 fps. A slower frame is a dropped frame.
+const FRAME_BUDGET_MS = 17;
+// After the results show, the train drives on a little: measure this long more.
+const AFTER_RESULTS_MS = 1500;
+// The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
+const ANSWER_CARD_NAME = /^(Top|Bottom)/;
+const NEXT_BUTTON_NAME = /Next dilemma|See your results/;
 
 // Records the time between frames, and the frames over 50 ms (the Long Animation Frames API),
 // until stopRecording() is called in the page. Runs in the page.
@@ -54,22 +59,25 @@ function stopRecording() {
   return { frameTimes, longFrames };
 }
 
-async function measureVote(page, card) {
+// From the click until the train has driven past the people.
+async function measureVote(page, card, nextButton) {
   await page.evaluate(startRecording);
-  // Frames from before the click count too: the first one after the start is not a whole frame.
+  // Some frames before the click too, so a slow click frame is not the first one.
   await page.waitForTimeout(300);
   await card.click();
-  await page.waitForTimeout(VOTE_MS);
+  await nextButton.waitFor();
+  await page.waitForTimeout(AFTER_RESULTS_MS);
   const recorded = await page.evaluate(stopRecording);
+  // The first time runs from the start of the recording, not from a frame.
   const frameTimes = recorded.frameTimes.slice(1);
   return {
     slowestFrameMs: Math.round(Math.max(0, ...frameTimes)),
-    framesOver17ms: frameTimes.filter((time) => time > 17).length,
+    droppedFrames: frameTimes.filter((time) => time > FRAME_BUDGET_MS).length,
     longFrames: recorded.longFrames,
   };
 }
 
-// The times of a cold load of the Play page, with no files in the cache.
+// The times of a cold load of the Play page: a new browser context has no files in its cache.
 async function measureLoad(page) {
   await page.goto(BASE_URL + "/play");
   await page.locator("main button").first().waitFor();
@@ -91,8 +99,25 @@ async function measureLoad(page) {
   });
 }
 
-// A server on its own seeded database. Resolves when it listens.
-function startServer(databaseFile) {
+// Asks the server until it answers. Rejects when it stops first, or after 10 seconds.
+async function waitForServer(server) {
+  let hasStopped = false;
+  server.once("exit", () => {
+    hasStopped = true;
+  });
+  for (let attempt = 0; attempt < 50 && !hasStopped; attempt++) {
+    try {
+      await fetch(BASE_URL);
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+  throw new Error("The server did not start.");
+}
+
+// A server on its own seeded database.
+async function startServer(databaseFile) {
   const env = { ...process.env, PORT: String(PORT), DATABASE_FILE: databaseFile };
   const seed = spawnSync(process.execPath, ["--env-file-if-exists=.env", "server/src/db/seed.js"], {
     env,
@@ -101,21 +126,13 @@ function startServer(databaseFile) {
   if (seed.status !== 0) {
     throw new Error(`The seed failed:\n${seed.stderr}`);
   }
+  // Its errors show in this terminal. Its other output is not read, so it goes nowhere.
   const server = spawn(process.execPath, ["--env-file-if-exists=.env", "server/src/server.js"], {
     env,
+    stdio: ["ignore", "ignore", "inherit"],
   });
-  let errors = "";
-  server.stderr.on("data", (data) => {
-    errors += data;
-  });
-  return new Promise((resolve, reject) => {
-    server.stdout.on("data", (data) => {
-      if (data.toString().includes("Server runs on")) {
-        resolve(server);
-      }
-    });
-    server.on("exit", (code) => reject(new Error(`The server stopped (code ${code}):\n${errors}`)));
-  });
+  await waitForServer(server);
+  return server;
 }
 
 async function main() {
@@ -137,22 +154,16 @@ async function main() {
     const page = await context.newPage();
     const devTools = await context.newCDPSession(page);
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
-    await devTools.send("Network.enable");
-    await devTools.send("Network.setCacheDisabled", { cacheDisabled: true });
     console.log(
       `Load, ${CPU_SLOWDOWN}x slower processor:`,
       JSON.stringify(await measureLoad(page)),
     );
-    await devTools.send("Network.setCacheDisabled", { cacheDisabled: false });
 
-    const nextButton = page.getByRole("button", { name: /Next dilemma|See your results/ });
-    const answerCard = page
-      .locator("main button:not([disabled])")
-      .filter({ hasNotText: /Next dilemma|See your results/ })
-      .first();
+    const nextButton = page.getByRole("button", { name: NEXT_BUTTON_NAME });
+    const answerCard = page.getByRole("button", { name: ANSWER_CARD_NAME }).first();
     for (let vote = 1; vote <= VOTES; vote++) {
       await answerCard.waitFor();
-      console.log(`Vote ${vote}:`, JSON.stringify(await measureVote(page, answerCard)));
+      console.log(`Vote ${vote}:`, JSON.stringify(await measureVote(page, answerCard, nextButton)));
       await nextButton.click();
     }
   } finally {
