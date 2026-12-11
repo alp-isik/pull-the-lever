@@ -12,11 +12,12 @@ function nearRowsInFocusOrder(row) {
 
 // Run after the delete, because other rows can change while it runs.
 // The focus goes to the last button of the nearest row that can take it: Delete, or Cancel if that
-// row asks too. A row is skipped if it left the page, or if its own running delete disabled its
-// buttons. With no such row, the focus goes to the tab of the list's panel.
+// row asks too. A row is skipped if it left the page, if its own running delete disabled its
+// buttons, or if it is open for an edit: the Cancel of an edit form would drop the edit on Enter.
+// With no such row, the focus goes to the tab of the list's panel.
 function findFocusAfterDelete(nearRows, panelTab) {
   for (const row of nearRows) {
-    const buttons = row.querySelectorAll("button");
+    const buttons = row.querySelectorAll("button:not(form button)");
     const lastButton = buttons[buttons.length - 1];
     if (row.isConnected && lastButton && !lastButton.disabled) {
       return lastButton;
