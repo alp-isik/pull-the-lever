@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened ag
 
 ## Now
 
-Task 4: a user test of the game in Chrome (Playwright, a background agent, findings only): every page, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server. Next: fix the clear findings that help a player, one commit each, and list the rest under Needs you.
+Close pull-the-lever again after task 4: a fresh code review of the PlayPage line, the report lines, then Run closed and Now empty.
 
 ## Tasks
 
@@ -15,7 +15,7 @@ Decided work from `PLAN.md` Next.
 1. [x] Speed pass: measured with a new `npm run speed` (a phone screen, a 4x slower processor, its own database in the temp folder). The drive, the switch and the hit run at the screen's rate; one 18 to 42 ms (most often 24 ms) frame at each click; a first draw of about 0.3 s after the page shows. No code fix: the results and the next idea are in `PLAN.md`. New dev package: playwright-core (ChoreLog and cellverse use it for the same job).
 2. [x] Audit: checked again. No new release of sqlite3 or sequelize fixes tar (high) or uuid (moderate). The date of the check is in `PLAN.md`.
 3. [x] The speed script counts `framesOver17ms`, not `droppedFrames`: on a screen faster than 60 Hz, a frame under 17 ms can miss a refresh too, so the old name said more than it measured. Like the ChoreLog copy. Also: 1 run in 3 printed `firstPaintMs: 0`, because the paint entry was not there yet when the script read it; the script now waits for it (up to 5 s, else `null`). Checked: 4 runs, 248 to 264 ms. From the code review: the paint wait stops its observer and timer, and the load waits for the web font, so `fontKb` cannot read 0 while the font still loads; the click frame range is 18 to 42 ms over 7 runs. Checked: 3 more runs.
-4. [ ] A user test of the game, and fixes for what it finds.
+4. [x] A user test of the game (a background agent with Playwright): 25 dilemmas each on desktop light, dark and keyboard only, a phone, less motion, reloads, the back button, a slow and a stopped server, unknown addresses, one wrong admin password. No console error. Fixed: during a slow vote the line under the cards said "Pick a track." while the trolley drove; it now shows only before a pick (checked with a 3 s vote that fails and one that works). Not fixed: see Needs you 3 and Skipped.
 
 ## Report
 
@@ -25,11 +25,14 @@ Decided work from `PLAN.md` Next.
 
 2. **Small package updates**: `npm outdated` lists patch and minor updates (vite, vitest, react-router, express-rate-limit, prettier, tailwind) and helmet 9 (a major). Options: (a) run `/update-tools` style updates for the minor ones, helmet 9 on its own; (b) leave them. Pick a, in a session with you.
 
+3. **A vote that fails after the drive.** The trolley starts at the click, before the server answers. When the vote then fails (a slow, broken connection), the scene jumps back and the dead people come back, with an error line. Options: (a) keep it: a failed vote is rare, and the drive at once is the feel of the game; (b) hold the drive until the server answers (a delay on every vote); (c) after the hit, show "Saving your vote..." while the answer is late. My pick: a, maybe with c.
+
 ### What you see now
 
 - `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the frames over 17 ms of 3 votes (Bottom, Top, Bottom, so the switch and the lever are measured), each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a, and the review fixes in the closing commit).
 - `PLAN.md` has the results: the drive, the switch and the hit run at the screen's rate; the costs left are the click frame and the first draw of the page (4f0fc09).
 - The audit was checked again: no new release of sqlite3 or sequelize fixes tar or uuid (4791fde).
+- During a slow vote, the line under the cards no longer says "Pick a track." while the trolley drives (task 4 commit).
 
 ### Demo
 
@@ -49,10 +52,12 @@ Decided work from `PLAN.md` Next.
 ### Skipped and not checked
 
 - A new review: the afk review of 2026-12-10 is fresh, and its open points wait for you in `PLAN.md`.
-- The Play page in light and dark: no client code changed.
+- The Play page in light and dark after the task 4 fix: the user test checked both before it, and the fix only hides a line, with no new style.
 - A real phone: the numbers come from Chrome on this PC with a slowed processor.
 - `npm install` (npm 11.19 on this PC) warned that it skipped the sqlite3 install script (`npm install-scripts approve sqlite3` allows it). sqlite3 was built already, the tests pass, and CI passed on each `afk` push with a fresh install. If a fresh clone on a PC fails to load sqlite3, run that approve command.
-- No stash. No test data: the speed script uses a temp database and removes it.
+- No stash. Test data: 89 votes in the dev database from the user test (2026-12-11, 04:15 to 04:29, 9 new player cookies); the speed script uses a temp database and removes it.
+- From the user test, not fixed: a broken address like `/%E0%A4%A` gets a 400 with JSON on the built server, not the Not found page (only a typo or a script makes it); a reload in the middle of a vote saves the vote and goes on, so that dilemma's result shows only on the end screen; two clicks in the same tick from a script send 2 votes and show the "first pick counts" note (real double clicks send 1).
+- Task 4: a real phone, a screen reader and Chrome's dark mode with Dark Reader were not checked.
 
 - From `/simplify`, small, not done: the ESLint block lets every file in `scripts/` use browser globals (only the 2 in-page functions need them); the seed and server commands copy the flags of the `seed` and `start` scripts.
 
