@@ -15,7 +15,8 @@ const PORT = 4180;
 const BASE_URL = `http://localhost:${PORT}`;
 const CPU_SLOWDOWN = 4;
 const VOTES = 3;
-// The time for one frame at 60 fps. A slower frame is a dropped frame.
+// The time for one frame at 60 fps. A slower frame is under 60 fps. On a faster screen (120 Hz), a
+// frame of 9 ms or more misses a refresh already, so the count is a floor.
 const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
@@ -80,7 +81,7 @@ async function measureVote(page, card, nextButton) {
   const frameTimes = recorded.frameTimes.slice(1);
   return {
     slowestFrameMs: Math.round(Math.max(0, ...frameTimes)),
-    droppedFrames: frameTimes.filter((time) => time > FRAME_BUDGET_MS).length,
+    framesOver17ms: frameTimes.filter((time) => time > FRAME_BUDGET_MS).length,
     longFrames: recorded.longFrames,
   };
 }
@@ -89,8 +90,17 @@ async function measureVote(page, card, nextButton) {
 async function measureLoad(page) {
   await page.goto(BASE_URL + "/play");
   await page.locator("main button").first().waitFor();
-  return page.evaluate(() => {
-    const paint = performance.getEntriesByName("first-contentful-paint")[0];
+  return page.evaluate(async () => {
+    // The paint entry can come a moment after the page shows. null when none comes in 5 seconds.
+    const paint = await new Promise((resolve) => {
+      setTimeout(() => resolve(null), 5000);
+      new PerformanceObserver((list) => {
+        const entry = list.getEntriesByName("first-contentful-paint")[0];
+        if (entry) {
+          resolve(entry);
+        }
+      }).observe({ type: "paint", buffered: true });
+    });
     const files = performance.getEntriesByType("resource");
     const kilobytes = (pattern) =>
       Math.round(
@@ -99,7 +109,7 @@ async function measureLoad(page) {
           .reduce((sum, file) => sum + file.transferSize, 0) / 1024,
       );
     return {
-      firstPaintMs: Math.round(paint?.startTime ?? 0),
+      firstPaintMs: paint === null ? null : Math.round(paint.startTime),
       scriptKb: kilobytes(/\.js/),
       cssKb: kilobytes(/\.css/),
       fontKb: kilobytes(/\.woff2/),

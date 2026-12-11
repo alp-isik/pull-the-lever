@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, running.
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Closing the project again. Done: task 3 (this commit), checks. Next: a fresh `/code-review` of this commit, fix its clear findings, then Run closed, Now empty.
 
 ## Tasks
 
@@ -14,6 +14,7 @@ Decided work from `PLAN.md` Next.
 
 1. [x] Speed pass: measured with a new `npm run speed` (a phone screen, a 4x slower processor, its own database in the temp folder). The drive, the switch and the hit run at the screen's rate; one 25 to 29 ms frame at each click; a first draw of about 0.3 s after the page shows. No code fix: the results and the next idea are in `PLAN.md`. New dev package: playwright-core (ChoreLog and cellverse use it for the same job).
 2. [x] Audit: checked again. No new release of sqlite3 or sequelize fixes tar (high) or uuid (moderate). The date of the check is in `PLAN.md`.
+3. [x] The speed script counts `framesOver17ms`, not `droppedFrames`: on a screen faster than 60 Hz, a frame under 17 ms can miss a refresh too, so the old name said more than it measured. Like the ChoreLog copy. Also: 1 run in 3 printed `firstPaintMs: 0`, because the paint entry was not there yet when the script read it; the script now waits for it (up to 5 s, else `null`). Checked: 4 runs, 248 to 264 ms.
 
 ## Report
 
@@ -25,7 +26,7 @@ Decided work from `PLAN.md` Next.
 
 ### What you see now
 
-- `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the dropped frames of 3 votes (Bottom, Top, Bottom, so the switch and the lever are measured), each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a, and the review fixes in the closing commit).
+- `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the frames over 17 ms of 3 votes (Bottom, Top, Bottom, so the switch and the lever are measured), each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a, and the review fixes in the closing commit).
 - `PLAN.md` has the results: the drive, the switch and the hit run at the screen's rate; the costs left are the click frame and the first draw of the page (4f0fc09).
 - The audit was checked again: no new release of sqlite3 or sequelize fixes tar or uuid (4791fde).
 
