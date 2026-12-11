@@ -2,7 +2,7 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31, opened again 04:55, closed 04:55.
 
 ## Now
 
@@ -16,6 +16,7 @@ Decided work from `PLAN.md` Next.
 2. [x] Audit: checked again. No new release of sqlite3 or sequelize fixes tar (high) or uuid (moderate). The date of the check is in `PLAN.md`.
 3. [x] The speed script counts `framesOver17ms`, not `droppedFrames`: on a screen faster than 60 Hz, a frame under 17 ms can miss a refresh too, so the old name said more than it measured. Like the ChoreLog copy. Also: 1 run in 3 printed `firstPaintMs: 0`, because the paint entry was not there yet when the script read it; the script now waits for it (up to 5 s, else `null`). Checked: 4 runs, 248 to 264 ms. From the code review: the paint wait stops its observer and timer, and the load waits for the web font, so `fontKb` cannot read 0 while the font still loads; the click frame range is 18 to 42 ms over 7 runs. Checked: 3 more runs.
 4. [x] A user test of the game (a background agent with Playwright): 25 dilemmas each on desktop light, dark and keyboard only, a phone, less motion, reloads, the back button, a slow and a stopped server, unknown addresses, one wrong admin password. No console error. Fixed: during a slow vote the line under the cards said "Pick a track." while the trolley drove; it now shows only before a pick (checked with a 3 s vote that fails and one that works). Not fixed: see Needs you 3 and Skipped. The code review of the fix found nothing.
+5. [x] The text fields show their focus in Windows High Contrast. They used `focus:outline-none` and showed the focus only by a darker border, and High Contrast gives every border one color. Now `focus:outline-hidden` (Tailwind 4): no outline in the normal look, as before, and a 2 px outline in High Contrast. Found by the same check in cellverse. Checked in Chrome on /suggest with High Contrast on and off (the built CSS), tests 58, lint, format.
 
 ## Report
 
@@ -32,6 +33,7 @@ Decided work from `PLAN.md` Next.
 - `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the frames over 17 ms of 3 votes (Bottom, Top, Bottom, so the switch and the lever are measured), each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a, and the review fixes in the closing commit).
 - `PLAN.md` has the results: the drive, the switch and the hit run at the screen's rate; the costs left are the click frame and the first draw of the page (4f0fc09).
 - The audit was checked again: no new release of sqlite3 or sequelize fixes tar or uuid (4791fde).
+- In Windows High Contrast, the text fields (Suggest, the admin login and the new dilemma form) show a focus outline (task 5 commit).
 - During a slow vote, the line under the cards no longer says "Pick a track." while the trolley drives (task 4 commit).
 
 ### Demo
