@@ -2,7 +2,7 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:20.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12.
 
 ## Now
 
