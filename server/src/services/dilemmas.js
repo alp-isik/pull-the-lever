@@ -1,5 +1,8 @@
 import { Dilemma, Option, Vote } from "../models/index.js";
 
+// Sort a dilemma's options so the top track's option comes first.
+const TOP_TRACK_FIRST = [Option, "position", "ASC"];
+
 // Every dilemma has the same two answers. The first takes the top (straight) track.
 const ANSWERS = ["Do nothing", "Pull the lever"];
 
@@ -33,13 +36,15 @@ export async function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
   }
 
   const tracks = [doNothing, pullTheLever];
-  for (const [position, track] of tracks.entries()) {
-    await Option.update(
-      { trackLabel: track.trackLabel, peopleOnTrack: track.peopleOnTrack },
-      { where: { dilemmaId, position } },
-    );
-  }
-  return Dilemma.findByPk(dilemmaId, { include: Option, order: [[Option, "position", "ASC"]] });
+  await Promise.all(
+    tracks.map((track, position) =>
+      Option.update(
+        { trackLabel: track.trackLabel, peopleOnTrack: track.peopleOnTrack },
+        { where: { dilemmaId, position } },
+      ),
+    ),
+  );
+  return Dilemma.findByPk(dilemmaId, { include: Option, order: [TOP_TRACK_FIRST] });
 }
 
 // Put a dilemma from the database into the shape the client uses.
@@ -62,10 +67,7 @@ export function toDilemmaJson(dilemma) {
 export async function findAllDilemmas() {
   return Dilemma.findAll({
     include: Option,
-    order: [
-      ["id", "ASC"],
-      [Option, "position", "ASC"],
-    ],
+    order: [["id", "ASC"], TOP_TRACK_FIRST],
   });
 }
 

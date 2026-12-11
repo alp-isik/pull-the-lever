@@ -24,6 +24,10 @@ export const largeSecondaryButton = `${secondaryButton} text-lg`;
 export const smallSecondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-5 py-1.5 text-sm font-semibold transition hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
+// The buttons at the end of a list row, such as Edit and Delete, or a delete question.
+export const rowActions =
+  "flex shrink-0 flex-wrap items-center justify-end gap-2 self-end sm:self-start";
+
 // The red button that says yes to a delete, so it does not look like the other actions.
 export const smallDangerButton =
   "inline-flex items-center justify-center gap-2 rounded-full border-2 border-accent bg-accent px-5 py-1.5 text-sm font-semibold text-on-accent transition hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";

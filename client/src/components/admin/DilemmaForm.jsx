@@ -147,13 +147,13 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
     try {
       const doNothing = toTrack(form, "doNothing");
       const pullTheLever = toTrack(form, "pullTheLever");
-      if (isEdit) {
-        onSaved(await updateDilemma(dilemma.id, form.text, doNothing, pullTheLever));
-        return;
+      const savedDilemma = isEdit
+        ? await updateDilemma(dilemma.id, form.text, doNothing, pullTheLever)
+        : await addDilemma(form.text, doNothing, pullTheLever);
+      if (!isEdit) {
+        setForm(emptyDilemmaForm);
       }
-      const newDilemma = await addDilemma(form.text, doNothing, pullTheLever);
-      setForm(emptyDilemmaForm);
-      onSaved(newDilemma);
+      onSaved(savedDilemma);
     } catch (error) {
       if (isSessionEnded(error)) {
         onSessionEnded(error);

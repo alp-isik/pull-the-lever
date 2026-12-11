@@ -371,10 +371,14 @@ describe("admin", () => {
 
   test("editing a dilemma with the same text works", async () => {
     const admin = await loginAsAdmin(app);
+    const [doNothing, pullTheLever] = firstDilemma.Options;
     const unchanged = {
-      text: "Five or one?",
-      doNothing: { trackLabel: "5 people", peopleOnTrack: 5 },
-      pullTheLever: { trackLabel: "1 person", peopleOnTrack: 1 },
+      text: firstDilemma.text,
+      doNothing: { trackLabel: doNothing.trackLabel, peopleOnTrack: doNothing.peopleOnTrack },
+      pullTheLever: {
+        trackLabel: pullTheLever.trackLabel,
+        peopleOnTrack: pullTheLever.peopleOnTrack,
+      },
     };
     await admin.put(`/api/admin/dilemmas/${firstDilemma.id}`).send(unchanged).expect(200);
   });

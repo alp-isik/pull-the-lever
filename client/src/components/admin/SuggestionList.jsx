@@ -15,7 +15,9 @@ function formatDate(isoDate) {
 export default function SuggestionList({ suggestions, onDelete }) {
   if (suggestions.length === 0) {
     return (
-      <Notice>No suggestions yet. Players send them from the "Suggest a dilemma" page.</Notice>
+      <Notice isAnnounced={false}>
+        No suggestions yet. Players send them from the "Suggest a dilemma" page.
+      </Notice>
     );
   }
 
