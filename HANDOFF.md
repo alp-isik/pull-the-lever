@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened ag
 
 ## Now
 
-Task 8: a Notice in a hidden admin tab is read out at page load (a screen reader hears "No suggestions yet" on the Dilemmas tab). Next step: in `client/src/components/Notice.jsx`, skip the announce while the box is inside a `[hidden]` panel; check in Chrome that the status region stays empty at load.
+Close the project again: `/simplify` and a fresh `/code-review` on `main...afk` for tasks 7 and 8, then the report.
 
 ## Tasks
 
@@ -19,6 +19,7 @@ Decided work from `PLAN.md` Next.
 5. [x] The text fields show their focus in Windows High Contrast. They used `focus:outline-none` and showed the focus only by a darker border, and High Contrast gives every border one color. Now `focus:outline-hidden` (Tailwind 4): no outline in the normal look, as before, and a 2 px outline in High Contrast. Found by the same check in cellverse. Checked in Chrome on /suggest with High Contrast on and off (the built CSS), tests 58, lint, format.
 6. [x] Share your verdict (an idea from `IDEAS.md`): "Copy my verdict" on the end screen copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes.", plus ", and 3 picks not sorted yet" when some have too few votes (the words of the note above it) (else a new game shares only zeros). It says "Copied. Paste it in a chat.", and a screen reader hears the same words. When the browser blocks the copy (a phone on the home network over http always does), a read-only field shows the text and selects all of it on a tap; a screen reader hears that as an error. From the code review (no bug): that field (it was a line of text that a phone may select one word of), the same words shown and read out, one wording for the unsorted picks, and the button after the note that explains them. Checked: lint, format, build, 58 server tests, and Chrome on a temp database (25 votes): the clipboard holds the text, the blocked copy shows it, light and dark mode. No client test: the client has no test setup yet (Needs you, in `PLAN.md`).
 7. [x] Edit a dilemma (an idea from `IDEAS.md`): each dilemma on the admin page has Edit next to Delete. It opens the form in its row, filled in, with the focus in the text. Save changes the text and both tracks in place (`PUT /api/admin/dilemmas/:id`), so the option IDs and the votes stay; Cancel keeps the old one; the focus goes back to Edit, and a screen reader hears "Changes saved.". The add form and the edit form are one component (`AddDilemmaForm.jsx` is now `DilemmaForm.jsx`). Checked: 61 server tests (3 new: the edit keeps the vote and the pick, the same text, wrong input and IDs), lint, format, build, and Chrome on a temp database with a test password made by the script: cancel, an empty text, a save, the vote kept, a reload, light and dark, a phone.
+8. [x] A screen reader no longer hears a note from a hidden admin tab at page load. Before: on login it heard "No suggestions yet." while the Dilemmas tab was open. Now `Notice.jsx` skips a box inside a `[hidden]` panel, and reads it when the panel shows. Checked in Chrome on a temp database, before and after the fix: the status region at load, and on a switch to Suggestions.
 
 ## Report
 

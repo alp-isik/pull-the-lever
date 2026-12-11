@@ -10,6 +10,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - New on the end screen: "Copy my verdict" copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes." (from the ideas list). When the browser blocks the copy, the text shows to select by hand.
 - Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
 - New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
+- Fixed: on the admin page a screen reader heard "No suggestions yet." from the hidden Suggestions tab at login. A note in a hidden tab is now read when its tab opens.
 
 ## 2026-12-10 (afk review)
 
