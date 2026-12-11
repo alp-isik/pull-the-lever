@@ -59,7 +59,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 
 
 Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has three tabs:
 
-- **Dilemmas:** every dilemma in play order. Delete one from the game. This also deletes its votes.
+- **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. Or delete one from the game. This also deletes its votes.
 - **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
 - **Add a dilemma:** write the text, then say who is on the "do nothing" track and on the "pull the lever" track.
 
@@ -100,7 +100,7 @@ client/                    React app
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
   src/components/          Shared parts: layout, question, option cards, end screen, styles
   src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
-  src/components/admin/    The admin page parts: login, tabs, lists, add form, delete confirm
+  src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
   src/server.js            Starts the server
@@ -129,19 +129,20 @@ IDEAS.md                   Ideas for later
 
 All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 
-| Method | Path                     | What it does                                                             |
-| ------ | ------------------------ | ------------------------------------------------------------------------ |
-| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                 |
-| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                  |
-| GET    | `/players/me/summary`    | Shows how often this player agreed with everyone else.                   |
-| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.       |
-| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                               |
-| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing. |
-| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                 |
-| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                          |
-| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                             |
-| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                |
-| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.         |
+| Method | Path                     | What it does                                                              |
+| ------ | ------------------------ | ------------------------------------------------------------------------- |
+| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                  |
+| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                   |
+| GET    | `/players/me/summary`    | Shows how often this player agreed with everyone else.                    |
+| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.        |
+| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                |
+| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.  |
+| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                  |
+| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                           |
+| PUT    | `/admin/dilemmas/:id`    | Admin only. Changes a dilemma, with the same body as the add. Votes stay. |
+| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                              |
+| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                 |
+| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.          |
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
@@ -151,7 +152,7 @@ A page path that the game does not have gets the Not found page with HTTP status
 
 An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
 
-A new dilemma has its text (up to 200 characters) and who is on each track. Each track needs a `trackLabel` (up to 30 characters) and `peopleOnTrack` (1 to 5). The server adds the two answers itself.
+A new or changed dilemma has its text (up to 200 characters) and who is on each track. Each track needs a `trackLabel` (up to 30 characters) and `peopleOnTrack` (1 to 5). The server adds the two answers itself.
 
 ```json
 {

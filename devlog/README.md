@@ -9,6 +9,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - User test in Chrome (all pages, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server): no console errors. Fixed: during a slow vote the line under the cards still said "Pick a track." while the trolley drove; it now shows only before a pick.
 - New on the end screen: "Copy my verdict" copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes." (from the ideas list). When the browser blocks the copy, the text shows to select by hand.
 - Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
+- New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
 
 ## 2026-12-10 (afk review)
 

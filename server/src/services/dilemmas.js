@@ -21,6 +21,27 @@ export async function createDilemma(text, doNothing, pullTheLever) {
   );
 }
 
+// Change the text and what stands on each track. The options keep their IDs, so the votes stay.
+// The text and the labels must be clean already, like in createDilemma.
+// No transaction: on SQLite it opens a second connection, and a vote at the same moment then
+// fails on the lock (see saveFirstVote in results.js).
+// Return null if the dilemma does not exist, also when the admin deleted it during the edit.
+export async function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
+  const [updatedCount] = await Dilemma.update({ text }, { where: { id: dilemmaId } });
+  if (updatedCount === 0) {
+    return null;
+  }
+
+  const tracks = [doNothing, pullTheLever];
+  for (const [position, track] of tracks.entries()) {
+    await Option.update(
+      { trackLabel: track.trackLabel, peopleOnTrack: track.peopleOnTrack },
+      { where: { dilemmaId, position } },
+    );
+  }
+  return Dilemma.findByPk(dilemmaId, { include: Option, order: [[Option, "position", "ASC"]] });
+}
+
 // Put a dilemma from the database into the shape the client uses.
 export function toDilemmaJson(dilemma) {
   return {

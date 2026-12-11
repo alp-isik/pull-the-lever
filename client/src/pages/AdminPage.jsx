@@ -7,12 +7,13 @@ import {
   getSuggestions,
   logoutAdmin,
 } from "../api.js";
-import AddDilemmaForm from "../components/admin/AddDilemmaForm.jsx";
 import AdminTabs, { focusTab, TabPanel } from "../components/admin/AdminTabs.jsx";
+import DilemmaForm from "../components/admin/DilemmaForm.jsx";
 import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
 import SuggestionList from "../components/admin/SuggestionList.jsx";
+import { announce } from "../announce.js";
 import usePageTitle from "../usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
@@ -114,6 +115,21 @@ export default function AdminPage() {
     focusTab("dilemmas");
   }
 
+  function handleEdited(editedDilemma) {
+    // Change the newest list, not the list from the time of the click, like handleAdded.
+    setDilemmas((currentDilemmas) => {
+      // The admin logged out while the save was on its way, so there is no list to change.
+      if (currentDilemmas === null) {
+        return null;
+      }
+      return currentDilemmas.map((dilemma) =>
+        dilemma.id === editedDilemma.id ? editedDilemma : dilemma,
+      );
+    });
+    // The row shows the change, but a screen reader hears only the focus move to Edit.
+    announce("Changes saved.");
+  }
+
   async function handleDeleteDilemma(dilemmaId) {
     setErrorMessage(null);
     try {
@@ -206,7 +222,12 @@ export default function AdminPage() {
               </Notice>
             )}
             <p className="text-sm text-muted">In play order. Players get them from the top.</p>
-            <DilemmaList dilemmas={dilemmas} onDelete={handleDeleteDilemma} />
+            <DilemmaList
+              dilemmas={dilemmas}
+              onEdited={handleEdited}
+              onDelete={handleDeleteDilemma}
+              onSessionEnded={showError}
+            />
           </TabPanel>
 
           <TabPanel tabKey="suggestions" activeTab={activeTab}>
@@ -218,7 +239,7 @@ export default function AdminPage() {
 
           <TabPanel tabKey="add" activeTab={activeTab}>
             <p className="text-sm text-muted">A new dilemma goes to the end of the play order.</p>
-            <AddDilemmaForm onAdded={handleAdded} onSessionEnded={showError} />
+            <DilemmaForm onSaved={handleAdded} onSessionEnded={showError} />
           </TabPanel>
         </div>
       )}

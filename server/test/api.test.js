@@ -239,6 +239,7 @@ describe("admin", () => {
   test("blocks the admin endpoints without login", async () => {
     await request(app).get("/api/admin/suggestions").expect(401);
     await request(app).post("/api/admin/dilemmas").send(newDilemma).expect(401);
+    await request(app).put(`/api/admin/dilemmas/${firstDilemma.id}`).send(newDilemma).expect(401);
     await request(app).delete(`/api/admin/dilemmas/${firstDilemma.id}`).expect(401);
   });
 
@@ -329,6 +330,70 @@ describe("admin", () => {
       .post("/api/admin/dilemmas")
       .send({ ...newDilemma, doNothing: { trackLabel: "x".repeat(31), peopleOnTrack: 1 } })
       .expect(400);
+  });
+
+  test("editing a dilemma changes its text and tracks in place and keeps its votes", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    const player = newPlayer();
+    await sendVote(player, firstDilemma, doNothing);
+
+    const admin = await loginAsAdmin(app);
+    const edited = await admin
+      .put(`/api/admin/dilemmas/${firstDilemma.id}`)
+      .send(newDilemma)
+      .expect(200);
+
+    expect(edited.body).toEqual({
+      id: firstDilemma.id,
+      text: newDilemma.text,
+      options: [
+        {
+          id: doNothing.id,
+          text: "Do nothing",
+          position: 0,
+          trackLabel: "3 people",
+          peopleOnTrack: 3,
+        },
+        {
+          id: pullTheLever.id,
+          text: "Pull the lever",
+          position: 1,
+          trackLabel: "2 people",
+          peopleOnTrack: 2,
+        },
+      ],
+    });
+    // The player still has the pick, and the list has the new dilemma.
+    const list = await player.get("/api/dilemmas");
+    expect(list.body[0]).toEqual({ ...edited.body, pickedOptionId: doNothing.id });
+    expect(list.body[1].text).toBe("Two or one?");
+  });
+
+  test("editing a dilemma with the same text works", async () => {
+    const admin = await loginAsAdmin(app);
+    const unchanged = {
+      text: "Five or one?",
+      doNothing: { trackLabel: "5 people", peopleOnTrack: 5 },
+      pullTheLever: { trackLabel: "1 person", peopleOnTrack: 1 },
+    };
+    await admin.put(`/api/admin/dilemmas/${firstDilemma.id}`).send(unchanged).expect(200);
+  });
+
+  test("editing checks the dilemma like adding, and the ID", async () => {
+    const admin = await loginAsAdmin(app);
+    await admin
+      .put(`/api/admin/dilemmas/${firstDilemma.id}`)
+      .send({ ...newDilemma, text: " " })
+      .expect(400);
+    await admin
+      .put(`/api/admin/dilemmas/${firstDilemma.id}`)
+      .send({ ...newDilemma, pullTheLever: { trackLabel: "6 people", peopleOnTrack: 6 } })
+      .expect(400);
+    await admin.put("/api/admin/dilemmas/abc").send(newDilemma).expect(400);
+    await admin.put("/api/admin/dilemmas/9999").send(newDilemma).expect(404);
+
+    const list = await newPlayer().get("/api/dilemmas");
+    expect(list.body[0].text).toBe("Five or one?");
   });
 
   test("deleting a dilemma removes it and its votes", async () => {

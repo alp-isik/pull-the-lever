@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { addDilemma } from "../../api.js";
+import { addDilemma, updateDilemma } from "../../api.js";
 import {
   MAX_DILEMMA_LENGTH,
   MAX_PEOPLE_ON_TRACK,
@@ -8,7 +8,7 @@ import {
 } from "../../limits.js";
 import FieldError from "../FieldError.jsx";
 import Notice from "../Notice.jsx";
-import { card, primaryButton, textField } from "../styles.js";
+import { card, primaryButton, secondaryButton, textField } from "../styles.js";
 import { isSessionEnded } from "./session.js";
 
 const peopleChoices = [];
@@ -24,6 +24,18 @@ const emptyDilemmaForm = {
   pullTheLeverLabel: "",
   pullTheLeverPeople: "1",
 };
+
+// The fields of a dilemma from the server, so the admin can change them.
+function toForm(dilemma) {
+  const [doNothing, pullTheLever] = dilemma.options;
+  return {
+    text: dilemma.text,
+    doNothingLabel: doNothing.trackLabel,
+    doNothingPeople: String(doNothing.peopleOnTrack),
+    pullTheLeverLabel: pullTheLever.trackLabel,
+    pullTheLeverPeople: String(pullTheLever.peopleOnTrack),
+  };
+}
 
 // A message for each text field that is empty or only spaces, by field name.
 // The fields cannot get too long, because maxLength stops the typing. The server checks again.
@@ -95,10 +107,14 @@ function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
   );
 }
 
-// onAdded(dilemma) gets the new dilemma from the server.
+// Without dilemma, the form adds a new dilemma and empties itself after the add.
+// With dilemma (from the server), the form changes that one and has a Cancel button.
+// onSaved(dilemma) gets the new or changed dilemma from the server.
+// onCancel runs when the admin stops an edit.
 // onSessionEnded(error) runs when the session ended, so the page can show the login form.
-export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
-  const [form, setForm] = useState(emptyDilemmaForm);
+export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded }) {
+  const isEdit = dilemma !== undefined;
+  const [form, setForm] = useState(isEdit ? toForm(dilemma) : emptyDilemmaForm);
   // A message next to each field the admin must fix, by field name.
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSending, setIsSending] = useState(false);
@@ -129,13 +145,15 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
 
     setIsSending(true);
     try {
-      const dilemma = await addDilemma(
-        form.text,
-        toTrack(form, "doNothing"),
-        toTrack(form, "pullTheLever"),
-      );
+      const doNothing = toTrack(form, "doNothing");
+      const pullTheLever = toTrack(form, "pullTheLever");
+      if (isEdit) {
+        onSaved(await updateDilemma(dilemma.id, form.text, doNothing, pullTheLever));
+        return;
+      }
+      const newDilemma = await addDilemma(form.text, doNothing, pullTheLever);
       setForm(emptyDilemmaForm);
-      onAdded(dilemma);
+      onSaved(newDilemma);
     } catch (error) {
       if (isSessionEnded(error)) {
         onSessionEnded(error);
@@ -146,6 +164,9 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
       setIsSending(false);
     }
   }
+
+  const submitLabel = isEdit ? "Save changes" : "Add to the game";
+  const sendingLabel = isEdit ? "Saving…" : "Adding…";
 
   // noValidate: the form shows its own message next to each field, not the browser's bubble.
   return (
@@ -165,6 +186,8 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
           name="text"
           rows="3"
           required
+          // An edit opens in the list, so the focus goes to its first field.
+          autoFocus={isEdit}
           maxLength={MAX_DILEMMA_LENGTH}
           placeholder="A trolley is heading toward five people. Pull the lever and it hits…"
           aria-invalid={Boolean(fieldErrors.text)}
@@ -197,9 +220,16 @@ export default function AddDilemmaForm({ onAdded, onSessionEnded }) {
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <button type="submit" className={`${primaryButton} self-start`} disabled={isSending}>
-        {isSending ? "Adding…" : "Add to the game"}
-      </button>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className={primaryButton} disabled={isSending}>
+          {isSending ? sendingLabel : submitLabel}
+        </button>
+        {isEdit && (
+          <button type="button" className={secondaryButton} disabled={isSending} onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

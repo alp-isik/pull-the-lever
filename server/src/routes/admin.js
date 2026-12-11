@@ -9,7 +9,12 @@ import {
   parseText,
   parseTrack,
 } from "../validation.js";
-import { createDilemma, deleteDilemma, toDilemmaJson } from "../services/dilemmas.js";
+import {
+  createDilemma,
+  deleteDilemma,
+  toDilemmaJson,
+  updateDilemma,
+} from "../services/dilemmas.js";
 import { deleteSuggestion, findAllSuggestions, toSuggestionJson } from "../services/suggestions.js";
 import {
   endAdminSession,
@@ -47,13 +52,13 @@ router.post("/logout", (req, res) => {
   res.json({ isAdmin: false });
 });
 
-// POST /api/admin/dilemmas
+// Read the dilemma from a request body:
 // { text, doNothing: { trackLabel, peopleOnTrack }, pullTheLever: { trackLabel, peopleOnTrack } }
-// Add a dilemma to the game.
-router.post("/dilemmas", requireAdmin, async (req, res) => {
-  const text = parseText(req.body?.text, MAX_DILEMMA_LENGTH);
-  const doNothing = parseTrack(req.body?.doNothing);
-  const pullTheLever = parseTrack(req.body?.pullTheLever);
+// Throw 400 if a part is missing or wrong.
+function parseDilemmaBody(body) {
+  const text = parseText(body?.text, MAX_DILEMMA_LENGTH);
+  const doNothing = parseTrack(body?.doNothing);
+  const pullTheLever = parseTrack(body?.pullTheLever);
   if (!text || !doNothing || !pullTheLever) {
     throw httpError(
       400,
@@ -61,9 +66,31 @@ router.post("/dilemmas", requireAdmin, async (req, res) => {
         `(up to ${MAX_TRACK_LABEL_LENGTH} characters) and ${MIN_PEOPLE_ON_TRACK} to ${MAX_PEOPLE_ON_TRACK} people.`,
     );
   }
+  return { text, doNothing, pullTheLever };
+}
 
+// POST /api/admin/dilemmas  { text, doNothing, pullTheLever }
+// Add a dilemma to the game.
+router.post("/dilemmas", requireAdmin, async (req, res) => {
+  const { text, doNothing, pullTheLever } = parseDilemmaBody(req.body);
   const dilemma = await createDilemma(text, doNothing, pullTheLever);
   res.status(201).json(toDilemmaJson(dilemma));
+});
+
+// PUT /api/admin/dilemmas/:id  { text, doNothing, pullTheLever }
+// Change a dilemma in the game. Its votes stay.
+router.put("/dilemmas/:id", requireAdmin, async (req, res) => {
+  const dilemmaId = parseId(req.params.id);
+  if (!dilemmaId) {
+    throw httpError(400, "Send a valid dilemma ID.");
+  }
+  const { text, doNothing, pullTheLever } = parseDilemmaBody(req.body);
+  const dilemma = await updateDilemma(dilemmaId, text, doNothing, pullTheLever);
+  if (!dilemma) {
+    throw httpError(404, "This dilemma does not exist.");
+  }
+
+  res.json(toDilemmaJson(dilemma));
 });
 
 // DELETE /api/admin/dilemmas/:id
