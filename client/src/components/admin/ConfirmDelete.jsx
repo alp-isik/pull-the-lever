@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { smallDangerButton, smallSecondaryButton } from "../styles.js";
+import { rowActions, smallDangerButton, smallSecondaryButton } from "../styles.js";
 
 // The rows that can take the focus after this row's delete: first the rows after it, nearest first,
 // then the rows before it, nearest first. Read them before the delete, while the row is in the list.
@@ -83,12 +83,7 @@ export default function ConfirmDelete({ question, itemKind, onConfirm }) {
   }
 
   return (
-    <div
-      role="group"
-      aria-labelledby={questionId}
-      className="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end sm:self-start"
-      onKeyDown={handleKeyDown}
-    >
+    <div role="group" aria-labelledby={questionId} className={rowActions} onKeyDown={handleKeyDown}>
       <p id={questionId} className="text-sm font-semibold">
         {question}
       </p>

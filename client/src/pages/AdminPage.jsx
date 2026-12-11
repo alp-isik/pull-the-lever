@@ -13,7 +13,6 @@ import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
 import SuggestionList from "../components/admin/SuggestionList.jsx";
-import { announce } from "../announce.js";
 import usePageTitle from "../usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
@@ -126,8 +125,6 @@ export default function AdminPage() {
         dilemma.id === editedDilemma.id ? editedDilemma : dilemma,
       );
     });
-    // The row shows the change, but a screen reader hears only the focus move to Edit.
-    announce("Changes saved.");
   }
 
   async function handleDeleteDilemma(dilemmaId) {

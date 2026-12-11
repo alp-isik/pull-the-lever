@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import { flushSync } from "react-dom";
+import { announce } from "../../announce.js";
 import Notice from "../Notice.jsx";
-import { card, smallSecondaryButton } from "../styles.js";
+import { card, rowActions, smallSecondaryButton } from "../styles.js";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 import DilemmaForm from "./DilemmaForm.jsx";
 
@@ -47,10 +48,16 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
   function handleSaved(dilemma) {
     onEdited(dilemma);
     closeEdit(dilemma.id);
+    // The row shows the change, but a screen reader hears only the focus move to Edit.
+    announce("Changes saved.");
   }
 
   if (dilemmas.length === 0) {
-    return <Notice>The game has no dilemmas yet. Write the first one in the last tab.</Notice>;
+    return (
+      <Notice isAnnounced={false}>
+        The game has no dilemmas yet. Write the first one in the last tab.
+      </Notice>
+    );
   }
 
   return (
@@ -78,7 +85,7 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
             className={`${card} flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between`}
           >
             <DilemmaDetails dilemma={dilemma} number={index + 1} />
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end sm:self-start">
+            <div className={rowActions}>
               <button
                 id={editButtonId(dilemma.id)}
                 type="button"

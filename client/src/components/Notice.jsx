@@ -10,14 +10,15 @@ const toneClasses = {
 // A short message box: an error, a success or a plain note.
 // The box itself is not a live region: screen readers often skip a live region that comes onto
 // the page with its text. announce() reads the text out through the live regions in Layout.jsx.
-export default function Notice({ tone = "info", children }) {
+// isAnnounced: false for a note that is part of the page, such as an empty list, not news.
+// Such a note can sit in a hidden tab panel, and must not be read out from there.
+export default function Notice({ tone = "info", isAnnounced = true, children }) {
   const boxRef = useRef(null);
   const announcedText = useRef(null);
 
   // Runs after every render, but reads the text out only when it is new.
   useEffect(() => {
-    // A box in a hidden tab panel is not on screen yet. It is read out when its panel shows.
-    if (boxRef.current.closest("[hidden]")) {
+    if (!isAnnounced) {
       return;
     }
     const text = boxRef.current.textContent;
