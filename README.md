@@ -79,7 +79,7 @@ Run these from the project root.
 | `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                          |
 | `npm run format`     | Formats every file with Prettier.                                                                                                                      |
 | `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                           |
-| `npm run speed`      | Measures the speed of the Play page on a slow phone. Run `npm run build` first.                                                                        |
+| `npm run speed`      | Measures the speed of the Play page on a slow phone. It needs Google Chrome. Run `npm run build` first.                                                |
 
 On GitHub, every push runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 

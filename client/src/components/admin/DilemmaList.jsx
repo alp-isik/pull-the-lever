@@ -53,6 +53,16 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
     announce("Changes saved.");
   }
 
+  // A delete can still run when Edit opens the form in the same row. When it works, the form goes
+  // with its row, so the other Edit buttons do not wait for a form that is gone.
+  async function handleDelete(dilemmaId) {
+    const isDeleted = await onDelete(dilemmaId);
+    if (isDeleted) {
+      setEditingId((openId) => (openId === dilemmaId ? null : openId));
+    }
+    return isDeleted;
+  }
+
   if (dilemmas.length === 0) {
     return (
       <Notice isAnnounced={false}>
@@ -100,7 +110,7 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
               <ConfirmDelete
                 question="Delete this dilemma and its votes?"
                 itemKind="dilemma"
-                onConfirm={() => onDelete(dilemma.id)}
+                onConfirm={() => handleDelete(dilemma.id)}
               />
             </div>
           </li>

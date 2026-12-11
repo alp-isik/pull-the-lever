@@ -2,7 +2,7 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31, opened again 04:55, closed 04:55, opened again 05:52, closed 05:56, opened again 05:58, closed 06:08.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31, opened again 04:55, closed 04:55, opened again 05:52, closed 05:56, opened again 05:58, closed 06:08, opened again 07:12, closed 07:08.
 
 ## Now
 
@@ -22,6 +22,7 @@ Decided work from `PLAN.md` Next.
 8. [x] A screen reader no longer hears a note from a hidden admin tab at page load. Before: on login it heard "No suggestions yet." while the Dilemmas tab was open. Now the 2 empty-list notes on the admin page are page text (`isAnnounced={false}` on `Notice`), not news, so they are not read out from a hidden tab. From `/simplify`: this replaced a first fix that checked for a `[hidden]` panel in `Notice`. Checked in Chrome on a temp database, before and after: the status region at load, and on a switch to Suggestions.
 9. [x] CI runs on Node.js 22.22 (the oldest the app supports, `engines` in `package.json`) and on 24, not only on 24 (an item of the smaller choices in `PLAN.md`). Checked: both CI jobs on GitHub.
 10. [x] From the code review of tasks 7 and 8: (a) while a form is open, the other Edit buttons wait, so a save that returns late cannot close another row's form and lose its text; (b) after a delete, the focus skips a row that is open for an edit (it went to the form's Cancel, where Enter drops the edit); (c) a delete that returned after a logout blanked the admin page ("Cannot read properties of null"), a bug from before this run; the delete handlers now check for the empty list, like the add. Checked in Chrome on a temp database, before and after each fix (a delayed delete answer for c).
+11. [x] A whole-branch code review (main...afk, a fresh agent), to find clashes between tasks. Fixed: Edit clicked on a row while its delete ran left every Edit button disabled until a reload (the form went with the row, but the list still waited for it); now a delete that works also closes that row's form. The Suggestions tab puts its Delete in the same row actions as the Dilemmas tab, so `ConfirmDelete` no longer places its own button. The README says `npm run speed` needs Google Chrome. Checked: a Playwright script with a slow delete answer (all 24 Edit buttons disabled before the fix, none after, no page error), 61 server tests, lint, format, build.
 
 ## Report
 
@@ -37,6 +38,8 @@ Decided work from `PLAN.md` Next.
 
 5. **Zoom out** (from `IDEAS.md`, not built): a track shows at most 5 people, so "100 people" draws 5. Options: (a) draw smaller people in rows when a track has many, up to the real number; (b) keep 5 and the label. It is a new look for the track, so it needs your eye. My pick: b for now; a only with a sketch first.
 
+6. **An edit keeps the votes, whatever it changes.** `PUT /admin/dilemmas/:id` can change the question and both tracks completely, and the old votes then count for the new question, in the shares and in each player's verdict. Options: (a) keep it, and say in the admin form that an edit is for fixes (typos, a clearer track); (b) clear the votes when the text changes a lot; (c) keep it as it is. My pick: a, one line of text. Found by the whole-branch review.
+
 ### What you see now
 
 - The end screen has "Copy my verdict", to share the result in a chat (task 6 commit).
@@ -46,6 +49,7 @@ Decided work from `PLAN.md` Next.
 - In Windows High Contrast, the text fields (Suggest, the admin login and the new dilemma form) show a focus outline (task 5 commit).
 - During a slow vote, the line under the cards no longer says "Pick a track." while the trolley drives (task 4 commit).
 - On the admin page, each dilemma has Edit next to Delete. The form opens in the row, filled in; Save changes the text and both tracks, and the votes and the players' picks stay (d00cb41).
+- A delete that runs while its row opens for an edit now also closes that form, so the other Edit buttons work again (task 11 commit).
 - At admin login a screen reader no longer hears "No suggestions yet." from the hidden Suggestions tab (53f5aea and the simplify commit).
 - CI runs on Node.js 22.22 and 24 (f1f8e3b). A logout during a delete no longer blanks the admin page (closing commit).
 

@@ -1,5 +1,5 @@
 import Notice from "../Notice.jsx";
-import { card } from "../styles.js";
+import { card, rowActions } from "../styles.js";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 
 function formatDate(isoDate) {
@@ -34,11 +34,13 @@ export default function SuggestionList({ suggestions, onDelete }) {
               Sent <time dateTime={suggestion.createdAt}>{formatDate(suggestion.createdAt)}</time>
             </p>
           </div>
-          <ConfirmDelete
-            question="Delete this suggestion?"
-            itemKind="suggestion"
-            onConfirm={() => onDelete(suggestion.id)}
-          />
+          <div className={rowActions}>
+            <ConfirmDelete
+              question="Delete this suggestion?"
+              itemKind="suggestion"
+              onConfirm={() => onDelete(suggestion.id)}
+            />
+          </div>
         </li>
       ))}
     </ul>
