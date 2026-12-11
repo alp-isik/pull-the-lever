@@ -31,6 +31,10 @@ Decided work from `PLAN.md` Next.
 
 3. **A vote that fails after the drive.** The trolley starts at the click, before the server answers. When the vote then fails (a slow, broken connection), the scene jumps back and the dead people come back, with an error line. Options: (a) keep it: a failed vote is rare, and the drive at once is the feel of the game; (b) hold the drive until the server answers (a delay on every vote); (c) after the hit, show "Saving your vote..." while the answer is late. My pick: a, maybe with c.
 
+4. **Shorter rounds** (from `IDEAS.md`, not built): today one game plays all 25 dilemmas. Options: (a) a round of 10 dilemmas the player has not answered yet, with the end screen after each round; (b) keep one long game. It changes how the game feels and what the verdict counts, so it is your choice. My pick: a, once there are more than about 30 dilemmas.
+
+5. **Zoom out** (from `IDEAS.md`, not built): a track shows at most 5 people, so "100 people" draws 5. Options: (a) draw smaller people in rows when a track has many, up to the real number; (b) keep 5 and the label. It is a new look for the track, so it needs your eye. My pick: b for now; a only with a sketch first.
+
 ### What you see now
 
 - The end screen has "Copy my verdict", to share the result in a chat (task 6 commit).
