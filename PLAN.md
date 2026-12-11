@@ -11,7 +11,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 - **Decided in the afk review (2026-12-11), to build after the 16 Dec interview** (Alp: "all yes as you picked"; on the phone the game "works very well"):
   - The click frame on a slow phone (1 to 4 frames over 17 ms at a vote, with a 4x slower processor): profile which part costs most and make it before the vote. A real phone showed no hitch, but Alp: "if there is something fixable why not".
-  - Package updates: the patch and minor ones (vite, vitest, react-router, express-rate-limit, prettier, tailwind) together, then helmet 9 on its own.
+  - helmet 9 (a major update) on its own. The minor and patch updates went in on 2026-12-11.
   - A vote that fails after the drive keeps the jump back, and a late answer shows "Saving your vote..." after the hit.
   - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
   - The admin form says that an edit is for fixes and the votes stay.
