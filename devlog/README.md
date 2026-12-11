@@ -12,6 +12,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
 - Fixed: on the admin page a screen reader heard "No suggestions yet." from the hidden Suggestions tab at login. The empty-list notes are now page text, not read out.
 - CI runs on Node.js 22.22 and 24, so the oldest supported version is tested too.
+- Fixed (code review): a late save could close another row's edit form; after a delete the focus could land on an edit form's Cancel; a delete that returned after a logout blanked the admin page.
 
 ## 2026-12-10 (afk review)
 

@@ -31,7 +31,8 @@ function DilemmaDetails({ dilemma, number }) {
   );
 }
 
-// The dilemmas in play order. Edit opens the form in the dilemma's own row, one row at a time.
+// The dilemmas in play order. Edit opens the form in the dilemma's own row. While a form is open,
+// the other rows' Edit buttons wait until it closes.
 // onEdited(dilemma) gets the changed dilemma from the server.
 // onDelete(id) deletes one, returns true if it worked and handles its own errors.
 // onSessionEnded(error) runs when the session ended during an edit.
@@ -90,6 +91,8 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
                 id={editButtonId(dilemma.id)}
                 type="button"
                 className={smallSecondaryButton}
+                // One form at a time. Else a save that returns late would close another row's form.
+                disabled={editingId !== null}
                 onClick={() => setEditingId(dilemma.id)}
               >
                 Edit

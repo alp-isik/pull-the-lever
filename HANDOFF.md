@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31, opened again 04:55, closed 04:55, opened again 05:52, closed 05:56, opened again 05:58 (running).
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:12, opened again 03:53, closed 03:56, opened again 04:23, closed 04:31, opened again 04:55, closed 04:55, opened again 05:52, closed 05:56, opened again 05:58, closed 06:12.
 
 ## Now
 
-Close the project again: `/simplify` is done (its commit). Next: a fresh `/code-review` agent on `0b25fc6..HEAD` (tasks 7 and 8), fix its clear findings, then Run closed and the log line.
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
@@ -21,6 +21,7 @@ Decided work from `PLAN.md` Next.
 7. [x] Edit a dilemma (an idea from `IDEAS.md`): each dilemma on the admin page has Edit next to Delete. It opens the form in its row, filled in, with the focus in the text. Save changes the text and both tracks in place (`PUT /api/admin/dilemmas/:id`), so the option IDs and the votes stay; Cancel keeps the old one; the focus goes back to Edit, and a screen reader hears "Changes saved.". The add form and the edit form are one component (`AddDilemmaForm.jsx` is now `DilemmaForm.jsx`). Checked: 61 server tests (3 new: the edit keeps the vote and the pick, the same text, wrong input and IDs), lint, format, build, and Chrome on a temp database with a test password made by the script: cancel, an empty text, a save, the vote kept, a reload, light and dark, a phone.
 8. [x] A screen reader no longer hears a note from a hidden admin tab at page load. Before: on login it heard "No suggestions yet." while the Dilemmas tab was open. Now the 2 empty-list notes on the admin page are page text (`isAnnounced={false}` on `Notice`), not news, so they are not read out from a hidden tab. From `/simplify`: this replaced a first fix that checked for a `[hidden]` panel in `Notice`. Checked in Chrome on a temp database, before and after: the status region at load, and on a switch to Suggestions.
 9. [x] CI runs on Node.js 22.22 (the oldest the app supports, `engines` in `package.json`) and on 24, not only on 24 (an item of the smaller choices in `PLAN.md`). Checked: both CI jobs on GitHub.
+10. [x] From the code review of tasks 7 and 8: (a) while a form is open, the other Edit buttons wait, so a save that returns late cannot close another row's form and lose its text; (b) after a delete, the focus skips a row that is open for an edit (it went to the form's Cancel, where Enter drops the edit); (c) a delete that returned after a logout blanked the admin page ("Cannot read properties of null"), a bug from before this run; the delete handlers now check for the empty list, like the add. Checked in Chrome on a temp database, before and after each fix (a delayed delete answer for c).
 
 ## Report
 
@@ -46,6 +47,7 @@ Decided work from `PLAN.md` Next.
 - During a slow vote, the line under the cards no longer says "Pick a track." while the trolley drives (task 4 commit).
 - On the admin page, each dilemma has Edit next to Delete. The form opens in the row, filled in; Save changes the text and both tracks, and the votes and the players' picks stay (d00cb41).
 - At admin login a screen reader no longer hears "No suggestions yet." from the hidden Suggestions tab (53f5aea and the simplify commit).
+- CI runs on Node.js 22.22 and 24 (f1f8e3b). A logout during a delete no longer blanks the admin page (closing commit).
 
 ### Demo
 
@@ -59,7 +61,7 @@ Decided work from `PLAN.md` Next.
 - No code change for speed: the floor holds, and the costs left need a design choice (Needs you 1).
 - The speed script uses `playwright-core`, the package ChoreLog and cellverse use for the same job, and Chrome on the PC (no browser download).
 - The trace showed the sticker filter makes the longest first-draw task longer (85 against 54 ms), but not the total, so it stays.
-- Edit (d00cb41): every field can change, also the number of people, and the votes stay. So a vote cast on "5 or 1" can count for "4 or 1" after an edit. I picked this because the idea was "a fix keeps the votes"; to undo it, lock the people counts when a dilemma has votes. It is `PUT` (the whole dilemma), not `PATCH`. One row is in edit mode at a time; Edit on another row closes the first one and drops its changes. No transaction on the 3 updates: on SQLite it opens a second connection and blocks votes (the same reason as in `PLAN.md`).
+- Edit (d00cb41): every field can change, also the number of people, and the votes stay. So a vote cast on "5 or 1" can count for "4 or 1" after an edit. I picked this because the idea was "a fix keeps the votes"; to undo it, lock the people counts when a dilemma has votes. It is `PUT` (the whole dilemma), not `PATCH`. One row is in edit mode at a time: while a form is open, the other Edit buttons are disabled (from the code review: a late save closed another row's form). No transaction on the 3 updates: on SQLite it opens a second connection and blocks votes (the same reason as in `PLAN.md`).
 
 - From `/simplify`: the script asks the server until it answers (not its log text), measures each vote until the results show, finds the answer cards by their side label, and uses no cache calls (9f9ad7a).
 - From the code review (closing commit): the votes alternate Bottom and Top (all 3 votes were Top, so the switch and the lever were never measured); the mouse rests on the card before the recording (the hover look was counted in the click frame: the first vote went from 46 to 25 ms); the script refuses a port that is in use (the votes went to the other program, and the script hung); the server and Chrome start inside the cleanup block; the last long frames are read before the observer stops. Checked: 2 runs, and a run with port 4180 taken (message, exit 1, temp folder removed).
@@ -76,6 +78,7 @@ Decided work from `PLAN.md` Next.
 - Task 5: no fresh review agent, since it changes one Tailwind class; I checked the built CSS and the field in Chrome with High Contrast on and off.
 - Task 4: a real phone, a screen reader and Chrome's dark mode with Dark Reader were not checked.
 
+- Tasks 7 and 8, from the code review, not fixed (small): Edit still works on a row whose delete runs (the row goes when the delete returns); the empty-list notes are no longer read out after the last delete (the focus goes to the tab, which says "(0)"); a save on a dilemma that another tab deleted shows the 404 message, and the row stays until a reload; the 2 track updates run side by side, so a failed one can leave a half-saved dilemma (no transaction, see `PLAN.md`).
 - Tasks 7 and 8, from `/simplify`, not done: the form takes a `save` function and labels from its caller in place of `isEdit` branches (5 branches now, fine at that size); the focus goes back to Edit by a DOM id, like `focusTab`; a third copy of the ID check in `admin.js`. A screen reader and a real phone were not checked.
 - From `/simplify`, small, not done: the ESLint block lets every file in `scripts/` use browser globals (only the 2 in-page functions need them); the seed and server commands copy the flags of the `seed` and `start` scripts.
 

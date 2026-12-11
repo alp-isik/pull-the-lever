@@ -133,9 +133,13 @@ export default function AdminPage() {
       await deleteDilemma(dilemmaId);
       // Filter the newest list, not the list from the time of the click.
       // Then two quick deletes do not bring a removed item back.
-      setDilemmas((currentDilemmas) =>
-        currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId),
-      );
+      setDilemmas((currentDilemmas) => {
+        // The admin logged out while the delete was on its way, so there is no list to change.
+        if (currentDilemmas === null) {
+          return null;
+        }
+        return currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId);
+      });
       setAddedDilemmaId(null);
       return true;
     } catch (error) {
@@ -148,9 +152,13 @@ export default function AdminPage() {
     setErrorMessage(null);
     try {
       await deleteSuggestion(suggestionId);
-      setSuggestions((currentSuggestions) =>
-        currentSuggestions.filter((suggestion) => suggestion.id !== suggestionId),
-      );
+      setSuggestions((currentSuggestions) => {
+        // The admin logged out while the delete was on its way, like in handleDeleteDilemma.
+        if (currentSuggestions === null) {
+          return null;
+        }
+        return currentSuggestions.filter((suggestion) => suggestion.id !== suggestionId);
+      });
       return true;
     } catch (error) {
       showError(error);
