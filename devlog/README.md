@@ -4,7 +4,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 ## 2026-12-11 (afk run)
 
-- New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 25 to 29 ms.
+- New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 18 to 42 ms (most often 24 ms).
 - Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
 
 ## 2026-12-10 (afk review)
