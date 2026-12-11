@@ -7,6 +7,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 18 to 42 ms (most often 24 ms).
 - Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
 - User test in Chrome (all pages, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server): no console errors. Fixed: during a slow vote the line under the cards still said "Pick a track." while the trolley drove; it now shows only before a pick.
+- New on the end screen: "Copy my verdict" copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes." (from the ideas list). When the browser blocks the copy, the text shows to select by hand.
 - Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
 
 ## 2026-12-10 (afk review)

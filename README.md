@@ -6,7 +6,7 @@ A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.f
 
 Every dilemma has the same two answers: **Do nothing** or **Pull the lever**. If you do nothing, the trolley goes straight on. If you pull, it takes the side track. Each track shows who is on it: 1 to 5 people tied across the rails and a short label, for example "5 strangers" or "Your child". Point at an answer, and the people on its track grow a little, so you see who would die.
 
-You pick an answer. If you pull the lever, the operator next to the track pulls it and the switch moves. Then the trolley and its wagon run over the people on that track (cartoon blood and X eyes) and drive off, and you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes.
+You pick an answer. If you pull the lever, the operator next to the track pulls it and the switch moves. Then the trolley and its wagon run over the people on that track (cartoon blood and X eyes) and drive off, and you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 

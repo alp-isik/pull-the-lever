@@ -4,6 +4,7 @@ import { getPlayerSummary } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
+import ShareVerdict from "./ShareVerdict.jsx";
 import { card, largePrimaryButton, largeSecondaryButton } from "./styles.js";
 
 const HOT_TAKES_TO_SHOW = 3;
@@ -115,6 +116,8 @@ export default function SummaryScreen({ focusOnLoad = false }) {
           hint={`${summary.hotTakePercent}% or fewer agreed with you`}
         />
       </div>
+
+      <ShareVerdict counts={summary.counts} />
 
       {summary.counts.notEnoughData > 0 && (
         <Notice>
