@@ -16,6 +16,10 @@ export default function Notice({ tone = "info", children }) {
 
   // Runs after every render, but reads the text out only when it is new.
   useEffect(() => {
+    // A box in a hidden tab panel is not on screen yet. It is read out when its panel shows.
+    if (boxRef.current.closest("[hidden]")) {
+      return;
+    }
     const text = boxRef.current.textContent;
     if (text === announcedText.current) {
       return;
