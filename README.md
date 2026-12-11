@@ -29,7 +29,7 @@ Players do not log in. Each browser gets a random player ID in a cookie, and vot
 
 ## Get started
 
-You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 24.
+You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 22.22 and 24.
 
 1. Install the packages:
 

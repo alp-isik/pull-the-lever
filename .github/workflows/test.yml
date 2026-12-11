@@ -1,6 +1,7 @@
 # Runs the lint, the Prettier check, the API tests and the client build on every push and pull
 # request, so a broken change shows up on GitHub at once. The tests use their own settings and a
 # database in memory (server/vitest.config.js), so no secrets are needed.
+# It runs on the oldest Node.js the app supports (engines in package.json) and on the newest.
 name: Test
 
 on:
@@ -13,11 +14,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["22.22", 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
       - run: npm run lint
