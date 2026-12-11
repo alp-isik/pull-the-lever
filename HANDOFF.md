@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, running.
 
 ## Now
 
-Closing the project. Next: `/simplify` over `git diff main...afk`, all checks (`npm test`, `npm run lint`, `npx prettier --check .`, `npm run build`, `npm run speed`, the Play page in the browser in light and dark), a fresh `/code-review` agent, then the report, Run closed. Servers: the game on :3000 (`npm start`).
+Closing the project. Done: `/simplify` (this commit), checks (tests, lint, format, build, `npm run speed`). Next: a fresh agent runs `/code-review` on `git diff main...afk`; fix its clear findings; then the report (draft in this chat's scratchpad), Run closed, Now empty. Servers: the game on :3000 (`npm start`).
 
 ## Tasks
 
