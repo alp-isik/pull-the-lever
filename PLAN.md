@@ -10,6 +10,14 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 
 ## Next
 
+- **Decided in the afk review (2026-12-11), to build after the 16 Dec interview** (Alp: "all yes as you picked"; on the phone the game "works very well"):
+  - The click frame on a slow phone (1 to 4 frames over 17 ms at a vote, with a 4x slower processor): profile which part costs most and make it before the vote. A real phone showed no hitch, but Alp: "if there is something fixable why not".
+  - Package updates: the patch and minor ones (vite, vitest, react-router, express-rate-limit, prettier, tailwind) together, then helmet 9 on its own.
+  - A vote that fails after the drive keeps the jump back, and a late answer shows "Saving your vote..." after the hit.
+  - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
+  - The admin form says that an edit is for fixes and the votes stay.
+  - Dependabot (tar, uuid): try npm `overrides` to the newest versions, and keep them only if all tests pass (Alp on ChoreLog: "id do everything as up to date as possible").
+
 - **Host the game on Railway** (Hobby, picked 2026-12-11; see Hosting in `looked-into.md` in `claude-config`). It needs a server, so GitHub Pages does not work.
   - Parked first (Alp, 2026-12-11: "park the idea of reviewing and deciding which one we should use on that repo... so we keep the cleanest setup. i wouldnt mind using sequelize again"): review which database fits this game, SQLite on a Railway volume or MySQL with Sequelize on the shared database server, before the deploy. The cost of a move: the vote code counts on SQLite (no transactions, `create` and not `findOrCreate`), tests on `:memory:`, a MySQL service in CI, and new tests for votes at the same time; the sqlite3 package also brings the old `tar` that Dependabot flags.
   - Open question (afk, 2026-12-10): the ChoreLog frontend is built now, and nobody can play the game without a live link. Answered 2026-12-11: Railway.
@@ -32,6 +40,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
 - **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
 
 ## Decisions
+
+- **Zoom out waits** (2026-12-11): a track draws at most 5 people, with the real number in the label. More people in rows only with a sketch first.
 
 - **Fixed layout on the Play page (2026-12-10).** The question box, the answer cards and the results room have fixed heights, so the track keeps one size: before and after a vote, and on every dilemma. A long question gets a smaller font, not a taller box. The track is the main element, so the cards stay small: the percent sits next to the answer, the bar runs along the card's bottom edge, and the track label has one line. Alp: "i want all of the parts stay the same size all the time", "the track is the main element on the page".
 - **Review fixes (2026-12-08).** Logout: the server keeps the last logout time in memory and refuses tokens made before it, so a logout ends the admin session on every device. Only a request with a valid admin cookie can log out. After a restart an old token works again until it expires, which is accepted. Text from users loses control and text-direction characters, and a line break becomes a space. The page paths live in `client/src/pagePaths.js`, which the client and the server share. Compression with the `compression` package (MIT, by the Express team). The font is hosted in the app, not by Google: no visitor IP goes to Google. The track label shows as text on each answer card. The waiting trolley stops after 3 rocks (WCAG: motion that runs over 5 s needs a pause). Left out: vote stuffing stays accepted (see the vote limit below), `og:image` waits for the live URL.
