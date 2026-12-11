@@ -93,14 +93,22 @@ async function measureLoad(page) {
   return page.evaluate(async () => {
     // The paint entry can come a moment after the page shows. null when none comes in 5 seconds.
     const paint = await new Promise((resolve) => {
-      setTimeout(() => resolve(null), 5000);
-      new PerformanceObserver((list) => {
+      const observer = new PerformanceObserver((list) => {
         const entry = list.getEntriesByName("first-contentful-paint")[0];
         if (entry) {
+          clearTimeout(timer);
+          observer.disconnect();
           resolve(entry);
         }
-      }).observe({ type: "paint", buffered: true });
+      });
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        resolve(null);
+      }, 5000);
+      observer.observe({ type: "paint", buffered: true });
     });
+    // The page shows in a fallback font while the web font loads. A file counts only once it is in.
+    await document.fonts.ready;
     const files = performance.getEntriesByType("resource");
     const kilobytes = (pattern) =>
       Math.round(
