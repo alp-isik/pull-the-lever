@@ -2,30 +2,30 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, running.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 02:55, closed 03:20.
 
 ## Now
 
-Closing the project. Done: `/simplify` (this commit), checks (tests, lint, format, build, `npm run speed`). Now: a fresh agent runs `/code-review` on `git diff main...afk` (started 03:12). Next: fix its clear findings, add the rest to the report below, Run closed, Now empty. Servers: the game on :3000 (`npm start`).
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
 Decided work from `PLAN.md` Next.
 
-1. [x] Speed pass: measured with a new `npm run speed` (a phone screen, a 4x slower processor, its own database in the temp folder). The drive, the switch and the hit run at the screen's rate; one 21 to 46 ms frame at each click; a first draw of about 0.3 s after the page shows. No code fix: the results and the next idea are in `PLAN.md`. New dev package: playwright-core (ChoreLog and cellverse use it for the same job).
+1. [x] Speed pass: measured with a new `npm run speed` (a phone screen, a 4x slower processor, its own database in the temp folder). The drive, the switch and the hit run at the screen's rate; one 25 to 29 ms frame at each click; a first draw of about 0.3 s after the page shows. No code fix: the results and the next idea are in `PLAN.md`. New dev package: playwright-core (ChoreLog and cellverse use it for the same job).
 2. [x] Audit: checked again. No new release of sqlite3 or sequelize fixes tar (high) or uuid (moderate). The date of the check is in `PLAN.md`.
 
 ## Report
 
 ### Needs you
 
-1. **The click frame on a slow phone**: each vote has one frame of 21 to 29 ms at the click (42 to 46 ms on the first vote), with a 4x slower processor. That is one dropped frame at 60 Hz on a slow phone; the drive itself is clean. At the click React swaps the waiting train for the driving one, makes the splats and the dead heads, and on a bottom vote makes the lever again. Options: (a) profile which part costs most, make it before the vote, and only start it at the click; (b) leave it. Pick a, only if a real phone shows the hitch: on this PC with the real GPU, votes 2 and 3 have no frame over 8 ms.
+1. **The click frame on a slow phone**: each vote has a frame of 25 to 29 ms at the click, with a 4x slower processor. That is 1 to 4 dropped frames at 60 Hz on a slow phone; the drive itself is clean. At the click React swaps the waiting train for the driving one, makes the splats and the dead heads, and on a bottom vote makes the lever again. Options: (a) profile which part costs most, make it before the vote, and only start it at the click; (b) leave it. Pick a, only if a real phone shows the hitch: on this PC with the real GPU, votes 2 and 3 have no frame over 8 ms.
 
 2. **Small package updates**: `npm outdated` lists patch and minor updates (vite, vitest, react-router, express-rate-limit, prettier, tailwind) and helmet 9 (a major). Options: (a) run `/update-tools` style updates for the minor ones, helmet 9 on its own; (b) leave them. Pick a, in a session with you.
 
 ### What you see now
 
-- `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the dropped frames of 3 votes, each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a).
+- `npm run speed` measures the Play page on a phone screen with a 4x slower processor: the load, and the slowest frame and the dropped frames of 3 votes (Bottom, Top, Bottom, so the switch and the lever are measured), each from the click until the train has passed the people. It runs its own server on a seeded database in the temp folder, so no vote lands in the dev database (4f0fc09, 9f9ad7a, and the review fixes in the closing commit).
 - `PLAN.md` has the results: the drive, the switch and the hit run at the screen's rate; the costs left are the click frame and the first draw of the page (4f0fc09).
 - The audit was checked again: no new release of sqlite3 or sequelize fixes tar or uuid (4791fde).
 
@@ -42,6 +42,7 @@ Decided work from `PLAN.md` Next.
 - The trace showed the sticker filter makes the longest first-draw task longer (85 against 54 ms), but not the total, so it stays.
 
 - From `/simplify`: the script asks the server until it answers (not its log text), measures each vote until the results show, finds the answer cards by their side label, and uses no cache calls (9f9ad7a).
+- From the code review (closing commit): the votes alternate Bottom and Top (all 3 votes were Top, so the switch and the lever were never measured); the mouse rests on the card before the recording (the hover look was counted in the click frame: the first vote went from 46 to 25 ms); the script refuses a port that is in use (the votes went to the other program, and the script hung); the server and Chrome start inside the cleanup block; the last long frames are read before the observer stops. Checked: 2 runs, and a run with port 4180 taken (message, exit 1, temp folder removed).
 
 ### Skipped and not checked
 

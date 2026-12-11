@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-11 (afk run)
+
+- New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 25 to 29 ms.
+- Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
+
 ## 2026-12-10 (afk review)
 
 - The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.

@@ -1,9 +1,11 @@
 // Measures the speed of the Play page on a phone screen with a 4x slower processor: the load,
-// then the frames of 3 votes (the switch, the drive, the hit and the results).
+// then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote moves the switch and pulls the lever,
+// a Top vote does not. Each vote runs until the drive, the hit and the results are done.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database.
 // Run: npm run speed
 import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -18,14 +20,15 @@ const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
 // The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
-const ANSWER_CARD_NAME = /^(Top|Bottom)/;
+const BOTTOM_CARD_NAME = /^Bottom/;
+const TOP_CARD_NAME = /^Top/;
 const NEXT_BUTTON_NAME = /Next dilemma|See your results/;
 
 // Records the time between frames, and the frames over 50 ms (the Long Animation Frames API),
 // until stopRecording() is called in the page. Runs in the page.
 function startRecording() {
   const startTime = performance.now();
-  window.speedCheck = { frameTimes: [], longFrames: [], isRecording: true };
+  window.speedCheck = { frameTimes: [], longFrames: [], isRecording: true, addLongFrames };
   let lastTime = startTime;
   function onFrame(now) {
     window.speedCheck.frameTimes.push(now - lastTime);
@@ -35,8 +38,8 @@ function startRecording() {
     }
   }
   requestAnimationFrame(onFrame);
-  window.speedCheck.observer = new PerformanceObserver((list) => {
-    for (const frame of list.getEntries()) {
+  function addLongFrames(frames) {
+    for (const frame of frames) {
       // The browser can report a frame from before the recording, such as one of the page load.
       if (frame.startTime < startTime) {
         continue;
@@ -47,20 +50,25 @@ function startRecording() {
         scriptMs: Math.round(scriptMs),
       });
     }
-  });
+  }
+  window.speedCheck.observer = new PerformanceObserver((list) => addLongFrames(list.getEntries()));
   window.speedCheck.observer.observe({ type: "long-animation-frame" });
 }
 
-// The observer stops too, so the next recording does not get its frames. Runs in the page.
+// The observer stops too, so the next recording does not get its frames. It takes the frames it
+// has not reported yet first. Runs in the page.
 function stopRecording() {
-  const { frameTimes, longFrames, observer } = window.speedCheck;
+  const { frameTimes, longFrames, observer, addLongFrames } = window.speedCheck;
   window.speedCheck.isRecording = false;
+  addLongFrames(observer.takeRecords());
   observer.disconnect();
   return { frameTimes, longFrames };
 }
 
 // From the click until the train has driven past the people.
 async function measureVote(page, card, nextButton) {
+  // The mouse goes onto the card first, so the hover look is not part of the click frame.
+  await card.hover();
   await page.evaluate(startRecording);
   // Some frames before the click too, so a slow click frame is not the first one.
   await page.waitForTimeout(300);
@@ -99,25 +107,43 @@ async function measureLoad(page) {
   });
 }
 
+// True when a server answers on the port.
+async function isServerUp() {
+  try {
+    const response = await fetch(BASE_URL);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 // Asks the server until it answers. Rejects when it stops first, or after 10 seconds.
 async function waitForServer(server) {
-  let hasStopped = false;
-  server.once("exit", () => {
-    hasStopped = true;
-  });
-  for (let attempt = 0; attempt < 50 && !hasStopped; attempt++) {
-    try {
-      await fetch(BASE_URL);
+  for (let attempt = 0; attempt < 50 && server.exitCode === null; attempt++) {
+    if (await isServerUp()) {
       return;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 200));
     }
+    await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error("The server did not start.");
 }
 
+// Windows keeps the database file locked until the server has stopped.
+async function stopServer(server) {
+  if (server.exitCode !== null || server.signalCode !== null) {
+    return;
+  }
+  const stopped = once(server, "exit");
+  server.kill();
+  await stopped;
+}
+
 // A server on its own seeded database.
 async function startServer(databaseFile) {
+  // Another program on the port would get the votes, and this server could not start.
+  if (await isServerUp()) {
+    throw new Error(`Port ${PORT} is in use. Stop the program on it first.`);
+  }
   const env = { ...process.env, PORT: String(PORT), DATABASE_FILE: databaseFile };
   const seed = spawnSync(process.execPath, ["--env-file-if-exists=.env", "server/src/db/seed.js"], {
     env,
@@ -131,7 +157,12 @@ async function startServer(databaseFile) {
     env,
     stdio: ["ignore", "ignore", "inherit"],
   });
-  await waitForServer(server);
+  try {
+    await waitForServer(server);
+  } catch (error) {
+    await stopServer(server);
+    throw error;
+  }
   return server;
 }
 
@@ -141,10 +172,11 @@ async function main() {
     process.exit(1);
   }
   const tempFolder = mkdtempSync(path.join(tmpdir(), "pull-the-lever-speed-"));
-  const server = await startServer(path.join(tempFolder, "speed.db"));
-  const browser = await chromium.launch({ channel: "chrome" });
-
+  let server = null;
+  let browser = null;
   try {
+    server = await startServer(path.join(tempFolder, "speed.db"));
+    browser = await chromium.launch({ channel: "chrome" });
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 3,
@@ -160,20 +192,27 @@ async function main() {
     );
 
     const nextButton = page.getByRole("button", { name: NEXT_BUTTON_NAME });
-    const answerCard = page.getByRole("button", { name: ANSWER_CARD_NAME }).first();
     for (let vote = 1; vote <= VOTES; vote++) {
-      await answerCard.waitFor();
-      console.log(`Vote ${vote}:`, JSON.stringify(await measureVote(page, answerCard, nextButton)));
+      const isBottom = vote % 2 === 1;
+      const name = isBottom ? BOTTOM_CARD_NAME : TOP_CARD_NAME;
+      const card = page.getByRole("button", { name });
+      await card.waitFor();
+      const result = await measureVote(page, card, nextButton);
+      console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
       await nextButton.click();
     }
   } finally {
-    await browser.close();
-    // Windows keeps the database file locked until the server has stopped.
-    const stopped = new Promise((resolve) => server.once("exit", resolve));
-    server.kill();
-    await stopped;
+    if (browser !== null) {
+      await browser.close();
+    }
+    if (server !== null) {
+      await stopServer(server);
+    }
     rmSync(tempFolder, { recursive: true, force: true });
   }
 }
 
-main();
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
