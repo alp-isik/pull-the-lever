@@ -81,7 +81,7 @@ Run these from the project root.
 | `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                           |
 | `npm run speed`      | Measures the speed of the Play page on a slow phone. It needs Google Chrome. Run `npm run build` first.                                                |
 
-On GitHub, every push runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
+On GitHub, every push that changes more than docs runs the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
@@ -127,6 +127,7 @@ IDEAS.md                   Ideas for later
 
 ## API
 
+All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 
 | Method | Path                     | What it does                                                              |
 | ------ | ------------------------ | ------------------------------------------------------------------------- |
@@ -155,6 +156,9 @@ A new or changed dilemma has its text (up to 200 characters) and who is on each 
 
 ```json
 {
+  "text": "A trolley is heading toward five people. Pull the lever and it hits one person instead.",
+  "doNothing": { "trackLabel": "5 people", "peopleOnTrack": 5 },
+  "pullTheLever": { "trackLabel": "1 person", "peopleOnTrack": 1 }
 }
 ```
 
