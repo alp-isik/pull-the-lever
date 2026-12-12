@@ -2,23 +2,30 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-11, review
 
+- Reviewed and merged the work of the day before. What comes next is in `PLAN.md`. The game works on a phone over Wi-Fi (`npm run dev -w client -- --host`).
 - Package updates from Dependabot: 10 minor and patch updates, and actions/checkout and actions/setup-node v7 in CI.
 
+## 2026-12-11
 
 - New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 18 to 42 ms (most often 24 ms).
 - Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
 - User test in Chrome (all pages, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server): no console errors. Fixed: during a slow vote the line under the cards still said "Pick a track." while the trolley drove; it now shows only before a pick.
+- New on the end screen: "Copy my verdict" copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes." (from the ideas list). When the browser blocks the copy, the text shows to select by hand.
 - Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
 - New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
 - Fixed: on the admin page a screen reader heard "No suggestions yet." from the hidden Suggestions tab at login. The empty-list notes are now page text, not read out.
 - CI runs on Node.js 22.22 and 24, so the oldest supported version is tested too.
 - Fixed (code review): a late save could close another row's edit form; after a delete the focus could land on an edit form's Cancel; a delete that returned after a logout blanked the admin page.
 
+## 2026-12-10, review
 
 - The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.
+- Fixed: CI failed, because Prettier wanted blank lines in a note.
 - New `npm run seed:votes`: fake votes (20 to 400 per dilemma, a random split), so the results can be seen as in a busy game. Fake players have IDs that start with `fake-`, so a new run replaces them and `--remove` removes them.
 
+## 2026-12-10
 
 - Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
 - Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
@@ -26,8 +33,10 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 ## 2026-12-10
 
+- Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after.
 - A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Its first run on GitHub passed.
 - New README screenshots: the front page, a vote with its results (dark mode, the track label on each card) and the end screen.
+- Fixed (code review): with reduce motion on, screen readers now read the note and the results together. `announce()` adds a new message to one that still waits, and no longer drops it. Checked with two tabs in Playwright. Tried: a 176px room under the answers, so the note fits, but it made the track drawing 48px smaller in every vote on a laptop, so it was undone (PLAN Next). Fixed: Dark Reader repainted the page, which has its own dark mode (`darkreader-lock`).
 
 ## 2026-12-09
 
@@ -53,6 +62,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - After login, three tabs: Dilemmas, Suggestions and Add a dilemma. A delete asks first, on its row. A new dilemma goes into the list from the server answer, so both lists no longer reload.
 - Split the admin page into `client/src/components/admin/`, one file per part.
 - Fixed 8 findings from a code review.
+- Admin page polish: the tabs fit on one line down to 320 px ("Add" on small screens), the page no longer moves sideways when a scroll bar comes or goes, and after a delete the focus goes to the next Delete button, not the top of the page.
 - Votes have a rate limit: 60 a minute per IP address. Before, a script could stuff the results, because each request without a cookie is a new player.
 - The admin page shows the login form when the session ends during an action, and a "Try again" button when the session check fails.
 - Each option in the API has its track `position`. The Play page draws the options by it, not by array order.
@@ -77,6 +87,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 ## 2026-11-11
 
+- Moved the open items to `IDEAS.md`.
 
 ## 2026-10-27
 
@@ -85,8 +96,10 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 ## 2026-10-26
 
 - Made it a closed game: only the admin adds dilemmas, and players send ideas through a suggestion box.
+- Every dilemma has the same two answers, "Do nothing" and "Pull the lever". Added 25 serious starter dilemmas.
 - New drawing: people tied to the tracks, X eyes and blood when hit, a trolley with a wagon, a lever operator and a switch.
 - Fixed the replay of answered dilemmas and the text "1 decisions".
+- Added ESLint, README screenshots, and `IDEAS.md`.
 
 ## 2026-10-21
 
