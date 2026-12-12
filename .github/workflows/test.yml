@@ -2,10 +2,15 @@
 # request, so a broken change shows up on GitHub at once. The tests use their own settings and a
 # database in memory (server/vitest.config.js), so no secrets are needed.
 # It runs on the oldest Node.js the app supports (engines in package.json) and on the newest.
+# A push that changes only docs does not run it.
 name: Test
 
 on:
   push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "devlog/**"
   pull_request:
 
 permissions:
