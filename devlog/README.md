@@ -2,6 +2,12 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-16
+
+- Dependabot: npm `overrides` lift tar to 8, node-gyp to 13.2 and uuid to 11.1.1. The 22 high tar alerts are gone. A clean install, the tests and a source build of sqlite3 in Linux all work.
+- CI stops after 10 minutes and runs `npm audit --omit=dev --audit-level=high`.
+- Decided: the game moves from SQLite to MySQL before the deploy.
+
 ## 2026-12-11, review
 
 - Reviewed and merged the work of the day before. What comes next is in `PLAN.md`. The game works on a phone over Wi-Fi (`npm run dev -w client -- --host`).
