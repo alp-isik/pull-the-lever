@@ -75,6 +75,7 @@ Run these from the project root.
 | `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                          |
 | `npm run seed:votes` | Adds fake votes, so the results look like a busy game. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
 | `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                            |
+| `npm run test:vote`  | Checks keyboard focus and a rare vote in Chrome. Run `npm run build` first. It uses a database in memory.                                              |
 | `npm run build`      | Builds the client into `client/dist`.                                                                                                                  |
 | `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                          |
 | `npm run format`     | Formats every file with Prettier.                                                                                                                      |
@@ -95,6 +96,7 @@ client/                    React app
   src/api.js               Every call to the API
   src/limits.js            Copy of the server's text limits
   src/pagePaths.js         The page paths, shared with the server
+  src/percent.js           Vote shares on the cards and the results page
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
@@ -119,6 +121,7 @@ server/                    Express API
   test/                    API tests
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/measure-speed.js   The speed check (npm run speed)
+scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
 PLAN.md                    What comes next, and the decisions made
 devlog/README.md           What happened in each work session
@@ -163,6 +166,8 @@ A new or changed dilemma has its text (up to 200 characters) and who is on each 
 ```
 
 ## Results
+
+The results include your own vote. The API rounds each share to a whole percent. Each summary pick has the vote count (`agreeVotes`) as well as the rounded share (`agreePercent`). If a share rounds to zero but has votes, the card shows “<1%” and the verdict says “less than 1%”.
 
 A pick counts once its dilemma has at least 5 votes:
 

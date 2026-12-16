@@ -16,12 +16,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
   - The admin form says that an edit is for fixes and the votes stay.
 
-- **"Only 0% agreed" on the end screen:** the player's own vote is in the count, so 0% is never true. It is a small number rounded down (`SummaryScreen.jsx`, also `PlayPage.jsx` and `OptionCard.jsx`; the rounding is in `services/results.js`). Show "less than 1%".
-- **Decided in the review of 2026-12-16:**
-  - A blank page with `npm start` over http on a home network address (a phone test): helmet's default CSP has `upgrade-insecure-requests` (`server/src/app.js`), so every file goes to https and fails. Turn it off unless `isProduction`.
-  - The focus drops to `<body>` for about 1.5 s after a vote, because the picked card becomes `disabled`. Use `aria-disabled` on it (`PlayPage.jsx`, `OptionCard.jsx`).
-  - Raw parser errors reach the player ("Expected property name ... at position 1", "request entity too large", from `server/src/errors.js`). Map `entity.parse.failed` and `entity.too.large` to plain messages.
-
 - **Host the game on Railway** (Hobby, picked 2026-12-11). It needs a server, so GitHub Pages does not work.
   - Decided (2026-12-16): move from SQLite to MySQL before the deploy, on the shared database server. The cost: the vote code counts on SQLite (no transactions, `create` and not `findOrCreate`), tests on `:memory:`, a MySQL service in CI, and new tests for votes at the same time. It also removes sqlite3, so the `tar` and `node-gyp` overrides go with it.
   - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
