@@ -9,6 +9,8 @@ const MAINSTREAM_PERCENT = 60;
 // At or below this share of agreement, a pick is a hot take.
 const HOT_TAKE_PERCENT = 40;
 
+// A whole percent. A small share of many votes rounds to 0, so the results carry the number of
+// votes too: the client then writes "less than 1%" (client/src/percent.js).
 function toPercent(part, total) {
   if (total === 0) {
     return 0;
@@ -143,7 +145,8 @@ export async function getPlayerSummary(playerId) {
 
   for (const vote of playerVotes) {
     const totalVotes = sumVotes(vote.Dilemma.Options, votesByOption);
-    const agreePercent = toPercent(votesByOption.get(vote.optionId) || 0, totalVotes);
+    const agreeVotes = votesByOption.get(vote.optionId) || 0;
+    const agreePercent = toPercent(agreeVotes, totalVotes);
     const category = classifyPick(agreePercent, totalVotes);
 
     summary.counts[category] += 1;
@@ -152,6 +155,7 @@ export async function getPlayerSummary(playerId) {
       dilemmaText: vote.Dilemma.text,
       pickedText: vote.Option.text,
       agreePercent,
+      agreeVotes,
       totalVotes,
       category,
     });

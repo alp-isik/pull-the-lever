@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
+import { formatPercent, formatSmallPercent } from "../percent.js";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
 import ShareVerdict from "./ShareVerdict.jsx";
@@ -132,7 +133,8 @@ export default function SummaryScreen({ focusOnLoad = false }) {
             <div key={pick.dilemmaId} className={card}>
               <p className="wrap-break-word text-muted">{pick.dilemmaText}</p>
               <p className="mt-2 font-semibold">
-                You picked "{pick.pickedText}". Only {pick.agreePercent}% agreed.
+                You picked "{pick.pickedText}".{" "}
+                {formatSmallPercent(pick.agreePercent, pick.agreeVotes)} agreed.
               </p>
             </div>
           ))}
@@ -149,7 +151,8 @@ export default function SummaryScreen({ focusOnLoad = false }) {
             >
               <span className="min-w-0 wrap-break-word text-muted">{pick.dilemmaText}</span>
               <span className="shrink-0 font-semibold">
-                {pick.pickedText} · {pick.agreePercent}% · {categoryLabels[pick.category]}
+                {pick.pickedText} · {formatPercent(pick.agreePercent, pick.agreeVotes)} ·{" "}
+                {categoryLabels[pick.category]}
               </span>
             </li>
           ))}

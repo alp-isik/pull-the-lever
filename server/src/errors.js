@@ -5,13 +5,26 @@ export function httpError(status, message) {
   return error;
 }
 
-// Send client errors (4xx) as they are. Hide the details of server errors (5xx).
+// The message of a client error (4xx), in words for the player.
+// The JSON parser (express.json) writes its messages for developers, such as "Expected property
+// name or '}' in JSON at position 1". It marks its errors with a type.
+function getClientMessage(error) {
+  if (error.type === "entity.parse.failed") {
+    return "The server could not read this request. Reload the page and try again.";
+  }
+  if (error.type === "entity.too.large") {
+    return "This request is too big. Send less text and try again.";
+  }
+  return error.message;
+}
+
+// Send client errors (4xx) with their message. Hide the details of server errors (5xx).
 // Express knows an error handler by its 4 parameters, so keep "next" although it is not used.
 // eslint-disable-next-line no-unused-vars
 export function handleErrors(error, req, res, next) {
   const status = error.status || 500;
   if (status < 500) {
-    return res.status(status).json({ error: error.message });
+    return res.status(status).json({ error: getClientMessage(error) });
   }
 
   console.error(error);

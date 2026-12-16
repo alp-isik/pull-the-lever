@@ -40,7 +40,16 @@ if (config.trustProxyHops > 0) {
 
 // helmet sets security headers, for example a Content Security Policy that blocks scripts from other sites.
 // It also removes the X-Powered-By header.
-app.use(helmet());
+// The policy's upgrade-insecure-requests makes the browser ask for every file over https. Only
+// production has https. Over plain http, such as a phone test on the home network, each file
+// would fail and the page would stay blank. null takes a rule out of helmet's defaults, [] keeps it.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: { upgradeInsecureRequests: config.isProduction ? [] : null },
+    },
+  }),
+);
 app.use(compression());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
