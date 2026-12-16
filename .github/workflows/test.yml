@@ -1,6 +1,6 @@
-# Runs the lint, the Prettier check, the API tests and the client build on every push and pull
-# request, so a broken change shows up on GitHub at once. The tests use their own settings and a
-# database in memory (server/vitest.config.js), so no secrets are needed.
+# Runs the security audit, the lint, the Prettier check, the API tests and the client build on every
+# push and pull request, so a broken change shows up on GitHub at once. The tests use their own
+# settings and a database in memory (server/vitest.config.js), so no secrets are needed.
 # It runs on the oldest Node.js the app supports (engines in package.json) and on the newest.
 # A push that changes only docs does not run it. The Actions tab has a button to run it by hand.
 name: Test
@@ -20,6 +20,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A stuck job fails soon instead of running for hours.
+    timeout-minutes: 10
     strategy:
       matrix:
         node-version: ["22.22", 24]
@@ -30,6 +32,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
+      # Fails when a package the app ships has a known high or critical security hole.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npx prettier --check .
       - run: npm test
