@@ -2,6 +2,13 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-16, vote and request fixes
+
+- A vote that rounds to zero now reads “less than 1%”. Keyboard focus stays on the chosen card until the results appear.
+- Local HTTP pages keep their files on HTTP. Production still upgrades requests to HTTPS.
+- Broken JSON and oversized requests get plain error messages.
+- Added API checks and a Chrome check for a keyboard vote with one supporter out of 301.
+
 ## 2026-12-16
 
 - Dependabot: npm `overrides` lift tar to 8, node-gyp to 13.2 and uuid to 11.1.1. The 22 high tar alerts are gone. A clean install, the tests and a source build of sqlite3 in Linux all work.
