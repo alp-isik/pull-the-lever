@@ -1,17 +1,33 @@
 // One of the two answers. Before the vote it is a button.
 // After the vote it shows the share of players who picked it. The card has the same size all the
 // time: before and after the vote, and for every dilemma.
+import { formatPercent, isUnderOnePercent } from "../percent.js";
 
+// The keyboard focus stays on the card after the vote, so every card has the focus outline.
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "group relative flex w-full flex-col gap-1 overflow-hidden rounded-2xl border-2 px-4 py-3 text-left sm:px-5 transition";
+    "group relative flex w-full flex-col gap-1 overflow-hidden rounded-2xl border-2 px-4 py-3 text-left sm:px-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   if (isPicked) {
     return `${baseClass} border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]`;
   }
   if (isLocked) {
     return `${baseClass} border-line bg-card/60 text-muted`;
   }
-  return `${baseClass} cursor-pointer border-ink bg-card motion-safe:hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
+  return `${baseClass} cursor-pointer border-ink bg-card motion-safe:hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)]`;
+}
+
+// The share of players who picked this option. The card has no room for "less than 1%", so it
+// shows "<1%". Screen readers get the words, because many do not read the "<" sign.
+function ResultPercent({ result }) {
+  if (!isUnderOnePercent(result.percent, result.votes)) {
+    return formatPercent(result.percent, result.votes);
+  }
+  return (
+    <>
+      <span aria-hidden="true">&lt;1%</span>
+      <span className="sr-only">{formatPercent(result.percent, result.votes)}</span>
+    </>
+  );
 }
 
 // onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
@@ -25,12 +41,21 @@ export default function OptionCard({
   onPick,
   onPointAt,
 }) {
+  // A locked card is aria-disabled, not disabled: a disabled button loses the keyboard focus, and
+  // the focus would be on no element until the results show. So the card ignores the click itself.
+  function handleClick() {
+    if (isLocked) {
+      return;
+    }
+    onPick(option.id);
+  }
+
   return (
     <button
       type="button"
       className={getCardClass(isPicked, isLocked)}
-      disabled={isLocked}
-      onClick={() => onPick(option.id)}
+      aria-disabled={isLocked}
+      onClick={handleClick}
       onMouseEnter={() => onPointAt(option.id)}
       onMouseLeave={() => onPointAt(null)}
       onFocus={() => onPointAt(option.id)}
@@ -58,7 +83,7 @@ export default function OptionCard({
         <span
           className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${result ? "" : "invisible"}`}
         >
-          {result ? result.percent : 0}%
+          {result ? <ResultPercent result={result} /> : "0%"}
         </span>
       </span>
 

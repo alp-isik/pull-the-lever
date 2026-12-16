@@ -498,6 +498,30 @@ describe("GET /api/players/me/summary", () => {
       { dilemmaId: secondDilemma.id, agreePercent: 50, category: "closeCall" },
     ]);
   });
+
+  test("gives the votes behind a percent that rounds to 0, so the client does not show 0%", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    // 300 players do nothing. The player is the only one who pulls: 1 of 301 is 0.3%.
+    await Vote.bulkCreate(
+      Array.from({ length: 300 }, (unused, index) => ({
+        playerId: `other-player-${index}`,
+        dilemmaId: firstDilemma.id,
+        optionId: doNothing.id,
+      })),
+    );
+    const player = newPlayer();
+
+    const vote = await sendVote(player, firstDilemma, pullTheLever).expect(200);
+    expect(vote.body.options).toEqual([
+      { id: doNothing.id, votes: 300, percent: 100 },
+      { id: pullTheLever.id, votes: 1, percent: 0 },
+    ]);
+
+    const summary = await player.get("/api/players/me/summary").expect(200);
+    expect(summary.body.picks).toMatchObject([
+      { agreePercent: 0, agreeVotes: 1, totalVotes: 301, category: "hotTake" },
+    ]);
+  });
 });
 
 describe("classifyPick", () => {
@@ -514,4 +538,29 @@ describe("classifyPick", () => {
 test("unknown API paths return JSON 404", async () => {
   const response = await request(app).get("/api/nope").expect(404);
   expect(response.body.error).toBeTruthy();
+});
+
+// The JSON parser's own messages are for developers, such as "Expected property name or '}' in
+// JSON at position 1" and "request entity too large".
+describe("a body that the server cannot read", () => {
+  test("answers broken JSON with a plain message", async () => {
+    const response = await newPlayer()
+      .post("/api/suggestions")
+      .set("Content-Type", "application/json")
+      .send("{broken")
+      .expect(400);
+
+    expect(response.body.error).toBe(
+      "The server could not read this request. Reload the page and try again.",
+    );
+  });
+
+  test("answers a body over 10 kB with a plain message", async () => {
+    const response = await newPlayer()
+      .post("/api/suggestions")
+      .send({ text: "x".repeat(11000) })
+      .expect(413);
+
+    expect(response.body.error).toBe("This request is too big. Send less text and try again.");
+  });
 });
