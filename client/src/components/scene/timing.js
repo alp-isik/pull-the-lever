@@ -1,6 +1,6 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
-// A route is "top" or "bottom" (the drive after a vote) or "on" (the drive on to the next
-// dilemma's tile), as in geometry.js.
+// A route is one of ROUTES in geometry.js. A drive covers a length along a route: the whole route,
+// or a part of it, such as the back out of the side track.
 import { DOLL_XS, getHitDistance, ROUTES } from "./geometry.js";
 
 // The tram speeds up to its top speed, drives on, and brakes to stop at the end of its route.
@@ -9,8 +9,9 @@ const TOP_SPEED = 900;
 const SPEED_UP = 1800;
 const SLOW_DOWN = 1800;
 
-// When the player pulls the lever, the tram waits this long, until the lever is over.
-const SWITCH_SECONDS = 0.4;
+// When the player pulls the lever, the tram waits this long, until the lever is over and the
+// switch has swung. The tram that backs out of the side track waits as long for the switch.
+export const SWITCH_SECONDS = 0.4;
 
 // Made once: the timing functions run many times in each render. matches follows a change of the
 // setting.
@@ -23,14 +24,14 @@ export function prefersReducedMotion() {
   return false;
 }
 
-// The parts of a drive on one route: how long the tram speeds up, drives at top speed and brakes,
-// and how far it gets in the first two parts. Every route is long enough for top speed.
-function getDriveParts(route) {
+// The parts of a drive of this length: how long the tram speeds up, drives at top speed and
+// brakes, and how far it gets in the first two parts. Every drive is long enough for top speed.
+function getDriveParts(length) {
   const speedUpSeconds = TOP_SPEED / SPEED_UP;
   const brakeSeconds = TOP_SPEED / SLOW_DOWN;
   const speedUpDistance = (TOP_SPEED * speedUpSeconds) / 2;
   const brakeDistance = (TOP_SPEED * brakeSeconds) / 2;
-  const cruiseDistance = ROUTES[route].length - speedUpDistance - brakeDistance;
+  const cruiseDistance = length - speedUpDistance - brakeDistance;
   return {
     speedUpSeconds,
     speedUpDistance,
@@ -49,15 +50,15 @@ export function getStartDelaySeconds(route) {
   return 0;
 }
 
-// How long the tram drives on this route, in seconds, without the wait at the start.
-export function getDriveSeconds(route) {
-  const { speedUpSeconds, cruiseSeconds, brakeSeconds } = getDriveParts(route);
+// How long the tram drives this length, in seconds, without the wait at the start.
+export function getDriveSeconds(length) {
+  const { speedUpSeconds, cruiseSeconds, brakeSeconds } = getDriveParts(length);
   return speedUpSeconds + cruiseSeconds + brakeSeconds;
 }
 
-// How far the tram has driven on this route, seconds after it set off.
-export function getDistanceAt(route, seconds) {
-  const parts = getDriveParts(route);
+// How far the tram has driven on a drive of this length, seconds after it set off.
+export function getDistanceAt(length, seconds) {
+  const parts = getDriveParts(length);
   if (seconds <= parts.speedUpSeconds) {
     return (SPEED_UP * seconds * seconds) / 2;
   }
@@ -74,9 +75,9 @@ export function getDistanceAt(route, seconds) {
   );
 }
 
-// How many seconds after it set off the tram has driven distance on this route.
-function getSecondsAtDistance(route, distance) {
-  const parts = getDriveParts(route);
+// How many seconds after it set off the tram has driven distance on a drive of this length.
+function getSecondsAtDistance(length, distance) {
+  const parts = getDriveParts(length);
   if (distance <= parts.speedUpDistance) {
     return Math.sqrt((2 * distance) / SPEED_UP);
   }
@@ -96,7 +97,9 @@ export function getSecondsUntilHit(side, x) {
   if (prefersReducedMotion()) {
     return 0;
   }
-  return getStartDelaySeconds(side) + getSecondsAtDistance(side, getHitDistance(side, x));
+  return (
+    getStartDelaySeconds(side) + getSecondsAtDistance(ROUTES[side].length, getHitDistance(side, x))
+  );
 }
 
 // How long the vote results wait before they show, in seconds: until the tram reaches the

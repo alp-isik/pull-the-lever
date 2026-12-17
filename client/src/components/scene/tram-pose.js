@@ -13,10 +13,9 @@ export const TRAM_VIEWS = [
   { name: "tram-30", slope: 17, anchor: [0.368, 0.902] },
   { name: "tram-45", slope: 32, anchor: [0.324, 0.864] },
 ];
-// The tram tilts at most this many degrees down to sit on the curve between two views. Up the
-// curve back to the main track there is no painted view, so the side view tilts up with it.
-const MAX_TILT_DOWN = 12;
-const MAX_TILT_UP = 45;
+// The tram tilts at most this many degrees to sit on the curve between two views. Every route
+// runs level or down, and the back out drives a route backward, so the tram never tilts up far.
+const MAX_TILT = 12;
 
 // Where a view's image is, in scene units from the anchor.
 export function getViewLayout(view) {
@@ -75,7 +74,7 @@ export function getTramPose(route, distance) {
   return {
     x: point.x,
     y: point.y,
-    tilt: clamp(point.angle - shownSlope, -MAX_TILT_UP, MAX_TILT_DOWN),
+    tilt: clamp(point.angle - shownSlope, -MAX_TILT, MAX_TILT),
     opacities: TRAM_VIEWS.map((view, index) => getViewOpacity(position, index)),
   };
 }
