@@ -35,6 +35,11 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - It broke the fixed layout at 390 x 844 when the answer was "Pull the lever": the label wrapped when the score came. With "Pull it" and the smaller phone card it stays on one line at 390 px. Check again at 360 and 393 px, and keep room for the widest score before the vote.
 - **Layout bugs on small screens.** Check them again after the answer card work.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
+- **Painted scene, round 3** (review of round 2, 2026-12-18: better, but the track looks off):
+  - The switch must change when the player pulls: the switch rails move, so the tram visibly takes the other track.
+  - The side track rejoins the main track, so the two tracks do not read as two separate ways. Each split needs two tracks that go apart and stay apart.
+  - The same player doll shows at every switch along the panorama, which looks odd. Show it only at the current switch.
+  - On one tile a house stands right next to the track. Keep buildings away from the rails.
 - **Painted scene, open points:**
   - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a panorama part (or a sprite) for the loop track and the trapdoor, and their own route in `geometry.js`.
   - The hills do not line up where two panorama tiles meet. The script blends the colors, but the outlines jump. Fix: paint the tiles again as one wide sheet, or paint a joining strip.
