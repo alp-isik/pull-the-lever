@@ -7,7 +7,7 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import PaintedScene from "../components/scene/PaintedScene.jsx";
+import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene } from "../components/scene/sprites.js";
 import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { primaryButton } from "../components/styles.js";
@@ -142,6 +142,11 @@ export default function PlayPage() {
   const [hasMovedOn, setHasMovedOn] = useState(false);
   // Goes up when the trolley must start its drive again (see pickOption).
   const [driveCount, setDriveCount] = useState(0);
+  // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
+  const [tile, setTile] = useState(0);
+  // The round before, as { stakes, pickedSide }, while the tram drives on from it to this
+  // dilemma's tile. null after a jump, such as a removed dilemma.
+  const [previousRound, setPreviousRound] = useState(null);
   const questionRef = useRef(null);
   const sceneBoxRef = useRef(null);
   const nextButtonRef = useRef(null);
@@ -210,8 +215,10 @@ export default function PlayPage() {
 
   // Show the dilemma at index in list, or the end screen when index is past the end.
   // flushSync draws the new dilemma at once, so its question can take the focus.
-  function moveTo(list, index, newMessage) {
+  // round: the round the tram drives on from, or null.
+  function moveTo(list, index, newMessage, round = null) {
     flushSync(() => {
+      setPreviousRound(round);
       setDilemmas(list);
       setCurrentIndex(index);
       setPickedOptionId(null);
@@ -240,6 +247,7 @@ export default function PlayPage() {
       const isEarlierVote = voteResults.pickedOptionId !== optionId;
       if (isEarlierVote) {
         setDriveCount((count) => count + 1);
+        setPreviousRound(null);
       }
       setPickedOptionId(voteResults.pickedOptionId);
       setResults({ ...voteResults, isEarlierVote });
@@ -257,7 +265,12 @@ export default function PlayPage() {
   }
 
   function goToNextDilemma() {
-    moveTo(dilemmas, nextIndex, null);
+    setTile((current) => (current + 1) % TILE_COUNT);
+    const round = {
+      stakes: getStakes(dilemma.options),
+      pickedSide: getSide(dilemma.options, pickedOptionId),
+    };
+    moveTo(dilemmas, nextIndex, null, round);
   }
 
   const resultTexts = results ? describeResults(results) : null;
@@ -267,75 +280,89 @@ export default function PlayPage() {
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
     // other part has a fixed height, so the scene keeps its size: at the vote and on every dilemma.
+    // On a short wide screen (a phone on its side) the scene is on the left and the choices on
+    // the right, so both are in view. The two column boxes are "contents" in the other layouts:
+    // their children are then laid out as if the boxes were not there.
     // --results-delay: the result bars in index.css wait for the trolley.
     <section
-      className="flex flex-1 flex-col gap-3 sm:gap-4"
+      className="flex flex-1 flex-col gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
       style={{ "--results-delay": `${getResultsDelaySeconds()}s` }}
     >
-      <p className="text-center text-sm font-semibold text-muted">
-        Dilemma {currentIndex + 1} of {dilemmas.length}
-      </p>
+      <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
+        <p className="text-center text-sm font-semibold text-muted">
+          Dilemma {currentIndex + 1} of {dilemmas.length}
+        </p>
 
-      {/* The scene is taken out of the layout (PaintedScene.jsx). The box then gets its height
-          from the free space only, and the scene shrinks to fit inside it. On a phone it uses
-          the whole width of the screen. */}
-      <div ref={sceneBoxRef} className="relative -mx-4 min-h-28 flex-1 sm:mx-0">
-        {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts at the
-            left again. */}
-        <PaintedScene
-          key={`${dilemma.id}-${driveCount}`}
-          pickedSide={getSide(dilemma.options, pickedOptionId)}
-          stakes={getStakes(dilemma.options)}
-          atRiskSide={atRiskSide}
-        />
+        {/* The scene is taken out of the layout (PaintedScene.jsx). The box then gets its height
+            from the free space only, and the scene shrinks to fit inside it. On a phone it uses
+            the whole width of the screen, and on a wide screen it is wider than the text. */}
+        <div
+          ref={sceneBoxRef}
+          className="relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-2rem,36rem))] short-wide:mx-0"
+        >
+          {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
+            wait again. */}
+          <PaintedScene
+            key={`${dilemma.id}-${driveCount}`}
+            pickedSide={getSide(dilemma.options, pickedOptionId)}
+            stakes={getStakes(dilemma.options)}
+            atRiskSide={atRiskSide}
+            tile={tile}
+            arrivingFrom={previousRound}
+          />
+        </div>
       </div>
 
-      <Question text={dilemma.text} ref={questionRef} />
+      <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
+        <Question text={dilemma.text} ref={questionRef} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-6">
-        {SIDES.map((side) => {
-          const option = findOptionOnSide(dilemma.options, side);
-          return (
-            <OptionCard
-              key={option.id}
-              label={SIDE_LABELS[side]}
-              iconSrc={getSprite(LEVER_ICONS[side]).href}
-              option={option}
-              isPicked={option.id === pickedOptionId}
-              isLocked={pickedOptionId !== null}
-              result={findOptionResult(results, option.id)}
-              totalVotes={results?.totalVotes}
-              onPick={pickOption}
-              onPointAt={setPointedOptionId}
-            />
-          );
-        })}
-      </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-6">
+          {SIDES.map((side) => {
+            const option = findOptionOnSide(dilemma.options, side);
+            return (
+              <OptionCard
+                key={option.id}
+                label={SIDE_LABELS[side]}
+                iconSrc={getSprite(LEVER_ICONS[side]).href}
+                option={option}
+                isPicked={option.id === pickedOptionId}
+                isLocked={pickedOptionId !== null}
+                result={findOptionResult(results, option.id)}
+                totalVotes={results?.totalVotes}
+                onPick={pickOption}
+                onPointAt={setPointedOptionId}
+              />
+            );
+          })}
+        </div>
 
-      {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
+        {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
           On a phone the rare note about an earlier vote runs 20px into the page padding below. */}
-      <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30">
-        {message && <Notice tone={message.tone}>{message.text}</Notice>}
+        <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-28">
+          {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-        {pickedOptionId === null && !message && <p className="text-muted">Pick a track.</p>}
+          {pickedOptionId === null && !message && <p className="text-muted">Pick a track.</p>}
 
-        {results && (
-          <div
-            className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
-          >
-            <p className="text-lg font-bold text-balance sm:text-2xl">{resultTexts.sentence}</p>
-            <p className="text-sm text-balance text-muted">{resultTexts.details}</p>
-            <button
-              ref={nextButtonRef}
-              type="button"
-              className={primaryButton}
-              onClick={goToNextDilemma}
+          {results && (
+            <div
+              className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
             >
-              {isLastDilemma ? "See your results" : "Next dilemma"}{" "}
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        )}
+              <p className="text-lg font-bold text-balance sm:text-2xl short-wide:text-lg">
+                {resultTexts.sentence}
+              </p>
+              <p className="text-sm text-balance text-muted">{resultTexts.details}</p>
+              <button
+                ref={nextButtonRef}
+                type="button"
+                className={primaryButton}
+                onClick={goToNextDilemma}
+              >
+                {isLastDilemma ? "See your results" : "Next dilemma"}{" "}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
