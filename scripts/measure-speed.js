@@ -3,17 +3,16 @@
 // a Top vote does not. Each vote runs until the drive, the hit and the results are done. After each
 // vote, "Next dilemma" drives the tram on to the next scene: its frames count too.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
-// folder, so the votes do not land in the dev database.
+// folder, so the votes do not land in the dev database, on a port that no other program uses.
 // Run: npm run speed
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
-const PORT = 4180;
-const BASE_URL = `http://localhost:${PORT}`;
 const CPU_SLOWDOWN = 4;
 const VOTES = 3;
 // The time for one frame at 60 fps. A slower frame is under 60 fps. On a faster screen (120 Hz), a
@@ -21,8 +20,9 @@ const VOTES = 3;
 const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
-// The drive on to the next scene takes about a second: measure this long after the click.
-const DRIVE_ON_MS = 1500;
+// The drive on to the next scene takes about 1.5 seconds after a Top vote, and about 5 after a
+// Bottom vote, when the tram backs out of the side track first: measure this long after the click.
+const DRIVE_ON_MS = { top: 1500, bottom: 5200 };
 // The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
 const BOTTOM_CARD_NAME = /^Bottom/;
 const TOP_CARD_NAME = /^Top/;
@@ -94,19 +94,19 @@ async function measureVote(page, card, nextButton) {
   return getFrameReport(page);
 }
 
-// From the click on "Next dilemma" until the tram waits at the next scene.
-async function measureDriveOn(page, nextButton) {
+// From the click on "Next dilemma" until the tram waits at the next scene. side: the last vote.
+async function measureDriveOn(page, nextButton, side) {
   await nextButton.hover();
   await page.evaluate(startRecording);
   await page.waitForTimeout(300);
   await nextButton.click();
-  await page.waitForTimeout(DRIVE_ON_MS);
+  await page.waitForTimeout(DRIVE_ON_MS[side]);
   return getFrameReport(page);
 }
 
 // The times of a cold load of the Play page: a new browser context has no files in its cache.
-async function measureLoad(page) {
-  await page.goto(BASE_URL + "/play");
+async function measureLoad(page, baseUrl) {
+  await page.goto(baseUrl + "/play");
   await page.locator("main button").first().waitFor();
   // The scene's images come in after the page shows.
   await page.waitForLoadState("networkidle");
@@ -146,10 +146,21 @@ async function measureLoad(page) {
   });
 }
 
-// True when a server answers on the port.
-async function isServerUp() {
+// A port that no program uses now: the system picks one.
+async function findFreePort() {
+  const probe = createServer();
+  probe.listen(0);
+  await once(probe, "listening");
+  const { port } = probe.address();
+  probe.close();
+  await once(probe, "close");
+  return port;
+}
+
+// True when a server answers at baseUrl.
+async function isServerUp(baseUrl) {
   try {
-    const response = await fetch(BASE_URL);
+    const response = await fetch(baseUrl);
     return response.ok;
   } catch {
     return false;
@@ -157,9 +168,9 @@ async function isServerUp() {
 }
 
 // Asks the server until it answers. Rejects when it stops first, or after 10 seconds.
-async function waitForServer(server) {
+async function waitForServer(server, baseUrl) {
   for (let attempt = 0; attempt < 50 && server.exitCode === null; attempt++) {
-    if (await isServerUp()) {
+    if (await isServerUp(baseUrl)) {
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
@@ -177,13 +188,9 @@ async function stopServer(server) {
   await stopped;
 }
 
-// A server on its own seeded database.
-async function startServer(databaseFile) {
-  // Another program on the port would get the votes, and this server could not start.
-  if (await isServerUp()) {
-    throw new Error(`Port ${PORT} is in use. Stop the program on it first.`);
-  }
-  const env = { ...process.env, PORT: String(PORT), DATABASE_FILE: databaseFile };
+// A server on its own seeded database, on port.
+async function startServer(databaseFile, port) {
+  const env = { ...process.env, PORT: String(port), DATABASE_FILE: databaseFile };
   const seed = spawnSync(process.execPath, ["--env-file-if-exists=.env", "server/src/db/seed.js"], {
     env,
     encoding: "utf8",
@@ -197,7 +204,7 @@ async function startServer(databaseFile) {
     stdio: ["ignore", "ignore", "inherit"],
   });
   try {
-    await waitForServer(server);
+    await waitForServer(server, `http://localhost:${port}`);
   } catch (error) {
     await stopServer(server);
     throw error;
@@ -214,7 +221,8 @@ async function main() {
   let server = null;
   let browser = null;
   try {
-    server = await startServer(path.join(tempFolder, "speed.db"));
+    const port = await findFreePort();
+    server = await startServer(path.join(tempFolder, "speed.db"), port);
     browser = await chromium.launch({ channel: "chrome" });
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -227,7 +235,7 @@ async function main() {
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
     console.log(
       `Load, ${CPU_SLOWDOWN}x slower processor:`,
-      JSON.stringify(await measureLoad(page)),
+      JSON.stringify(await measureLoad(page, `http://localhost:${port}`)),
     );
 
     const nextButton = page.getByRole("button", { name: NEXT_BUTTON_NAME });
@@ -238,7 +246,8 @@ async function main() {
       await card.waitFor();
       const result = await measureVote(page, card, nextButton);
       console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
-      console.log(`Drive on ${vote}:`, JSON.stringify(await measureDriveOn(page, nextButton)));
+      const driveOn = await measureDriveOn(page, nextButton, isBottom ? "bottom" : "top");
+      console.log(`Drive on ${vote}:`, JSON.stringify(driveOn));
     }
   } finally {
     if (browser !== null) {
