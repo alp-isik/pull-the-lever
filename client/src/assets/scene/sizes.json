@@ -1,6 +1,10 @@
 {
   "pxPerUnit": 0.9,
   "sprites": {
+    "switch-rails": {
+      "width": 90,
+      "height": 64
+    },
     "panorama-day-1": {
       "width": 1955,
       "height": 652
