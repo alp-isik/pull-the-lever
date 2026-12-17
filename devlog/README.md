@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the painted scene, round 2
+
+- One long track: a panorama of 3 painted tiles that join into a loop. The camera follows the tram, and "Next dilemma" drives it on to the next tile. With reduced motion, each move is an instant cut.
+- The hard edge on the left is gone. Its cause was a fixed crop that cut through the painted board. The scene window now fades at its edges.
+- Metal rails on wooden sleepers, laid by `scripts/cut-sprites.js` along the routes in `geometry.js`. The player is a doll at a railway lever with a signal, in 4 frames, played fast in both directions.
+- A hit leaves painted dead dolls (role dolls where the art exists, plain ones otherwise) and painted blood. The flat splat is gone. The dolls that are left cry.
+- The page fits from 320 px wide to wide desktops. On short wide screens (844 x 390) the scene and the choices sit side by side.
+- The scene draws no wire now: the new panorama has none.
+- `npm run speed` also measures the drive on to the next dilemma.
+
 ## 2026-12-17, the painted scene
 
 - The Play page and the home page show a painted wooden toy world (day and night) in place of the SVG track drawing. A three.js 3D scene was tried first: painted art looked better.
