@@ -1,9 +1,13 @@
 # Pull the Lever: plan
 
-What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that are not planned yet are in [IDEAS.md](IDEAS.md).
+What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
+- **Before the bug fixes go to `main`** (branch `wip-bug-fixes`):
+  - 300 of 301 votes round up to "100%", and the player reads "100% of people agree with you" while one person did not (`server/src/services/results.js`). Show "more than 99%" (">99%" on the card) when another option has votes, in `client/src/percent.js`, the mirror of "<1%".
+  - `server/src/errors.js` still sends some raw parser text ("unsupported charset", "unsupported content encoding"). Give every error that has `error.type` a plain message, not only 2 types.
+  - A test by hand: a keyboard vote, the locked cards, the page on a phone over Wi-Fi, and "<1%" on the card and the end screen in both modes.
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). ChoreLog can use the same tool later.
   - Open question: sequelize-cli is not the easy path here. `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug alone can use the app's own sequelize and ES files with one small script. Proposal: host first, then add migrations with umzug at the first model change after the deploy.
 
@@ -28,14 +32,23 @@ What comes next. Done work moves to the [devlog](devlog/README.md). Ideas that a
   - Measured 2026-12-11 with `npm run speed` (a phone screen at 3x density, a 4x slower processor): the drive, the switch and the hit stay at the screen's refresh rate (most frames 4 ms). The script votes Bottom, Top, Bottom, so the switch and the lever are measured too. Each vote has a slower frame at the click, where React adds the vote's new drawing parts: 18 to 42 ms (most often 24 ms), with 1 to 4 frames over 17 ms per vote. The mouse rests on the card before the click: the hover look added about 20 ms to the click frame of the first vote (46 ms before). With the real GPU and a normal processor, votes 2 and 3 have no frame over 8 ms. The download is 95 KB of script, 6 KB of CSS and 75 KB of font (gzip).
   - The one cost left: about 0.3 s after the page shows, the browser draws the page for the first time (GPU raster of the SVG at 3x density, up to 85 ms a task). The sticker filter makes the longest task longer (85 against 54 ms), but not the total. No code fix chosen: a smaller cost needs a simpler drawing.
   - Next, if the click frame should drop under 17 ms on a slow phone: at the click, React swaps the waiting train for the driving one (each car is made again), makes the splats and the dead heads, and on a bottom vote makes the lever again. Profile which part costs most, then make it before the vote and only start it at the click.
-- **Fake votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
-- **README first screen.** There are about 200 words before the first picture, and no picture shows the trolley move. Proposal: a GIF of one vote at the top, the rules as 3 bullets, and a short list of what is interesting in the code. `docs/screenshots/play.png` also shows the old answer cards.
+- **Fake votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count. Some splits look unrealistic: `server/src/db/seed-votes.js` picks a random split for each dilemma, whatever the question. Give each dilemma a plausible range, and label the results as demo data.
+- **README first screen.** There are about 200 words before the first picture, and no picture shows the trolley move. Proposal: a GIF of one vote at the top (the switch moves and the trolley takes the bend, then the result), the rules as 3 bullets, and a short list of what is interesting in the code. `docs/screenshots/play.png` also shows the old answer cards.
 - **Results timing.** (a) The percent on each card shows when the answer comes, before the hit: show it with the bar? (b) Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
-- **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; a LICENSE file (the repo is public with none, MIT fits); one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen); move `IDEAS.md` into PLAN.
+  - It breaks the fixed layout: at 390 x 844, "Pull the lever" on dilemma 1 shows the score in the middle of the drive. The label wraps, the cards grow from 99 to 120 px, and the question jumps up 21 px. Keep room for the widest score before the vote. Check at 390 and 393 px.
+- **Layout bugs on small screens.** Check them again after the answer card work.
+  - The next round can lose the track. At 844 x 390 (also 812 x 375), scroll to vote on dilemma 2, then "Next dilemma": the whole track is above the screen, and the next vote drives out of sight. On short wide screens, keep the track next to the choices, and start each round with both in view.
+  - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
+- **A cuter look overall.** Ideas first, then a mockup, then drawings in code with day and night colors. Keep the outcome soft: the game is about who gets hit.
+- **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first); the README row for `npm run test:vote` does not say that it needs Google Chrome.
+- **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; a LICENSE file (the repo is public with none, MIT fits); one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
 - **Open choice: concentric card corners.** Where a pill sits in a card corner (Your pick, Delete, the form buttons), the card radius should be pill radius + padding + border (28 to 52 px instead of 16). Either make those cards rounder, or move the buttons off the corners. Not decided.
 - **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
+- **Ideas** (not planned yet):
+  - Party mode: friends join a room with a code, each on their own phone. All vote live on the same dilemma, with a timer (for example 30 seconds), and the majority pulls the lever. Needs live sync between the phones (WebSockets). Open: what happens on a tie.
+  - Zoom out: show the real number of people on a track, for example 100, with smaller people when there are many. It waits (see Decisions).
 
 ## Decisions
 
