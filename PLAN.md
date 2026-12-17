@@ -25,30 +25,24 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **The npm overrides** in the root `package.json` (2026-12-16): `tar ^8.0.2` and `node-gyp ^13.2.0` (tar 8 has a new API: node-gyp 12, which sqlite3 asks for, fails with it, and node-gyp 13.2 uses tar 8), and `uuid ^11.1.1` (the newest line with a CommonJS build, which sequelize 6 loads with `require`). Remove `tar` and `node-gyp` when sqlite3 goes, and `uuid` when sequelize takes uuid 11. Trap: a source build of sqlite3 on Windows or macOS is untested. It runs only when the ready-made download fails and a C++ compiler is there, and tar 8 ignores `sync: true` in `sqlite3/deps/extract.js`.
   - Open: semver 7.8.5 (moderate) in the shipped packages. `npm audit fix` moves it to 7.8.6.
 - **Speed pass (FPS and size).** The trolley, the switch and the hit must run very clean, with no dropped frames. 60 fps at all times is the floor; the aim is the screen's refresh rate. Also make the download small. Measure first (download size, Lighthouse, Chrome DevTools Performance panel, also with CPU slowdown and on a laptop), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs).
-  - Measured 2026-12-17 with `npm run speed` (a phone screen at 3x density, a 4x slower processor), the painted scene against the SVG drawing before it: first paint 284 to 300 ms (308 before). Download: 98 KB of script (95), 7 KB of CSS (6), 75 KB of font, and 263 KB of images (one backdrop and the sprites on screen). The drive and the hits stay smooth. The click is slower: the slowest frame per vote is 67 to 75 ms, 42 to 54 ms and 33 ms (33, 34 and 25 before), with 1 to 4 frames over 17 ms.
-  - Where the click goes (a trace of vote 1): about 29 ms of script (React draws the splats and starts the animations) and one GPU task of about 62 ms, which draws the painted images at 3x density for the first time in their new place. The crying faces and the pulled lever already draw at the first paint (opacity 0.004, not 0), so their images are ready.
-  - Next, if the click frame should drop under 17 ms on a slow phone: draw the splats before the vote (hidden), and find out which images the GPU task draws again.
+  - Measured 2026-12-18 with `npm run speed` (a phone screen at 3x density, a 4x slower processor), the panorama scene against the first painted scene, on the same PC: first paint 296 to 332 ms (324 to 328 before). Download: 98 KB of script, 7 KB of CSS, 75 KB of font, and 329 KB of images (263 before: one panorama tile and the sprites on screen). The drive, the hits and the drive on stay smooth. The click frame is faster: the slowest frame per vote is 63 to 75 ms, 25 to 33 ms and 21 to 25 ms (75 to 96, 50 and 37 to 42 before). The click on "Next dilemma" is 33 to 58 ms (the old jump back: 21 to 46 ms). Each run has only 1 frame over 17 ms: the click frame.
+  - Where the click goes (a trace of vote 1 with the first painted scene): script (React and the start of the animations) and one GPU task that draws the painted images at 3x density for the first time in their new place.
+  - Next, if the click frame should drop under 17 ms on a slow phone: find out which images the GPU task draws again.
+  - `npm run speed` uses port 4180. When another program uses it, the script stops. Maybe take a free port.
 - **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count. The README pictures use them.
 - **README first screen.** There are about 200 words before the first picture, and no picture shows the trolley move. Proposal: a GIF of one vote at the top (the switch moves and the trolley takes the bend, then the result), the rules as 3 bullets, and a short list of what is interesting in the code.
 - **Results timing.** (a) The percent on each card shows when the answer comes, before the hit: show it with the bar? (b) Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
   - It broke the fixed layout at 390 x 844 when the answer was "Pull the lever": the label wrapped when the score came. With "Pull it" and the smaller phone card it stays on one line at 390 px. Check again at 360 and 393 px, and keep room for the widest score before the vote.
 - **Layout bugs on small screens.** Check them again after the answer card work.
-  - Short wide screens (844 x 390, 812 x 375): each round now starts with the scene in view (fixed 2026-12-17: the focus on the question scrolled it away). Still open: the scene is only about 110 px tall there, and the cards are below the fold. Keep the scene next to the choices, so both are in view.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
-- **Painted scene, round 2** (review of 2026-12-17: the direction is right, the look needs more work):
-  - The scene's left side is cut off with a hard edge. Find out why.
-  - The whole page fits every screen size with the same proportions, from a small phone to a wide desktop.
-  - Deaths in the painted style: painted dead and bloody dolls, not the flat blood splat from the old look.
-  - The lever moves in painted frames (right, middle, left), played fast.
-  - The player is one of the people in the scene: a doll stands at the lever, and the lever is theirs to pull or leave.
-  - "Next dilemma" drives the tram on to the next scene on one long track, so it does not jump back to the start.
-  - A backdrop made for this motion, and better tracks and a better lever than the wooden ones (not sure yet: compare).
-- **Painted scene, open points** (branch `painted-scene`, not merged yet):
-  - The phone scene is small: about 170 px tall at 390 px wide, with free room above and below it. The scene runs from the tram's start to the last doll, so a narrower crop cuts something off. Options: a tall layout for phones, or a camera that pans with the tram.
+- **Painted scene, open points:**
+  - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a panorama part (or a sprite) for the loop track and the trapdoor, and their own route in `geometry.js`.
+  - The hills do not line up where two panorama tiles meet. The script blends the colors, but the outlines jump. Fix: paint the tiles again as one wide sheet, or paint a joining strip.
+  - Tall phones (390 x 844) have free room above and below the scene. At 320 x 568 the scene is small (about 113 px tall). Options: a taller crop for phones, or a smaller question font there.
+  - The new panorama has no overhead wire, so the scene draws none. The tram's pole points up into the air. Either paint a wire into the panorama, or use a tram without a pole.
+  - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
   - The existing dev database keeps the old answer texts ("Do nothing", "Pull the lever"). A new `npm run seed` has the new ones. A migration (see Now) can rename them.
-  - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn.
-  - The dark lever looks a little bright next to the night backdrop.
-  - Still to do from the look: a lever that feels good (motion lines, a buzz on a phone, buttons that sink on a tap), the end screen as a train ticket, a trip between dilemmas with progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
+  - Still to do from the look: a lever that feels good (motion lines, a buzz on a phone, buttons that sink on a tap), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
@@ -61,7 +55,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
-- **The look: a painted wooden toy world** (2026-12-17). A painted backdrop (day and night) with painted sprites on top: the tram in 4 angles, the lever in 2 positions, peg dolls with a worried and a crying face, and dolls for known roles. Painted beat a flat SVG drawing and a three.js 3D scene on feel. The scene draws its own wire on the bend, from the path of the tram's pole, so the pole touches the wire at every angle.
+- **The look: a painted wooden toy world** (2026-12-17). A painted panorama (day and night) with painted sprites on top: the tram in 4 angles, the player doll at a railway lever in 4 frames, peg dolls with a worried and a crying face, dolls for known roles, and dead dolls with painted blood. Painted beat a flat SVG drawing and a three.js 3D scene on feel.
+- **One long track** (2026-12-18): the panorama has 3 tiles that join into a loop, and each dilemma has the next tile. The camera follows the tram, and "Next dilemma" drives it on to the next tile. Metal rails on wooden sleepers, laid by `scripts/cut-sprites.js` along the routes in `geometry.js`, so the art and the motion always match. With reduced motion, each move is an instant cut.
 - **One art style for everything** (2026-12-17): each part of the game follows the painted toy look, also the deaths, the lever and the motion. A part from the old flat look gets a painted version.
 - **Faces and blood** (2026-12-17): nobody smiles when someone dies. After the first hit, the dolls that are left cry, never look relieved. The blood stays: it is part of the joke. No face on the tram, no confetti at the result, and the home page stays a hub.
 - **The answers are "Leave it" and "Pull it"** (2026-12-17), each with a small lever icon in its position. The API field names (`doNothing`, `pullTheLever`) stay.
