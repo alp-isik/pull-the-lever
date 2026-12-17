@@ -1,13 +1,13 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, turns each panorama tile's wooden track into metal
-// rails, keys out the plain sky and margin, and saves everything as WebP in
-// client/src/assets/scene/, with the sprite sizes in sizes.json.
+// rails, makes the swinging rails of the switch, keys out the plain sky and margin, and saves
+// everything as WebP in client/src/assets/scene/, with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/cut-sprites.js
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { RAIL_LINES } from "../client/src/components/scene/geometry.js";
+import { RAIL_LINES, SWITCH } from "../client/src/components/scene/geometry.js";
 import { MOONLIGHT_MATRIX } from "../client/src/components/scene/moonlight.js";
 
 const RAW_FOLDER = "art-source/raw";
@@ -22,12 +22,34 @@ const PX_PER_UNIT = 0.9;
 // one sheet pixel is.
 // alignBase: the sprites share one box, lined up on their bases, so they can swap in place.
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
+// clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
+// cut boxes stay as they were, so anchors in shares of the image size still fit.
 const JOBS = [
   {
     sheets: ["tram-angles"],
     names: [["tram-0", "tram-15", "tram-30", "tram-45"]],
     unitsPerPixel: 0.55,
     despillAll: true,
+    // The pantographs, above the roof's back edge: the scene has no overhead wire, so the tram
+    // runs without one, like a toy.
+    clearAbove: [
+      [
+        [238, 315],
+        [396, 315],
+      ],
+      [
+        [744, 309],
+        [902, 318],
+      ],
+      [
+        [1244, 295],
+        [1410, 323],
+      ],
+      [
+        [1746, 273],
+        [1890, 320],
+      ],
+    ],
   },
   {
     // The player at the railway lever, from fully left to fully pulled (the signal turns green).
@@ -255,6 +277,7 @@ async function cutSheets({
   pxPerUnit,
   alignBase,
   despillAll,
+  clearAbove,
   quality,
   helpers,
 }) {
@@ -262,6 +285,21 @@ async function cutSheets({
   const images = await Promise.all(urls.map(load));
   const keyed = images.map((image) => keyGreen(image, despillAll));
   const { width, height } = keyed[0];
+  // Only after the boxes are found below, so the boxes keep their size.
+  function clearAboveLines() {
+    for (const sheet of keyed) {
+      for (const [[x0, y0], [x1, y1]] of clearAbove) {
+        for (let x = x0; x <= x1; x++) {
+          const lineY = Math.round(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
+          for (let y = 0; y < lineY; y++) sheet.pixels[(y * width + x) * 4 + 3] = 0;
+        }
+      }
+      const context = sheet.canvas.getContext("2d");
+      const data = context.getImageData(0, 0, width, height);
+      data.data.set(sheet.pixels);
+      context.putImageData(data, 0, 0);
+    }
+  }
 
   // A pixel has paint when any sheet has a solid pixel there. Rows of sprites are split by 60 or
   // more empty rows, and the sprites in a row by 20 or more empty columns.
@@ -323,6 +361,10 @@ async function cutSheets({
     }
   }
 
+  if (clearAbove) {
+    clearAboveLines();
+  }
+
   const scale = unitsPerPixel * pxPerUnit;
   const sheets = [];
   for (const sheet of keyed) {
@@ -349,21 +391,42 @@ async function cutSheets({
 // Runs in the browser. Paints the day and the night image of one panorama tile at full size: the
 // painted wooden track turns into a gravel bed, metal rails go on top of it along RAIL_LINES, and
 // the plain sky and margin are keyed out. Keeps them in window.panoramaTiles for finishPanorama.
+// Returns the switch's swinging rails as WebP: the rail strip along a straight line, at the
+// scene's size.
 async function paintPanoramaTile({
   dayUrl,
   nightUrl,
   railsUrl,
   railLines,
+  switchRails,
   railsUnitsPerPixel,
   ballastColors,
   moonlight,
+  pxPerUnit,
+  quality,
   helpers,
 }) {
-  const { load, keyGreen, findRuns } = new Function(`return (${helpers})()`)();
+  const { load, resize, toWebp, keyGreen, findRuns } = new Function(`return (${helpers})()`)();
   const [day, night, railsImage] = await Promise.all([dayUrl, nightUrl, railsUrl].map(load));
   const width = day.width;
   const height = day.height;
-  const mainY = railLines.main[0][1];
+  const mainY = switchRails.y;
+  const switchRadians = (switchRails.angle * Math.PI) / 180;
+  // Both places of the swinging rails: along the main track, and turned down to the side track.
+  const switchLines = [
+    [
+      [switchRails.x, mainY],
+      [switchRails.x + switchRails.length, mainY],
+    ],
+    [
+      [switchRails.x, mainY],
+      [
+        switchRails.x + switchRails.length * Math.cos(switchRadians),
+        mainY + switchRails.length * Math.sin(switchRadians),
+      ],
+    ],
+  ];
+  const trackLines = [...Object.values(railLines), ...switchLines];
 
   // Points every `step` units along a line, with the direction there in radians.
   function walk(points, step) {
@@ -386,7 +449,8 @@ async function paintPanoramaTile({
   }
 
   // The wooden track: light wood, much redder than the grass, found by a flood fill from the
-  // rail lines, so wood elsewhere (tree trunks, the board's edge) stays.
+  // rail lines. The fill stays near the lines, with square ends, so other wood (tree trunks, the
+  // board's edge, the buffer stop past the end of the side track) stays.
   const dayCanvas = new OffscreenCanvas(width, height);
   dayCanvas.getContext("2d").drawImage(day, 0, 0);
   const dayPixels = dayCanvas.getContext("2d").getImageData(0, 0, width, height).data;
@@ -394,9 +458,22 @@ async function paintPanoramaTile({
     const red = dayPixels[i * 4];
     return red > 110 && red - dayPixels[i * 4 + 1] > 6 && dayPixels[i * 4 + 2] > 0.12 * red;
   };
+  const nearCanvas = new OffscreenCanvas(width, height);
+  const nearContext = nearCanvas.getContext("2d");
+  nearContext.lineWidth = 120;
+  nearContext.lineCap = "butt";
+  nearContext.lineJoin = "round";
+  for (const line of trackLines) {
+    nearContext.beginPath();
+    line.forEach(([x, y], index) =>
+      index === 0 ? nearContext.moveTo(x, y) : nearContext.lineTo(x, y),
+    );
+    nearContext.stroke();
+  }
+  const nearPixels = nearContext.getImageData(0, 0, width, height).data;
   const wood = new Uint8Array(width * height);
   const stack = [];
-  for (const line of Object.values(railLines)) {
+  for (const line of trackLines) {
     for (const { x, y } of walk(line, 2)) {
       if (x >= 0 && x < width) {
         stack.push(Math.round(y) * width + Math.round(x));
@@ -405,8 +482,7 @@ async function paintPanoramaTile({
   }
   while (stack.length > 0) {
     const i = stack.pop();
-    const y = Math.floor(i / width);
-    if (wood[i] || y < mainY - 45 || y > height - 120 || !isWood(i)) {
+    if (i < 0 || i >= width * height || wood[i] || nearPixels[i * 4 + 3] < 128 || !isWood(i)) {
       continue;
     }
     wood[i] = 1;
@@ -487,27 +563,51 @@ async function paintPanoramaTile({
     );
     context.restore();
   }
-  // The loop first, so the main track's rails lie on top at the switch. The loop's sleepers start
-  // where it has left the main track, so the two never stack.
+  const stampRails = (context, line) => {
+    for (const stop of walk(line, 0.5)) {
+      stamp(context, stop, gapX - 1, 3);
+    }
+  };
+  // The side track first, so the main track's rails lie on top near the switch. The side track's
+  // sleepers start where it has left the main track, so the two never stack. The main track's
+  // sleepers run on under the swinging rails.
   const railsLayer = new OffscreenCanvas(width, height);
   const railsContext = railsLayer.getContext("2d");
-  const mainLine = [
-    [-50, mainY],
-    [width + 50, mainY],
-  ];
-  const loopSleepers = walk(railLines.loop, sleeperStep).filter((stop) => stop.y - mainY > 24);
-  const mainSleepers = walk(mainLine, sleeperStep).map((stop) => ({
-    ...stop,
-    x: stop.x + 50 - sleeperStep / 2,
-  }));
-  for (const stop of [...loopSleepers, ...mainSleepers]) {
+  const sideSleepers = walk(railLines.side, sleeperStep).filter((stop) => stop.y - mainY > 24);
+  const mainSleepers = walk(
+    [
+      [-50, mainY],
+      [width + 50, mainY],
+    ],
+    sleeperStep,
+  ).map((stop) => ({ ...stop, x: stop.x + 50 - sleeperStep / 2 }));
+  for (const stop of [...sideSleepers, ...mainSleepers]) {
     stamp(railsContext, stop, sleeperLeft - 3, sleeperRight - sleeperLeft + 6);
   }
-  for (const line of [railLines.loop, mainLine]) {
-    for (const stop of walk(line, 0.5)) {
-      stamp(railsContext, stop, gapX - 1, 3);
-    }
-  }
+  // The main track's rails run on past both edges, so the tiles join.
+  stampRails(railsContext, railLines.side);
+  stampRails(railsContext, [[-50, mainY], ...railLines.mainBefore.slice(1)]);
+  stampRails(railsContext, [...railLines.mainAfter.slice(0, -1), [width + 50, mainY]]);
+
+  // The swinging rails: the same strip along a straight line, with the rails' middle line in the
+  // middle of the image.
+  const halfHeight =
+    Math.max(railsMiddle - pieceTop, pieceBottom - railsMiddle) * railsUnitsPerPixel;
+  const switchCanvas = new OffscreenCanvas(switchRails.length, Math.ceil(2 * halfHeight));
+  stampRails(switchCanvas.getContext("2d"), [
+    [0, switchCanvas.height / 2],
+    [switchRails.length, switchCanvas.height / 2],
+  ]);
+  const switchSmall = resize(
+    switchCanvas,
+    Math.round(switchCanvas.width * pxPerUnit),
+    Math.round(switchCanvas.height * pxPerUnit),
+  );
+  const switchImage = {
+    base64: await toWebp(switchSmall, quality),
+    width: switchSmall.width,
+    height: switchSmall.height,
+  };
 
   const tile = {};
   for (const [mode, image] of [
@@ -625,6 +725,7 @@ async function paintPanoramaTile({
     tile[mode] = canvas;
   }
   window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
+  return switchImage;
 }
 
 // Runs in the browser. The tiles were painted one by one, so where two meet, the grass can be a
@@ -713,16 +814,24 @@ try {
   const sizes = { pxPerUnit: PX_PER_UNIT, sprites: {} };
 
   for (const tile of TILES) {
-    await page.evaluate(paintPanoramaTile, {
-      dayUrl: readSheet(`round2/panorama-day-tile-${tile}`),
-      nightUrl: readSheet(`round2/panorama-night-tile-${tile}`),
+    const switchImage = await page.evaluate(paintPanoramaTile, {
+      dayUrl: readSheet(`round3/panorama-day-tile-${tile}`),
+      nightUrl: readSheet(`round3/panorama-night-tile-${tile}`),
       railsUrl: readSheet(RAILS_SHEET),
       railLines: RAIL_LINES,
+      switchRails: SWITCH,
       railsUnitsPerPixel: RAILS_UNITS_PER_PIXEL,
       ballastColors: BALLAST_COLORS,
       moonlight: MOONLIGHT_MATRIX,
+      pxPerUnit: PX_PER_UNIT,
+      quality: SPRITE_QUALITY,
       helpers,
     });
+    // The same in every tile: save it once.
+    if (tile === TILES[0]) {
+      saveImage("switch-rails", switchImage.base64);
+      sizes.sprites["switch-rails"] = { width: switchImage.width, height: switchImage.height };
+    }
   }
   const tiles = await page.evaluate(finishPanorama, {
     pxPerUnit: PX_PER_UNIT,
@@ -744,6 +853,7 @@ try {
       pxPerUnit: PX_PER_UNIT,
       alignBase: Boolean(job.alignBase),
       despillAll: Boolean(job.despillAll),
+      clearAbove: job.clearAbove ?? null,
       quality: SPRITE_QUALITY,
       helpers,
     });
