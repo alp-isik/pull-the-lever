@@ -6,6 +6,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 
 - Tested by hand in Chrome: a keyboard vote, the locked cards, a phone over Wi-Fi, and "<1%" and ">99%" on the cards and the end screen in light and dark. All passed, so the fixes moved to `main`.
 - Picked the new look: a wooden toy train set in a little world, drawn in 3D with three.js. A test scene comes first.
+- `npm run seed:votes` now gives realistic results. Each dilemma has a target share in `server/src/db/fake-vote-targets.json`, with its source: a published survey for the switch, the loop and the child case, else an estimate. Each run draws the split within 4 points of the target, and about 1500 votes on the first dilemma down to about 300 on the last.
 
 ## 2026-12-16, vote and request fixes
 
