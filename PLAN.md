@@ -35,6 +35,14 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **Layout bugs on small screens.** Check them again after the answer card work.
   - Short wide screens (844 x 390, 812 x 375): each round now starts with the scene in view (fixed 2026-12-17: the focus on the question scrolled it away). Still open: the scene is only about 110 px tall there, and the cards are below the fold. Keep the scene next to the choices, so both are in view.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
+- **Painted scene, round 2** (review of 2026-12-17: the direction is right, the look needs more work):
+  - The scene's left side is cut off with a hard edge. Find out why.
+  - The whole page fits every screen size with the same proportions, from a small phone to a wide desktop.
+  - Deaths in the painted style: painted dead and bloody dolls, not the flat blood splat from the old look.
+  - The lever moves in painted frames (right, middle, left), played fast.
+  - The player is one of the people in the scene: a doll stands at the lever, and the lever is theirs to pull or leave.
+  - "Next dilemma" drives the tram on to the next scene on one long track, so it does not jump back to the start.
+  - A backdrop made for this motion, and better tracks and a better lever than the wooden ones (not sure yet: compare).
 - **Painted scene, open points** (branch `painted-scene`, not merged yet):
   - The phone scene is small: about 170 px tall at 390 px wide, with free room above and below it. The scene runs from the tram's start to the last doll, so a narrower crop cuts something off. Options: a tall layout for phones, or a camera that pans with the tram.
   - The existing dev database keeps the old answer texts ("Do nothing", "Pull the lever"). A new `npm run seed` has the new ones. A migration (see Now) can rename them.
@@ -54,6 +62,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Decisions
 
 - **The look: a painted wooden toy world** (2026-12-17). A painted backdrop (day and night) with painted sprites on top: the tram in 4 angles, the lever in 2 positions, peg dolls with a worried and a crying face, and dolls for known roles. Painted beat a flat SVG drawing and a three.js 3D scene on feel. The scene draws its own wire on the bend, from the path of the tram's pole, so the pole touches the wire at every angle.
+- **One art style for everything** (2026-12-17): each part of the game follows the painted toy look, also the deaths, the lever and the motion. A part from the old flat look gets a painted version.
 - **Faces and blood** (2026-12-17): nobody smiles when someone dies. After the first hit, the dolls that are left cry, never look relieved. The blood stays: it is part of the joke. No face on the tram, no confetti at the result, and the home page stays a hub.
 - **The answers are "Leave it" and "Pull it"** (2026-12-17), each with a small lever icon in its position. The API field names (`doNothing`, `pullTheLever`) stay.
 - **Dolls come from the track label** (2026-12-17): `client/src/components/scene/cast.js` matches words such as "surgeon" or "robbers". No new database field.
