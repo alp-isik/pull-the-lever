@@ -45,7 +45,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - Maybe, after a mockup: the result percent at the end of each track; a tall layout on a phone (the drawing is about 1.7x bigger there).
   - No: the blood stays, it is part of the joke, not a soft hit; the home page stays a hub, not dilemma 1; a face on the trolley; confetti or a party at the result, next to people who get hit.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first); the README row for `npm run test:vote` does not say that it needs Google Chrome.
-- **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; a LICENSE file (the repo is public with none, MIT fits); one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
+- **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
 - **Open choice: concentric card corners.** Where a pill sits in a card corner (Your pick, Delete, the form buttons), the card radius should be pill radius + padding + border (28 to 52 px instead of 16). Either make those cards rounder, or move the buttons off the corners. Not decided.
@@ -56,6 +56,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
+- **No license, on purpose** (2026-12-17), like the other portfolio repos. People can read the code and learn from it, but not copy it into their own product. MIT would let anyone copy the game and run it as a competitor.
 - **Zoom out waits** (2026-12-11): a track draws at most 5 people, with the real number in the label. More people in rows only with a sketch first.
 
 - **Fixed layout on the Play page (2026-12-10).** The question box, the answer cards and the results room have fixed heights, so the track keeps one size: before and after a vote, and on every dilemma. A long question gets a smaller font, not a taller box. The track is the main element, so the cards stay small: the percent sits next to the answer, the bar runs along the card's bottom edge, and the track label has one line.
