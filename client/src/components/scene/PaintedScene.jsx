@@ -1,32 +1,49 @@
-// The painted scene on the Play page: a wooden toy world with a tram, a lever and peg dolls tied to
-// two tracks. The backdrop is a CSS background (index.css), so only the current mode's picture
-// loads. The tram, the lever and the dolls are painted sprites in an SVG on top of it, placed in
-// scene units (one unit is one backdrop pixel).
+// The painted scene on the Play page: a wooden toy world with a tram, the player at a railway
+// lever, and peg dolls on two tracks. Each dilemma has its own panorama tile (geometry.js), and a
+// camera window shows part of it: the stage with the tiles and an SVG of sprites on top moves
+// inside the window. The tiles are CSS backgrounds (index.css), so only the current mode's
+// pictures load, and only for the tiles on the stage.
 // Before the vote the dolls look worried. When the player points at an option, its dolls grow a
 // little. After the vote the tram drives over the picked track (drive.js), each doll it reaches
-// flies off with a blood splat, and from the first hit every doll cries.
+// flies off and lands dead in its blood, and from the first hit every doll left standing cries.
+// A new dilemma starts with the tram driving on from the last tile, where the last round stays.
 import { useId, useLayoutEffect, useRef } from "react";
-import { getCast } from "./cast.js";
-import { startDrive } from "./drive.js";
-import { DEBUG_LINES, DOLL_XS, getTrackY, SCENE_HEIGHT, SCENE_WIDTH } from "./geometry.js";
-import Splat from "./Splat.jsx";
+import { getCast, getDeadDoll } from "./cast.js";
+import {
+  animateLever,
+  getArrivalSeconds,
+  getCameraTransform,
+  HIDDEN,
+  startArrival,
+  startDrive,
+} from "./drive.js";
+import {
+  CAMERA_WAIT_X,
+  DOLL_XS,
+  getTrackY,
+  LANDING,
+  PLAYER,
+  SCENE_HEIGHT,
+  STAGE,
+  TILE_WIDTH,
+} from "./geometry.js";
+import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import { getSprite } from "./sprites.js";
-import { getSecondsUntilHit } from "./timing.js";
 import Tram from "./Tram.jsx";
-import { BEND_WIRE, BEND_WIRE_PATH } from "./tram-pose.js";
+import { getTramPose } from "./tram-pose.js";
 
 const SIDES = ["top", "bottom"];
-// The lever stands on the grass below the switch. x, y: the middle of its base.
-const LEVER = { x: 650, y: 610 };
-// The splat is drawn in small units: grow it, and squash it flat onto the track.
-const SPLAT_SCALE = { x: 3.4, y: 1.4 };
-// Each splat gets its own seed. The bottom track's seeds start further on.
-const SPLAT_SEED_START = { top: 1, bottom: 11 };
+// How many panorama tiles there are. They loop: the last one joins the first.
+export const TILE_COUNT = 3;
+const PLAYER_FRAMES = ["player-1", "player-2", "player-3", "player-4"];
+// The blood pieces on the track, one for each doll the tram hits, at this size.
+const BLOOD_PIECES = ["blood-splash", "blood-smear", "blood-splat"];
+const BLOOD_SCALE = 0.55;
 
-const isDebug = new URLSearchParams(window.location.search).has("debug");
+const WAITING_POSE = getTramPose("top", 0);
 
 // A sprite stands on (0, 0): its bottom middle. The cut keeps a thin margin under the feet.
-function StandingSprite({ name, className = "" }) {
+function StandingSprite({ name, className = "", opacity, data }) {
   const { href, width, height } = getSprite(name);
   return (
     <image
@@ -36,72 +53,196 @@ function StandingSprite({ name, className = "" }) {
       y={-height + 2}
       width={width}
       height={height}
+      style={opacity === undefined ? undefined : { opacity }}
+      {...data}
     />
   );
 }
 
 // One doll on its spot. The outer groups place it and knock it off (drive.js). The inner group
 // grows it when it is at risk and trembles it while it waits (index.css). The crying face lies
-// on top of the worried one, unseen until the first hit.
-function Doll({ name, side, index, shadowFill }) {
+// on top of the worried one, and the blood and the dead doll lie hidden on the track and where it
+// lands, until drive.js shows them.
+// state: "waiting", or the end of a round: "crying" (left standing) or "dead".
+function Doll({ name, side, index, state, shadowFill }) {
+  const data = { "data-side": side, "data-index": index };
+  const isDead = state === "dead";
+  const { dx, dy } = LANDING[side];
+  const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
   return (
     <g transform={`translate(${DOLL_XS[index]} ${getTrackY(side)})`}>
-      <ellipse
-        className="scene-doll-shadow"
-        data-side={side}
-        data-index={index}
-        cy={-3}
-        rx={36}
-        ry={10}
-        fill={shadowFill}
-      />
-      <g className="scene-doll-knock" data-side={side} data-index={index}>
-        <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }}>
-          <StandingSprite name={`${name}-worried`} />
-          <StandingSprite name={`${name}-crying`} className="scene-doll-crying" />
-        </g>
+      <g transform={`translate(0 4) scale(${BLOOD_SCALE})`}>
+        <image
+          className="scene-sprite scene-blood"
+          href={blood.href}
+          x={-blood.width / 2}
+          y={-blood.height / 2}
+          width={blood.width}
+          height={blood.height}
+          style={{ opacity: isDead ? 1 : HIDDEN }}
+          {...data}
+        />
+      </g>
+      {!isDead && (
+        <>
+          <ellipse
+            className="scene-doll-shadow"
+            cy={-3}
+            rx={36}
+            ry={10}
+            fill={shadowFill}
+            {...data}
+          />
+          <g className="scene-doll-knock" {...data}>
+            <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }}>
+              <StandingSprite name={`${name}-worried`} />
+              <StandingSprite
+                name={`${name}-crying`}
+                className="scene-doll-crying"
+                opacity={state === "crying" ? 1 : HIDDEN}
+              />
+            </g>
+          </g>
+        </>
+      )}
+      {/* The dead doll lies with its head toward the tram's way, as the hit turns it. */}
+      <g transform={`translate(${dx} ${dy}) scale(-1 1)`}>
+        <StandingSprite
+          name={getDeadDoll(name, index)}
+          className="scene-dead"
+          opacity={isDead ? 1 : HIDDEN}
+          data={data}
+        />
       </g>
     </g>
+  );
+}
+
+// The dolls of one round on both tracks. pickedSide: the side the tram took when the round is
+// over, or null while it waits. atRiskSide: the side the player points at before the vote.
+function Dolls({ stakes, pickedSide, isOver, atRiskSide, shadowFill }) {
+  return SIDES.map((side) => {
+    const cast = getCast(side, stakes[side].label, stakes[side].people);
+    let state = "waiting";
+    if (isOver) {
+      state = side === pickedSide ? "dead" : "crying";
+    }
+    return (
+      <g key={side} className={atRiskSide === side ? "scene-at-risk" : undefined}>
+        {cast.map((name, index) => (
+          <Doll
+            key={`${name}-${index}`}
+            name={name}
+            side={side}
+            index={index}
+            state={state}
+            shadowFill={shadowFill}
+          />
+        ))}
+      </g>
+    );
+  });
+}
+
+// The player at the lever: 4 painted frames on top of each other, from left to pulled.
+// isPulled: the round is over and the lever was pulled, so the last frame shows.
+function Player({ isPulled, shadowFill }) {
+  const shownFrame = isPulled ? PLAYER_FRAMES.length - 1 : 0;
+  return (
+    <g transform={`translate(${PLAYER.x} ${PLAYER.y})`}>
+      <ellipse cy={-4} rx={86} ry={13} fill={shadowFill} />
+      {PLAYER_FRAMES.map((name, index) => (
+        <StandingSprite
+          key={name}
+          name={name}
+          className="scene-player-frame"
+          opacity={index === shownFrame ? 1 : HIDDEN}
+        />
+      ))}
+    </g>
+  );
+}
+
+// A tile of the panorama, as a CSS background. place: -1 is the tile before, 0 this dilemma's,
+// 1 the next.
+function Tile({ tile, place }) {
+  const number = (((tile + place) % TILE_COUNT) + TILE_COUNT) % TILE_COUNT;
+  return (
+    <div
+      className={`scene-tile scene-tile-${number + 1}`}
+      style={{ left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
+    />
   );
 }
 
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
-export default function PaintedScene({ pickedSide = null, stakes, atRiskSide = null }) {
+// tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
+// { stakes, pickedSide }, when the tram drives on from it, or null.
+export default function PaintedScene({
+  pickedSide = null,
+  stakes,
+  atRiskSide = null,
+  tile = 0,
+  arrivingFrom = null,
+}) {
   const svgRef = useRef(null);
+  const stageRef = useRef(null);
+  const arrivalRef = useRef([]);
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
   const shadowFill = `url(#${shadowId})`;
 
-  // useLayoutEffect starts the drive before the browser paints, so the tram never shows a frame
-  // in the wrong place. The cleanup cancels it: after a failed vote, and when the scene goes away.
+  // useLayoutEffect starts each motion before the browser paints, so nothing shows a frame in the
+  // wrong place. The cleanup cancels it when the scene goes away.
+  useLayoutEffect(() => {
+    if (!arrivingFrom) {
+      return;
+    }
+    const animations = startArrival(svgRef.current, stageRef.current);
+    arrivalRef.current = animations;
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [arrivingFrom]);
+
+  // A vote during the drive on ends it at once, so the drive after the vote starts from the
+  // wait. After a failed vote, the lever goes back.
   useLayoutEffect(() => {
     if (!pickedSide) {
       return;
     }
-    const animations = startDrive(svgRef.current, pickedSide);
-    return () => animations.forEach((animation) => animation.cancel());
+    arrivalRef.current.forEach((animation) => animation.finish());
+    const svg = svgRef.current;
+    const animations = startDrive(svg, stageRef.current, pickedSide);
+    return () => {
+      animations.forEach((animation) => animation.cancel());
+      if (pickedSide === "bottom") {
+        animateLever(svg, true);
+      }
+    };
   }, [pickedSide]);
 
-  const casts = {
-    top: getCast("top", stakes.top.label, stakes.top.people),
-    bottom: getCast("bottom", stakes.bottom.label, stakes.bottom.people),
-  };
+  const isArriving = arrivingFrom !== null;
 
   return (
     <div className="scene-fit" aria-hidden="true">
       <div className="scene-window">
-        {/* Shows while the backdrop loads, or if it does not. The backdrop covers it. */}
-        <div className="scene-stage">
-          <div className="scene-skeleton" />
-        </div>
-        <div className="scene-stage scene-backdrop">
+        {/* Shows while the panorama loads, or if it does not. The panorama covers it. */}
+        <div className="scene-skeleton" />
+        <div
+          ref={stageRef}
+          className="scene-stage"
+          style={{ transform: getCameraTransform(CAMERA_WAIT_X) }}
+        >
+          {isArriving && <Tile tile={tile} place={-1} />}
+          <Tile tile={tile} place={0} />
+          {/* The next tile loads only after the vote, while the tram drives. */}
+          {pickedSide && <Tile tile={tile} place={1} />}
           <svg
             ref={svgRef}
-            viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`}
-            className="block size-full overflow-visible"
+            viewBox={`${STAGE.left} 0 ${STAGE.width} ${SCENE_HEIGHT}`}
+            className="absolute inset-0 block size-full overflow-visible"
             style={{ "--scene-moonlight": `url(#${baseId}-moonlight)` }}
           >
             <defs>
@@ -109,66 +250,44 @@ export default function PaintedScene({ pickedSide = null, stakes, atRiskSide = n
                 <stop offset="0" className="scene-shadow-color" />
                 <stop offset="1" className="scene-shadow-color" stopOpacity="0" />
               </radialGradient>
-              {/* At night the sprites get darker and bluer, like the backdrop. */}
+              {/* At night the sprites get darker and bluer, like the panorama. */}
               <filter id={`${baseId}-moonlight`} colorInterpolationFilters="sRGB">
-                <feColorMatrix
-                  type="matrix"
-                  values=".46 .08 .02 0 0  .05 .48 .06 0 0  .05 .1 .6 0 .02  0 0 0 1 0"
-                />
+                <feColorMatrix type="matrix" values={MOONLIGHT_MATRIX.flat().join(" ")} />
               </filter>
             </defs>
 
-            {/* The wire over the bend: a dark line with a light edge on top, like the painted ones. */}
-            <path d={BEND_WIRE_PATH} className="scene-wire" />
-            <path d={BEND_WIRE_PATH} className="scene-wire-shine" />
-
-            {pickedSide &&
-              casts[pickedSide].map((name, index) => (
-                <g
-                  key={index}
-                  transform={`translate(${DOLL_XS[index]} ${getTrackY(pickedSide) + 4}) scale(${SPLAT_SCALE.x} ${SPLAT_SCALE.y})`}
-                >
-                  <Splat
-                    seed={SPLAT_SEED_START[pickedSide] + index}
-                    delaySeconds={getSecondsUntilHit(pickedSide, DOLL_XS[index])}
-                  />
-                </g>
-              ))}
-
-            {SIDES.map((side) => (
-              <g key={side} className={atRiskSide === side ? "scene-at-risk" : undefined}>
-                {casts[side].map((name, index) => (
-                  <Doll
-                    key={`${name}-${index}`}
-                    name={name}
-                    side={side}
-                    index={index}
-                    shadowFill={shadowFill}
-                  />
-                ))}
+            {/* The round before stays where it ended. Only the current round has the class
+                drive.js looks in. */}
+            {isArriving && (
+              <g transform={`translate(${-TILE_WIDTH} 0)`}>
+                <Dolls
+                  stakes={arrivingFrom.stakes}
+                  pickedSide={arrivingFrom.pickedSide}
+                  isOver
+                  shadowFill={shadowFill}
+                />
+                <Player isPulled={arrivingFrom.pickedSide === "bottom"} shadowFill={shadowFill} />
               </g>
-            ))}
+            )}
 
-            <g transform={`translate(${LEVER.x} ${LEVER.y})`}>
-              <ellipse cy={-4} rx={80} ry={14} fill={shadowFill} />
-              <g className="scene-lever">
-                <StandingSprite name="lever-leave" className="scene-lever-leave" />
-                <StandingSprite name="lever-pull" className="scene-lever-pull" />
-              </g>
+            <g className="scene-round">
+              <Dolls
+                stakes={stakes}
+                pickedSide={pickedSide}
+                isOver={false}
+                atRiskSide={atRiskSide}
+                shadowFill={shadowFill}
+              />
+              <Player isPulled={false} shadowFill={shadowFill} />
             </g>
 
-            <Tram isWaiting={!pickedSide} clipId={`${baseId}-tram`} shadowFill={shadowFill} />
-
-            {isDebug &&
-              [...DEBUG_LINES, BEND_WIRE].map((points, index) => (
-                <polyline
-                  key={index}
-                  points={points.map((point) => point.join(",")).join(" ")}
-                  fill="none"
-                  stroke={index < 2 ? "#f0f" : "#0ff"}
-                  strokeWidth="2"
-                />
-              ))}
+            {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
+            <Tram
+              pose={WAITING_POSE}
+              isWaiting={!pickedSide}
+              waitDelaySeconds={isArriving ? getArrivalSeconds() : 0}
+              shadowFill={shadowFill}
+            />
           </svg>
         </div>
       </div>

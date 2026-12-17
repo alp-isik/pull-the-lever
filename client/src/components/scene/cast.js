@@ -1,6 +1,7 @@
 // Which painted dolls stand on a track, from its label. A label that names a kind of person, such
 // as "1 railway worker" or "Your mother", gets that doll. Any other label, also one the admin
-// adds, gets the plain dolls. Plain JavaScript without React, so the server tests can run it.
+// adds, gets the plain dolls. A doll the tram hits becomes its dead doll. Plain JavaScript
+// without React, so the server tests can run it.
 
 // The first rule that matches the label wins. "you" only matches the whole label, so "Your child"
 // is a child and "1 person, and you on trial" gets plain dolls.
@@ -33,6 +34,31 @@ function findRole(label) {
     return null;
   }
   return rule.role;
+}
+
+// The dolls that have a painted dead doll. The others (the other roles and plain doll 6) get one
+// of the plain dead dolls.
+const HAS_DEAD_DOLL = [
+  "surgeon",
+  "worker",
+  "child",
+  "old",
+  "prisoner",
+  "doll-1",
+  "doll-2",
+  "doll-3",
+  "doll-4",
+  "doll-5",
+];
+const PLAIN_DEAD_DOLLS = 5;
+
+// The painted dead doll for a doll the tram hits: its own when there is one, else a plain one.
+// index: the doll's place on its track, so the plain dead dolls on a track differ.
+export function getDeadDoll(name, index) {
+  if (HAS_DEAD_DOLL.includes(name)) {
+    return `dead-${name}`;
+  }
+  return `dead-doll-${(index % PLAIN_DEAD_DOLLS) + 1}`;
 }
 
 // The doll names for a track, left to right: one for each person, at most MAX_DOLLS.

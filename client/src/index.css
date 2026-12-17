@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
+   its parts closer, and on a short wide screen it puts the scene next to the choices. */
+@custom-variant short (@media (max-height: 40rem));
+@custom-variant short-wide (@media (orientation: landscape) and (max-height: 30rem));
+
 /* Colors and font for the whole app. Tailwind makes classes from these, for example bg-paper and text-ink. */
 @theme {
   /* main.jsx loads the font files from @fontsource-variable/bricolage-grotesque, so no request goes
@@ -17,10 +22,6 @@
   --color-accent-text: #d7263d;
   /* The edge of a text field. It needs 3:1 against the card (WCAG), so it is darker than --color-line. */
   --color-field-border: #8c857a;
-  /* The cartoon blood splat in components/scene/: the blood, its outline and the shine spot. */
-  --color-blood: #b8140e;
-  --color-blood-dark: #4a0604;
-  --color-blood-shine: rgb(255 255 255 / 0.4);
   /* Text on the accent color. White stays readable on the red in both modes. */
   --color-on-accent: #ffffff;
 }
@@ -71,10 +72,13 @@ main {
   }
 }
 
-/* The painted scene (components/scene/PaintedScene.jsx). It keeps the backdrop's shape and fits
-   inside the free room of the Play page, like an image with object-fit: contain. The window shows
-   one part of the scene (the crop, in scene units), and the stage is the whole scene, moved so
-   that part is in the window. A phone shows a narrower part, so the dolls stay big enough. */
+/* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
+   page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
+   least 1000 units across (the tram, the lever and every doll) and the rows from 150 to 620 (the
+   tram's roof to the player's feet), but no more than the images have pixels for (cut-sprites.js
+   makes them at 0.9 px per unit), so they stay sharp. Then the window is as wide and as tall as the room lets it be, up to
+   2000 by 724 units. The panorama runs on past both sides, so they fade out instead of ending in
+   a hard cut. */
 .scene-fit {
   position: absolute;
   inset: 0;
@@ -84,50 +88,74 @@ main {
 }
 
 .scene-window {
-  --crop-x: 150;
-  --crop-y: 0;
-  --crop-width: 2000;
-  --crop-height: 724;
+  --unit-limit: 0.85px;
+  --unit: min(100cqw / 1000, 100cqh / 470, var(--unit-limit));
   position: relative;
   overflow: hidden;
-  width: min(100cqw, 100cqh * var(--crop-width) / var(--crop-height));
-  aspect-ratio: var(--crop-width) / var(--crop-height);
+  width: min(100cqw, 2000 * var(--unit));
+  height: min(100cqh, 724 * var(--unit));
+  mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 3%);
+  mask-composite: intersect;
 }
 
-@media (max-width: 39.99rem) {
+/* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
+@media (resolution >= 1.5dppx) {
   .scene-window {
-    --crop-x: 440;
-    --crop-y: 40;
-    --crop-width: 1520;
-    --crop-height: 670;
+    --unit-limit: 0.6px;
   }
 }
 
-/* 2172 x 724: the size of the whole scene in scene units. */
+/* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 620 stay
+   in the middle, as long as the stage still covers the window. */
 .scene-stage {
   position: absolute;
-  left: calc(-100% * var(--crop-x) / var(--crop-width));
-  top: calc(-100% * var(--crop-y) / var(--crop-height));
-  width: calc(100% * 2172 / var(--crop-width));
-  height: calc(100% * 724 / var(--crop-height));
+  left: 50%;
+  top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 385 * var(--unit)), 0px);
+  width: calc(6516 * var(--unit));
+  height: calc(724 * var(--unit));
 }
 
-/* Only the backdrop of the current mode loads: the browser fetches a background image only
-   when a rule that applies uses it. */
-.scene-backdrop {
-  background-image: url("./assets/scene/bg-day.webp");
+.scene-tile {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 3);
+  height: 100%;
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] .scene-backdrop {
-  background-image: url("./assets/scene/bg-night.webp");
+/* Only the tiles on the stage load, in the current mode: the browser fetches a background image
+   only when a rule that applies uses it. */
+.scene-tile-1 {
+  background-image: url("./assets/scene/panorama-day-1.webp");
 }
 
-/* A soft block where the painted ground will be. */
+.scene-tile-2 {
+  background-image: url("./assets/scene/panorama-day-2.webp");
+}
+
+.scene-tile-3 {
+  background-image: url("./assets/scene/panorama-day-3.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-1 {
+  background-image: url("./assets/scene/panorama-night-1.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-2 {
+  background-image: url("./assets/scene/panorama-night-2.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-3 {
+  background-image: url("./assets/scene/panorama-night-3.webp");
+}
+
+/* A soft band where the painted ground will be. */
 .scene-skeleton {
   position: absolute;
-  inset: 40% 3% 6%;
-  border-radius: 3rem;
+  inset: 40% 0 8%;
   background-color: var(--color-line);
   opacity: 0.5;
 }
@@ -145,37 +173,16 @@ main {
   stop-color: rgb(0 0 10 / 0.55);
 }
 
-/* The wire over the bend, drawn like the painted wires: a dark line with a light top edge. */
-.scene-wire,
-.scene-wire-shine {
-  fill: none;
-  stroke-linecap: round;
+/* A dead doll lands with a squash from its bottom, and a blood piece pops from its middle
+   (drive.js). */
+.scene-dead {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
 
-.scene-wire {
-  stroke: #1f1614;
-  stroke-width: 3;
-}
-
-.scene-wire-shine {
-  stroke: #a59f90;
-  stroke-width: 1;
-  translate: 0 -1.4px;
-}
-
-:root[data-theme="dark"] .scene-wire {
-  stroke: #03060b;
-}
-
-:root[data-theme="dark"] .scene-wire-shine {
-  stroke: #a3bdeb;
-}
-
-/* Hidden until drive.js shows them. Not fully 0: the browser skips a part with opacity 0 when it
-   paints, so it would decode the image only at the hit, and that frame would be slow. */
-.scene-doll-crying,
-.scene-lever-pull {
-  opacity: 0.004;
+.scene-blood {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* Each doll grows from its feet. While it waits it trembles a little, 3 times, then stands
@@ -212,36 +219,6 @@ main {
   }
 }
 
-/* The blood splat pops in a little too big, then settles. PaintedScene.jsx sets the delay: the
-   moment the tram reaches the doll. "backwards" hides the splat until then. */
-.splash {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: splash 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
-}
-
-@keyframes splash {
-  from {
-    scale: 0;
-    opacity: 0;
-  }
-}
-
-/* Each drop flies out from near the middle of the splat to its place.
-   Splat.jsx sets --from-x and --from-y for each drop. */
-.splash-drop {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: splash-drop 0.45s ease-out backwards;
-}
-
-@keyframes splash-drop {
-  from {
-    translate: var(--from-x) var(--from-y);
-    scale: 0.3;
-  }
-}
-
 /* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
    until the tram hits the first doll. PlayPage.jsx sets it from scene/timing.js. */
 .bar-grow {
@@ -275,9 +252,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trolley-wait,
-  .splash,
-  .splash-drop {
+  .trolley-wait {
     animation: none;
   }
 

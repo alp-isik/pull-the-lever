@@ -10,10 +10,19 @@ const urls = import.meta.glob("../../assets/scene/*.webp", {
 });
 
 // Starts to load the images every dilemma needs while the Play page waits for its data: the
-// backdrop of the current mode, the waiting tram and the lever.
+// waiting tram, the player at the lever, and the levers on the answer cards. The panorama tile
+// depends on the dilemma, so it loads with the scene.
 export function preloadScene() {
-  const backdrop = document.documentElement.dataset.theme === "dark" ? "bg-night" : "bg-day";
-  for (const name of [backdrop, "tram-0", "lever-leave", "lever-pull"]) {
+  const names = [
+    "tram-0",
+    "player-1",
+    "player-2",
+    "player-3",
+    "player-4",
+    "lever-leave",
+    "lever-pull",
+  ];
+  for (const name of names) {
     preload(getSprite(name).href, { as: "image" });
   }
 }

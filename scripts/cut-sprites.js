@@ -1,21 +1,25 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
-// cuts each green-screen sheet into sprites, keys out the backdrop's plain margin, and saves
-// everything as WebP in client/src/assets/scene/, with the sprite sizes in sizes.json.
+// cuts each green-screen sheet into sprites, turns each panorama tile's wooden track into metal
+// rails, keys out the plain sky and margin, and saves everything as WebP in
+// client/src/assets/scene/, with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/cut-sprites.js
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { RAIL_LINES } from "../client/src/components/scene/geometry.js";
+import { MOONLIGHT_MATRIX } from "../client/src/components/scene/moonlight.js";
 
 const RAW_FOLDER = "art-source/raw";
 const OUT_FOLDER = "client/src/assets/scene";
 
-// Image pixels per scene unit. A scene unit is one pixel of the painted backdrop (2172 x 724).
-// The widest scene on a laptop shows about 0.43 CSS px per unit, so 0.9 is 2x for sharp screens.
+// Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
+// The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
 const PX_PER_UNIT = 0.9;
 
 // Each job: sheets that share one cut layout (the same sprites in the same places), the sprite
-// names left to right for each sheet, and how many scene units one sheet pixel is.
+// names in reading order (row by row, left to right) for each sheet, and how many scene units
+// one sheet pixel is.
 // alignBase: the sprites share one box, lined up on their bases, so they can swap in place.
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
 const JOBS = [
@@ -26,11 +30,18 @@ const JOBS = [
     despillAll: true,
   },
   {
-    sheets: ["lever-pair"],
+    // The player at the railway lever, from fully left to fully pulled (the signal turns green).
+    sheets: ["round2/player-at-railway-lever-frames-4"],
+    names: [["player-1", "player-2", "player-3", "player-4"]],
+    unitsPerPixel: 0.37,
+    alignBase: true,
+  },
+  {
+    // The railway lever alone, for the icons on the answer cards.
+    sheets: ["round2/lever-railway-new"],
     names: [["lever-leave", "lever-pull"]],
     unitsPerPixel: 0.3,
     alignBase: true,
-    despillAll: true,
   },
   {
     sheets: ["dolls-worried", "dolls-shocked"],
@@ -52,36 +63,39 @@ const JOBS = [
     names: faces(["old", "pregnant", "you", "mother"]),
     unitsPerPixel: 0.24,
   },
+  {
+    // Dead dolls in painted blood (the plain dolls 1 to 5), and 3 blood pieces for the track.
+    sheets: ["round2/dead-dolls-plain-and-blood"],
+    names: [
+      [
+        "dead-doll-1",
+        "dead-doll-2",
+        "dead-doll-3",
+        "dead-doll-4",
+        "dead-doll-5",
+        "blood-splash",
+        "blood-smear",
+        "blood-splat",
+      ],
+    ],
+    unitsPerPixel: 0.45,
+  },
+  {
+    sheets: ["round2/dead-dolls-roles"],
+    names: [["dead-surgeon", "dead-worker", "dead-child", "dead-old", "dead-prisoner"]],
+    unitsPerPixel: 0.37,
+  },
 ];
 
-// The two backdrops. The painted wire over the bend sits too low for the tram's pantograph, so it
-// is painted out here, with pixels from the same backdrop painted without wires (patch), and the
-// scene draws its own wire (see geometry.js). patchShiftY: how far the patch sheet sits lower.
-// BEND_WIRE: points along the painted wire, in backdrop pixels.
-const BACKDROPS = [
-  { sheet: "bg-day-wire-b", patch: "bg-day", patchShiftY: 0, name: "bg-day" },
-  { sheet: "bg-night-wire-b", patch: "bg-night", patchShiftY: 1, name: "bg-night" },
-];
-const BEND_WIRE = [
-  [752, 284],
-  [775, 287],
-  [800, 291],
-  [825, 297],
-  [850, 305],
-  [875, 316],
-  [900, 328],
-  [925, 342],
-  [950, 356],
-  [975, 368],
-  [1000, 379],
-  [1025, 388],
-  [1050, 395],
-  [1075, 401],
-  [1100, 405],
-  [1125, 407],
-  [1150, 409],
-  [1180, 410],
-];
+// The panorama tiles: each day tile and the night tile painted over it, which lines up with it.
+const TILES = [1, 2, 3];
+// The rails sheet: a straight piece on top, a switch below it. Only the straight piece is used.
+const RAILS_SHEET = "round2/track-option-a-metal-rails";
+// Scene units per rails sheet pixel: the sleepers then cover the painted track's width.
+const RAILS_UNITS_PER_PIXEL = 0.47;
+// The painted track turns into a gravel bed under the rails, in each mode's color.
+const BALLAST_COLORS = { day: [150, 140, 126], night: [72, 80, 98] };
+
 const BACKDROP_QUALITY = 0.8;
 const SPRITE_QUALITY = 0.85;
 
@@ -138,26 +152,10 @@ function pageHelpers() {
     return btoa(binary);
   }
 
-  return { load, resize, toWebp };
-}
-
-// Runs in the browser. Keys out the green, finds the sprites as runs of columns with paint in
-// them, and returns each sprite as WebP.
-async function cutSheets({
-  urls,
-  unitsPerPixel,
-  pxPerUnit,
-  alignBase,
-  despillAll,
-  quality,
-  helpers,
-}) {
-  const { load, resize, toWebp } = new Function(`return (${helpers})()`)();
-  const images = await Promise.all(urls.map(load));
-  const width = images[0].width;
-  const height = images[0].height;
-
-  const keyed = images.map((image) => {
+  // Keys out the green of a green-screen sheet. Returns the canvas and its pixels.
+  function keyGreen(image, despillAll) {
+    const width = image.width;
+    const height = image.height;
     const canvas = new OffscreenCanvas(width, height);
     const context = canvas.getContext("2d");
     context.drawImage(image, 0, 0);
@@ -224,46 +222,78 @@ async function cutSheets({
       }
     }
     context.putImageData(data, 0, 0);
-    return { canvas, pixels };
-  });
+    return { canvas, pixels, width, height };
+  }
 
-  // A column has paint when any sheet has a solid pixel in it. A sprite is a run of such columns
-  // between gaps of 20 or more empty columns.
-  const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
-  const columnHasPaint = [];
-  for (let x = 0; x < width; x++) {
-    let found = false;
-    for (let y = 0; y < height && !found; y += 2) {
-      found = isSolid(x, y);
-    }
-    columnHasPaint.push(found);
-  }
-  const runs = [];
-  let start = -1;
-  let gap = 0;
-  for (let x = 0; x <= width; x++) {
-    if (x < width && columnHasPaint[x]) {
-      if (start < 0) start = x;
-      gap = 0;
-    } else if (start >= 0 && (++gap >= 20 || x === width)) {
-      runs.push([start, x - gap]);
-      start = -1;
-      gap = 0;
-    }
-  }
-  const boxes = runs.map(([x0, x1]) => {
-    let top = height;
-    let bottom = 0;
-    for (let y = 0; y < height; y++) {
-      for (let x = x0; x <= x1; x += 2) {
-        if (isSolid(x, y)) {
-          top = Math.min(top, y);
-          bottom = Math.max(bottom, y);
-        }
+  // Runs of indexes from 0 to count - 1 where hasPaint is true, split by gaps of at least
+  // minGap indexes without paint. Each run is [first, last].
+  function findRuns(count, hasPaint, minGap) {
+    const runs = [];
+    let start = -1;
+    let gap = 0;
+    for (let index = 0; index <= count; index++) {
+      if (index < count && hasPaint(index)) {
+        if (start < 0) start = index;
+        gap = 0;
+      } else if (start >= 0 && (++gap >= minGap || index === count)) {
+        runs.push([start, index - gap]);
+        start = -1;
+        gap = 0;
       }
     }
-    return { x0: x0 - 6, x1: x1 + 6, y0: top - 6, y1: bottom + 6 };
-  });
+    return runs;
+  }
+
+  return { load, resize, toWebp, keyGreen, findRuns };
+}
+
+// Runs in the browser. Keys out the green, finds the rows of sprites as runs of rows with paint
+// in them, then the sprites in each row as runs of columns, and returns each sprite as WebP.
+async function cutSheets({
+  urls,
+  unitsPerPixel,
+  pxPerUnit,
+  alignBase,
+  despillAll,
+  quality,
+  helpers,
+}) {
+  const { load, resize, toWebp, keyGreen, findRuns } = new Function(`return (${helpers})()`)();
+  const images = await Promise.all(urls.map(load));
+  const keyed = images.map((image) => keyGreen(image, despillAll));
+  const { width, height } = keyed[0];
+
+  // A pixel has paint when any sheet has a solid pixel there. Rows of sprites are split by 60 or
+  // more empty rows, and the sprites in a row by 20 or more empty columns.
+  const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
+  const rowHasPaint = (y) => {
+    for (let x = 0; x < width; x += 2) {
+      if (isSolid(x, y)) return true;
+    }
+    return false;
+  };
+  const boxes = [];
+  for (const [rowTop, rowBottom] of findRuns(height, rowHasPaint, 60)) {
+    const columnHasPaint = (x) => {
+      for (let y = rowTop; y <= rowBottom; y += 2) {
+        if (isSolid(x, y)) return true;
+      }
+      return false;
+    };
+    for (const [x0, x1] of findRuns(width, columnHasPaint, 20)) {
+      let top = rowBottom;
+      let bottom = rowTop;
+      for (let y = rowTop; y <= rowBottom; y++) {
+        for (let x = x0; x <= x1; x += 2) {
+          if (isSolid(x, y)) {
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        }
+      }
+      boxes.push({ x0: x0 - 6, x1: x1 + 6, y0: top - 6, y1: bottom + 6 });
+    }
+  }
 
   if (alignBase) {
     // Line the boxes up on the middle of each sprite's base: its widest row near the bottom.
@@ -316,107 +346,364 @@ async function cutSheets({
   return sheets;
 }
 
-// Runs in the browser. Paints out the bend wire, keys out the plain margin around the painted
-// world (flood fill from the border), and shrinks the backdrop to PX_PER_UNIT.
-async function makeBackdrop({ url, patchUrl, patchShiftY, bendWire, pxPerUnit, quality, helpers }) {
-  const { load, resize, toWebp } = new Function(`return (${helpers})()`)();
-  const [image, patchImage] = await Promise.all([load(url), load(patchUrl)]);
-  const width = image.width;
-  const height = image.height;
-  const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0);
-  const data = context.getImageData(0, 0, width, height);
-  const pixels = data.data;
-  const patchCanvas = new OffscreenCanvas(width, height);
-  patchCanvas.getContext("2d").drawImage(patchImage, 0, 0);
-  const patch = patchCanvas.getContext("2d").getImageData(0, 0, width, height).data;
-  const brightness = (x, y) => {
-    const i = (y * width + x) * 4;
-    return (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+// Runs in the browser. Paints the day and the night image of one panorama tile at full size: the
+// painted wooden track turns into a gravel bed, metal rails go on top of it along RAIL_LINES, and
+// the plain sky and margin are keyed out. Keeps them in window.panoramaTiles for finishPanorama.
+async function paintPanoramaTile({
+  dayUrl,
+  nightUrl,
+  railsUrl,
+  railLines,
+  railsUnitsPerPixel,
+  ballastColors,
+  moonlight,
+  helpers,
+}) {
+  const { load, keyGreen, findRuns } = new Function(`return (${helpers})()`)();
+  const [day, night, railsImage] = await Promise.all([dayUrl, nightUrl, railsUrl].map(load));
+  const width = day.width;
+  const height = day.height;
+  const mainY = railLines.main[0][1];
+
+  // Points every `step` units along a line, with the direction there in radians.
+  function walk(points, step) {
+    const stops = [];
+    let carried = 0;
+    for (let index = 1; index < points.length; index++) {
+      const [x0, y0] = points[index - 1];
+      const [x1, y1] = points[index];
+      const length = Math.hypot(x1 - x0, y1 - y0);
+      const angle = Math.atan2(y1 - y0, x1 - x0);
+      let along = carried;
+      while (along < length) {
+        const share = along / length;
+        stops.push({ x: x0 + (x1 - x0) * share, y: y0 + (y1 - y0) * share, angle });
+        along += step;
+      }
+      carried = along - length;
+    }
+    return stops;
+  }
+
+  // The wooden track: light wood, much redder than the grass, found by a flood fill from the
+  // rail lines, so wood elsewhere (tree trunks, the board's edge) stays.
+  const dayCanvas = new OffscreenCanvas(width, height);
+  dayCanvas.getContext("2d").drawImage(day, 0, 0);
+  const dayPixels = dayCanvas.getContext("2d").getImageData(0, 0, width, height).data;
+  const isWood = (i) => {
+    const red = dayPixels[i * 4];
+    return red > 110 && red - dayPixels[i * 4 + 1] > 6 && dayPixels[i * 4 + 2] > 0.12 * red;
   };
-
-  // Find the wire in each column: near the guide line, the pixel that differs most from the pixels
-  // 5 px above and below it.
-  const wireY = new Map();
-  for (let x = bendWire[0][0]; x <= bendWire.at(-1)[0]; x++) {
-    const after = bendWire.findIndex(([pointX]) => pointX >= x);
-    const [x0, y0] = bendWire[Math.max(0, after - 1)];
-    const [x1, y1] = bendWire[after];
-    const guideY = Math.round(x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
-    let bestY = guideY;
-    let bestDifference = -1;
-    for (let y = guideY - 6; y <= guideY + 6; y++) {
-      const difference = Math.abs(
-        brightness(x, y) - (brightness(x, y - 5) + brightness(x, y + 5)) / 2,
-      );
-      if (difference > bestDifference) {
-        bestDifference = difference;
-        bestY = y;
-      }
-    }
-    wireY.set(x, bestY);
-  }
-  // Over a band of 4 px on each side of the wire, take the patch's pixels, with a soft edge of 2 px
-  // more. The middle of 7 columns smooths out a column that found a wrong pixel.
-  for (const x of wireY.keys()) {
-    const nearby = [];
-    for (let dx = -3; dx <= 3; dx++) {
-      if (wireY.has(x + dx)) {
-        nearby.push(wireY.get(x + dx));
-      }
-    }
-    nearby.sort((a, b) => a - b);
-    const middleY = nearby[Math.floor(nearby.length / 2)];
-    for (let y = middleY - 6; y <= middleY + 6; y++) {
-      const weight = Math.abs(y - middleY) <= 4 ? 1 : (7 - Math.abs(y - middleY)) / 3;
-      const i = (y * width + x) * 4;
-      const patchIndex = ((y + patchShiftY) * width + x) * 4;
-      for (let channel = 0; channel < 3; channel++) {
-        pixels[i + channel] = Math.round(
-          pixels[i + channel] * (1 - weight) + patch[patchIndex + channel] * weight,
-        );
-      }
-    }
-  }
-
-  // The margin is one plain color (cream by day, dark blue by night). Flood fill from the border
-  // with pixels close to the corner color, with a soft edge.
-  const corner = [pixels[0], pixels[1], pixels[2]];
-  const distance = (i) =>
-    Math.hypot(
-      pixels[i * 4] - corner[0],
-      pixels[i * 4 + 1] - corner[1],
-      pixels[i * 4 + 2] - corner[2],
-    );
-  const margin = new Uint8Array(width * height);
+  const wood = new Uint8Array(width * height);
   const stack = [];
-  for (let x = 0; x < width; x++) {
-    stack.push(x, (height - 1) * width + x);
-  }
-  for (let y = 0; y < height; y++) {
-    stack.push(y * width, y * width + width - 1);
+  for (const line of Object.values(railLines)) {
+    for (const { x, y } of walk(line, 2)) {
+      if (x >= 0 && x < width) {
+        stack.push(Math.round(y) * width + Math.round(x));
+      }
+    }
   }
   while (stack.length > 0) {
     const i = stack.pop();
-    if (margin[i] || distance(i) > 30) {
+    const y = Math.floor(i / width);
+    if (wood[i] || y < mainY - 45 || y > height - 120 || !isWood(i)) {
       continue;
     }
-    margin[i] = 1;
+    wood[i] = 1;
     const x = i % width;
     if (x > 0) stack.push(i - 1);
     if (x < width - 1) stack.push(i + 1);
-    if (i >= width) stack.push(i - width);
-    if (i < width * (height - 1)) stack.push(i + width);
+    stack.push(i - width, i + width);
   }
-  for (let i = 0; i < width * height; i++) {
-    if (margin[i]) {
-      pixels[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (distance(i) - 12) / 18)));
+  // A ring of 2 px around the wood blends the gravel into the grass.
+  const ring = new Uint8Array(width * height);
+  for (let y = 2; y < height - 2; y++) {
+    for (let x = 2; x < width - 2; x++) {
+      if (!wood[y * width + x]) continue;
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const j = (y + dy) * width + x + dx;
+          if (!wood[j]) ring[j] = 1;
+        }
+      }
     }
   }
-  context.putImageData(data, 0, 0);
-  const small = resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
-  return { base64: await toWebp(small, quality), width: small.width, height: small.height };
+
+  // The rails: a strip across both rails from a gap between two sleepers, swept along each line,
+  // and one sleeper, stamped at even steps under them.
+  const rails = keyGreen(railsImage, true);
+  const railsHasPaint = (x, y) => rails.pixels[(y * rails.width + x) * 4 + 3] > 40;
+  const [pieceTop, pieceBottom] = findRuns(
+    rails.height,
+    (y) => {
+      for (let x = 0; x < rails.width; x += 4) if (railsHasPaint(x, y)) return true;
+      return false;
+    },
+    60,
+  )[0];
+  // The sleepers' feet show below the near rail, so a column with paint in the bottom rows is a
+  // sleeper.
+  const footTop = Math.round(pieceBottom - (pieceBottom - pieceTop) * 0.12);
+  const sleepers = findRuns(
+    rails.width,
+    (x) => {
+      for (let y = footTop; y <= pieceBottom; y++) if (railsHasPaint(x, y)) return true;
+      return false;
+    },
+    1,
+  );
+  const middle = Math.floor(sleepers.length / 2);
+  const [sleeperLeft, sleeperRight] = sleepers[middle];
+  // The rail strip: the column after this sleeper with the least paint, so only the rails.
+  const paintInColumn = (x) => {
+    let count = 0;
+    for (let y = pieceTop; y <= pieceBottom; y++) if (railsHasPaint(x, y)) count++;
+    return count;
+  };
+  let gapX = sleeperRight;
+  for (let x = sleeperRight; x < sleepers[middle + 1][0]; x++) {
+    if (paintInColumn(x) < paintInColumn(gapX)) gapX = x;
+  }
+  const railRows = findRuns(pieceBottom + 1, (y) => y >= pieceTop && railsHasPaint(gapX, y), 2);
+  const railsMiddle = (railRows[0][0] + railRows.at(-1)[1]) / 2;
+  const sleeperGap = (sleepers.at(-2)[0] - sleepers[1][0]) / (sleepers.length - 3);
+  // Whole sleepers across one tile, so the tiles join without a jump.
+  const sleeperStep = width / Math.round(width / (sleeperGap * railsUnitsPerPixel));
+
+  function stamp(context, stop, sourceX, sourceWidth) {
+    context.save();
+    context.translate(stop.x, stop.y);
+    context.rotate(stop.angle);
+    context.drawImage(
+      rails.canvas,
+      sourceX,
+      pieceTop,
+      sourceWidth,
+      pieceBottom - pieceTop,
+      -(sourceWidth / 2) * railsUnitsPerPixel,
+      -(railsMiddle - pieceTop) * railsUnitsPerPixel,
+      sourceWidth * railsUnitsPerPixel,
+      (pieceBottom - pieceTop) * railsUnitsPerPixel,
+    );
+    context.restore();
+  }
+  // The loop first, so the main track's rails lie on top at the switch. The loop's sleepers start
+  // where it has left the main track, so the two never stack.
+  const railsLayer = new OffscreenCanvas(width, height);
+  const railsContext = railsLayer.getContext("2d");
+  const mainLine = [
+    [-50, mainY],
+    [width + 50, mainY],
+  ];
+  const loopSleepers = walk(railLines.loop, sleeperStep).filter((stop) => stop.y - mainY > 24);
+  const mainSleepers = walk(mainLine, sleeperStep).map((stop) => ({
+    ...stop,
+    x: stop.x + 50 - sleeperStep / 2,
+  }));
+  for (const stop of [...loopSleepers, ...mainSleepers]) {
+    stamp(railsContext, stop, sleeperLeft - 3, sleeperRight - sleeperLeft + 6);
+  }
+  for (const line of [railLines.loop, mainLine]) {
+    for (const stop of walk(line, 0.5)) {
+      stamp(railsContext, stop, gapX - 1, 3);
+    }
+  }
+
+  const tile = {};
+  for (const [mode, image] of [
+    ["day", day],
+    ["night", night],
+  ]) {
+    const canvas = new OffscreenCanvas(width, height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const data = context.getImageData(0, 0, width, height);
+    const pixels = data.data;
+
+    // The gravel keeps the painted track's light and shade, blurred along each row so the
+    // wooden joints go, with a little grain.
+    const light = (i) => 0.3 * pixels[i * 4] + 0.59 * pixels[i * 4 + 1] + 0.11 * pixels[i * 4 + 2];
+    let lightSum = 0;
+    let woodCount = 0;
+    for (let i = 0; i < width * height; i++) {
+      if (wood[i]) {
+        lightSum += light(i);
+        woodCount++;
+      }
+    }
+    const meanLight = lightSum / woodCount;
+    const blurred = new Float32Array(width * height);
+    const radius = 14;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        if (!wood[i] && !ring[i]) continue;
+        let sum = 0;
+        let count = 0;
+        for (let dx = -radius; dx <= radius; dx++) {
+          const xx = x + dx;
+          if (xx >= 0 && xx < width && wood[i + dx]) {
+            sum += light(i + dx);
+            count++;
+          }
+        }
+        blurred[i] = count > 0 ? sum / count : meanLight;
+      }
+    }
+    let seed = 7;
+    const grain = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647 - 0.5;
+    };
+    const color = ballastColors[mode];
+    for (let i = 0; i < width * height; i++) {
+      if (!wood[i] && !ring[i]) continue;
+      const shade = Math.min(1.3, Math.max(0.55, blurred[i] / meanLight)) * (1 + grain() * 0.14);
+      const mix = wood[i] ? 1 : 0.5;
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[i * 4 + channel] = Math.round(
+          pixels[i * 4 + channel] * (1 - mix) + color[channel] * shade * mix,
+        );
+      }
+    }
+    context.putImageData(data, 0, 0);
+
+    // The rails, in moonlight at night.
+    let layer = railsLayer;
+    if (mode === "night") {
+      layer = new OffscreenCanvas(width, height);
+      const layerContext = layer.getContext("2d");
+      layerContext.drawImage(railsLayer, 0, 0);
+      const railsData = layerContext.getImageData(0, 0, width, height);
+      const railPixels = railsData.data;
+      for (let i = 0; i < railPixels.length; i += 4) {
+        const [r, g, b] = [railPixels[i], railPixels[i + 1], railPixels[i + 2]];
+        for (let channel = 0; channel < 3; channel++) {
+          const [mr, mg, mb, , offset] = moonlight[channel];
+          railPixels[i + channel] = mr * r + mg * g + mb * b + offset * 255;
+        }
+      }
+      layerContext.putImageData(railsData, 0, 0);
+    }
+    context.drawImage(layer, 0, 0);
+
+    // The sky and the margin under the board are one plain color (cream by day, dark blue by
+    // night). Flood fill from the border with pixels close to the corner color, with a soft edge.
+    const keyedData = context.getImageData(0, 0, width, height);
+    const keyedPixels = keyedData.data;
+    const corner = [keyedPixels[0], keyedPixels[1], keyedPixels[2]];
+    const distance = (i) =>
+      Math.hypot(
+        keyedPixels[i * 4] - corner[0],
+        keyedPixels[i * 4 + 1] - corner[1],
+        keyedPixels[i * 4 + 2] - corner[2],
+      );
+    const margin = new Uint8Array(width * height);
+    for (let x = 0; x < width; x++) {
+      stack.push(x, (height - 1) * width + x);
+    }
+    while (stack.length > 0) {
+      const i = stack.pop();
+      if (margin[i] || distance(i) > 30) {
+        continue;
+      }
+      margin[i] = 1;
+      const x = i % width;
+      if (x > 0) stack.push(i - 1);
+      if (x < width - 1) stack.push(i + 1);
+      if (i >= width) stack.push(i - width);
+      if (i < width * (height - 1)) stack.push(i + width);
+    }
+    for (let i = 0; i < width * height; i++) {
+      if (margin[i]) {
+        keyedPixels[i * 4 + 3] = Math.round(
+          255 * Math.min(1, Math.max(0, (distance(i) - 12) / 18)),
+        );
+      }
+    }
+    context.putImageData(keyedData, 0, 0);
+    tile[mode] = canvas;
+  }
+  window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
+}
+
+// Runs in the browser. The tiles were painted one by one, so where two meet, the grass can be a
+// little lighter on one side. Near each seam, every row moves toward the colors both tiles have
+// there, so the seam does not show. The last tile meets the first, so the track can loop. Then
+// each tile shrinks to PX_PER_UNIT and returns as WebP, in the order they were painted.
+async function finishPanorama({ pxPerUnit, quality, helpers }) {
+  const { resize, toWebp } = new Function(`return (${helpers})()`)();
+  // How many columns at an edge give its color, and how far in from the seam the change fades.
+  const EDGE_COLUMNS = 24;
+  const BLEND_WIDTH = 260;
+  const tiles = window.panoramaTiles;
+  const results = tiles.map(() => ({}));
+  for (const mode of ["day", "night"]) {
+    const canvases = tiles.map((tile) => tile[mode]);
+    const { width, height } = canvases[0];
+    const datas = canvases.map((canvas) =>
+      canvas.getContext("2d").getImageData(0, 0, width, height),
+    );
+    // The middle value of each color in a row of the edge columns: a tree at the edge does not
+    // move it much.
+    const edgeColors = (pixels, firstColumn) => {
+      const rows = [];
+      for (let y = 0; y < height; y++) {
+        const channels = [[], [], []];
+        for (let x = firstColumn; x < firstColumn + EDGE_COLUMNS; x++) {
+          const i = (y * width + x) * 4;
+          if (pixels[i + 3] < 250) continue;
+          for (let channel = 0; channel < 3; channel++) channels[channel].push(pixels[i + channel]);
+        }
+        rows.push(
+          channels.map((values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]),
+        );
+      }
+      return rows;
+    };
+    const shifts = tiles.map(() => ({ left: [], right: [] }));
+    tiles.forEach((tile, index) => {
+      const next = (index + 1) % tiles.length;
+      const rightEdge = edgeColors(datas[index].data, width - EDGE_COLUMNS);
+      const leftEdge = edgeColors(datas[next].data, 0);
+      for (let y = 0; y < height; y++) {
+        const a = rightEdge[y];
+        const b = leftEdge[y];
+        const isGround =
+          a.every((value) => value !== undefined) && b.every((value) => value !== undefined);
+        shifts[index].right.push(
+          isGround ? a.map((value, channel) => (b[channel] - value) / 2) : [0, 0, 0],
+        );
+        shifts[next].left.push(
+          isGround ? b.map((value, channel) => (a[channel] - value) / 2) : [0, 0, 0],
+        );
+      }
+    });
+    datas.forEach((data, index) => {
+      const pixels = data.data;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < BLEND_WIDTH; x++) {
+          const fade = 1 - x / BLEND_WIDTH;
+          const left = (y * width + x) * 4;
+          const right = (y * width + width - 1 - x) * 4;
+          for (let channel = 0; channel < 3; channel++) {
+            pixels[left + channel] += shifts[index].left[y][channel] * fade;
+            pixels[right + channel] += shifts[index].right[y][channel] * fade;
+          }
+        }
+      }
+      canvases[index].getContext("2d").putImageData(data, 0, 0);
+    });
+    for (const [index, canvas] of canvases.entries()) {
+      const small = resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
+      results[index][mode] = {
+        base64: await toWebp(small, quality),
+        width: small.width,
+        height: small.height,
+      };
+    }
+  }
+  return results;
 }
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -425,19 +712,30 @@ try {
   const helpers = pageHelpers.toString();
   const sizes = { pxPerUnit: PX_PER_UNIT, sprites: {} };
 
-  for (const backdrop of BACKDROPS) {
-    const result = await page.evaluate(makeBackdrop, {
-      url: readSheet(backdrop.sheet),
-      patchUrl: readSheet(backdrop.patch),
-      patchShiftY: backdrop.patchShiftY,
-      bendWire: BEND_WIRE,
-      pxPerUnit: PX_PER_UNIT,
-      quality: BACKDROP_QUALITY,
+  for (const tile of TILES) {
+    await page.evaluate(paintPanoramaTile, {
+      dayUrl: readSheet(`round2/panorama-day-tile-${tile}`),
+      nightUrl: readSheet(`round2/panorama-night-tile-${tile}`),
+      railsUrl: readSheet(RAILS_SHEET),
+      railLines: RAIL_LINES,
+      railsUnitsPerPixel: RAILS_UNITS_PER_PIXEL,
+      ballastColors: BALLAST_COLORS,
+      moonlight: MOONLIGHT_MATRIX,
       helpers,
     });
-    saveImage(backdrop.name, result.base64);
-    sizes.sprites[backdrop.name] = { width: result.width, height: result.height };
   }
+  const tiles = await page.evaluate(finishPanorama, {
+    pxPerUnit: PX_PER_UNIT,
+    quality: BACKDROP_QUALITY,
+    helpers,
+  });
+  tiles.forEach((modes, index) => {
+    for (const [mode, { base64, width, height }] of Object.entries(modes)) {
+      const name = `panorama-${mode}-${TILES[index]}`;
+      saveImage(name, base64);
+      sizes.sprites[name] = { width, height };
+    }
+  });
 
   for (const job of JOBS) {
     const sheets = await page.evaluate(cutSheets, {

@@ -1,11 +1,27 @@
 {
   "pxPerUnit": 0.9,
   "sprites": {
-    "bg-day": {
+    "panorama-day-1": {
       "width": 1955,
       "height": 652
     },
-    "bg-night": {
+    "panorama-night-1": {
+      "width": 1955,
+      "height": 652
+    },
+    "panorama-day-2": {
+      "width": 1955,
+      "height": 652
+    },
+    "panorama-night-2": {
+      "width": 1955,
+      "height": 652
+    },
+    "panorama-day-3": {
+      "width": 1955,
+      "height": 652
+    },
+    "panorama-night-3": {
       "width": 1955,
       "height": 652
     },
@@ -25,13 +41,29 @@
       "width": 200,
       "height": 177
     },
+    "player-1": {
+      "width": 150,
+      "height": 139
+    },
+    "player-2": {
+      "width": 150,
+      "height": 139
+    },
+    "player-3": {
+      "width": 150,
+      "height": 139
+    },
+    "player-4": {
+      "width": 150,
+      "height": 139
+    },
     "lever-leave": {
-      "width": 183,
-      "height": 196
+      "width": 201,
+      "height": 172
     },
     "lever-pull": {
-      "width": 183,
-      "height": 196
+      "width": 201,
+      "height": 172
     },
     "doll-1-worried": {
       "width": 70,
@@ -176,6 +208,58 @@
     "mother-crying": {
       "width": 67,
       "height": 132
+    },
+    "dead-doll-1": {
+      "width": 124,
+      "height": 93
+    },
+    "dead-doll-2": {
+      "width": 135,
+      "height": 94
+    },
+    "dead-doll-3": {
+      "width": 126,
+      "height": 96
+    },
+    "dead-doll-4": {
+      "width": 127,
+      "height": 93
+    },
+    "dead-doll-5": {
+      "width": 129,
+      "height": 94
+    },
+    "blood-splash": {
+      "width": 179,
+      "height": 85
+    },
+    "blood-smear": {
+      "width": 216,
+      "height": 58
+    },
+    "blood-splat": {
+      "width": 111,
+      "height": 86
+    },
+    "dead-surgeon": {
+      "width": 136,
+      "height": 81
+    },
+    "dead-worker": {
+      "width": 135,
+      "height": 83
+    },
+    "dead-child": {
+      "width": 93,
+      "height": 64
+    },
+    "dead-old": {
+      "width": 135,
+      "height": 111
+    },
+    "dead-prisoner": {
+      "width": 131,
+      "height": 80
     }
   }
 }
