@@ -8,6 +8,7 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - Local HTTP pages keep their files on HTTP. Production still upgrades requests to HTTPS.
 - Broken JSON and oversized requests get plain error messages.
 - Added API checks and a Chrome check for a keyboard vote with one supporter out of 301.
+- A share that rounds up to 100 while another option has votes now reads “more than 99%” (“>99%” on the card). Every parser error (also an unknown charset or content encoding) gets a plain message.
 
 ## 2026-12-16
 

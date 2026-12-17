@@ -1,7 +1,7 @@
 // One of the two answers. Before the vote it is a button.
 // After the vote it shows the share of players who picked it. The card has the same size all the
 // time: before and after the vote, and for every dilemma.
-import { formatPercent, isUnderOnePercent } from "../percent.js";
+import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../percent.js";
 
 // The keyboard focus stays on the card after the vote, so every card has the focus outline.
 function getCardClass(isPicked, isLocked) {
@@ -16,21 +16,36 @@ function getCardClass(isPicked, isLocked) {
   return `${baseClass} cursor-pointer border-ink bg-card motion-safe:hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)]`;
 }
 
-// The share of players who picked this option. The card has no room for "less than 1%", so it
-// shows "<1%". Screen readers get the words, because many do not read the "<" sign.
-function ResultPercent({ result }) {
-  if (!isUnderOnePercent(result.percent, result.votes)) {
-    return formatPercent(result.percent, result.votes);
+// The short text for a share that is not a whole percent, or null.
+function getShortPercent(result, totalVotes) {
+  if (isUnderOnePercent(result.percent, result.votes)) {
+    return "<1%";
+  }
+  if (isOverNinetyNinePercent(result.percent, result.votes, totalVotes)) {
+    return ">99%";
+  }
+  return null;
+}
+
+// The share of players who picked this option. The card has no room for "less than 1%" or
+// "more than 99%", so it shows "<1%" or ">99%". Screen readers get the words, because many do
+// not read the "<" and ">" signs.
+function ResultPercent({ result, totalVotes }) {
+  const words = formatPercent(result.percent, result.votes, totalVotes);
+  const shortText = getShortPercent(result, totalVotes);
+  if (!shortText) {
+    return words;
   }
   return (
     <>
-      <span aria-hidden="true">&lt;1%</span>
-      <span className="sr-only">{formatPercent(result.percent, result.votes)}</span>
+      <span aria-hidden="true">{shortText}</span>
+      <span className="sr-only">{words}</span>
     </>
   );
 }
 
-// onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
+// result: this option's votes and percent, or null before the vote. totalVotes: the votes of all
+// options. onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
 // onPointAt(null) when it leaves. The Play page uses it to show who is on this option's track.
 export default function OptionCard({
   label,
@@ -38,6 +53,7 @@ export default function OptionCard({
   isPicked,
   isLocked,
   result,
+  totalVotes,
   onPick,
   onPointAt,
 }) {
@@ -83,7 +99,7 @@ export default function OptionCard({
         <span
           className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${result ? "" : "invisible"}`}
         >
-          {result ? <ResultPercent result={result} /> : "0%"}
+          {result ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
         </span>
       </span>
 

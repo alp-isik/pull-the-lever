@@ -10,7 +10,7 @@ import SummaryScreen from "../components/SummaryScreen.jsx";
 import TrackFork from "../components/track/TrackFork.jsx";
 import { getResultsDelaySeconds } from "../components/track/timing.js";
 import { primaryButton } from "../components/styles.js";
-import { formatSmallPercent } from "../percent.js";
+import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import usePageTitle from "../usePageTitle.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
@@ -75,23 +75,24 @@ function getVoteErrorMessage(error) {
 }
 
 // The server sorts the pick into a category, so this page and the end screen always agree.
-// pickedResult: the vote result of the player's pick. Only a hot take can round to 0%.
+// pickedResult: the vote result of the player's pick. Only a hot take can round to 0%, and only
+// a mainstream pick to 100% while another option has votes.
 function describeAgreement(category, pickedResult, totalVotes) {
-  const agreePercent = pickedResult.percent;
+  const agreePercent = formatPercentAtStart(pickedResult.percent, pickedResult.votes, totalVotes);
   if (totalVotes <= 1) {
     return "You are the first to answer this one.";
   }
   if (category === "notEnoughData") {
-    return `${agreePercent}% agree with you so far. Too few votes to call it yet.`;
+    return `${agreePercent} agree with you so far. Too few votes to call it yet.`;
   }
   if (category === "mainstream") {
-    return `${agreePercent}% of people agree with you.`;
+    return `${agreePercent} of people agree with you.`;
   }
   if (category === "hotTake") {
-    const smallPercent = formatSmallPercent(agreePercent, pickedResult.votes);
+    const smallPercent = formatSmallPercent(pickedResult.percent, pickedResult.votes);
     return `${smallPercent} of people agree with you. Hot take.`;
   }
-  return `${agreePercent}% agree with you. People are split on this one.`;
+  return `${agreePercent} agree with you. People are split on this one.`;
 }
 
 // The vote result of one option, or null before the vote.
@@ -294,6 +295,7 @@ export default function PlayPage() {
               isPicked={option.id === pickedOptionId}
               isLocked={pickedOptionId !== null}
               result={findOptionResult(results, option.id)}
+              totalVotes={results?.totalVotes}
               onPick={pickOption}
               onPointAt={setPointedOptionId}
             />

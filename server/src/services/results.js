@@ -9,8 +9,9 @@ const MAINSTREAM_PERCENT = 60;
 // At or below this share of agreement, a pick is a hot take.
 const HOT_TAKE_PERCENT = 40;
 
-// A whole percent. A small share of many votes rounds to 0, so the results carry the number of
-// votes too: the client then writes "less than 1%" (client/src/percent.js).
+// A whole percent. A small share of many votes rounds to 0, and a large one to 100, so the results
+// carry the number of votes too: the client then writes "less than 1%" or "more than 99%"
+// (client/src/percent.js).
 function toPercent(part, total) {
   if (total === 0) {
     return 0;

@@ -5,9 +5,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Before the bug fixes go to `main`** (branch `wip-bug-fixes`):
-  - 300 of 301 votes round up to "100%", and the player reads "100% of people agree with you" while one person did not (`server/src/services/results.js`). Show "more than 99%" (">99%" on the card) when another option has votes, in `client/src/percent.js`, the mirror of "<1%".
-  - `server/src/errors.js` still sends some raw parser text ("unsupported charset", "unsupported content encoding"). Give every error that has `error.type` a plain message, not only 2 types.
-  - A test by hand: a keyboard vote, the locked cards, the page on a phone over Wi-Fi, and "<1%" on the card and the end screen in both modes.
+  - A test by hand: a keyboard vote, the locked cards, the page on a phone over Wi-Fi, and "<1%" and ">99%" on the card and the end screen in both modes.
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). ChoreLog can use the same tool later.
   - Open question: sequelize-cli is not the easy path here. `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug alone can use the app's own sequelize and ES files with one small script. Proposal: host first, then add migrations with umzug at the first model change after the deploy.
 
@@ -40,6 +38,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - The next round can lose the track. At 844 x 390 (also 812 x 375), scroll to vote on dilemma 2, then "Next dilemma": the whole track is above the screen, and the next vote drives out of sight. On short wide screens, keep the track next to the choices, and start each round with both in view.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
 - **A cuter look overall.** Ideas first, then a mockup, then drawings in code with day and night colors. Keep the outcome soft: the game is about who gets hit.
+  - Yes: a lever that feels good (a springy pull, a "clunk", a few sparkles); real scenery around the tracks (rails, sleepers and terrain), not only a sky. Maybe: nicer people.
+  - No: a face on the trolley; confetti or a party at the result, next to people who get hit.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first); the README row for `npm run test:vote` does not say that it needs Google Chrome.
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; a LICENSE file (the repo is public with none, MIT fits); one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
