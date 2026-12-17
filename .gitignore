@@ -4,3 +4,4 @@ node_modules/
 .vscode
 client/dist/
 *.db
+art-source/
