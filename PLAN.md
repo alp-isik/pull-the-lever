@@ -4,8 +4,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
-- **Before the bug fixes go to `main`** (branch `wip-bug-fixes`):
-  - A test by hand: a keyboard vote, the locked cards, the page on a phone over Wi-Fi, and "<1%" and ">99%" on the card and the end screen in both modes.
 - **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). ChoreLog can use the same tool later.
   - Open question: sequelize-cli is not the easy path here. `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug alone can use the app's own sequelize and ES files with one small script. Proposal: host first, then add migrations with umzug at the first model change after the deploy.
 

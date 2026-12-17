@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-17, the fixes go to main
+
+- Tested by hand in Chrome: a keyboard vote, the locked cards, a phone over Wi-Fi, and "<1%" and ">99%" on the cards and the end screen in light and dark. All passed, so the fixes moved to `main`.
+- Picked the new look: a wooden toy train set in a little world, drawn in 3D with three.js. A test scene comes first.
+
 ## 2026-12-16, vote and request fixes
 
 - A vote that rounds to zero now reads “less than 1%”. Keyboard focus stays on the chosen card until the results appear.
