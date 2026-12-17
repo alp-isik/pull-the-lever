@@ -1,18 +1,21 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at a railway
-// lever, and peg dolls on two tracks. Each dilemma has its own panorama tile (geometry.js), and a
-// camera window shows part of it: the stage with the tiles and an SVG of sprites on top moves
-// inside the window. The tiles are CSS backgrounds (index.css), so only the current mode's
-// pictures load, and only for the tiles on the stage.
+// lever with a switch, and peg dolls on two tracks. Each dilemma has its own panorama tile
+// (geometry.js), and a camera window shows part of it: the stage with the tiles and an SVG of
+// sprites on top moves inside the window. The tiles are CSS backgrounds (index.css), so only the
+// current mode's pictures load, and only for the tiles on the stage.
 // Before the vote the dolls look worried. When the player points at an option, its dolls grow a
-// little. After the vote the tram drives over the picked track (drive.js), each doll it reaches
-// flies off and lands dead in its blood, and from the first hit every doll left standing cries.
-// A new dilemma starts with the tram driving on from the last tile, where the last round stays.
+// little. After the vote the tram drives over the picked track (drive.js): on a pull, the lever
+// swings the switch first. Each doll the tram reaches flies off and lands dead in its blood, and
+// from the first hit every doll left standing cries. A new dilemma starts with the tram driving on
+// from the last tile, where the last round stays, and its player fades out: the player is only at
+// the current switch.
 import { useId, useLayoutEffect, useRef } from "react";
 import { getCast, getDeadDoll } from "./cast.js";
 import {
   animateLever,
   getArrivalSeconds,
   getCameraTransform,
+  getSwitchTransform,
   HIDDEN,
   startArrival,
   startDrive,
@@ -25,6 +28,7 @@ import {
   PLAYER,
   SCENE_HEIGHT,
   STAGE,
+  SWITCH,
   TILE_WIDTH,
 } from "./geometry.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
@@ -144,12 +148,30 @@ function Dolls({ stakes, pickedSide, isOver, atRiskSide, shadowFill }) {
   });
 }
 
+// The switch's swinging rails, painted like the other rails, on their pivot. isTurned: they lie
+// on the side track (drive.js swings them).
+function SwitchRails({ isTurned }) {
+  const { href, width, height } = getSprite("switch-rails");
+  return (
+    <g transform={`translate(${SWITCH.x} ${SWITCH.y})`}>
+      <image
+        className="scene-sprite scene-switch"
+        href={href}
+        y={-height / 2}
+        width={width}
+        height={height}
+        style={{ transform: getSwitchTransform(isTurned) }}
+      />
+    </g>
+  );
+}
+
 // The player at the lever: 4 painted frames on top of each other, from left to pulled.
 // isPulled: the round is over and the lever was pulled, so the last frame shows.
 function Player({ isPulled, shadowFill }) {
   const shownFrame = isPulled ? PLAYER_FRAMES.length - 1 : 0;
   return (
-    <g transform={`translate(${PLAYER.x} ${PLAYER.y})`}>
+    <g className="scene-player" transform={`translate(${PLAYER.x} ${PLAYER.y})`}>
       <ellipse cy={-4} rx={86} ry={13} fill={shadowFill} />
       {PLAYER_FRAMES.map((name, index) => (
         <StandingSprite
@@ -164,7 +186,7 @@ function Player({ isPulled, shadowFill }) {
 }
 
 // A tile of the panorama, as a CSS background. place: -1 is the tile before, 0 this dilemma's,
-// 1 the next.
+// 1 the next, -2 the one before the tile before.
 function Tile({ tile, place }) {
   const number = (((tile + place) % TILE_COUNT) + TILE_COUNT) % TILE_COUNT;
   return (
@@ -201,7 +223,7 @@ export default function PaintedScene({
     if (!arrivingFrom) {
       return;
     }
-    const animations = startArrival(svgRef.current, stageRef.current);
+    const animations = startArrival(svgRef.current, stageRef.current, arrivingFrom.pickedSide);
     arrivalRef.current = animations;
     return () => animations.forEach((animation) => animation.cancel());
   }, [arrivingFrom]);
@@ -235,6 +257,9 @@ export default function PaintedScene({
           className="scene-stage"
           style={{ transform: getCameraTransform(CAMERA_WAIT_X) }}
         >
+          {/* The tram that backs out of the side track takes the camera into the tile before
+              the tile before. With 3 tiles in the loop, it is the same picture as the next one. */}
+          {arrivingFrom?.pickedSide === "bottom" && <Tile tile={tile} place={-2} />}
           {isArriving && <Tile tile={tile} place={-1} />}
           <Tile tile={tile} place={0} />
           {/* The next tile loads only after the vote, while the tram drives. */}
@@ -256,10 +281,11 @@ export default function PaintedScene({
               </filter>
             </defs>
 
-            {/* The round before stays where it ended. Only the current round has the class
-                drive.js looks in. */}
+            {/* The round before stays where it ended. drive.js tells the rounds apart by their
+                classes. */}
             {isArriving && (
-              <g transform={`translate(${-TILE_WIDTH} 0)`}>
+              <g className="scene-round-before" transform={`translate(${-TILE_WIDTH} 0)`}>
+                <SwitchRails isTurned={arrivingFrom.pickedSide === "bottom"} />
                 <Dolls
                   stakes={arrivingFrom.stakes}
                   pickedSide={arrivingFrom.pickedSide}
@@ -271,6 +297,7 @@ export default function PaintedScene({
             )}
 
             <g className="scene-round">
+              <SwitchRails isTurned={false} />
               <Dolls
                 stakes={stakes}
                 pickedSide={pickedSide}
@@ -285,7 +312,7 @@ export default function PaintedScene({
             <Tram
               pose={WAITING_POSE}
               isWaiting={!pickedSide}
-              waitDelaySeconds={isArriving ? getArrivalSeconds() : 0}
+              waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom.pickedSide) : 0}
               shadowFill={shadowFill}
             />
           </svg>
