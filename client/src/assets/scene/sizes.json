@@ -1,0 +1,181 @@
+{
+  "pxPerUnit": 0.9,
+  "sprites": {
+    "bg-day": {
+      "width": 1955,
+      "height": 652
+    },
+    "bg-night": {
+      "width": 1955,
+      "height": 652
+    },
+    "tram-0": {
+      "width": 223,
+      "height": 145
+    },
+    "tram-15": {
+      "width": 222,
+      "height": 153
+    },
+    "tram-30": {
+      "width": 212,
+      "height": 163
+    },
+    "tram-45": {
+      "width": 200,
+      "height": 177
+    },
+    "lever-leave": {
+      "width": 183,
+      "height": 196
+    },
+    "lever-pull": {
+      "width": 183,
+      "height": 196
+    },
+    "doll-1-worried": {
+      "width": 70,
+      "height": 124
+    },
+    "doll-2-worried": {
+      "width": 71,
+      "height": 135
+    },
+    "doll-3-worried": {
+      "width": 77,
+      "height": 125
+    },
+    "doll-4-worried": {
+      "width": 72,
+      "height": 122
+    },
+    "doll-5-worried": {
+      "width": 73,
+      "height": 123
+    },
+    "doll-6-worried": {
+      "width": 69,
+      "height": 123
+    },
+    "doll-1-crying": {
+      "width": 70,
+      "height": 124
+    },
+    "doll-2-crying": {
+      "width": 71,
+      "height": 135
+    },
+    "doll-3-crying": {
+      "width": 77,
+      "height": 125
+    },
+    "doll-4-crying": {
+      "width": 72,
+      "height": 122
+    },
+    "doll-5-crying": {
+      "width": 73,
+      "height": 123
+    },
+    "doll-6-crying": {
+      "width": 69,
+      "height": 123
+    },
+    "villain-worried": {
+      "width": 73,
+      "height": 135
+    },
+    "worker-worried": {
+      "width": 66,
+      "height": 125
+    },
+    "selfie-worried": {
+      "width": 78,
+      "height": 127
+    },
+    "child-worried": {
+      "width": 50,
+      "height": 91
+    },
+    "villain-crying": {
+      "width": 73,
+      "height": 135
+    },
+    "worker-crying": {
+      "width": 66,
+      "height": 125
+    },
+    "selfie-crying": {
+      "width": 78,
+      "height": 127
+    },
+    "child-crying": {
+      "width": 50,
+      "height": 91
+    },
+    "prisoner-worried": {
+      "width": 67,
+      "height": 130
+    },
+    "robber-worried": {
+      "width": 72,
+      "height": 132
+    },
+    "surgeon-worried": {
+      "width": 69,
+      "height": 131
+    },
+    "scientist-worried": {
+      "width": 73,
+      "height": 132
+    },
+    "prisoner-crying": {
+      "width": 67,
+      "height": 130
+    },
+    "robber-crying": {
+      "width": 72,
+      "height": 132
+    },
+    "surgeon-crying": {
+      "width": 69,
+      "height": 131
+    },
+    "scientist-crying": {
+      "width": 73,
+      "height": 132
+    },
+    "old-worried": {
+      "width": 72,
+      "height": 122
+    },
+    "pregnant-worried": {
+      "width": 75,
+      "height": 122
+    },
+    "you-worried": {
+      "width": 66,
+      "height": 120
+    },
+    "mother-worried": {
+      "width": 67,
+      "height": 132
+    },
+    "old-crying": {
+      "width": 72,
+      "height": 122
+    },
+    "pregnant-crying": {
+      "width": 75,
+      "height": 122
+    },
+    "you-crying": {
+      "width": 66,
+      "height": 120
+    },
+    "mother-crying": {
+      "width": 67,
+      "height": 132
+    }
+  }
+}
