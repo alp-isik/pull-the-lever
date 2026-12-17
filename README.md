@@ -125,7 +125,6 @@ scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
 PLAN.md                    What comes next, and the decisions made
 devlog/README.md           What happened in each work session
-IDEAS.md                   Ideas for later
 ```
 
 ## API
