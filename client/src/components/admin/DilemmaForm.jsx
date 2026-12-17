@@ -202,7 +202,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
       <div className="grid gap-6 sm:grid-cols-2">
         <TrackFields
           answer="doNothing"
-          title="Do nothing"
+          title="Leave it"
           hint="The straight track: who the trolley hits if nobody acts."
           form={form}
           fieldErrors={fieldErrors}
@@ -210,7 +210,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
         />
         <TrackFields
           answer="pullTheLever"
-          title="Pull the lever"
+          title="Pull it"
           hint="The side track: who the trolley hits if the player pulls."
           form={form}
           fieldErrors={fieldErrors}

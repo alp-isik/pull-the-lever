@@ -59,8 +59,8 @@ describe("GET /api/dilemmas", () => {
     expect(response.body[0].text).toBe("Five or one?");
     expect(response.body[0].pickedOptionId).toBeNull();
     expect(response.body[0].options).toMatchObject([
-      { text: "Do nothing", position: 0, trackLabel: "5 people", peopleOnTrack: 5 },
-      { text: "Pull the lever", position: 1, trackLabel: "1 person", peopleOnTrack: 1 },
+      { text: "Leave it", position: 0, trackLabel: "5 people", peopleOnTrack: 5 },
+      { text: "Pull it", position: 1, trackLabel: "1 person", peopleOnTrack: 1 },
     ]);
     expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
   });
@@ -174,7 +174,7 @@ describe("POST /api/dilemmas/:id/votes", () => {
     const fourthVote = await sendVote(newPlayer(), firstDilemma, doNothing).expect(200);
     expect(fourthVote.body.category).toBe("notEnoughData");
 
-    // 5 votes: 3 of 5 (60%) picked "Do nothing", so this pick is mainstream.
+    // 5 votes: 3 of 5 (60%) picked "Leave it", so this pick is mainstream.
     const fifthVote = await sendVote(newPlayer(), firstDilemma, doNothing).expect(200);
     expect(fifthVote.body.totalVotes).toBe(5);
     expect(fifthVote.body.category).toBe("mainstream");
@@ -275,8 +275,8 @@ describe("admin", () => {
     const list = await newPlayer().get("/api/dilemmas");
     expect(list.body).toHaveLength(3);
     expect(list.body[2].options).toMatchObject([
-      { text: "Do nothing", position: 0, trackLabel: "3 people", peopleOnTrack: 3 },
-      { text: "Pull the lever", position: 1, trackLabel: "2 people", peopleOnTrack: 2 },
+      { text: "Leave it", position: 0, trackLabel: "3 people", peopleOnTrack: 3 },
+      { text: "Pull it", position: 1, trackLabel: "2 people", peopleOnTrack: 2 },
     ]);
   });
 
@@ -349,14 +349,14 @@ describe("admin", () => {
       options: [
         {
           id: doNothing.id,
-          text: "Do nothing",
+          text: "Leave it",
           position: 0,
           trackLabel: "3 people",
           peopleOnTrack: 3,
         },
         {
           id: pullTheLever.id,
-          text: "Pull the lever",
+          text: "Pull it",
           position: 1,
           trackLabel: "2 people",
           peopleOnTrack: 2,
@@ -458,7 +458,7 @@ describe("GET /api/players/me/summary", () => {
     const response = await player.get("/api/players/me/summary").expect(200);
 
     expect(response.body.answered).toBe(1);
-    expect(response.body.picks[0]).toMatchObject({ pickedText: "Do nothing", agreePercent: 100 });
+    expect(response.body.picks[0]).toMatchObject({ pickedText: "Leave it", agreePercent: 100 });
     // One vote is not enough to say anything yet.
     expect(response.body.counts.notEnoughData).toBe(1);
   });

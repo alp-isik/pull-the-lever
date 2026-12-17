@@ -17,14 +17,7 @@
   --color-accent-text: #d7263d;
   /* The edge of a text field. It needs 3:1 against the card (WCAG), so it is darker than --color-line. */
   --color-field-border: #8c857a;
-  /* The wooden sleepers under the rails in components/track/. */
-  --color-wood: #c9a97f;
-  /* The people on the tracks in components/track/. Dark mode does not change these,
-     so the people look the same in both modes. */
-  --color-figure-fill: #fffdf9;
-  --color-figure-line: #1c1a17;
-  --color-rope: #a87b3f;
-  /* The cartoon blood splash: the blood, its outline and the shine spot. */
+  /* The cartoon blood splat in components/scene/: the blood, its outline and the shine spot. */
   --color-blood: #b8140e;
   --color-blood-dark: #4a0604;
   --color-blood-shine: rgb(255 255 255 / 0.4);
@@ -50,7 +43,6 @@
   --color-accent-soft: #3d1a1f;
   --color-accent-text: #ef5f71;
   --color-field-border: #7a746a;
-  --color-wood: #5c4734;
 }
 
 /* The logo tile in favicon.svg is near-black. In dark mode a light ring keeps its edge visible. */
@@ -79,40 +71,149 @@ main {
   }
 }
 
-/* The waiting train in track/Train.jsx rocks a little forward and back, 3 times, then stands still.
-   Motion that runs longer than 5 seconds needs a way to pause it (WCAG), so it stops on its own.
-   Its drive along the track is an SVG <animateMotion>, not CSS. */
+/* The painted scene (components/scene/PaintedScene.jsx). It keeps the backdrop's shape and fits
+   inside the free room of the Play page, like an image with object-fit: contain. The window shows
+   one part of the scene (the crop, in scene units), and the stage is the whole scene, moved so
+   that part is in the window. A phone shows a narrower part, so the dolls stay big enough. */
+.scene-fit {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.scene-window {
+  --crop-x: 150;
+  --crop-y: 0;
+  --crop-width: 2000;
+  --crop-height: 724;
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--crop-width) / var(--crop-height));
+  aspect-ratio: var(--crop-width) / var(--crop-height);
+}
+
+@media (max-width: 39.99rem) {
+  .scene-window {
+    --crop-x: 440;
+    --crop-y: 40;
+    --crop-width: 1520;
+    --crop-height: 670;
+  }
+}
+
+/* 2172 x 724: the size of the whole scene in scene units. */
+.scene-stage {
+  position: absolute;
+  left: calc(-100% * var(--crop-x) / var(--crop-width));
+  top: calc(-100% * var(--crop-y) / var(--crop-height));
+  width: calc(100% * 2172 / var(--crop-width));
+  height: calc(100% * 724 / var(--crop-height));
+}
+
+/* Only the backdrop of the current mode loads: the browser fetches a background image only
+   when a rule that applies uses it. */
+.scene-backdrop {
+  background-image: url("./assets/scene/bg-day.webp");
+  background-size: 100% 100%;
+}
+
+:root[data-theme="dark"] .scene-backdrop {
+  background-image: url("./assets/scene/bg-night.webp");
+}
+
+/* A soft block where the painted ground will be. */
+.scene-skeleton {
+  position: absolute;
+  inset: 40% 3% 6%;
+  border-radius: 3rem;
+  background-color: var(--color-line);
+  opacity: 0.5;
+}
+
+.scene-shadow-color {
+  stop-color: rgb(45 30 10 / 0.38);
+}
+
+/* At night the sprites get the moonlight filter from PaintedScene.jsx. */
+:root[data-theme="dark"] .scene-sprite {
+  filter: var(--scene-moonlight);
+}
+
+:root[data-theme="dark"] .scene-shadow-color {
+  stop-color: rgb(0 0 10 / 0.55);
+}
+
+/* The wire over the bend, drawn like the painted wires: a dark line with a light top edge. */
+.scene-wire,
+.scene-wire-shine {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.scene-wire {
+  stroke: #1f1614;
+  stroke-width: 3;
+}
+
+.scene-wire-shine {
+  stroke: #a59f90;
+  stroke-width: 1;
+  translate: 0 -1.4px;
+}
+
+:root[data-theme="dark"] .scene-wire {
+  stroke: #03060b;
+}
+
+:root[data-theme="dark"] .scene-wire-shine {
+  stroke: #a3bdeb;
+}
+
+/* Hidden until drive.js shows them. Not fully 0: the browser skips a part with opacity 0 when it
+   paints, so it would decode the image only at the hit, and that frame would be slow. */
+.scene-doll-crying,
+.scene-lever-pull {
+  opacity: 0.004;
+}
+
+/* Each doll grows from its feet. While it waits it trembles a little, 3 times, then stands
+   still: motion that runs longer than 5 seconds needs a way to pause it (WCAG). */
+.scene-doll {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: scale 0.2s ease-out;
+  animation: scene-tremble 0.45s ease-in-out 6 alternate;
+}
+
+@keyframes scene-tremble {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* The dolls on the track of the option the player points at grow a little. */
+.scene-at-risk .scene-doll {
+  scale: 1.15;
+}
+
+/* The waiting tram rocks a little forward and back, 3 times, then stands still. */
 .trolley-wait {
   animation: trolley-wait 1.6s ease-in-out 3;
 }
 
 @keyframes trolley-wait {
   50% {
-    transform: translateX(6px);
+    transform: translateX(14px);
   }
 }
 
-/* A person the trolley ran over fades under the splash.
-   track/Stake.jsx sets the delay for each person: the moment the trolley reaches them. */
-.person-hit {
-  opacity: 0.3;
-  transition: opacity 0.15s ease-out;
-}
-
-/* The head with X eyes shows up on top of the splash at the same moment.
-   track/Stake.jsx sets the delay. "backwards" hides the head until then. */
-.dead-head {
-  animation: dead-head 0.1s ease-out backwards;
-}
-
-@keyframes dead-head {
-  from {
-    opacity: 0;
-  }
-}
-
-/* The blood splash pops in a little too big, then settles.
-   track/Stake.jsx sets the delay. "backwards" hides the splash until then. */
+/* The blood splat pops in a little too big, then settles. PaintedScene.jsx sets the delay: the
+   moment the tram reaches the doll. "backwards" hides the splat until then. */
 .splash {
   transform-box: fill-box;
   transform-origin: center;
@@ -126,8 +227,8 @@ main {
   }
 }
 
-/* Each drop flies out from near the middle of the splash to its place.
-   track/Stake.jsx sets --from-x and --from-y for each drop. */
+/* Each drop flies out from near the middle of the splat to its place.
+   Splat.jsx sets --from-x and --from-y for each drop. */
 .splash-drop {
   transform-box: fill-box;
   transform-origin: center;
@@ -141,20 +242,8 @@ main {
   }
 }
 
-/* Each person grows a little when the player points at the option that would kill them.
-   transform-box and transform-origin make each person grow from its own center. */
-.person {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: scale 0.2s ease-out;
-}
-
-.people-at-risk .person {
-  scale: 1.2;
-}
-
 /* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
-   until the trolley hits the first person. PlayPage.jsx sets it from track/timing.js. */
+   until the tram hits the first doll. PlayPage.jsx sets it from scene/timing.js. */
 .bar-grow {
   animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
 }
@@ -186,23 +275,19 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trolley-wait {
+  .trolley-wait,
+  .splash,
+  .splash-drop {
     animation: none;
+  }
+
+  .scene-doll {
+    animation: none;
+    transition: none;
   }
 
   .bar-grow,
   .fade-up {
     animation-duration: 1ms;
-  }
-
-  .person-hit,
-  .person {
-    transition: none;
-  }
-
-  .splash,
-  .splash-drop,
-  .dead-head {
-    animation: none;
   }
 }
