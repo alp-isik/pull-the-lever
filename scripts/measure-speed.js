@@ -1,6 +1,7 @@
 // Measures the speed of the Play page on a phone screen with a 4x slower processor: the load,
 // then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote pulls the lever and takes the bend,
-// a Top vote does not. Each vote runs until the drive, the hit and the results are done.
+// a Top vote does not. Each vote runs until the drive, the hit and the results are done. After each
+// vote, "Next dilemma" drives the tram on to the next scene: its frames count too.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database.
 // Run: npm run speed
@@ -20,6 +21,8 @@ const VOTES = 3;
 const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
+// The drive on to the next scene takes about a second: measure this long after the click.
+const DRIVE_ON_MS = 1500;
 // The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
 const BOTTOM_CARD_NAME = /^Bottom/;
 const TOP_CARD_NAME = /^Top/;
@@ -66,6 +69,18 @@ function stopRecording() {
   return { frameTimes, longFrames };
 }
 
+// The frames of one recording, from the frames the page recorded.
+async function getFrameReport(page) {
+  const recorded = await page.evaluate(stopRecording);
+  // The first time runs from the start of the recording, not from a frame.
+  const frameTimes = recorded.frameTimes.slice(1);
+  return {
+    slowestFrameMs: Math.round(Math.max(0, ...frameTimes)),
+    framesOver17ms: frameTimes.filter((time) => time > FRAME_BUDGET_MS).length,
+    longFrames: recorded.longFrames,
+  };
+}
+
 // From the click until the train has driven past the people.
 async function measureVote(page, card, nextButton) {
   // The mouse goes onto the card first, so the hover look is not part of the click frame.
@@ -76,14 +91,17 @@ async function measureVote(page, card, nextButton) {
   await card.click();
   await nextButton.waitFor();
   await page.waitForTimeout(AFTER_RESULTS_MS);
-  const recorded = await page.evaluate(stopRecording);
-  // The first time runs from the start of the recording, not from a frame.
-  const frameTimes = recorded.frameTimes.slice(1);
-  return {
-    slowestFrameMs: Math.round(Math.max(0, ...frameTimes)),
-    framesOver17ms: frameTimes.filter((time) => time > FRAME_BUDGET_MS).length,
-    longFrames: recorded.longFrames,
-  };
+  return getFrameReport(page);
+}
+
+// From the click on "Next dilemma" until the tram waits at the next scene.
+async function measureDriveOn(page, nextButton) {
+  await nextButton.hover();
+  await page.evaluate(startRecording);
+  await page.waitForTimeout(300);
+  await nextButton.click();
+  await page.waitForTimeout(DRIVE_ON_MS);
+  return getFrameReport(page);
 }
 
 // The times of a cold load of the Play page: a new browser context has no files in its cache.
@@ -220,7 +238,7 @@ async function main() {
       await card.waitFor();
       const result = await measureVote(page, card, nextButton);
       console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
-      await nextButton.click();
+      console.log(`Drive on ${vote}:`, JSON.stringify(await measureDriveOn(page, nextButton)));
     }
   } finally {
     if (browser !== null) {
