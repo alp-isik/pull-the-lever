@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-17, the painted scene
+
+- The Play page and the home page show a painted wooden toy world (day and night) in place of the SVG track drawing. A three.js 3D scene was tried first: painted art looked better.
+- The tram has 4 painted angles and turns on the bend. Its pole stretches, so it touches the overhead wire at every angle. The scene draws its own wire on the bend.
+- The dolls come from the track label: plain peg dolls, or a role doll (villain, worker, selfie, child, prisoner, robber, surgeon, scientist, old, pregnant, mother, you). After the first hit, the dolls that are left cry. The blood stays.
+- The answers are now "Leave it" and "Pull it", each card with a lever icon.
+- New `scripts/cut-sprites.js` makes the WebP images from the painted sheets (not in git). `npm run speed` reports image KB too.
+- On short wide screens, each round starts with the scene in view.
+- New README pictures with the demo votes.
+
 ## 2026-12-17, the fixes go to main
 
 - Tested by hand in Chrome: a keyboard vote, the locked cards, a phone over Wi-Fi, and "<1%" and ">99%" on the cards and the end screen in light and dark. All passed, so the fixes moved to `main`.

@@ -4,25 +4,26 @@
 
 A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). The starter set has 25 serious ones: the classics, such as the switch, the loop and the trapdoor, and variants that ask who you would save.
 
-Every dilemma has the same two answers: **Do nothing** or **Pull the lever**. If you do nothing, the trolley goes straight on. If you pull, it takes the side track. Each track shows who is on it: 1 to 5 people tied across the rails and a short label, for example "5 strangers" or "Your child". Point at an answer, and the people on its track grow a little, so you see who would die.
+Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the tram goes straight on. If you pull it, the tram takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. Point at an answer, and the dolls on its track grow a little, so you see who would die.
 
-You pick an answer. If you pull the lever, the operator next to the track pulls it and the switch moves. Then the trolley and its wagon run over the people on that track (cartoon blood and X eyes) and drive off, and you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
+The scene is a painted wooden toy world, with a day and a night version. You pick an answer, and the lever snaps over. The tram drives along its overhead wire, knocks the dolls on its track off the rails (with cartoon blood), and the dolls that are left start to cry. Then you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 
 The game has a light and a dark mode. It follows the device setting, and a button in the top corner switches it.
 
-![The front page](docs/screenshots/home.png)
+![The front page](docs/screenshots/home.webp)
 
-| A vote and its results (dark mode)                             | The end screen                                        |
-| -------------------------------------------------------------- | ----------------------------------------------------- |
-| ![The trolley takes the side track](docs/screenshots/play.png) | ![The player's verdict](docs/screenshots/results.png) |
+| A vote and its results (dark mode)                           | The end screen                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
+| ![The tram takes the side track](docs/screenshots/play.webp) | ![The player's verdict](docs/screenshots/results.webp) |
 
 The shares in the pictures come from demo votes (`npm run seed:votes`), not from real players.
 
 ## Stack
 
 - **Client:** React, Vite, Tailwind CSS, React Router
+- **Scene:** painted WebP images in an SVG, moved with the Web Animations API. `scripts/cut-sprites.js` cuts the source art into the images.
 - **Server:** Express 5 JSON API, Sequelize, SQLite
 - **Tests:** Vitest and Supertest (API tests)
 - **Code checks:** ESLint and Prettier
@@ -63,7 +64,7 @@ Players see no link to the admin page. Open http://localhost:5173/admin and log 
 
 - **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. Or delete one from the game. This also deletes its votes.
 - **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
-- **Add a dilemma:** write the text, then say who is on the "do nothing" track and on the "pull the lever" track.
+- **Add a dilemma:** write the text, then say who is on the "Leave it" track and on the "Pull it" track.
 
 A delete asks first, on its own row.
 
@@ -77,18 +78,24 @@ Run these from the project root.
 | `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                                                                                                                  |
 | `npm run seed:votes` | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
 | `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                    |
-| `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”) in Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                                 |
+| `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”). It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                   |
 | `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                                                                          |
 | `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                  |
 | `npm run format`     | Formats every file with Prettier.                                                                                                                                                                                                              |
 | `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                                                                                                                   |
-| `npm run speed`      | Measures the speed of the Play page on a slow phone. It needs Google Chrome. Run `npm run build` first.                                                                                                                                        |
+| `npm run speed`      | Measures the speed of the Play page on a slow phone: load, download sizes (also images) and the frames of 3 votes. It needs Google Chrome. Run `npm run build` first.                                                                          |
 
 On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
 The server creates missing tables at start-up, but it does not add new columns to tables that already exist. After a change to a model in `server/src/models/`, delete the database file (`server/data/game.db`) and run `npm run seed` again. This deletes all votes, suggestions and dilemmas that you added on the admin page.
+
+## Scene images
+
+The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`. It also paints out the painted wire on the bend, because the scene draws its own wire there, so the tram's pole always touches it.
+
+A visit loads only the backdrop of the current mode (day or night). The limits: one backdrop up to 250 KB, all sprites together up to 250 KB. Open `/play?debug` to see the tram's routes and the wires drawn over the scene.
 
 ## Project structure
 
@@ -103,7 +110,8 @@ client/                    React app
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
   src/components/          Shared parts: layout, question, option cards, end screen, styles
-  src/components/track/    The track drawing: tracks, train, people, switch and lever, timing
+  src/components/scene/    The painted scene: tram, dolls, lever, wire, splats, drive and timing
+  src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
@@ -123,6 +131,7 @@ server/                    Express API
   src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
   test/                    API tests
 .github/workflows/test.yml The checks GitHub runs on every push
+scripts/cut-sprites.js     Cuts the source art into the scene images (see below)
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
