@@ -41,7 +41,7 @@ export default function Layout() {
     <div className="flex h-dvh flex-col">
       {/* The logo on the left, the light and dark mode switch on the right, with the Admin link
           next to it when the admin is logged in. The front page has the Play and Suggest buttons. */}
-      <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4">
+      <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4 short:py-2">
         <Link
           to={pagePaths.home}
           className="flex items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
