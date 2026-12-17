@@ -1,0 +1,127 @@
+[
+  {
+    "text": "A trolley is heading toward five people. Pull the lever and it switches to a track with one person.",
+    "pullTheLeverPercent": 81,
+    "source": "Awad et al. 2020, Switch: https://pmc.ncbi.nlm.nih.gov/articles/PMC7007553/"
+  },
+  {
+    "text": "Five people are tied to the track. The man who tied them there stands on the side track. Pull the lever and it hits him instead.",
+    "pullTheLeverPercent": 93,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward two children. Pull the lever and it hits three adults instead.",
+    "pullTheLeverPercent": 45,
+    "source": "estimate"
+  },
+  {
+    "text": "Five people climbed onto the track for a selfie. A trolley is coming. Pull the lever and it hits one railway worker instead.",
+    "pullTheLeverPercent": 45,
+    "source": "estimate"
+  },
+  {
+    "text": "Pull the lever and the trolley goes onto a loop. One person on the loop stops it before it comes back around to the five.",
+    "pullTheLeverPercent": 72,
+    "source": "Awad et al. 2020, Loop: https://pmc.ncbi.nlm.nih.gov/articles/PMC7007553/"
+  },
+  {
+    "text": "A trolley is heading toward five strangers. Pull the lever and it hits your worst enemy instead.",
+    "pullTheLeverPercent": 88,
+    "source": "estimate"
+  },
+  {
+    "text": "Pull a lever to open a trapdoor. A man falls onto the track and stops the trolley before it hits five people.",
+    "pullTheLeverPercent": 62,
+    "source": "estimate: between the switch and the push case, as in Greene et al. 2009 (ratings, no shares): https://doi.org/10.1016/j.cognition.2009.02.001"
+  },
+  {
+    "text": "A trolley is heading toward five strangers. Pull the lever and it hits your own child instead.",
+    "pullTheLeverPercent": 34,
+    "source": "Bleske-Rechek et al. 2010, Study 1, close family on the side track: https://www.bleske-rechek.com/April%20Website%20Files/BleskeRechek%20et%20al.%202010%20JSEC%20Trolley%20Problem.pdf"
+  },
+  {
+    "text": "A trolley is heading toward a pregnant woman. Pull the lever and it hits two people instead.",
+    "pullTheLeverPercent": 38,
+    "source": "estimate"
+  },
+  {
+    "text": "You drive the trolley and the brakes fail. Pull the lever to steer onto a side track with one worker instead of five.",
+    "pullTheLeverPercent": 86,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward the world's best surgeon. Pull the lever and it hits two strangers instead.",
+    "pullTheLeverPercent": 32,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five 90-year-olds. Pull the lever and it hits one 10-year-old instead.",
+    "pullTheLeverPercent": 36,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward one innocent person. Pull the lever and it hits five convicted murderers instead.",
+    "pullTheLeverPercent": 82,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward ten people. Pull the lever and it hits nine people instead.",
+    "pullTheLeverPercent": 58,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward your best friend. Pull the lever and it hits five strangers instead.",
+    "pullTheLeverPercent": 38,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five people. Pull the lever and it hits one person. Nobody will ever know it was you.",
+    "pullTheLeverPercent": 84,
+    "source": "estimate"
+  },
+  {
+    "text": "Pull the lever to save five people and kill one. Afterwards, you go on trial for the death of the one.",
+    "pullTheLeverPercent": 60,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five convicted bank robbers. Pull the lever and it hits one doctor instead.",
+    "pullTheLeverPercent": 30,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five people. Pull the lever and it hits one scientist who is close to a cure for cancer.",
+    "pullTheLeverPercent": 46,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five people. Pull the lever and it hits one person who has only weeks to live.",
+    "pullTheLeverPercent": 88,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five people. The one person on the side track volunteered to take their place.",
+    "pullTheLeverPercent": 91,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward five people. Pull the lever to switch it onto the track where you are tied.",
+    "pullTheLeverPercent": 52,
+    "source": "estimate"
+  },
+  {
+    "text": "You pulled the lever by mistake. The trolley now heads toward one person instead of five. Pull it again to switch it back.",
+    "pullTheLeverPercent": 9,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward you. Pull the lever and it hits five strangers instead.",
+    "pullTheLeverPercent": 28,
+    "source": "estimate"
+  },
+  {
+    "text": "A trolley is heading toward 100 people. Pull the lever and it hits your mother instead.",
+    "pullTheLeverPercent": 62,
+    "source": "estimate"
+  }
+]

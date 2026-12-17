@@ -18,6 +18,8 @@ The game has a light and a dark mode. It follows the device setting, and a butto
 | -------------------------------------------------------------- | ----------------------------------------------------- |
 | ![The trolley takes the side track](docs/screenshots/play.png) | ![The player's verdict](docs/screenshots/results.png) |
 
+The shares in the pictures come from demo votes (`npm run seed:votes`), not from real players.
+
 ## Stack
 
 - **Client:** React, Vite, Tailwind CSS, React Router
@@ -69,18 +71,18 @@ A delete asks first, on its own row.
 
 Run these from the project root.
 
-| Command              | What it does                                                                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                               |
-| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                          |
-| `npm run seed:votes` | Adds fake votes, so the results look like a busy game. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
-| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                            |
-| `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”) in Chrome. Run `npm run build` first. It uses a database in memory.                         |
-| `npm run build`      | Builds the client into `client/dist`.                                                                                                                  |
-| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                          |
-| `npm run format`     | Formats every file with Prettier.                                                                                                                      |
-| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                           |
-| `npm run speed`      | Measures the speed of the Play page on a slow phone. It needs Google Chrome. Run `npm run build` first.                                                |
+| Command              | What it does                                                                                                                                                                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                                                                                                                       |
+| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                                                                                                                  |
+| `npm run seed:votes` | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
+| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                    |
+| `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”) in Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                                 |
+| `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                                                                          |
+| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                  |
+| `npm run format`     | Formats every file with Prettier.                                                                                                                                                                                                              |
+| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                                                                                                                   |
+| `npm run speed`      | Measures the speed of the Play page on a slow phone. It needs Google Chrome. Run `npm run build` first.                                                                                                                                        |
 
 On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 
@@ -117,7 +119,8 @@ server/                    Express API
   src/db/connection.js     The SQLite connection
   src/db/dilemmas.json     The starter dilemmas
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
-  src/db/seed-votes.js     Adds fake votes for local work (npm run seed:votes)
+  src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)
+  src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
   test/                    API tests
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/measure-speed.js   The speed check (npm run speed)
