@@ -6,7 +6,7 @@ import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../pe
 // The keyboard focus stays on the card after the vote, so every card has the focus outline.
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "group relative flex w-full flex-col gap-1 overflow-hidden rounded-2xl border-2 px-4 py-3 text-left sm:px-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "group relative flex w-full items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-2.5 py-3 text-left sm:gap-4 sm:px-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   if (isPicked) {
     return `${baseClass} border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]`;
   }
@@ -44,11 +44,13 @@ function ResultPercent({ result, totalVotes }) {
   );
 }
 
+// iconSrc: a picture of the lever in this answer's position.
 // result: this option's votes and percent, or null before the vote. totalVotes: the votes of all
 // options. onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
 // onPointAt(null) when it leaves. The Play page uses it to show who is on this option's track.
 export default function OptionCard({
   label,
+  iconSrc,
   option,
   isPicked,
   isLocked,
@@ -77,42 +79,45 @@ export default function OptionCard({
       onFocus={() => onPointAt(option.id)}
       onBlur={() => onPointAt(null)}
     >
-      {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
+      <img src={iconSrc} alt="" className="size-7 shrink-0 object-contain sm:size-12" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
           it would wrap to a second row on a phone. min-h-5 keeps room for the pill from the start. */}
-      <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
-        {isPicked ? (
-          // 20px tall: 8 + 10 × (1 − π/4) = 10 (px-2.5). See the pill note in styles.js.
-          <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
-            Your pick
-          </span>
-        ) : (
-          label
-        )}
-      </span>
+        <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
+          {isPicked ? (
+            // 20px tall: 8 + 10 × (1 − π/4) = 10 (px-2.5). See the pill note in styles.js.
+            <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
+              Your pick
+            </span>
+          ) : (
+            label
+          )}
+        </span>
 
-      {/* The percent has its room from the start, so the card does not change at the vote.
+        {/* The percent has its room from the start, so the card does not change at the vote.
           "invisible" hides it from the eye and from screen readers until the result comes. */}
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 text-base leading-snug font-semibold sm:text-xl">
-          {option.text}
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="min-w-0 text-base leading-snug font-semibold sm:text-xl">
+            {option.text}
+          </span>
+          <span
+            className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${result ? "" : "invisible"}`}
+          >
+            {result ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
+          </span>
         </span>
-        <span
-          className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${result ? "" : "invisible"}`}
-        >
-          {result ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
-        </span>
-      </span>
 
-      {/* Who is on this option's track. The drawing shows it too, but it is small on a phone,
-          and screen readers do not read the drawing. One line, so every card has the same size:
+        {/* Who is on this option's track. The scene shows them too, but small on a phone,
+          and screen readers do not read the scene. One line, so every card has the same size:
           a long label is cut, but screen readers still read all of it. On a phone the words
           "On this track" are only for screen readers, so the label itself has the room. */}
-      {option.trackLabel && (
-        <span className="truncate text-sm leading-snug text-muted">
-          <span className="sr-only sm:not-sr-only">On this track: </span>
-          <span className="font-semibold">{option.trackLabel}</span>
-        </span>
-      )}
+        {option.trackLabel && (
+          <span className="truncate text-sm leading-snug text-muted">
+            <span className="sr-only sm:not-sr-only">On this track: </span>
+            <span className="font-semibold">{option.trackLabel}</span>
+          </span>
+        )}
+      </span>
 
       {/* The result bar runs along the bottom edge of the card, so it takes no room. */}
       {result && (

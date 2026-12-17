@@ -4,7 +4,7 @@ import { Dilemma, Option, Vote } from "../models/index.js";
 const TOP_TRACK_FIRST = [Option, "position", "ASC"];
 
 // Every dilemma has the same two answers. The first takes the top (straight) track.
-const ANSWERS = ["Do nothing", "Pull the lever"];
+const ANSWERS = ["Leave it", "Pull it"];
 
 // doNothing and pullTheLever: what stands on each track, as { trackLabel, peopleOnTrack }.
 // The text and the labels must be clean already (parseText and parseTrack in validation.js).

@@ -1,5 +1,5 @@
 // Measures the speed of the Play page on a phone screen with a 4x slower processor: the load,
-// then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote moves the switch and pulls the lever,
+// then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote pulls the lever and takes the bend,
 // a Top vote does not. Each vote runs until the drive, the hit and the results are done.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database.
@@ -90,6 +90,8 @@ async function measureVote(page, card, nextButton) {
 async function measureLoad(page) {
   await page.goto(BASE_URL + "/play");
   await page.locator("main button").first().waitFor();
+  // The scene's images come in after the page shows.
+  await page.waitForLoadState("networkidle");
   return page.evaluate(async () => {
     // The paint entry can come a moment after the page shows. null when none comes in 5 seconds.
     const paint = await new Promise((resolve) => {
@@ -121,6 +123,7 @@ async function measureLoad(page) {
       scriptKb: kilobytes(/\.js/),
       cssKb: kilobytes(/\.css/),
       fontKb: kilobytes(/\.woff2/),
+      imageKb: kilobytes(/\.webp/),
     };
   });
 }

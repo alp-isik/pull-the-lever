@@ -7,16 +7,19 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import TrackFork from "../components/track/TrackFork.jsx";
-import { getResultsDelaySeconds } from "../components/track/timing.js";
+import PaintedScene from "../components/scene/PaintedScene.jsx";
+import { getSprite, preloadScene } from "../components/scene/sprites.js";
+import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { primaryButton } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import usePageTitle from "../usePageTitle.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
-// The top track goes straight on: it is where the trolley goes if nobody acts.
+// The top track goes straight on: it is where the tram goes if nobody acts.
 const SIDES = ["top", "bottom"];
 const SIDE_LABELS = { top: "Top", bottom: "Bottom" };
+// Each answer card shows the lever in the position of its answer.
+const LEVER_ICONS = { top: "lever-leave", bottom: "lever-pull" };
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",
@@ -33,7 +36,7 @@ function toStake(option) {
   return { label: option.trackLabel, people: option.peopleOnTrack };
 }
 
-// What stands on each track, in the shape TrackFork uses.
+// What stands on each track, in the shape PaintedScene uses.
 function getStakes(options) {
   return {
     top: toStake(findOptionOnSide(options, "top")),
@@ -119,6 +122,8 @@ function describeResults(results) {
 }
 
 export default function PlayPage() {
+  // The scene's images start to load while the dilemmas load.
+  preloadScene();
   const [dilemmas, setDilemmas] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [pickedOptionId, setPickedOptionId] = useState(null);
@@ -126,7 +131,7 @@ export default function PlayPage() {
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
   // The results show when the trolley hits (see the effect below). Until then they are invisible:
-  // they take their room, so the track does not shrink at the hit, but the Next button can not get
+  // they take their room, so the scene does not shrink at the hit, but the Next button can not get
   // the focus, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
@@ -138,6 +143,7 @@ export default function PlayPage() {
   // Goes up when the trolley must start its drive again (see pickOption).
   const [driveCount, setDriveCount] = useState(0);
   const questionRef = useRef(null);
+  const sceneBoxRef = useRef(null);
   const nextButtonRef = useRef(null);
 
   const isFinished = dilemmas !== null && dilemmas.length > 0 && currentIndex >= dilemmas.length;
@@ -216,7 +222,10 @@ export default function PlayPage() {
       setHasMovedOn(true);
     });
     // The end screen has no question. It moves the focus itself when its numbers have loaded.
-    questionRef.current?.focus();
+    // On a short screen a plain focus scrolls the scene out of sight, so the page scrolls back to
+    // the scene and each round starts with the tram in view.
+    questionRef.current?.focus({ preventScroll: true });
+    sceneBoxRef.current?.scrollIntoView({ block: "nearest" });
   }
 
   async function pickOption(optionId) {
@@ -252,12 +261,12 @@ export default function PlayPage() {
   }
 
   const resultTexts = results ? describeResults(results) : null;
-  // Before the vote, the people on the track of the pointed option grow a little.
+  // Before the vote, the dolls on the track of the pointed option grow a little.
   const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
-    // The track takes the height that is left over, so the whole game fits on one screen. Every
-    // other part has a fixed height, so the track keeps its size: at the vote and on every dilemma.
+    // The scene takes the height that is left over, so the whole game fits on one screen. Every
+    // other part has a fixed height, so the scene keeps its size: at the vote and on every dilemma.
     // --results-delay: the result bars in index.css wait for the trolley.
     <section
       className="flex flex-1 flex-col gap-3 sm:gap-4"
@@ -267,19 +276,18 @@ export default function PlayPage() {
         Dilemma {currentIndex + 1} of {dilemmas.length}
       </p>
 
-      {/* "absolute" takes the drawing out of the layout. The box then gets its height from the
-          free space only, and the drawing shrinks to fit inside it. */}
-      <div className="relative min-h-28 flex-1">
-        <div className="absolute inset-0">
-          {/* key: a new dilemma, or a new drive, gets a new track, so the trolley starts at the
-              left again. */}
-          <TrackFork
-            key={`${dilemma.id}-${driveCount}`}
-            pickedSide={getSide(dilemma.options, pickedOptionId)}
-            stakes={getStakes(dilemma.options)}
-            atRiskSide={atRiskSide}
-          />
-        </div>
+      {/* The scene is taken out of the layout (PaintedScene.jsx). The box then gets its height
+          from the free space only, and the scene shrinks to fit inside it. On a phone it uses
+          the whole width of the screen. */}
+      <div ref={sceneBoxRef} className="relative -mx-4 min-h-28 flex-1 sm:mx-0">
+        {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts at the
+            left again. */}
+        <PaintedScene
+          key={`${dilemma.id}-${driveCount}`}
+          pickedSide={getSide(dilemma.options, pickedOptionId)}
+          stakes={getStakes(dilemma.options)}
+          atRiskSide={atRiskSide}
+        />
       </div>
 
       <Question text={dilemma.text} ref={questionRef} />
@@ -291,6 +299,7 @@ export default function PlayPage() {
             <OptionCard
               key={option.id}
               label={SIDE_LABELS[side]}
+              iconSrc={getSprite(LEVER_ICONS[side]).href}
               option={option}
               isPicked={option.id === pickedOptionId}
               isLocked={pickedOptionId !== null}

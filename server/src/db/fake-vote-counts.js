@@ -12,7 +12,7 @@ function randomSign(random) {
   return random() * 2 - 1;
 }
 
-// pullTheLeverPercent: the target share of "Pull the lever" votes, 0 to 100.
+// pullTheLeverPercent: the target share of "Pull it" votes, 0 to 100.
 // index: the dilemma's place in play order, from 0. random: Math.random, or a fixed one in tests.
 export function pickFakeVoteCounts(pullTheLeverPercent, index, dilemmaCount, random = Math.random) {
   const progress = dilemmaCount > 1 ? index / (dilemmaCount - 1) : 0;

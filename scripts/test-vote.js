@@ -62,8 +62,8 @@ test("keyboard votes and rare vote shares", async (t) => {
     }
   });
   await page.goto(`${origin}/play`);
-  const doNothing = page.getByRole("button", { name: /Do nothing/i });
-  const pull = page.getByRole("button", { name: /Pull the lever/i });
+  const leaveIt = page.getByRole("button", { name: /Leave it/i });
+  const pull = page.getByRole("button", { name: /Pull it/i });
   const next = page.getByRole("button", { name: /Next dilemma/ });
   const body = page.locator("body");
 
@@ -85,27 +85,27 @@ test("keyboard votes and rare vote shares", async (t) => {
   await t.test("1 vote of 301 shows as less than 1%, and 300 as more than 99%", async () => {
     assert.match(await pull.innerText(), /<1%/);
     assert.match(await pull.ariaSnapshot(), /less than 1%/);
-    assert.match(await doNothing.innerText(), />99%/);
-    assert.match(await doNothing.ariaSnapshot(), /more than 99%/);
+    assert.match(await leaveIt.innerText(), />99%/);
+    assert.match(await leaveIt.ariaSnapshot(), /more than 99%/);
     assert.match(await body.innerText(), /Less than 1% of people agree/);
   });
 
   await page.keyboard.press("Enter");
-  await doNothing.press("Enter");
+  await leaveIt.press("Enter");
   await next.waitFor();
   await t.test("301 votes of 302 show as more than 99% in the result", async () => {
-    assert.match(await doNothing.innerText(), />99%/);
+    assert.match(await leaveIt.innerText(), />99%/);
     assert.match(await pull.innerText(), /<1%/);
     assert.match(await body.innerText(), /More than 99% of people agree with you\./);
   });
 
   await page.keyboard.press("Enter");
-  await doNothing.press("Enter");
+  await leaveIt.press("Enter");
   const seeResults = page.getByRole("button", { name: /See your results/ });
   await seeResults.waitFor();
   assert.equal(votes, 3);
   await t.test("all votes on one option show as 100%", async () => {
-    assert.match(await doNothing.innerText(), /^100%$/m);
+    assert.match(await leaveIt.innerText(), /^100%$/m);
     assert.match(await pull.innerText(), /^0%$/m);
     assert.match(await body.innerText(), /100% of people agree with you\./);
   });
@@ -115,8 +115,8 @@ test("keyboard votes and rare vote shares", async (t) => {
   await t.test("the end screen shows the rare shares", async () => {
     assert.match(await body.innerText(), /Less than 1% agreed/);
     const answers = await page.locator("details").innerText();
-    assert.match(answers, /Pull the lever · less than 1%/);
-    assert.match(answers, /Do nothing · more than 99%/);
-    assert.match(answers, /Do nothing · 100%/);
+    assert.match(answers, /Pull it · less than 1%/);
+    assert.match(answers, /Leave it · more than 99%/);
+    assert.match(answers, /Leave it · 100%/);
   });
 });

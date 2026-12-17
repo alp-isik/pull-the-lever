@@ -6,7 +6,7 @@ const Option = sequelize.define(
   "Option",
   {
     dilemmaId: { type: DataTypes.INTEGER, allowNull: false },
-    // "Do nothing" or "Pull the lever". The same two answers for every dilemma.
+    // "Leave it" or "Pull it". The same two answers for every dilemma.
     text: { type: DataTypes.STRING, allowNull: false },
     // 0 is the top (straight) track, where the trolley goes if nobody acts. 1 is the bottom track.
     position: { type: DataTypes.INTEGER, allowNull: false },

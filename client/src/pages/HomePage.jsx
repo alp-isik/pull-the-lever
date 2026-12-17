@@ -1,11 +1,11 @@
 import { Link } from "react-router";
-import TrackFork from "../components/track/TrackFork.jsx";
+import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { pagePaths } from "../pagePaths.js";
 import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
 
 const steps = [
-  { title: "Pick a track", text: "Do nothing, or pull the lever. No right answers." },
+  { title: "Pick a track", text: "Leave it, or pull it. No right answers." },
   { title: "See the split", text: "Find out how many people chose the same as you." },
   {
     title: "Get your verdict",
@@ -34,11 +34,9 @@ export default function HomePage() {
         </h1>
       </div>
 
-      {/* Same as on the Play page: the track takes the height that is left over. */}
+      {/* Same as on the Play page: the scene takes the height that is left over. */}
       <div className="relative min-h-24 w-full flex-1">
-        <div className="absolute inset-0">
-          <TrackFork stakes={classicStakes} />
-        </div>
+        <PaintedScene stakes={classicStakes} />
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">

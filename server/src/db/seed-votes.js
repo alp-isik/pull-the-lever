@@ -33,7 +33,7 @@ function makeVotes(dilemma, option, count) {
   }));
 }
 
-// Votes for one dilemma. Its options come top track first: "Do nothing", then "Pull the lever".
+// Votes for one dilemma. Its options come top track first: "Leave it", then "Pull it".
 function makeFakeVotes(dilemma, index, dilemmas) {
   let pullPercent = pullPercentByText.get(dilemma.text);
   if (pullPercent === undefined) {
