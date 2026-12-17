@@ -1,4 +1,4 @@
-// Check the built game in Chrome with one dilemma and a fresh database in memory.
+// Check the built game in Chrome with three dilemmas and a fresh database in memory.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
@@ -9,19 +9,36 @@ process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
 const { default: app } = await import("../server/src/app.js");
 const { Vote, sequelize } = await import("../server/src/models/index.js");
+const { createDilemma } = await import("../server/src/services/dilemmas.js");
 const { createFiveOrOneDilemma } = await import("../server/test/helpers.js");
 
-test("a keyboard vote on the last dilemma", async (t) => {
+// Votes of other players for one option of a dilemma.
+function otherVotes(dilemma, position, count) {
+  return Array.from({ length: count }, (_, index) => ({
+    playerId: `other-player-${position}-${index}`,
+    dilemmaId: dilemma.id,
+    optionId: dilemma.Options[position].id,
+  }));
+}
+
+test("keyboard votes and rare vote shares", async (t) => {
   t.after(() => sequelize.close());
   await sequelize.sync();
-  const dilemma = await createFiveOrOneDilemma();
-  await Vote.bulkCreate(
-    Array.from({ length: 300 }, (_, index) => ({
-      playerId: `other-player-${index}`,
-      dilemmaId: dilemma.id,
-      optionId: dilemma.Options[0].id,
-    })),
-  );
+  const tracks = [
+    { trackLabel: "2 people", peopleOnTrack: 2 },
+    { trackLabel: "1 person", peopleOnTrack: 1 },
+  ];
+  // 1: the player pulls, 1 of 301. 2: the player does nothing, 301 of 302.
+  // 3: the player does nothing like everyone else, 6 of 6.
+  const first = await createFiveOrOneDilemma();
+  const second = await createDilemma("Two or one?", ...tracks);
+  const third = await createDilemma("Two or one, again?", ...tracks);
+  await Vote.bulkCreate([
+    ...otherVotes(first, 0, 300),
+    ...otherVotes(second, 0, 300),
+    ...otherVotes(second, 1, 1),
+    ...otherVotes(third, 0, 5),
+  ]);
 
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -45,12 +62,16 @@ test("a keyboard vote on the last dilemma", async (t) => {
     }
   });
   await page.goto(`${origin}/play`);
-  const card = page.getByRole("button", { name: /Pull the lever/i });
-  await card.press("Enter");
+  const doNothing = page.getByRole("button", { name: /Do nothing/i });
+  const pull = page.getByRole("button", { name: /Pull the lever/i });
+  const next = page.getByRole("button", { name: /Next dilemma/ });
+  const body = page.locator("body");
+
+  await pull.press("Enter");
   await page.getByText("Your pick", { exact: true }).waitFor();
   await t.test("focus stays on the card during the drive", async () => {
     // Chrome can move focus after the first paint of a disabled button.
-    const focus = await card.evaluate(async (button) => {
+    const focus = await pull.evaluate(async (button) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return document.activeElement === button ? "picked card" : document.activeElement.tagName;
     });
@@ -58,20 +79,44 @@ test("a keyboard vote on the last dilemma", async (t) => {
     await page.keyboard.press("Enter");
   });
 
-  const next = page.getByRole("button", { name: /See your results/ });
   await next.waitFor();
   assert.equal(votes, 1);
   assert.equal(await next.evaluate((button) => button === document.activeElement), true);
-  await t.test("one vote out of 301 shows on the card and in the result", async () => {
-    assert.match(await card.innerText(), /<1%/);
-    assert.match(await card.ariaSnapshot(), /less than 1%/);
-    assert.match(await page.locator("body").innerText(), /Less than 1% of people agree/);
+  await t.test("1 vote of 301 shows as less than 1%, and 300 as more than 99%", async () => {
+    assert.match(await pull.innerText(), /<1%/);
+    assert.match(await pull.ariaSnapshot(), /less than 1%/);
+    assert.match(await doNothing.innerText(), />99%/);
+    assert.match(await doNothing.ariaSnapshot(), /more than 99%/);
+    assert.match(await body.innerText(), /Less than 1% of people agree/);
+  });
+
+  await page.keyboard.press("Enter");
+  await doNothing.press("Enter");
+  await next.waitFor();
+  await t.test("301 votes of 302 show as more than 99% in the result", async () => {
+    assert.match(await doNothing.innerText(), />99%/);
+    assert.match(await pull.innerText(), /<1%/);
+    assert.match(await body.innerText(), /More than 99% of people agree with you\./);
+  });
+
+  await page.keyboard.press("Enter");
+  await doNothing.press("Enter");
+  const seeResults = page.getByRole("button", { name: /See your results/ });
+  await seeResults.waitFor();
+  assert.equal(votes, 3);
+  await t.test("all votes on one option show as 100%", async () => {
+    assert.match(await doNothing.innerText(), /^100%$/m);
+    assert.match(await pull.innerText(), /^0%$/m);
+    assert.match(await body.innerText(), /100% of people agree with you\./);
   });
 
   await page.keyboard.press("Enter");
   await page.getByText("All your answers").click();
-  await t.test("the verdict and the list show the small share", async () => {
-    assert.match(await page.locator("body").innerText(), /Less than 1% agreed/);
-    assert.match(await page.locator("details").innerText(), /Pull the lever · less than 1%/);
+  await t.test("the end screen shows the rare shares", async () => {
+    assert.match(await body.innerText(), /Less than 1% agreed/);
+    const answers = await page.locator("details").innerText();
+    assert.match(answers, /Pull the lever · less than 1%/);
+    assert.match(answers, /Do nothing · more than 99%/);
+    assert.match(answers, /Do nothing · 100%/);
   });
 });

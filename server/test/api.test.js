@@ -541,7 +541,7 @@ test("unknown API paths return JSON 404", async () => {
 });
 
 // The JSON parser's own messages are for developers, such as "Expected property name or '}' in
-// JSON at position 1" and "request entity too large".
+// JSON at position 1", "request entity too large" and "unsupported charset".
 describe("a body that the server cannot read", () => {
   test("answers broken JSON with a plain message", async () => {
     const response = await newPlayer()
@@ -562,5 +562,30 @@ describe("a body that the server cannot read", () => {
       .expect(413);
 
     expect(response.body.error).toBe("This request is too big. Send less text and try again.");
+  });
+
+  test("answers an unknown charset with a plain message", async () => {
+    const response = await newPlayer()
+      .post("/api/suggestions")
+      .set("Content-Type", "application/json; charset=KLINGON")
+      .send('{"text":"A dilemma"}')
+      .expect(415);
+
+    expect(response.body.error).toBe(
+      "The server could not read this request. Reload the page and try again.",
+    );
+  });
+
+  test("answers an unknown content encoding with a plain message", async () => {
+    const response = await newPlayer()
+      .post("/api/suggestions")
+      .set("Content-Type", "application/json")
+      .set("Content-Encoding", "br-nope")
+      .send('{"text":"A dilemma"}')
+      .expect(415);
+
+    expect(response.body.error).toBe(
+      "The server could not read this request. Reload the page and try again.",
+    );
   });
 });

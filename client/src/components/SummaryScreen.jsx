@@ -151,7 +151,8 @@ export default function SummaryScreen({ focusOnLoad = false }) {
             >
               <span className="min-w-0 wrap-break-word text-muted">{pick.dilemmaText}</span>
               <span className="shrink-0 font-semibold">
-                {pick.pickedText} · {formatPercent(pick.agreePercent, pick.agreeVotes)} ·{" "}
+                {pick.pickedText} ·{" "}
+                {formatPercent(pick.agreePercent, pick.agreeVotes, pick.totalVotes)} ·{" "}
                 {categoryLabels[pick.category]}
               </span>
             </li>

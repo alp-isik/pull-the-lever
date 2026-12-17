@@ -7,15 +7,17 @@ export function httpError(status, message) {
 
 // The message of a client error (4xx), in words for the player.
 // The JSON parser (express.json) writes its messages for developers, such as "Expected property
-// name or '}' in JSON at position 1". It marks its errors with a type.
+// name or '}' in JSON at position 1" or "unsupported charset". It marks all its errors with a
+// type, so every typed error gets a plain message. httpError sets no type: its message is for
+// the player already.
 function getClientMessage(error) {
-  if (error.type === "entity.parse.failed") {
-    return "The server could not read this request. Reload the page and try again.";
+  if (!error.type) {
+    return error.message;
   }
   if (error.type === "entity.too.large") {
     return "This request is too big. Send less text and try again.";
   }
-  return error.message;
+  return "The server could not read this request. Reload the page and try again.";
 }
 
 // Send client errors (4xx) with their message. Hide the details of server errors (5xx).
