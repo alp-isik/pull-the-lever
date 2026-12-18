@@ -77,8 +77,8 @@ main {
    least 1000 units across (the tram, the lever and every doll) and the rows from 150 to 620 (the
    tram's roof to the player's feet), but no more than the images have pixels for (cut-sprites.js
    makes them at 0.9 px per unit), so they stay sharp. Then the window is as wide and as tall as the room lets it be, up to
-   2000 by 724 units. The panorama runs on past both sides, so they fade out instead of ending in
-   a hard cut. */
+   2000 by 724 units. The scene runs on past both sides and the bottom, so they fade out instead
+   of ending in a hard cut. */
 .scene-fit {
   position: absolute;
   inset: 0;
@@ -96,7 +96,7 @@ main {
   height: min(100cqh, 724 * var(--unit));
   mask-image:
     linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
-    linear-gradient(to bottom, transparent, #000 3%);
+    linear-gradient(to bottom, transparent, #000 3%, #000 96%, transparent);
   mask-composite: intersect;
 }
 
@@ -107,22 +107,55 @@ main {
   }
 }
 
-/* The stage holds 4 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
+/* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
    and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 620 stay
    in the middle, as long as the stage still covers the window. */
 .scene-stage {
   position: absolute;
   left: 50%;
   top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 385 * var(--unit)), 0px);
-  width: calc(8688 * var(--unit));
+  width: calc(6516 * var(--unit));
   height: calc(724 * var(--unit));
+}
+
+/* The ground with the tracks lies under the far hills. It fades in below the hills, in the rows
+   where the hills fade out (geometry.js: HORIZON, 240 to 272), so a track that moves up with a
+   step down goes behind the hills. */
+.scene-near {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(210 * var(--unit)),
+    #000 calc(240 * var(--unit))
+  );
+}
+
+/* The ground and the sprites: drive.js moves them up when the camera steps down. */
+.scene-drop {
+  position: absolute;
+  inset: 0;
+}
+
+/* Felt grass, one painted piece repeated. It is 543 by 170 units: 4 pieces across a tile and one
+   for each step down, so the grass lines up again after a step and on the next tile. It reaches
+   far above and below the stage for the steps. */
+.scene-ground {
+  position: absolute;
+  inset: -50% 0;
+  background-image: url("./assets/scene/ground-day.webp");
+  background-size: calc(543 * var(--unit)) calc(170 * var(--unit));
+}
+
+:root[data-theme="dark"] .scene-ground {
+  background-image: url("./assets/scene/ground-night.webp");
 }
 
 .scene-tile {
   position: absolute;
   top: 0;
-  width: calc(100% / 4);
-  height: 100%;
+  width: calc(100% / 3);
+  height: calc(272 * var(--unit));
   background-size: 100% 100%;
 }
 
@@ -152,7 +185,7 @@ main {
   background-image: url("./assets/scene/panorama-night-3.webp");
 }
 
-/* A soft band where the painted ground will be. */
+/* A soft band where the ground will be, while the images load. */
 .scene-skeleton {
   position: absolute;
   inset: 40% 0 8%;
