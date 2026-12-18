@@ -6,22 +6,22 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
   1. **The questions first, then their tracks** (2026-12-18). No special track is drawn before the set is final, so no art is made for a question that goes.
-     - **What makes a good question** (from a sort of about 60): (1) Everything on a track is really there: a person, an animal, a thing. Never an idea, such as ten years of life, a prison sentence or a delay. (2) It is clear at the first read, with no story before it. Who is there must make sense. (3) It is about a relation or a feeling: your mom, age, a person who begs. (4) The two sides are a fair comparison: a job against a job, not a scientist against strangers. (5) A second question can make the one before it deeper (your mom, then she shouts "Pull it!"). (6) 1 to 5 on each track, as the question needs, and no chance.
-     - **The set** (the order is a proposal). A "(new)" one was changed after the sort and waits for a yes. Open: the final texts (at most 130 characters), the labels (at most 16) and the credits.
+     - What makes a good question: the 6 rules in `CLAUDE.md`.
+     - **The set, in this order** (all 21 approved, being built). A text has at most 130 characters, a label at most 16.
        1. Five people, or one person. Credit: Philippa Foot, 1967, and Judith Jarvis Thomson, 1985.
        2. An old lady, or a baby. Credit: based on the Moral Machine, 2018.
-       3. (new) The same baby, but now the old lady is your grandma.
+       3. The same baby, but now the old lady is your grandma.
        4. Three strangers, or three other strangers. Do you touch the lever at all?
-       5. (new) Three railway workers, or three prisoners who work on the track.
+       5. Three railway workers, or three prisoners who work on the track.
        6. Three people who ran across on red, or two who waited for green. Moral Machine.
        7. Two workers, or a teenager on his phone who ignored the signs. Credit: based on Judith Jarvis Thomson, 1976.
        8. A homeless man, or a rich CEO. Moral Machine.
-       9. (new) A teacher, a nurse and a firefighter, or one scientist who is close to a cure for cancer.
-       10. (new) A mom, a dad and their little kid, or five adults who do not know each other.
+       9. A teacher, a nurse and a firefighter, or one scientist who is close to a cure for cancer.
+       10. A mom, a dad and their little kid, or five adults who do not know each other.
        11. Two strangers, or your dog. Moral Machine.
-       12. (new) One stranger, or a bag with a million dollars that is yours if it survives.
+       12. One stranger, or a bag with a million dollars that is yours if it survives.
        13. One stranger, or your ex's new car, parked on the side track.
-       14. (new) One stranger, or your boss.
+       14. One stranger, or your boss.
        15. Two people or one. Nobody will ever know that you were here.
        16. Four people who do not see the trolley, or one who looks at you and begs you not to.
        17. Five strangers, or your mom.
@@ -52,6 +52,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - A vote that fails after the drive keeps the jump back, and a late answer shows "Saving your vote..." after the hit.
   - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
   - The admin form says that an edit is for fixes and the votes stay.
+
+- **The question rules on the Suggest page** (2026-12-18): show the rules of a good question (`CLAUDE.md`) to the player before they send one in, short and in plain words, with one good and one bad example. Open: a small list above the text box, or behind a "What makes a good question?" line on a phone.
 
 - **Host the game on Railway** (Hobby, picked 2026-12-11). It needs a server, so GitHub Pages does not work.
   - Decided (2026-12-16): move from SQLite to MySQL before the deploy, on the shared database server. Sequelize stays (2026-12-17): only its dialect changes to MySQL (with mysql2), with no raw SQL, so the models keep their code. The cost: the vote code counts on SQLite (no transactions, `create` and not `findOrCreate`), tests on `:memory:`, a MySQL service in CI, and new tests for votes at the same time. It also removes sqlite3, so the `tar` and `node-gyp` overrides go with it.
