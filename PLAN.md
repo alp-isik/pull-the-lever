@@ -35,6 +35,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **Layout bugs on small screens.** Check them again after the answer card work.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
 - **Painted scene, open points:**
+  - A hit person still rolls a bit past the spot where the dead doll appears, so the switch still looks like a jump (2026-12-18). Make the roll end exactly on the landing spot (`LANDING` in `geometry.js`), or start the dead doll where the roll ends.
   - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
   - Night tiles: paint after the limit resets. The day tiles of round 3 have low, flat hills at both edges, so their outlines join. The night tiles do not follow that, so their hill outlines still jump where two tiles meet. Paint them again from the day tiles, with the same flat edges. Only the far hills of a tile are used now (above row 272).
   - The ground below the hills is plain felt now: the painted daisies and grass tufts there went with the painted tracks. Maybe a few painted ones as sprites.
