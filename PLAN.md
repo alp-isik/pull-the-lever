@@ -34,6 +34,13 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - It broke the fixed layout at 390 x 844 when the answer was "Pull the lever": the label wrapped when the score came. With "Pull it" and the smaller phone card it stays on one line at 390 px. Check again at 360 and 393 px, and keep room for the widest score before the vote.
 - **Layout bugs on small screens.** Check them again after the answer card work.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
+- **Painted scene, round 4** (feedback 2026-12-18, plan first):
+  - Bug: after a pull, the tram backs out of the side track and then drives the main track over the people who were saved.
+  - Bug: the answer cards still take a click while the tram drives, so a player can skip the drive and click through the game. Lock the cards from the click until the next dilemma is ready.
+  - Staircase tracks in place of the back out: the tram never reverses. "Do nothing" drives on straight. A pull takes the lower track, and that track runs on straight as the main track of the next dilemma, with a new lower track below it. The camera steps down with the tram, so the move looks seamless.
+  - New painted track and switch: the current rails and switch look bad. A new painted sheet first, then cut it.
+  - Center the people: the group on the other track lines up with the middle of the group on the main track (1 person under the middle of 5, 2 people centred under them).
+  - Open: an overhead tram wire. Round 3 cut the pantograph and drew no wire (see Decisions).
 - **Painted scene, open points:**
   - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a panorama part (or a sprite) for the loop track and the trapdoor, and their own route in `geometry.js`. The side track now ends at a buffer stop, so the loop needs its own track that comes back.
   - Night tiles: paint after the limit resets. The day tiles of round 3 have low, flat hills at both edges, so their outlines join. The night tiles do not follow that, so their hill outlines still jump where two tiles meet. Paint them again from the day tiles, with the same flat edges.
