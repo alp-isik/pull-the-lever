@@ -17,7 +17,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "The man who tied them",
+      "trackLabel": "Their captor",
       "peopleOnTrack": 1
     }
   },
@@ -50,7 +50,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "1 person on the loop",
+      "trackLabel": "1 on the loop",
       "peopleOnTrack": 1
     }
   },
@@ -61,7 +61,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "Your worst enemy",
+      "trackLabel": "Your enemy",
       "peopleOnTrack": 1
     }
   },
@@ -90,7 +90,7 @@
   {
     "text": "A trolley is heading toward a pregnant woman. Pull the lever and it hits two people instead.",
     "doNothing": {
-      "trackLabel": "A pregnant woman",
+      "trackLabel": "Mother-to-be",
       "peopleOnTrack": 1
     },
     "pullTheLever": {
@@ -112,7 +112,7 @@
   {
     "text": "A trolley is heading toward the world's best surgeon. Pull the lever and it hits two strangers instead.",
     "doNothing": {
-      "trackLabel": "The world's best surgeon",
+      "trackLabel": "A top surgeon",
       "peopleOnTrack": 1
     },
     "pullTheLever": {
@@ -123,7 +123,7 @@
   {
     "text": "A trolley is heading toward five 90-year-olds. Pull the lever and it hits one 10-year-old instead.",
     "doNothing": {
-      "trackLabel": "5 people aged 90",
+      "trackLabel": "5 aged 90",
       "peopleOnTrack": 5
     },
     "pullTheLever": {
@@ -134,7 +134,7 @@
   {
     "text": "A trolley is heading toward one innocent person. Pull the lever and it hits five convicted murderers instead.",
     "doNothing": {
-      "trackLabel": "1 innocent person",
+      "trackLabel": "1 innocent",
       "peopleOnTrack": 1
     },
     "pullTheLever": {
@@ -182,7 +182,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "1 person, and you on trial",
+      "trackLabel": "1 + your trial",
       "peopleOnTrack": 1
     }
   },
@@ -204,7 +204,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "1 cancer scientist",
+      "trackLabel": "1 scientist",
       "peopleOnTrack": 1
     }
   },
@@ -215,7 +215,7 @@
       "peopleOnTrack": 5
     },
     "pullTheLever": {
-      "trackLabel": "1 person with weeks to live",
+      "trackLabel": "1 dying person",
       "peopleOnTrack": 1
     }
   },

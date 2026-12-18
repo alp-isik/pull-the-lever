@@ -2,6 +2,12 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, answer cards on small phones
+
+- The page no longer jumps at a vote on phones under 390 px wide. "Leave it" went to 2 lines when the percent came, so the cards grew 21 px. Now the lever icon is gone there, and the card keeps room for "100%" from the start.
+- 10 starter track labels are shorter, so none is cut off at 320 px: "1 person, and you on trial" is "1 + your trial". An existing database keeps its old labels.
+- `npm run test:cards` checks both on 7 phone sizes.
+
 ## 2026-12-18, app icon and one lever look
 
 - One lever look: the levers on the answer cards have their signal light on the right, far from the player, as in the player frames. The cut script swaps the lamps of the two card levers and mirrors them, so "Leave it" keeps its handle to the right and its red light, and "Pull it" its handle to the left and its green light. No new painting.

@@ -4,9 +4,10 @@
 // without React, so the server tests can run it.
 
 // The first rule that matches the label wins. "you" only matches the whole label, so "Your child"
-// is a child and "1 person, and you on trial" gets plain dolls.
+// is a child and "1 + your trial" gets plain dolls. "pregnant" comes before
+// "mother", so "Mother-to-be" is the pregnant doll.
 const ROLE_RULES = [
-  { role: "villain", pattern: /\b(man who tied|enemy)\b/i },
+  { role: "villain", pattern: /\b(man who tied|captor|enemy)\b/i },
   { role: "selfie", pattern: /\bselfie/i },
   { role: "worker", pattern: /\bworkers?\b/i },
   { role: "child", pattern: /\bchild(ren)?\b/i },
@@ -14,7 +15,7 @@ const ROLE_RULES = [
   { role: "robber", pattern: /\brobbers?\b/i },
   { role: "surgeon", pattern: /\b(surgeons?|doctors?)\b/i },
   { role: "scientist", pattern: /\bscientists?\b/i },
-  { role: "pregnant", pattern: /\bpregnant\b/i },
+  { role: "pregnant", pattern: /\b(pregnant|mother-to-be)\b/i },
   { role: "mother", pattern: /\bmother\b/i },
   { role: "old", pattern: /\baged (8|9)\d\b/i },
   { role: "you", pattern: /^\s*you\s*$/i },

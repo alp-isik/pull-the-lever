@@ -17,6 +17,7 @@
     "seed:votes": "npm run seed:votes -w server --",
     "test": "npm test -w server",
     "test:vote": "node scripts/test-vote.js",
+    "test:cards": "node --test scripts/test-phone-cards.js",
     "format": "prettier --write .",
     "lint": "eslint .",
     "speed": "node scripts/measure-speed.js"
