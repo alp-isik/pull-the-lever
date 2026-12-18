@@ -6,7 +6,7 @@ A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.f
 
 Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the tram goes straight on. If you pull it, the tram takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. Point at an answer, and the dolls on its track grow a little, so you see who would die.
 
-The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you works a railway lever. Pick "Pull it", and the lever snaps over and the switch swings its rails onto the side track. The tram drives off, the camera follows it, and the dolls it hits lie dead in painted blood. The dolls that are left start to cry. "Next dilemma" drives the tram on along one long track to the next scene. From the side track, which ends at a buffer stop, it backs out first. Then you see what share of players chose the same. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
+The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you works a railway lever. Pick "Pull it", and the lever snaps over and the tram takes the turnout onto the lower track. The tram drives off, the camera follows it, and the dolls it hits lie dead in painted blood. The dolls that are left start to cry. Then you see what share of players chose the same. "Next dilemma" drives the tram on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the tram. The track it did not take ends at a buffer stop. The answers stay locked until the tram waits at the next switch. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 
@@ -95,9 +95,9 @@ The server creates missing tables at start-up, but it does not add new columns t
 
 The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`.
 
-The backdrop is a panorama of 3 tiles that join into one loop, in a day and a night version. In each tile a side track leaves the main track at a switch and ends at a buffer stop. The script lays the metal rails along the track lines in `client/src/components/scene/geometry.js`, so the tram's routes and the painted rails always match. The switch's swinging rails are an image of their own, made from the same rails, so the scene can turn them. The script also blends the colors where two tiles meet, and cuts the pantograph off the tram, as the scene has no overhead wire.
+The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire.
 
-The scene shows part of the panorama through a window with soft edges, and the camera follows the tram. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. The tram that backs out takes the camera into the tile before the last one, which is the same picture as a tile that has loaded already. The limits: one tile up to 300 KB, all sprites together up to 300 KB.
+The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. The limits: one tile up to 300 KB, all sprites together up to 300 KB.
 
 ## Project structure
 
@@ -112,7 +112,7 @@ client/                    React app
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
   src/components/          Shared parts: layout, question, option cards, end screen, styles
-  src/components/scene/    The painted scene: panorama, tram, dolls, lever, drive and timing
+  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
