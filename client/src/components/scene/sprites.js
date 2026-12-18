@@ -13,8 +13,7 @@ const urls = import.meta.glob("../../assets/scene/*.webp", {
 export const PX_PER_UNIT = sizes.pxPerUnit;
 
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
-// so it would decode its image only when it shows, and that frame would be slow. index.css hides
-// the dolls' other faces with the same value.
+// so it would decode its image only when it shows, and that frame would be slow.
 export const HIDDEN = 0.004;
 
 // Starts to load the images every dilemma needs while the Play page waits for its data: the
@@ -35,6 +34,10 @@ export function preloadScene() {
   for (const name of names) {
     preload(getSprite(name).href, { as: "image" });
   }
+}
+
+export function hasSprite(name) {
+  return name in sizes.sprites;
 }
 
 // Some images have more measures:

@@ -221,25 +221,51 @@ main {
   fill: rgb(70 35 10 / 0.16);
 }
 
-/* The faces of a doll lie on top of each other, and data-face on its group says which one shows:
-   calm, worried or crying. The others are hidden, but not fully (drive.js: HIDDEN), so their
-   pictures are ready when they show. */
-.scene-face {
-  opacity: 0.004;
+/* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --picture is the
+   number of the one that shows. data-face on a group around it says which: calm (0), worried (the
+   last but one) or crying (the last). On the way between calm and worried, the hands show each step
+   for 60 ms, and each doll starts 35 ms after the one before it. The number is whole, so a doll that
+   turns back goes on from the step it is at. */
+@property --picture {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
 }
 
-.scene-dolls[data-face="calm"] .scene-face[data-face="calm"],
-.scene-dolls[data-face="worried"] .scene-face[data-face="worried"],
-.scene-dolls[data-face="crying"] .scene-face[data-face="crying"] {
-  opacity: 1;
+.scene-hands {
+  --picture: 0;
+  transition: --picture calc((var(--pictures) - 2) * 60ms) linear calc(var(--index) * 35ms);
+}
+
+[data-face="worried"] .scene-hands {
+  --picture: calc(var(--pictures) - 2);
+}
+
+[data-face="crying"] .scene-hands {
+  --picture: calc(var(--pictures) - 1);
+}
+
+/* --number: the number of this picture. The hidden ones are not fully hidden, so they are ready when
+   they show (sprites.js: HIDDEN). */
+.scene-picture {
+  opacity: clamp(0.004, 1 - max(var(--picture) - var(--number), var(--number) - var(--picture)), 1);
+}
+
+/* The player on the track: from the first step of the hands, another picture shows, without a hand on
+   the lever. */
+.scene-hand-on-lever {
+  opacity: calc(1 - var(--picture));
+}
+
+.scene-hands-up {
+  opacity: clamp(0.004, var(--picture), 1);
 }
 
 /* A worried doll trembles from its feet, 3 times, then stands still: motion that runs longer than
    5 seconds needs a way to pause it (WCAG). */
 .scene-doll,
 .scene-tremble {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 0 0;
 }
 
 .scene-tremble,
@@ -300,6 +326,10 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scene-hands {
+    transition: none;
+  }
+
   .trolley-wait {
     animation: none;
   }

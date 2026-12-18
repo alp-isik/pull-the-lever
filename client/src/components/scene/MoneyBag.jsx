@@ -49,7 +49,7 @@ export default function MoneyBag({ item, state, shadowFill }) {
         <StandingSprite
           name="bag-burst"
           className="scene-thing-broken"
-          opacity={isBurst ? 1 : HIDDEN}
+          style={{ opacity: isBurst ? 1 : HIDDEN }}
         />
       </g>
       {NOTES.map((note) => (

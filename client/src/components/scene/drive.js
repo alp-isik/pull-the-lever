@@ -22,7 +22,7 @@ import {
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { animateLever, animateLeverLeftAlone } from "./Player.jsx";
-import { HIDDEN } from "./sprites.js";
+import { animateHandsUp } from "./StandingDoll.jsx";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDistanceAt,
@@ -241,14 +241,13 @@ function animateHits(root, lineup, hitTimes) {
   });
 }
 
-// At the first hit, every doll left standing starts to cry, or gets a shock (lineup.js: getReaction).
+// At the first hit, every doll left standing raises its hands, and cries or gets a shock
+// (lineup.js: getReaction).
 function animateReaction(root, side, face, hitMs) {
-  const faces = root.querySelectorAll(
-    `.scene-round .scene-dolls:not([data-side="${side}"]) .scene-face`,
+  const dolls = root.querySelectorAll(
+    `.scene-round .scene-dolls:not([data-side="${side}"]) .scene-standing`,
   );
-  return [...faces].map((image) =>
-    swapOpacity(image, image.dataset.face === face ? 1 : HIDDEN, hitMs),
-  );
+  return [...dolls].flatMap((doll) => animateHandsUp(doll, face, hitMs));
 }
 
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the

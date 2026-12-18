@@ -317,6 +317,7 @@ export default function PaintedScene({
                   />
                   <Player
                     isOnTrack={roundBefore.lineups.bottom.place === "lever"}
+                    isPicked
                     isPulled={roundBefore.isPulled}
                     shadowFill={shadowFill}
                   />
@@ -333,6 +334,7 @@ export default function PaintedScene({
                 />
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}
+                  isPicked={pickedSide !== null}
                   isWorried={getFace("bottom") === "worried"}
                   shadowFill={shadowFill}
                 />
