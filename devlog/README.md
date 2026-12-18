@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the hit and the dead dolls
+
+- The tram now touches each doll before it flies off: the touch comes from the painted width of the doll and of the tram's view, also on the curve.
+- A hit doll flies in an arc around its middle, makes a small hop, and ends exactly where its dead doll lies: the same middle, angle and size (`flight.js`). Before, it jumped about 90 scene units at the end.
+- 5 dead dolls lie in a loose row with a small tilt each, so every one can be counted. They lie on the grass behind the main track or in front of the lower one. Dolls on the lower track now fly in front of the tram, as they are nearer to the viewer.
+- To make room, the tram stops 85 units further on, the camera follows it 70 units more, and the scene shows 20 more rows at the bottom. So at 1280 x 800 and 320 x 568 the scene is drawn 4% smaller.
+- `npm run test:hit` checks it all on both tracks with 1 and 5 dolls on 5 screen sizes. The drives and the hits stay smooth. The slow moment after the first click is as long as before, but now in 3 slow frames and not 2.
+
 ## 2026-12-18, answer cards on small phones
 
 - The page no longer jumps at a vote on phones under 390 px wide. "Leave it" went to 2 lines when the percent came, so the cards grew 21 px. Now the lever icon is gone there, and the card keeps room for "100%" from the start.

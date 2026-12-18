@@ -10,13 +10,13 @@ import {
   CAMERA_AFTER_X,
   CAMERA_WAIT_X,
   getDollX,
-  LANDING,
   ROUTES,
   SCENE_HEIGHT,
   STAGE,
   STEP,
   TILE_WIDTH,
 } from "./geometry.js";
+import { getFlightKeyframes } from "./flight.js";
 import {
   getDistanceAt,
   getDriveSeconds,
@@ -32,10 +32,9 @@ const SAMPLES = 90;
 const LEVER_FRAME_MS = 70;
 const LEVER_MS = 3 * LEVER_FRAME_MS;
 const FACE_CHANGE_MS = 120;
-const KNOCK_MS = 650;
-// How far a knocked doll turns in the air before it lands on its side.
-const LANDING_TURN = 95;
-const LANDED_MS = 90;
+const FLIGHT_MS = 650;
+// When a hit doll lies still, its dead doll shows on top of it this fast, and then it is gone.
+const SWAP_MS = 80;
 const BLOOD_MS = 260;
 // The player at the switch the tram leaves fades out this fast: the player is only at the
 // current switch.
@@ -182,46 +181,41 @@ export function animateLever(root, backward = false) {
   );
 }
 
-// A doll the tram hits: it flies off in an arc, and where it lands it lies dead, and its blood
-// spreads under it. x: the doll's spot.
-function animateHit(root, side, index, x) {
-  const { dx, dy } = LANDING[side];
-  const hitMs = getSecondsUntilHit(side, x) * 1000;
+// A doll the tram hits: it flies off in an arc (flight.js), and where it lies still it is dead,
+// and its blood spreads under it. count: how many dolls stand on the track. hitMs: when the tram
+// touches it.
+function animateHit(root, side, name, count, index, hitMs) {
   const find = (part) =>
     root.querySelector(`.scene-round .${part}[data-side="${side}"][data-index="${index}"]`);
-  const landedTiming = { delay: hitMs + KNOCK_MS - LANDED_MS, duration: LANDED_MS, fill: "both" };
+  const landedMs = hitMs + FLIGHT_MS;
   return [
-    find("scene-doll-knock").animate(
-      [
-        { transform: "translate(0px, 0px) rotate(0deg)" },
-        {
-          transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 110}px) rotate(${LANDING_TURN * 0.8}deg)`,
-          offset: 0.45,
-        },
-        { transform: `translate(${dx}px, ${dy}px) rotate(${LANDING_TURN}deg)` },
-      ],
-      { delay: hitMs, duration: KNOCK_MS, easing: "cubic-bezier(0.2, 0.7, 0.4, 1)", fill: "both" },
-    ),
-    find("scene-doll-knock").animate([{ opacity: 1 }, { opacity: 0 }], landedTiming),
+    find("scene-doll-knock").animate(getFlightKeyframes(side, name, count, index), {
+      delay: hitMs,
+      duration: FLIGHT_MS,
+      fill: "both",
+    }),
+    find("scene-doll-knock").animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay: landedMs + SWAP_MS,
+      duration: SWAP_MS,
+      fill: "both",
+    }),
     find("scene-doll-shadow").animate([{ opacity: 1 }, { opacity: 0 }], {
       delay: hitMs,
       duration: 150,
       fill: "both",
     }),
-    find("scene-dead").animate(
-      [
-        { opacity: HIDDEN, transform: "scale(1.15, 0.7)" },
-        { opacity: 1, transform: "scale(1, 1)" },
-      ],
-      { ...landedTiming, duration: LANDED_MS * 2, easing: "ease-out" },
-    ),
+    find("scene-dead").animate([{ opacity: HIDDEN }, { opacity: 1 }], {
+      delay: landedMs,
+      duration: SWAP_MS,
+      fill: "both",
+    }),
     find("scene-blood").animate(
       [
         { opacity: HIDDEN, transform: "scale(0.2)" },
         { opacity: 1, transform: "scale(1)" },
       ],
       {
-        delay: landedTiming.delay,
+        delay: landedMs,
         duration: BLOOD_MS,
         easing: "cubic-bezier(0.2, 1.6, 0.4, 1)",
         fill: "both",
@@ -240,14 +234,18 @@ export function startDrive(root, side) {
   }
 
   const hitDolls = root.querySelectorAll(`.scene-round .scene-doll-knock[data-side="${side}"]`);
+  const count = hitDolls.length;
+  const hitTimes = [];
   hitDolls.forEach((doll) => {
     const index = Number(doll.dataset.index);
-    const x = getDollX(hitDolls.length, index);
-    animations.push(...animateHit(root, side, index, x));
+    const { name } = doll.dataset;
+    const hitMs = getSecondsUntilHit(side, name, getDollX(count, index)) * 1000;
+    hitTimes.push(hitMs);
+    animations.push(...animateHit(root, side, name, count, index, hitMs));
   });
 
   // Nobody smiles when someone dies: at the first hit, every doll left standing starts to cry.
-  const firstHitMs = getSecondsUntilHit(side, getDollX(hitDolls.length, 0)) * 1000;
+  const firstHitMs = Math.min(...hitTimes);
   root.querySelectorAll(".scene-round .scene-doll-crying").forEach((face) => {
     animations.push(
       face.animate([{ opacity: HIDDEN }, { opacity: 1 }], {
