@@ -1,6 +1,6 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
 // A route is one of ROUTES in geometry.js.
-import { getDollX, ROUTES, SPRITE_MARGIN } from "./geometry.js";
+import { getDollX, ROUTES } from "./geometry.js";
 import { getSprite } from "./sprites.js";
 import { getTouchDistance } from "./tram-pose.js";
 
@@ -92,14 +92,13 @@ function getSecondsAtDistance(length, distance) {
   return parts.speedUpSeconds + parts.cruiseSeconds + brakeTime;
 }
 
-// How long until the front of the tram touches a doll, in seconds, from the vote.
-// name: the doll (cast.js), as a wide doll is hit a little earlier. x: its spot.
+// How long until the front of the tram touches a doll, in seconds, from the vote. It touches the
+// hand or the side of the worried doll. name: the doll (cast.js). x: its spot.
 export function getSecondsUntilHit(side, name, x) {
   if (prefersReducedMotion()) {
     return 0;
   }
-  const dollEdgeX = x - getSprite(`${name}-worried`).width / 2 + SPRITE_MARGIN;
-  const distance = getTouchDistance(side, dollEdgeX);
+  const distance = getTouchDistance(side, x - getSprite(`${name}-worried`).reach);
   return getStartDelaySeconds(side) + getSecondsAtDistance(ROUTES[side].length, distance);
 }
 

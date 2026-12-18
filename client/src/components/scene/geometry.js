@@ -84,13 +84,13 @@ export function getDollX(count, index) {
   return DOLL_MIDDLE_X + (index - (count - 1) / 2) * DOLL_GAP;
 }
 
-// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 140 long.
+// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 150 long.
 // The row is on the grass, away from the other track: behind the main track, in front of the lower
 // track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
 // dolls look thrown.
-const LYING_MIDDLE_X = 1475;
-const LYING_GAP = 145;
-const LYING_Y = { top: 218, bottom: 568 };
+const LYING_MIDDLE_X = 1462;
+const LYING_GAP = 156;
+const LYING_Y = { top: 220, bottom: 568 };
 const LYING_OFFSETS = [
   { dx: 0, dy: 6, tilt: -7 },
   { dx: 6, dy: -5, tilt: 5 },
@@ -111,11 +111,11 @@ export function getLyingSpot(side, count, index) {
 
 // How high a hit doll flies above the straight way to its spot. There is little room above the
 // main track.
-export const FLIGHT_HEIGHT = { top: 15, bottom: 90 };
+export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
 
 // The player stands at the lever on the grass below the main track, left of the switch.
 // x, y: the middle of the player's base.
-export const PLAYER = { x: 540, y: 578 };
+export const PLAYER = { x: 546, y: 579 };
 
 // The cut keeps a margin of about this much around each sprite.
 export const SPRITE_MARGIN = 2;

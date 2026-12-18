@@ -140,7 +140,7 @@ export default function PlayPage() {
   const [dilemmas, setDilemmas] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [pickedOptionId, setPickedOptionId] = useState(null);
-  // The option under the mouse or the keyboard focus, before the vote.
+  // The option under the mouse, the finger or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
   // The results show when the trolley hits (see the effect below). Until then they are invisible:
@@ -304,7 +304,7 @@ export default function PlayPage() {
   const resultTexts = results ? describeResults(results) : null;
   // From the vote until the next dilemma's tram has arrived, the answers take no click.
   const areCardsLocked = pickedOptionId !== null || isArriving;
-  // Before the vote, the dolls on the track of the pointed option grow a little.
+  // Before the vote, the dolls on the track of the pointed option get worried.
   const atRiskSide = areCardsLocked ? null : getSide(dilemma.options, pointedOptionId);
 
   return (

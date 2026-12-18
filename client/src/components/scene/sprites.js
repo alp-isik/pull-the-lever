@@ -29,13 +29,19 @@ export function preloadScene() {
   }
 }
 
-// railsY: for the track parts, how far below the image's top edge the rails' middle line is.
+// Some images have more measures:
+// - railsY: for the track parts, how far below the image's top edge the rails' middle line is.
+// - reach: for a worried doll, how far its left hand or side is from its middle line.
+// - middleX, middleY: for a dead doll, where the middle of its body is in the image.
 export function getSprite(name) {
-  const { width, height, railsY } = sizes.sprites[name];
+  const { width, height, railsY, reach, middleX, middleY } = sizes.sprites[name];
   return {
     href: urls[`../../assets/scene/${name}.webp`],
     width: width / sizes.pxPerUnit,
     height: height / sizes.pxPerUnit,
     railsY: railsY / sizes.pxPerUnit,
+    reach: reach / sizes.pxPerUnit,
+    middleX: middleX / sizes.pxPerUnit,
+    middleY: middleY / sizes.pxPerUnit,
   };
 }

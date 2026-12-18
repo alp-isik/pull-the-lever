@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the new people
+
+- Every doll has short arms with sleeves, hands, legs and shoes, also the player at the lever. The lever and the player's grip stay where they were.
+- The dolls react before the vote. They stand calm, and the dolls on the track of the answer the player points at raise their hands in fear. It works with the mouse, the keyboard and a finger, and a scroll on a phone makes them calm again. The hit dolls stay worried until the tram touches them, and the others cry from the first hit.
+- Every doll dies as itself: a robber lands as a robber. All 18 dolls have 4 pictures. The plain dead dolls that stood in for others are gone.
+- `scripts/cut-sprites.js` puts the 4 pictures of a doll on one middle line at one size, so a change of face does not jump, and the flight still ends on the dead doll. The green key no longer eats holes in green clothes.
+- The tram touches the hand or side that a viewer sees. The dead dolls lie a little further apart, as they are longer now. Narrow screens show 4% more of the scene, so the raised hands at the edges fit.
+- `npm run test:faces` is new. `npm run test:hit` checks all 12 roles, each with 1 and 5 dolls on both tracks, and measures the painted bodies.
+- A dilemma loads only its own dolls: 302 KB of images on the first visit (260 before). The speed is the same.
+
 ## 2026-12-18, the hit and the dead dolls
 
 - The tram now touches each doll before it flies off: the touch comes from the painted width of the doll and of the tram's view, also on the curve.

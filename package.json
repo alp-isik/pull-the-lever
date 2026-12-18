@@ -19,6 +19,7 @@
     "test:vote": "node scripts/test-vote.js",
     "test:cards": "node --test scripts/test-phone-cards.js",
     "test:hit": "node --test scripts/test-hit.js",
+    "test:faces": "node --test scripts/test-faces.js",
     "format": "prettier --write .",
     "lint": "eslint .",
     "speed": "node scripts/measure-speed.js"
