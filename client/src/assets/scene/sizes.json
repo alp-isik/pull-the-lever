@@ -1,33 +1,44 @@
 {
   "pxPerUnit": 0.9,
   "sprites": {
-    "switch-rails": {
-      "width": 90,
-      "height": 64
-    },
     "panorama-day-1": {
       "width": 1955,
-      "height": 652
+      "height": 245
     },
     "panorama-night-1": {
       "width": 1955,
-      "height": 652
+      "height": 245
     },
     "panorama-day-2": {
       "width": 1955,
-      "height": 652
+      "height": 245
     },
     "panorama-night-2": {
       "width": 1955,
-      "height": 652
+      "height": 245
     },
     "panorama-day-3": {
       "width": 1955,
-      "height": 652
+      "height": 245
     },
     "panorama-night-3": {
       "width": 1955,
-      "height": 652
+      "height": 245
+    },
+    "track": {
+      "width": 163,
+      "height": 106,
+      "railsY": 39.5
+    },
+    "turnout": {
+      "width": 597,
+      "height": 259,
+      "railsY": 39.5
+    },
+    "buffer-stop": {
+      "width": 141,
+      "height": 119,
+      "railsY": 53.7
     },
     "tram-0": {
       "width": 223,

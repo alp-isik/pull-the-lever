@@ -21,6 +21,16 @@ function otherVotes(dilemma, position, count) {
   }));
 }
 
+// The answer cards unlock when the tram has driven on to the next dilemma.
+async function waitForUnlock(card) {
+  await card
+    .page()
+    .waitForFunction(
+      (button) => button.getAttribute("aria-disabled") === "false",
+      await card.elementHandle(),
+    );
+}
+
 test("keyboard votes and rare vote shares", async (t) => {
   t.after(() => sequelize.close());
   await sequelize.sync();
@@ -91,6 +101,12 @@ test("keyboard votes and rare vote shares", async (t) => {
   });
 
   await page.keyboard.press("Enter");
+  await t.test("the answers stay locked while the tram drives on", async () => {
+    await leaveIt.press("Enter");
+    assert.equal(await page.getByText("Your pick", { exact: true }).count(), 0);
+    assert.equal(votes, 1);
+  });
+  await waitForUnlock(leaveIt);
   await leaveIt.press("Enter");
   await next.waitFor();
   await t.test("301 votes of 302 show as more than 99% in the result", async () => {
@@ -100,6 +116,7 @@ test("keyboard votes and rare vote shares", async (t) => {
   });
 
   await page.keyboard.press("Enter");
+  await waitForUnlock(leaveIt);
   await leaveIt.press("Enter");
   const seeResults = page.getByRole("button", { name: /See your results/ });
   await seeResults.waitFor();

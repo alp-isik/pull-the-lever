@@ -10,11 +10,13 @@ const urls = import.meta.glob("../../assets/scene/*.webp", {
 });
 
 // Starts to load the images every dilemma needs while the Play page waits for its data: the
-// waiting tram, the player at the lever, and the levers on the answer cards. The panorama tile
-// depends on the dilemma, so it loads with the scene.
+// waiting tram, the tracks, the player at the lever, and the levers on the answer cards. The
+// panorama tile depends on the dilemma, so it loads with the scene.
 export function preloadScene() {
   const names = [
     "tram-0",
+    "track",
+    "turnout",
     "player-1",
     "player-2",
     "player-3",
@@ -27,11 +29,13 @@ export function preloadScene() {
   }
 }
 
+// railsY: for the track parts, how far below the image's top edge the rails' middle line is.
 export function getSprite(name) {
-  const { width, height } = sizes.sprites[name];
+  const { width, height, railsY } = sizes.sprites[name];
   return {
     href: urls[`../../assets/scene/${name}.webp`],
     width: width / sizes.pxPerUnit,
     height: height / sizes.pxPerUnit,
+    railsY: railsY / sizes.pxPerUnit,
   };
 }
