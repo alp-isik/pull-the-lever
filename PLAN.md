@@ -6,6 +6,28 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
   1. **The questions first, then their tracks** (2026-12-18). Go through all 25 starter dilemmas before any special track is drawn, so no art is made for a question that goes. Open: start with the classic dilemmas, with who wrote each one and when, then the personal ones. Weak now: too close to the first one (10, 16), an easy answer (20, 23).
+     - The proposed set (waits for a yes): 8 classics, each with a credit after the vote, then 12 personal ones, then the first one again, which shows if the answer changed. A label is at most 16 characters, a question at most 130. All credits are checked in the papers, Sharp and Foot only in an encyclopedia.
+       1. A trolley is heading toward five workers. Pull the lever and it turns onto a side track, where it hits one worker instead. (5 workers / 1 worker) Credit: Philippa Foot, 1967. Judith Jarvis Thomson, 1985.
+       2. Pull the lever and the trolley takes a loop back toward the five. It hits one man on the loop, and his body stops it. (5 workers / 1 on the loop) Credit: Judith Jarvis Thomson, 1985.
+       3. A trolley is heading toward five workers. Pull the lever and a man falls through a trapdoor. His body stops the trolley. (5 workers / 1 man) Credit: After Judith Jarvis Thomson, 1976. The trapdoor: Joshua Greene and others, 2009.
+       4. You promised a man that the side track is safe, so he eats lunch there. Pull the lever to save five workers and kill him. (5 workers / 1 man at lunch) Credit: After Judith Jarvis Thomson, 1976.
+       5. A trolley is heading toward five workers. Pull the lever and it hits a boy who climbed the fence and ignored the signs. (5 workers / 1 boy) Credit: Judith Jarvis Thomson, 1976.
+       6. A trolley is heading toward five workers. Pull the lever and it hits your own child instead. (5 workers / Your child) Credit: After Frank Chapman Sharp, 1905.
+       7. A trolley is heading toward your mother. Pull the lever and it hits a scientist whose work will save thousands of lives. (Your mother / 1 scientist) Credit: After William Godwin, 1793.
+       8. A trolley is heading toward five workers. Pull the lever and it turns onto you instead. They live, and you die. (5 workers / You) Credit: After Judith Jarvis Thomson, 2008.
+       9. A trolley is heading toward two children. Pull the lever and it hits three adults instead. (2 children / 3 adults)
+       10. A trolley is heading toward five people aged 70. Pull the lever and it hits one child aged 10 instead. (5 aged 70 / 1 child aged 10)
+       11. A trolley is heading toward one healthy person. Pull the lever and it hits five people who have a month to live. (1 healthy person / 5 dying people)
+       12. A trolley is heading toward one stranger. Pull the lever and it hits three convicted murderers instead. (1 stranger / 3 murderers)
+       13. A trolley is heading toward a stranger. Pull the lever and it hits the person you hate most instead. (1 stranger / Your enemy)
+       14. Pull the lever to save five people and kill one. The law calls it murder, and you go to prison for ten years. (5 people / 1 + your prison)
+       15. A trolley is heading toward five people. Pull the lever and it hits one person, who looks at you and begs you not to. (5 people / 1 who begs you)
+       16. A trolley is heading toward the person who once saved your life. Pull the lever and it hits two strangers instead. (Your rescuer / 2 strangers)
+       17. A trolley is heading toward three strangers. Pull the lever and it hits your best friend instead. (3 strangers / Your best friend)
+       18. The same three strangers, the same best friend. But now your friend shouts: “Pull the lever!” (3 strangers / Your best friend)
+       19. A trolley is heading toward you. Pull the lever and it hits two strangers instead. (You / 2 strangers)
+       20. A trolley is heading toward your child. Pull it and it hits two other children. You promised to bring them all home safe. (Your child / 2 other children)
+       21. The first question again: five workers or one. Now you know more. Do you still give the same answer? (5 workers / 1 worker) Credit: Judith Jarvis Thomson changed her mind too, in 2008.
      - The tracks, after that: The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
   3. **The page around the scene.**
