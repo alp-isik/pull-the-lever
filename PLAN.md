@@ -89,7 +89,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
-- **One standard for every doll** (2026-12-18), the player and the people on the tracks: real clothes as on the player. A top that ends at the hips, trousers or jeans (shorts on a child), and real shoes with soles. No bell-shaped smock and no bare wooden legs. Every state (calm, the 3 steps of the hands, worried, crying, dead) exists for every doll. A change to the look of one doll goes to all of them. A baby and a dog are the only exceptions.
+- **One standard for every doll** (2026-12-18), the player and the people on the tracks: real clothes as on the player. A top that ends at the hips, trousers or jeans (shorts on a child), and real shoes with soles. No bell-shaped smock and no bare wooden legs. Every state (calm, the 3 steps of the hands, worried, crying, dead) exists for every doll. A change to the look of one doll goes to all of them. A baby and a dog are the only exceptions. They are dolls, but nothing breaks realism: tears run under the glasses, a mask covers what is behind it, a held thing stays in the hand or falls.
 - **At most 5 people on a track, also in the text of a starter question** (2026-12-18). More looks crowded, and a label with 100 over 5 dolls does not match the picture. So "10 people or 9" and "100 people or your mother" go. Both tracks can have 5. Also no chance in a question (a mystery box, a coin flip): the player knows who dies.
 - **Short track labels** (2026-12-18): a starter label fits its card at 320 px, such as "1 + your trial". The question above tells the rest. `npm run test:cards` checks every starter label. A label from the admin form can still be cut.
 
