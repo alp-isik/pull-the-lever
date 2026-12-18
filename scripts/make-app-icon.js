@@ -1,6 +1,7 @@
-// Makes the app icon from the scene images: the "leave" lever on a tile of the day ground felt.
-// Writes 3 PNG files in client/public/: the tab icon, the header logo (both with round corners)
-// and the Home Screen icon for iPhone (a full square: iOS rounds the corners itself).
+// Makes the app icon from the scene images: the "leave" lever on a tile of the ground felt.
+// Writes PNG files in client/public/. The day version: the tab icon, the header logo (both with
+// round corners) and the Home Screen icon for iPhone (a full square: iOS rounds the corners itself).
+// The night version, for dark mode: the tab icon and the header logo on the night felt.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run after scripts/cut-sprites.js: node scripts/make-app-icon.js
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,11 +17,25 @@ const MASTER_SIZE = 180;
 const LEVER_SHARE = 0.82;
 // The corner radius as a share of the size.
 const CORNER_SHARE = 0.2;
-const ICONS = [
-  { name: "icon.png", size: 48, rounded: true },
-  // The header shows the logo at up to 48 CSS px, so 144 px is sharp at 3x density.
-  { name: "logo.png", size: 144, rounded: true },
-  { name: "apple-touch-icon.png", size: 180, rounded: false },
+const VERSIONS = [
+  {
+    felt: "ground-day",
+    icons: [
+      { name: "icon.png", size: 48, rounded: true },
+      // The header shows the logo at up to 48 CSS px, so 144 px is sharp at 3x density.
+      { name: "logo.png", size: 144, rounded: true },
+      { name: "apple-touch-icon.png", size: 180, rounded: false },
+    ],
+  },
+  {
+    // The lever keeps its day colors: in the scene's moonlight it is too dim at 16 px.
+    // iOS uses one Home Screen icon, so the night version has none.
+    felt: "ground-night",
+    icons: [
+      { name: "icon-dark.png", size: 48, rounded: true },
+      { name: "logo-dark.png", size: 144, rounded: true },
+    ],
+  },
 ];
 
 function readScene(name) {
@@ -116,18 +131,22 @@ async function drawIcons({ leverUrl, feltUrl, masterSize, leverShare, cornerShar
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
-  const icons = await page.evaluate(drawIcons, {
-    leverUrl: readScene("lever-leave"),
-    feltUrl: readScene("ground-day"),
-    masterSize: MASTER_SIZE,
-    leverShare: LEVER_SHARE,
-    cornerShare: CORNER_SHARE,
-    icons: ICONS,
-  });
-  for (const { name, base64 } of icons) {
-    writeFileSync(path.join(OUT_FOLDER, name), Buffer.from(base64, "base64"));
+  const saved = [];
+  for (const { felt, icons } of VERSIONS) {
+    const results = await page.evaluate(drawIcons, {
+      leverUrl: readScene("lever-leave"),
+      feltUrl: readScene(felt),
+      masterSize: MASTER_SIZE,
+      leverShare: LEVER_SHARE,
+      cornerShare: CORNER_SHARE,
+      icons,
+    });
+    for (const { name, base64 } of results) {
+      writeFileSync(path.join(OUT_FOLDER, name), Buffer.from(base64, "base64"));
+      saved.push(name);
+    }
   }
-  console.log(`Saved ${icons.map((icon) => icon.name).join(", ")} in ${OUT_FOLDER}.`);
+  console.log(`Saved ${saved.join(", ")} in ${OUT_FOLDER}.`);
 } finally {
   await browser.close();
 }

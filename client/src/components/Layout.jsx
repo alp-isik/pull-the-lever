@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import { ALERT_REGION_ID, STATUS_REGION_ID } from "../announce.js";
 import { getAdminSession } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
+import AppLogo from "./AppLogo.jsx";
 import { headerButton } from "./styles.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -46,7 +47,7 @@ export default function Layout() {
           to={pagePaths.home}
           className="flex items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
         >
-          <img src="/logo.png" alt="" className="size-8" />
+          <AppLogo className="size-8" />
           Pull the Lever
         </Link>
         <div className="flex items-center gap-3">
