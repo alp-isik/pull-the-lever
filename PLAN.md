@@ -75,6 +75,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
 - **Ideas** (not planned yet):
   - Pick a set on the home page (2026-12-18): "The classics", or the questions that players sent in and the admin approved. It comes after the new questions. Each dilemma then needs a set in the database and the admin form, the progress ("Dilemma 1 of 8") and the verdict count per set, and a set with few questions does not show.
+  - The tram takes both tracks and hits everyone (2026-12-18), like the old "multi-track drifting" meme. Maybe as a secret: pull the lever at the last moment, while the tram is on the switch. Open: does it count as a vote? It needs its own drive, with the tram sideways.
   - Party mode: friends join a room with a code, each on their own phone. All vote live on the same dilemma, with a timer (for example 30 seconds), and the majority pulls the lever. Needs live sync between the phones (WebSockets). Open: what happens on a tie.
   - Zoom out: show the real number of people on a track, for example 100, with smaller people when there are many. It waits (see Decisions).
 
