@@ -14,6 +14,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - **The Moral Machine** (2026-12-18) is the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game, in our own words. Not used: men or women, and body weight. Absurd Trolley Problems has some of the same pairs (old people or a baby, the best friend, the worst enemy): no text may be close to it.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
      - The hands go up in 3 painted steps between calm and worried (a quarter, half, three quarters), about 0.06 seconds each, and down the same way. Each doll starts a moment after the one next to it. All the dolls get them, and the player on the side track too.
+     - The gravel under the turnout has a rough lower edge, and the straight piece after it a clean one: the join shows on a laptop. Also the far hills end in a small step at the right edge of the first tile by day.
      - New clothes for every doll (see Decisions, "One standard for every doll"): 5 sheets in 7 states.
   3. **The page around the scene.**
      - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
