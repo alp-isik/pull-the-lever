@@ -34,6 +34,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - It broke the fixed layout at 390 x 844 when the answer was "Pull the lever": the label wrapped when the score came. With "Pull it" and the smaller phone card it stays on one line at 390 px. Check again at 360 and 393 px, and keep room for the widest score before the vote.
 - **Layout bugs on small screens.** Check them again after the answer card work.
   - A consequence is cut off: dilemma 17 at 360 x 640 shows "1 person, and yo…" on the choice. Try a short caption, like "1 + your trial", and check it at 320 px.
+- **A new app icon** (2026-12-18): a painted icon in the toy style (a track that splits and the striped lever) in place of the flat `favicon.svg`, for the tab, the header logo and a phone's Home Screen.
 - **Painted scene, open points:**
   - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
   - Night tiles: paint after the limit resets. The day tiles of round 3 have low, flat hills at both edges, so their outlines join. The night tiles do not follow that, so their hill outlines still jump where two tiles meet. Paint them again from the day tiles, with the same flat edges. Only the far hills of a tile are used now (above row 272).
