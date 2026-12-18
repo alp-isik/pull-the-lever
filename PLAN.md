@@ -4,8 +4,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
-- **Database migrations** before the first real deploy. Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: sequelize-cli, the official Sequelize tool (it runs umzug inside). ChoreLog can use the same tool later.
-  - Open question: sequelize-cli is not the easy path here. `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug alone can use the app's own sequelize and ES files with one small script. Proposal: host first, then add migrations with umzug at the first model change after the deploy.
+- **Database migrations** after the first deploy, at the first model change (decided 2026-12-18). Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: umzug, the small library that runs migration scripts in order and records in a table which ones ran (sequelize-cli runs it inside).
+  - Why umzug alone and not sequelize-cli: `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug uses the app's own Sequelize connection and ES files with one small script. ChoreLog can use the same setup later.
 
 ## Next
 
@@ -48,7 +48,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
-- **Open choice: concentric card corners.** Where a pill sits in a card corner (Your pick, Delete, the form buttons), the card radius should be pill radius + padding + border (28 to 52 px instead of 16). Either make those cards rounder, or move the buttons off the corners. Not decided.
 - **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
 - **Ideas** (not planned yet):
   - Party mode: friends join a room with a code, each on their own phone. All vote live on the same dilemma, with a timer (for example 30 seconds), and the majority pulls the lever. Needs live sync between the phones (WebSockets). Open: what happens on a tie.
@@ -56,6 +55,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
+- **Card corners stay as they are** (2026-12-18): a pill in a card corner (Your pick, Delete, the form buttons) keeps the 16 px card radius. The rule "card radius = pill radius + padding + border" would give 28 to 52 px, but the buttons look right as they are.
 - **The look: a painted wooden toy world** (2026-12-17). A painted panorama (day and night) with painted sprites on top: the tram in 4 angles, the player doll at a railway lever in 4 frames, peg dolls with a worried and a crying face, dolls for known roles, and dead dolls with painted blood. Painted beat a flat SVG drawing and a three.js 3D scene on feel.
 - **One long track** (2026-12-18): the panorama has 3 tiles that join into a loop, and each dilemma has the next tile. The camera follows the tram, and "Next dilemma" drives it on to the next tile. With reduced motion, each move is an instant cut.
 - **Tracks drawn by the scene, not painted into the tiles** (round 4, 2026-12-18): the tiles give only the far hills. The ground is one repeated felt piece, and the tracks are painted parts placed from `geometry.js`: a straight piece of 3 sleepers repeated, a turnout and a buffer stop. The routes in `geometry.js` follow the painted turnout, so the art and the motion match. Why: the staircase moves the tracks, and the tiles then need no new paint.
