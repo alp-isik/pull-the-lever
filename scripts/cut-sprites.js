@@ -31,6 +31,9 @@ const PX_PER_UNIT = 0.9;
 // clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
 // cut boxes stay as they were, so anchors in shares of the image size still fit.
 // lampBox: a box in sprite pixels that the 2 sprites swap, before both are mirrored.
+// middles: for the things that the tram hits, the sheet x of the middle of each thing (null: the
+// middle of its box), so a whole thing and its wreck line up although loose parts lie next to it.
+// The sprite then gets a middleX, and a reach: how far its left edge is from there.
 const JOBS = [
   {
     sheets: ["tram-angles"],
@@ -60,7 +63,7 @@ const JOBS = [
   },
   {
     // The player at the railway lever, from fully left to fully pulled (the signal turns green).
-    sheets: ["round6/player"],
+    sheets: ["round8/player"],
     names: [["player-1", "player-2", "player-3", "player-4"]],
     unitsPerPixel: 0.37,
     alignBase: true,
@@ -84,9 +87,32 @@ const JOBS = [
     names: [[null, null, null, null, null, "blood-splash", "blood-smear", "blood-splat"]],
     unitsPerPixel: 0.45,
   },
+  {
+    // The pulled lever without the player, for after the hit on the player on the track.
+    sheets: ["round7/player-scared"],
+    names: [[null, "player-lever", null]],
+    unitsPerPixel: 0.37,
+    alignBase: true,
+  },
+  {
+    // The things on a track, whole and after the hit, and the loose notes that fly off.
+    sheets: ["round7/things"],
+    names: [["car", "car-wreck", "bag", "bag-burst", "note-1", "note-2", "note-3"]],
+    unitsPerPixel: 0.33,
+    despillAll: true,
+    middles: [460, 1327, null, null, null, null, null],
+  },
+  {
+    sheets: ["round7/wreck"],
+    names: [["tram-wreck", "dust", "tram-wheel"]],
+    unitsPerPixel: 0.36,
+    despillAll: true,
+  },
 ];
 
 // The dolls: for each group one sheet for each state, with the same dolls in reading order.
+// first: where the group starts on a sheet with more dolls, for each state that does not start at
+// the first one. names: null for a doll that is not used.
 // unitsPerPixel: how many scene units one pixel of the worried sheet is. The other states get the
 // size of the worried doll.
 const DOLL_STATES = ["worried", "calm", "crying", "dead"];
@@ -102,19 +128,49 @@ const DOLL_GROUPS = [
     unitsPerPixel: 0.3,
   },
   {
-    names: ["villain", "worker", "selfie", "child"],
-    sheets: roleSheets("roles-a"),
+    names: ["villain", "worker", "selfie"],
+    sheets: roleSheets("round6/roles-a"),
+    unitsPerPixel: 0.265,
+  },
+  {
+    // The child lies there without blood, from the sheet of the dog.
+    names: ["child"],
+    sheets: { ...roleSheets("round6/roles-a"), dead: "round7/dog" },
+    first: { worried: 3, calm: 3, crying: 3, dead: 4 },
     unitsPerPixel: 0.265,
   },
   {
     names: ["prisoner", "robber", "surgeon", "scientist"],
-    sheets: roleSheets("roles-b"),
+    sheets: roleSheets("round6/roles-b"),
     unitsPerPixel: 0.25,
   },
   {
-    names: ["old", "pregnant", "you", "mother"],
-    sheets: roleSheets("roles-c"),
+    names: ["old", "pregnant", null, "mother"],
+    sheets: roleSheets("round6/roles-c"),
     unitsPerPixel: 0.29,
+  },
+  {
+    // The player without the lever, as tall as in the player frames.
+    names: ["you"],
+    sheets: { calm: "round8/you", worried: "round8/you", crying: "round8/you", dead: "round8/you" },
+    first: { worried: 2, crying: 3, dead: 4 },
+    unitsPerPixel: 0.31,
+  },
+  {
+    names: ["homeless", "ceo", "boss", "teenager", "dad", null],
+    sheets: roleSheets("round7/dolls-a"),
+    unitsPerPixel: 0.295,
+  },
+  {
+    names: ["teacher", "nurse", "firefighter", "grandma", "baby", "beggar"],
+    sheets: roleSheets("round7/dolls-b"),
+    unitsPerPixel: 0.285,
+  },
+  {
+    names: ["dog"],
+    sheets: { calm: "round7/dog", worried: "round7/dog", crying: "round7/dog", dead: "round7/dog" },
+    first: { worried: 1, crying: 2, dead: 3 },
+    unitsPerPixel: 0.28,
   },
 ];
 
@@ -148,7 +204,7 @@ const BACKDROP_QUALITY = 0.8;
 const SPRITE_QUALITY = 0.85;
 
 function roleSheets(group) {
-  return Object.fromEntries(DOLL_STATES.map((state) => [state, `round6/${group}-${state}`]));
+  return Object.fromEntries(DOLL_STATES.map((state) => [state, `${group}-${state}`]));
 }
 
 function readSheet(name) {
@@ -346,6 +402,7 @@ async function cutSheets({
   despillAll,
   clearAbove,
   lampBox,
+  middles,
   quality,
   helpers,
 }) {
@@ -384,7 +441,7 @@ async function cutSheets({
     }
   }
 
-  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin.
+  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin of 6 pixels.
   const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
   // paintX0 and paintX1 stay: a lined up box can reach into the next sprite on the sheet.
   const boxes = findBoxes(width, height, isSolid).map(({ x0, x1, y0, y1 }) => ({
@@ -455,12 +512,15 @@ async function cutSheets({
       swapLampsAndMirror(smalls);
     }
     const sprites = [];
-    for (const small of smalls) {
-      sprites.push({
-        base64: await toWebp(small, quality),
-        width: small.width,
-        height: small.height,
-      });
+    for (const [index, small] of smalls.entries()) {
+      const size = { width: small.width, height: small.height };
+      if (middles) {
+        const { x0, x1 } = boxes[index];
+        const middle = ((middles[index] ?? (x0 + x1) / 2) - x0) * scale;
+        size.middleX = Math.round(middle * 10) / 10;
+        size.reach = Math.round((middle - 6 * scale) * 10) / 10;
+      }
+      sprites.push({ base64: await toWebp(small, quality), size });
     }
     sheets.push(sprites);
   }
@@ -471,10 +531,11 @@ async function cutSheets({
 // every state, from its top to its soles. The standing ones (worried, calm, crying) share one box,
 // with the doll's middle line (the middle of its head) in the middle and its soles at the bottom,
 // so they swap in place. urls: the worried sheet first, as the others take their size from it.
+// first, count: which dolls of each sheet.
 // Returns for each state a list of { base64, width, height } in the order of the dolls, with:
 // - reach (worried): how far the left hand or side is from the middle line.
 // - middleX, middleY (dead): the middle of the lying body, without the blood.
-async function cutDolls({ urls, unitsPerPixel, pxPerUnit, quality, helpers }) {
+async function cutDolls({ urls, first, count, unitsPerPixel, pxPerUnit, quality, helpers }) {
   const { load, halve, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
   // The free edge around each sprite, in image pixels, and how much of a doll's length is
   // surely its head.
@@ -527,15 +588,19 @@ async function cutDolls({ urls, unitsPerPixel, pxPerUnit, quality, helpers }) {
     const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
     const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
     const isLying = state === "dead";
-    const dolls = findBoxes(sheet.width, sheet.height, isSolid).map((box, index) => {
+    const start = first[state] ?? 0;
+    const boxes = findBoxes(sheet.width, sheet.height, isSolid).slice(start, start + count);
+    const dolls = boxes.map((box, index) => {
       const length = isLying ? box.x1 - box.x0 : box.y1 - box.y0;
-      const { first, last } = findHead(sheet, box, isLying);
+      const head = findHead(sheet, box, isLying);
+      const headWidth = head.last - head.first;
       if (!isLying) {
-        return { box, length, headWidth: last - first, middle: (first + last) / 2 };
+        return { box, length, headWidth, middle: head.first + headWidth / 2 };
       }
       // The blood hides where the lying head ends, so it is as wide as the standing one.
       const worried = states.worried.dolls[index];
-      return { box, length, middle: first + (worried.headWidth * length) / worried.length / 2 };
+      const standingHeadWidth = (worried.headWidth * length) / worried.length;
+      return { box, length, middle: head.first + standingHeadWidth / 2 };
     });
     states[state] = { sheet, dolls };
   }
@@ -866,6 +931,7 @@ try {
       despillAll: Boolean(job.despillAll),
       clearAbove: job.clearAbove ?? null,
       lampBox: job.lampBox ?? null,
+      middles: job.middles ?? null,
       quality: SPRITE_QUALITY,
       helpers,
     });
@@ -879,17 +945,19 @@ try {
         if (name === null) {
           return;
         }
-        const { base64, width, height } = sheets[sheetIndex][index];
+        const { base64, size } = sheets[sheetIndex][index];
         saveImage(name, base64);
-        sizes.sprites[name] = { width, height };
+        sizes.sprites[name] = size;
       });
     });
   }
 
-  for (const { names, sheets, unitsPerPixel } of DOLL_GROUPS) {
+  for (const { names, sheets, first = {}, unitsPerPixel } of DOLL_GROUPS) {
     const urls = Object.fromEntries(DOLL_STATES.map((state) => [state, readSheet(sheets[state])]));
     const dolls = await page.evaluate(cutDolls, {
       urls,
+      first,
+      count: names.length,
       unitsPerPixel,
       pxPerUnit: PX_PER_UNIT,
       quality: SPRITE_QUALITY,
@@ -902,6 +970,9 @@ try {
         );
       }
       names.forEach((name, index) => {
+        if (name === null) {
+          return;
+        }
         const { base64, size } = dolls[state][index];
         saveImage(`${name}-${state}`, base64);
         sizes.sprites[`${name}-${state}`] = size;

@@ -1,6 +1,7 @@
 // Check the hit of the built game in Chrome: the tram touches each doll when it flies off, the
-// flight ends exactly on its own dead doll, and all of it stays inside the scene. It pauses the drive
-// and moves it by hand, so it measures the same frames each time. It uses a database in memory.
+// flight ends exactly on its own dead doll, and all of it stays inside the scene. The same for a car
+// and a bag of money, for the player on the track, and for the tram that derails. It pauses the
+// drive and moves it by hand, so it measures the same frames each time. It uses a database in memory.
 // All sizes are scene units: one unit is 1/724 of the stage's height.
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -11,8 +12,8 @@ import { chromium } from "playwright-core";
 process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
 const { default: app } = await import("../server/src/app.js");
-const { Option, sequelize } = await import("../server/src/models/index.js");
-const { createDilemma } = await import("../server/src/services/dilemmas.js");
+const { sequelize } = await import("../server/src/models/index.js");
+const { createDilemma, updateDilemma } = await import("../server/src/services/dilemmas.js");
 
 const LAPTOP = { width: 1280, height: 800 };
 const SCREENS = [
@@ -23,10 +24,12 @@ const SCREENS = [
   { width: 1920, height: 1080 },
 ];
 const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
-const POSITIONS = { top: 0, bottom: 1 };
 const OTHER_SIDE = { top: "bottom", bottom: "top" };
 
-// Every kind of doll a label can name. The plain dolls come from "1 person" and "5 people".
+const FIVE_PEOPLE = { label: "5 people", people: 5 };
+
+// Every kind of doll a label can name, and the groups of different dolls, from left to right. The
+// plain dolls come from "1 person" and "5 people".
 const ROLES = [
   ["The man who tied them", "villain"],
   ["5 railway workers", "worker"],
@@ -38,14 +41,35 @@ const ROLES = [
   ["5 cancer scientists", "scientist"],
   ["5 aged 90", "old"],
   ["A pregnant woman", "pregnant"],
-  ["You", "you"],
   ["Your mother", "mother"],
+  ["5 babies", "baby"],
+  ["5 teenagers", "teenager"],
+  ["5 teachers", "teacher"],
+  ["5 nurses", "nurse"],
+  ["5 firefighters", "firefighter"],
+  ["1 homeless man", "homeless"],
+  ["1 rich CEO", "ceo"],
+  ["Your boss", "boss"],
+  ["Your grandma", "grandma"],
+  ["Your dad", "dad"],
+  ["Your dog", "dog"],
+  ["1 who begs", "beggar"],
+  ["5 helpers", "teacher", "nurse", "firefighter", "teacher", "nurse"],
+  ["Family of 5", "mother", "child", "dad", "child", "child"],
+];
+const THINGS = [
+  ["Your ex's car", "car"],
+  ["Bag of money", "bag"],
 ];
 
 // The dead doll is another picture than the standing one, so its body fits to a few units.
 const MAX_JUMP = 4;
 const MAX_TURN = 3;
 const MAX_TOUCH_GAP = 6;
+// The first of 5 babies or dogs on the lower track stands right at the end of the bend. There the
+// front of the tram is still higher than they are, so they fly off up to 0.04 seconds early.
+const MAX_LOW_TOUCH_GAP = 36;
+const LOW_DOLLS = ["baby", "dog"];
 // A lying plain doll is about 150 units long. Closer than this, two of them lie on a pile.
 const MIN_DISTANCE = 140;
 // The scene fades out over 3% of its height and 4% of its width. A doll may reach into the outer
@@ -56,11 +80,16 @@ const FRAME_MS = 25;
 let server;
 let browser;
 let origin;
+let firstDilemma;
+
+function toTrack({ label, people }) {
+  return { trackLabel: label, peopleOnTrack: people };
+}
 
 before(async () => {
   await sequelize.sync();
-  const track = { trackLabel: "5 people", peopleOnTrack: 5 };
-  await createDilemma("First?", track, track);
+  const track = toTrack(FIVE_PEOPLE);
+  firstDilemma = await createDilemma("First?", track, track);
   await createDilemma("Second?", track, track);
   server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -74,12 +103,18 @@ after(async () => {
   await sequelize.close();
 });
 
-// A new player on the first dilemma, with these dolls on the picked track.
-async function openPlayPage({ side, label, people, screen = LAPTOP, reducedMotion }) {
-  await Option.update(
-    { trackLabel: label, peopleOnTrack: people },
-    { where: { position: POSITIONS[side] } },
-  );
+// A new player on the first dilemma, with these dolls on the picked track, and others ({ label,
+// people }) on the other track.
+async function openPlayPage({
+  side,
+  label,
+  people,
+  others = FIVE_PEOPLE,
+  screen = LAPTOP,
+  reducedMotion,
+}) {
+  const tracks = { [side]: { label, people }, [OTHER_SIDE[side]]: others };
+  await updateDilemma(firstDilemma.id, "First?", toTrack(tracks.top), toTrack(tracks.bottom));
   const context = await browser.newContext({ viewport: screen, reducedMotion });
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
@@ -220,13 +255,15 @@ function addMeasures() {
     return { left, right };
   }
 
-  // How far the tram's painted front is from a doll's painted edge, in the rows of the doll.
+  // How far the tram's painted front is from the painted edge of a doll or a thing, in its rows.
   function getTouchGap(side, index) {
-    const doll = document.querySelector(
-      `.scene-round .scene-doll-knock[data-side="${side}"][data-index="${index}"] [data-face="worried"]`,
+    const image = document.querySelector(
+      [".scene-doll-knock [data-face='worried']", ".scene-thing-whole"]
+        .map((part) => `.scene-round [data-side="${side}"][data-index="${index}"] ${part}`)
+        .join(", "),
     );
-    const area = doll.getBoundingClientRect();
-    return getPaintedColumns(doll, area).left - getPaintedColumns(getShownTram(), area).right;
+    const area = image.getBoundingClientRect();
+    return getPaintedColumns(image, area).left - getPaintedColumns(getShownTram(), area).right;
   }
 
   function getSize(image) {
@@ -273,9 +310,23 @@ function addMeasures() {
   }
 
   function getShownTram() {
-    return [...document.querySelectorAll(".scene-tram-view")].reduce((shown, view) =>
+    return [...document.querySelectorAll("image.scene-tram-view")].reduce((shown, view) =>
       getComputedStyle(view).opacity >= getComputedStyle(shown).opacity ? view : shown,
     );
+  }
+
+  // True when a person can see it: its own opacity and the one of every group around it.
+  function isShown(element) {
+    let opacity = 1;
+    for (let node = element; !node.matches(".scene-stage"); node = node.parentElement) {
+      opacity *= getComputedStyle(node).opacity;
+    }
+    return opacity > 0.01;
+  }
+
+  // The boxes of everything that shows and matches the selector.
+  function getShownBoxes(selector) {
+    return [...document.querySelectorAll(selector)].filter(isShown).map(getBox);
   }
 
   function getWindowSize() {
@@ -299,6 +350,7 @@ function addMeasures() {
     getDeadDolls,
     getShownTram,
     getTouchGap,
+    getShownBoxes,
     getWindowSize,
     getTrackRows,
     // Stops the drive, so showTime can move it.
@@ -314,17 +366,20 @@ function addMeasures() {
         animation.currentTime = ms;
       });
     },
+    // When an element starts to move and when it lies still.
+    getMoveTimes(element) {
+      const move = window.scene.drive.find(
+        (animation) =>
+          animation.effect.target === element &&
+          animation.effect.getKeyframes().some((keyframe) => keyframe.transform),
+      );
+      const { delay, duration } = move.effect.getTiming();
+      return { start: delay, end: delay + duration };
+    },
     // When each doll flies off and when its flight ends.
     getFlightTimes(side) {
-      return findAll(`.scene-round .scene-doll-knock[data-side="${side}"]`).map((doll) => {
-        const flight = window.scene.drive.find(
-          (animation) =>
-            animation.effect.target === doll &&
-            animation.effect.getKeyframes().some((keyframe) => keyframe.transform),
-        );
-        const { delay, duration } = flight.effect.getTiming();
-        return { start: delay, end: delay + duration };
-      });
+      const dolls = findAll(`.scene-round .scene-doll-knock[data-side="${side}"]`);
+      return dolls.map(window.scene.getMoveTimes);
     },
   };
 }
@@ -403,6 +458,8 @@ function findLandingProblems(landings) {
     const name = `doll ${index + 1}`;
     const jump = Math.hypot(flying.x - dead.x, flying.y - dead.y);
     const turn = getAngleBetween(flying.degrees, dead.degrees);
+    const isLow = landings.length === 5 && LOW_DOLLS.includes(flying.name);
+    const maxTouchGap = isLow ? MAX_LOW_TOUCH_GAP : MAX_TOUCH_GAP;
     const problems = [];
     if (dead.name !== flying.name) {
       problems.push(`${name} is a ${flying.name} and lands as a ${dead.name}`);
@@ -410,7 +467,7 @@ function findLandingProblems(landings) {
     if (Math.abs(dead.length - flying.length) > MAX_JUMP) {
       problems.push(`${name} is ${flying.length} units long and ${dead.length} when it is dead`);
     }
-    if (Math.abs(touchGap) > MAX_TOUCH_GAP) {
+    if (Math.abs(touchGap) > maxTouchGap) {
       problems.push(`${name} flies off when the tram is ${touchGap.toFixed(0)} units away`);
     }
     if (jump > MAX_JUMP) {
@@ -467,26 +524,232 @@ for (const screen of SCREENS) {
   }
 }
 
-for (const [label, role] of ROLES) {
-  test(`the doll "${role}" lands as its own dead doll, 1 and 5 on both tracks`, async () => {
-    for (const side of ["top", "bottom"]) {
-      for (const people of [1, 5]) {
-        const page = await openPlayPage({ side, label, people });
-        // The votes of all these tests would go over the limit of 60 a minute. The drive does not
-        // wait for the server, so the vote stays without an answer.
-        await page.route("**/votes", () => {});
-        await voteAndPause(page, side);
-        const hit = await measureHit(page, side);
-        await page.context().close();
+// The votes of all the tests would go over the limit of 60 a minute. The drive does not wait for the
+// server, so in a test that ends with the drive, the vote stays without an answer.
+async function blockVotes(page) {
+  await page.route("**/votes", () => {});
+}
 
-        const names = hit.deadDolls.map(({ name }) => name);
-        assert.deepEqual(names, Array(people).fill(role));
-        const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit)];
-        assert.deepEqual(problems, [], `${people} on the ${side} track`);
-      }
+// Checks that these dolls, from left to right, land as their own dead dolls.
+async function checkRoles({ roles, ...options }) {
+  const page = await openPlayPage({ ...options, people: roles.length });
+  await blockVotes(page);
+  await voteAndPause(page, options.side);
+  const hit = await measureHit(page, options.side);
+  await page.context().close();
+
+  const names = hit.deadDolls.map(({ name }) => name);
+  assert.deepEqual(names, roles);
+  const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit)];
+  assert.deepEqual(problems, [], `${roles.length} on the ${options.side} track`);
+}
+
+for (const [label, ...dolls] of ROLES) {
+  test(`"${label}" land as their own dead dolls, 1 and 5 on both tracks`, async () => {
+    const roles = dolls.length === 1 ? Array(5).fill(dolls[0]) : dolls;
+    for (const side of ["top", "bottom"]) {
+      await checkRoles({ side, label, roles: roles.slice(0, 1) });
+      await checkRoles({ side, label, roles });
     }
   });
 }
+
+test("a family of 3 is a mother, a child and a father", async () => {
+  await checkRoles({ side: "top", label: "Family of 3", roles: ["mother", "child", "dad"] });
+});
+
+// On the lower track "You" is the player at the lever: see the tests of the player below.
+test('"You" on the main track land as their own dead dolls, 1 and 5', async () => {
+  await checkRoles({ side: "top", label: "You", roles: ["you"] });
+  await checkRoles({ side: "top", label: "You", roles: Array(5).fill("you") });
+});
+
+// The whole crash of a car or a bag: the frame when the tram touches it, all the places its parts
+// fly through, and the end of the drive.
+function measureThingHit(page, side) {
+  return page.evaluate(
+    ([side, frameMs]) => {
+      const { scene } = window;
+      const item = `.scene-round .scene-item[data-side="${side}"]`;
+      const parts = [".scene-thing-whole", ".scene-thing-broken", ".scene-note"];
+      const partsSelector = parts.map((part) => `${item} ${part}`).join(", ");
+      const moving = [
+        ...document.querySelectorAll(`${item} .scene-thing-move, ${item} .scene-note`),
+      ];
+      const times = moving.map(scene.getMoveTimes);
+      const start = Math.min(...times.map((time) => time.start));
+      const end = Math.max(...times.map((time) => time.end));
+      scene.showTime(start);
+      const touchGap = scene.getTouchGap(side, 0);
+      const places = [];
+      for (let ms = start; ms <= end; ms += frameMs) {
+        scene.showTime(ms);
+        places.push(...scene.getShownBoxes(partsSelector));
+      }
+      scene.showTime(60_000);
+      const others = [
+        ...scene.getDolls(side === "top" ? "bottom" : "top").map(({ box }) => box),
+        ...scene.getShownBoxes(".scene-round .scene-player-frame"),
+        scene.getBox(scene.getShownTram()),
+      ];
+      return {
+        touchGap,
+        places,
+        wholeCount: scene.getShownBoxes(`${item} .scene-thing-whole`).length,
+        broken: scene.getShownBoxes(`${item} .scene-thing-broken`),
+        notes: scene.getShownBoxes(`${item} .scene-note`),
+        others,
+        windowSize: scene.getWindowSize(),
+        trackRows: scene.getTrackRows(side),
+      };
+    },
+    [side, FRAME_MS],
+  );
+}
+
+for (const [label, thing] of THINGS) {
+  for (const side of ["top", "bottom"]) {
+    test(`the ${thing} on the ${side} track breaks at the touch and lies on the grass`, async () => {
+      for (const screen of SCREENS) {
+        const page = await openPlayPage({ side, label, people: 1, screen });
+        await blockVotes(page);
+        await voteAndPause(page, side);
+        const hit = await measureThingHit(page, side);
+        await page.context().close();
+
+        const size = `${screen.width} x ${screen.height}`;
+        assert.ok(Math.abs(hit.touchGap) <= MAX_TOUCH_GAP, `${size}: gap ${hit.touchGap}`);
+        const outside = hit.places.filter((box) => !isInside(box, hit.windowSize));
+        assert.deepEqual(outside, [], `${size}: outside the scene`);
+        assert.equal(hit.wholeCount, 0);
+        assert.equal(hit.broken.length, 1);
+        assert.equal(hit.notes.length, thing === "bag" ? 6 : 0);
+        for (const box of [...hit.broken, ...hit.notes]) {
+          // Behind the main track, or in front of the lower one.
+          const { top, bottom } = hit.trackRows;
+          const isBeside = side === "top" ? (box.top + box.bottom) / 2 < top : box.bottom > bottom;
+          assert.ok(isBeside, `${size}: it lies on the track`);
+          const isFree = hit.others.every((other) => areApart(box, other));
+          assert.ok(isFree, `${size}: it lies on a doll, the player or the tram`);
+        }
+      }
+    });
+  }
+}
+
+test("a thing on a track is alone, also when the dilemma says 5", async () => {
+  const page = await openPlayPage({ side: "bottom", label: "Bag of money", people: 5 });
+  assert.equal(await page.locator('.scene-round .scene-item[data-side="bottom"]').count(), 1);
+  await page.context().close();
+});
+
+// What shows of the player in the current round: the whole player, the doll that flies off, and
+// the lever without the player.
+function getPlayerParts(page) {
+  return page.evaluate(() => {
+    const count = (selector) => window.scene.getShownBoxes(`.scene-round ${selector}`).length;
+    return {
+      players: count(".scene-player-frame"),
+      dolls: count('.scene-doll-knock[data-name="you"]'),
+      levers: count(".scene-lever-alone"),
+    };
+  });
+}
+
+test('"You": the player at the lever is the one the tram hits', async () => {
+  for (const screen of SCREENS) {
+    const page = await openPlayPage({ side: "bottom", label: "You", people: 1, screen });
+    await blockVotes(page);
+    assert.deepEqual(await getPlayerParts(page), { players: 1, dolls: 0, levers: 0 });
+    await voteAndPause(page, "bottom");
+    const hitMs = await page.evaluate(() => window.scene.getFlightTimes("bottom")[0].start);
+    const getPartsAt = async (ms) => {
+      await page.evaluate((ms) => window.scene.showTime(ms), ms);
+      return getPlayerParts(page);
+    };
+    assert.deepEqual(await getPartsAt(hitMs - 10), { players: 1, dolls: 0, levers: 0 });
+    assert.deepEqual(await getPartsAt(hitMs + 10), { players: 0, dolls: 1, levers: 1 });
+    const hit = await measureHit(page, "bottom");
+    assert.deepEqual(await getPlayerParts(page), { players: 0, dolls: 0, levers: 1 });
+    await page.context().close();
+
+    assert.deepEqual(
+      hit.deadDolls.map(({ name }) => name),
+      ["you"],
+    );
+    assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
+  }
+});
+
+test('"You" lives when the tram stays on the main track', async () => {
+  const you = { label: "You", people: 1 };
+  const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE, others: you });
+  await blockVotes(page);
+  await voteAndPause(page, "top");
+  await page.evaluate(() => window.scene.showTime(60_000));
+  assert.deepEqual(await getPlayerParts(page), { players: 1, dolls: 0, levers: 0 });
+  await page.context().close();
+});
+
+const PASSENGERS = { label: "2 passengers", people: 2 };
+
+// What shows of the tram and its passengers in the current round.
+function getTramParts(page) {
+  return page.evaluate(() => {
+    const count = (selector) => window.scene.getShownBoxes(`.scene-round ${selector}`).length;
+    return {
+      trams: count("image.scene-tram-view") > 0 ? 1 : 0,
+      wrecks: count(".scene-wreck"),
+      onTheTrack: count('.scene-doll-knock[data-side="bottom"]'),
+      dead: count(".scene-dead"),
+    };
+  });
+}
+
+test("passengers: a pull derails the tram, and only they die", async () => {
+  for (const screen of SCREENS) {
+    const others = { label: "3 people", people: 3 };
+    const page = await openPlayPage({ side: "bottom", ...PASSENGERS, others, screen });
+    await blockVotes(page);
+    assert.deepEqual(await getTramParts(page), { trams: 1, wrecks: 0, onTheTrack: 0, dead: 0 });
+    await voteAndPause(page, "bottom");
+    const hit = await measureHit(page, "bottom");
+    assert.deepEqual(await getTramParts(page), { trams: 0, wrecks: 1, onTheTrack: 0, dead: 2 });
+    const { wreck, standing } = await page.evaluate(() => ({
+      wreck: window.scene.getShownBoxes(".scene-round .scene-wreck image")[0],
+      standing: window.scene.getDolls("top"),
+    }));
+    await page.context().close();
+
+    assert.deepEqual(
+      hit.deadDolls.map(({ name }) => name),
+      ["doll-6", "doll-5"],
+    );
+    // They fly out of the tram, so nothing touches them.
+    const landings = hit.landings.map((landing) => ({ ...landing, touchGap: 0 }));
+    const places = { ...hit, others: [...hit.others.slice(0, -1), wreck] };
+    assert.deepEqual([...findLandingProblems(landings), ...findPlaceProblems(places)], []);
+    assert.ok(isInside(wreck, hit.windowSize), "the wreck lies outside the scene");
+    assert.ok(wreck.bottom > hit.trackRows.bottom, "the wreck lies on the track");
+    assert.equal(standing.length, 3);
+    assert.ok(standing.every(({ opacity }) => opacity === 1));
+  }
+});
+
+test("passengers: the tram that goes straight on hits the people on the main track", async () => {
+  const page = await openPlayPage({
+    side: "top",
+    label: "3 people",
+    people: 3,
+    others: PASSENGERS,
+  });
+  await blockVotes(page);
+  await voteAndPause(page, "top");
+  const hit = await measureHit(page, "top");
+  assert.deepEqual(await getTramParts(page), { trams: 1, wrecks: 0, onTheTrack: 0, dead: 3 });
+  await page.context().close();
+  assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
+});
 
 // The dead dolls' places, from the shadow of the first doll on the other track, which stays where
 // it is.
@@ -528,6 +791,80 @@ for (const side of ["top", "bottom"]) {
     await calmPage.getByRole("button", { name: ANSWERS[side] }).click();
     await calmPage.getByRole("button", { name: /Next dilemma/ }).waitFor();
     assert.deepEqual(await getDeadSpots(calmPage, side, "scene-round"), atTheEnd);
+    await calmPage.context().close();
+  });
+}
+
+// Where everything that shows and matches the selector lies in a round, from the shadow of the
+// first doll on the main track.
+function getRestSpots(page, round, selector) {
+  return page.evaluate(
+    ([round, selector]) => {
+      const { scene } = window;
+      const shadow = document.querySelector(
+        `.${round} .scene-doll-shadow[data-side="top"][data-index="0"]`,
+      );
+      const { left, top } = scene.getBox(shadow);
+      const parts = selector.split(", ").map((part) => `.${round} ${part}`);
+      const boxes = scene.getShownBoxes(parts.join(", "));
+      return boxes.map((box) => [box.left - left, box.top - top].map(Math.round));
+    },
+    [round, selector],
+  );
+}
+
+function waitForAnswers(page) {
+  return page.waitForFunction(
+    () => document.querySelector("button[aria-disabled]").ariaDisabled === "false",
+  );
+}
+
+// label, people: on the lower track. left: what stays behind there, and how many parts it has.
+const LEFT_BEHIND = [
+  { label: "Your ex's car", people: 1, left: ".scene-thing-broken", count: 1 },
+  { label: "Bag of money", people: 1, left: ".scene-thing-broken, .scene-note", count: 7 },
+  { label: "You", people: 1, left: ".scene-dead, .scene-lever-alone", count: 2 },
+  { ...PASSENGERS, left: ".scene-wreck, .scene-wheel, .scene-dead", count: 4 },
+];
+
+for (const { label, people, left, count } of LEFT_BEHIND) {
+  test(`"${label}": what is left stays there, and the game goes on`, async () => {
+    const hit = { side: "bottom", label, people };
+    const freshPage = await openPlayPage(hit);
+    const getTram = (page) => page.evaluate(() => window.scene.getBox(window.scene.getShownTram()));
+    const getPlayers = (page) =>
+      page.evaluate(() => window.scene.getShownBoxes(".scene-player-frame"));
+    const waitingTram = await getTram(freshPage);
+    await freshPage.context().close();
+
+    const page = await openPlayPage(hit);
+    await voteAndPause(page, "bottom");
+    await page.evaluate(() => window.scene.showTime(60_000));
+    const atTheEnd = await getRestSpots(page, "scene-round", left);
+    assert.equal(atTheEnd.length, count);
+
+    const nextButton = page.getByRole("button", { name: /Next dilemma|See your results/ });
+    await nextButton.click();
+    await waitForAnswers(page);
+    // The upper track of the round before fades out on the way, but its shadow keeps its place.
+    // The lever fades out with the player.
+    const stays = left.replace(", .scene-lever-alone", "");
+    const stayed = await getRestSpots(page, "scene-round-before", stays);
+    assert.deepEqual(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
+    // A tram waits before the next switch, and the player is there once.
+    const nextTram = await getTram(page);
+    for (const edge of ["left", "right", "top", "bottom"]) {
+      assert.ok(Math.abs(nextTram[edge] - waitingTram[edge]) < 4, `the tram's ${edge}`);
+    }
+    assert.equal((await getPlayers(page)).length, 1);
+    await page.getByRole("button", { name: ANSWERS.bottom }).click();
+    await nextButton.waitFor();
+    await page.context().close();
+
+    const calmPage = await openPlayPage({ ...hit, reducedMotion: "reduce" });
+    await calmPage.getByRole("button", { name: ANSWERS.bottom }).click();
+    await calmPage.getByRole("button", { name: /Next dilemma/ }).waitFor();
+    assert.deepEqual(await getRestSpots(calmPage, "scene-round", left), atTheEnd);
     await calmPage.context().close();
   });
 }

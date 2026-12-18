@@ -153,8 +153,10 @@ export async function getPlayerSummary(playerId) {
     summary.counts[category] += 1;
     summary.picks.push({
       dilemmaId: vote.dilemmaId,
+      key: vote.Dilemma.key,
       dilemmaText: vote.Dilemma.text,
       pickedText: vote.Option.text,
+      pickedPosition: vote.Option.position,
       agreePercent,
       agreeVotes,
       totalVotes,

@@ -6,13 +6,26 @@ const TOP_TRACK_FIRST = [Option, "position", "ASC"];
 // Every dilemma has the same two answers. The first takes the top (straight) track.
 const ANSWERS = ["Leave it", "Pull it"];
 
+// One dilemma with the top track's option first, or null.
+async function findDilemma(dilemmaId) {
+  return Dilemma.findByPk(dilemmaId, { include: Option, order: [TOP_TRACK_FIRST] });
+}
+
 // doNothing and pullTheLever: what stands on each track, as { trackLabel, peopleOnTrack }.
 // The text and the labels must be clean already (parseText and parseTrack in validation.js).
-export async function createDilemma(text, doNothing, pullTheLever) {
+// Only the starter dilemmas have a key and a credit (see models/dilemma.js).
+export async function createDilemma(
+  text,
+  doNothing,
+  pullTheLever,
+  { key = null, credit = null } = {},
+) {
   const tracks = [doNothing, pullTheLever];
   return Dilemma.create(
     {
       text,
+      key,
+      credit,
       Options: tracks.map((track, position) => ({
         text: ANSWERS[position],
         trackLabel: track.trackLabel,
@@ -24,18 +37,30 @@ export async function createDilemma(text, doNothing, pullTheLever) {
   );
 }
 
+function isSameTrack(option, track) {
+  return option.trackLabel === track.trackLabel && option.peopleOnTrack === track.peopleOnTrack;
+}
+
 // Change the text and what stands on each track. The options keep their IDs, so the votes stay.
+// With a new text, the dilemma keeps its key and credit. With something else on a track, it is
+// another question: it loses both, because the end screen and the credit are about the old one.
 // The text and the labels must be clean already, like in createDilemma.
 // No transaction: on SQLite it opens a second connection, and a vote at the same moment then
 // fails on the lock (see saveFirstVote in results.js).
 // Return null if the dilemma does not exist, also when the admin deleted it during the edit.
 export async function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
-  const [updatedCount] = await Dilemma.update({ text }, { where: { id: dilemmaId } });
-  if (updatedCount === 0) {
+  const dilemma = await findDilemma(dilemmaId);
+  if (!dilemma) {
     return null;
   }
 
   const tracks = [doNothing, pullTheLever];
+  const isSameQuestion = tracks.every((track, position) =>
+    isSameTrack(dilemma.Options[position], track),
+  );
+  await Dilemma.update(isSameQuestion ? { text } : { text, key: null, credit: null }, {
+    where: { id: dilemmaId },
+  });
   await Promise.all(
     tracks.map((track, position) =>
       Option.update(
@@ -44,14 +69,16 @@ export async function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
       ),
     ),
   );
-  return Dilemma.findByPk(dilemmaId, { include: Option, order: [TOP_TRACK_FIRST] });
+  return findDilemma(dilemmaId);
 }
 
 // Put a dilemma from the database into the shape the client uses.
 export function toDilemmaJson(dilemma) {
   return {
     id: dilemma.id,
+    key: dilemma.key,
     text: dilemma.text,
+    credit: dilemma.credit,
     options: dilemma.Options.map((option) => ({
       id: option.id,
       text: option.text,

@@ -1,5 +1,5 @@
 // A button on the end screen that copies a short text of the player's verdict, to paste in a chat,
-// like "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes."
+// like "My Pull the Lever verdict: Family first. 12 mainstream, 4 close calls, 5 hot takes."
 import { useId, useState } from "react";
 import { announce } from "../announce.js";
 import { secondaryButton, textField } from "./styles.js";
@@ -16,10 +16,11 @@ function countOf(count, word) {
 
 // The picks with too few votes count too, so a new game does not share only zeros. They use the
 // words of the note above the button: "not sorted yet".
-function describeVerdict(counts) {
+function describeVerdict(title, counts) {
   const closeCalls = countOf(counts.closeCall, "close call");
   const hotTakes = countOf(counts.hotTake, "hot take");
-  let verdict = `My Pull the Lever verdict: ${counts.mainstream} mainstream, ${closeCalls}, ${hotTakes}`;
+  const start = title ? `${title}. ` : "";
+  let verdict = `My Pull the Lever verdict: ${start}${counts.mainstream} mainstream, ${closeCalls}, ${hotTakes}`;
   if (counts.notEnoughData > 0) {
     verdict += `, and ${countOf(counts.notEnoughData, "pick")} not sorted yet`;
   }
@@ -27,11 +28,12 @@ function describeVerdict(counts) {
 }
 
 // The button is the normal size, not the large one of "Back to the start": sharing is a side action.
-export default function ShareVerdict({ counts }) {
+// title: the verdict title from verdict.js, or null.
+export default function ShareVerdict({ title, counts }) {
   // "copied", "failed", or null before the first tap.
   const [copyResult, setCopyResult] = useState(null);
   const fieldId = useId();
-  const verdict = describeVerdict(counts);
+  const verdict = describeVerdict(title, counts);
 
   // The clipboard needs a secure page (https or localhost) and the player's permission, so it can
   // fail, for example on a phone that opens the game over http on the home network. Then the

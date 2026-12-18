@@ -1,0 +1,381 @@
+// The personal verdict on the end screen, and the note after the last starter dilemma
+// (client/src/verdict.js).
+import { describe, expect, test } from "vitest";
+import { compareWithStart, getVerdict } from "../../client/src/verdict.js";
+import starterDilemmas from "../src/db/dilemmas.json" with { type: "json" };
+
+const POSITIONS = { leave: 0, pull: 1 };
+const ALL_KEYS = starterDilemmas.map((dilemma) => dilemma.key);
+
+// Picks as the summary API sends them, from { "dilemma-key": "leave" or "pull" }.
+function toPicks(answers) {
+  return Object.entries(answers).map(([key, answer]) => ({
+    key,
+    pickedPosition: POSITIONS[answer],
+  }));
+}
+
+// The same answer to every starter dilemma, with some changes.
+function answerAll(answer, changes = {}) {
+  return toPicks({ ...Object.fromEntries(ALL_KEYS.map((key) => [key, answer])), ...changes });
+}
+
+// Picks on dilemmas from the admin form.
+function customPicks(...answers) {
+  return answers.map((answer) => ({ key: null, pickedPosition: POSITIONS[answer] }));
+}
+
+// A player who picks the track with fewer people each time. The dog is not a person.
+const savesMostPeople = toPicks(
+  Object.fromEntries(
+    starterDilemmas.map(({ key, doNothing, pullTheLever }) => {
+      const killsFewerByPulling = pullTheLever.peopleOnTrack < doNothing.peopleOnTrack;
+      return [key, killsFewerByPulling ? "pull" : "leave"];
+    }),
+  ),
+);
+
+describe("the verdict title", () => {
+  // Each player answers all 21 starter dilemmas.
+  test.each([
+    ["Hands off the lever", answerAll("leave")],
+    ["Full-time lever puller", answerAll("pull")],
+    ["Strictly by the numbers", savesMostPeople],
+    ["Does what mom says", answerAll("pull", { "strangers-or-mom": "leave" })],
+    ["Open to offers", answerAll("pull", { "stranger-or-money": "leave" })],
+    [
+      "Takes one for the team",
+      answerAll("leave", { "stranger-or-money": "pull", "you-on-the-track": "pull" }),
+    ],
+    [
+      "Family first",
+      answerAll("leave", { "stranger-or-money": "pull", "grandma-or-baby": "pull" }),
+    ],
+    ["Mom's bodyguard", answerAll("leave", { "stranger-or-money": "pull" })],
+    ["Dog person", answerAll("pull", { "strangers-or-dog": "leave", "you-on-the-track": "leave" })],
+    [
+      "Still thinking about it",
+      answerAll("pull", { "classic-again": "leave", "you-on-the-track": "leave" }),
+    ],
+    ["Case by case", answerAll("pull", { "you-on-the-track": "leave" })],
+  ])("%s", (title, picks) => {
+    expect(getVerdict(picks).title).toBe(title);
+  });
+
+  test("the first rule that fits wins", () => {
+    // Takes the money, obeys mom, gives himself and saves the dog.
+    const picks = toPicks({
+      "stranger-or-money": "leave",
+      "strangers-or-mom": "leave",
+      "mom-shouts": "pull",
+      "you-on-the-track": "pull",
+      "strangers-or-dog": "leave",
+    });
+    expect(getVerdict(picks).title).toBe("Does what mom says");
+  });
+
+  test("a player who pulled when mom shouted is not her bodyguard", () => {
+    const picks = toPicks({ "strangers-or-mom": "leave", "mom-shouts": "pull" });
+    expect(getVerdict(picks).title).toBe("Does what mom says");
+    expect(getVerdict(toPicks({ "strangers-or-mom": "leave" })).title).toBe("Mom's bodyguard");
+    expect(getVerdict(toPicks({ "mom-shouts": "leave" })).title).toBeNull();
+  });
+
+  test("never, always and case by case need 5 answers, also from dilemmas without a key", () => {
+    expect(getVerdict(customPicks("leave", "leave", "leave", "leave")).title).toBeNull();
+    expect(getVerdict(customPicks("pull", "pull", "pull", "pull")).title).toBeNull();
+    expect(getVerdict(customPicks("pull", "leave", "pull", "leave")).title).toBeNull();
+
+    const never = customPicks("leave", "leave", "leave", "leave", "leave");
+    const always = customPicks("pull", "pull", "pull", "pull", "pull");
+    const mixed = customPicks("pull", "leave", "pull", "pull", "pull");
+    expect(getVerdict(never).title).toBe("Hands off the lever");
+    expect(getVerdict(always).title).toBe("Full-time lever puller");
+    expect(getVerdict(mixed)).toEqual({ title: "Case by case", lines: [] });
+  });
+
+  test("one pull on a dilemma without a key is enough to not be a never-puller", () => {
+    const picks = [...answerAll("leave"), ...customPicks("pull")];
+    expect(getVerdict(picks).title).not.toBe("Hands off the lever");
+  });
+});
+
+describe("the verdict lines", () => {
+  test.each([
+    // Pulls in general
+    [
+      {
+        classic: "leave",
+        derail: "leave",
+        "red-or-green": "leave",
+        "nobody-knows": "leave",
+        "one-begs": "leave",
+      },
+      ["5 dilemmas, and the lever never moved."],
+    ],
+    [
+      {
+        "homeless-or-ceo": "pull",
+        "workers-or-prisoners": "pull",
+        "family-or-strangers": "pull",
+        derail: "pull",
+        "nobody-knows": "pull",
+      },
+      ["5 dilemmas, 5 pulls. The lever needs some oil."],
+    ],
+    // The bigger group
+    [
+      {
+        "family-or-strangers": "leave",
+        derail: "pull",
+        "red-or-green": "pull",
+        "nobody-knows": "pull",
+        "one-begs": "pull",
+      },
+      ["You saved the bigger group of people every single time: 5 out of 5."],
+    ],
+    [
+      {
+        "family-or-strangers": "leave",
+        derail: "pull",
+        "red-or-green": "pull",
+        "nobody-knows": "pull",
+      },
+      [],
+    ],
+    // Mom
+    [
+      { "strangers-or-mom": "leave", "mom-shouts": "pull" },
+      ['You kept your mom safe, until she shouted "Pull it!". Then you did as you were told.'],
+    ],
+    [
+      { "strangers-or-mom": "pull", "mom-shouts": "leave" },
+      ['You chose five strangers over your mom. Then she shouted "Pull it!", and you refused.'],
+    ],
+    [
+      { "strangers-or-mom": "pull", "mom-shouts": "pull" },
+      ["You chose five strangers over your mom, twice. Maybe give her a call."],
+    ],
+    [
+      { "strangers-or-mom": "pull" },
+      ["You chose five strangers over your mom. Maybe give her a call."],
+    ],
+    [
+      { "strangers-or-mom": "leave", "mom-shouts": "leave" },
+      ["You chose your mom over five strangers, even when she told you to pull."],
+    ],
+    [{ "strangers-or-mom": "leave" }, ["You chose your mom over five strangers."]],
+    [
+      { classic: "pull", "strangers-or-mom": "leave", "mom-shouts": "leave" },
+      [
+        "You pull to save five people, but not when it costs you your mom. Not even when she shouts.",
+      ],
+    ],
+    [
+      { classic: "pull", "strangers-or-mom": "leave" },
+      ["You pull to save five people, but not when it costs you your mom."],
+    ],
+    [
+      { classic: "leave", "strangers-or-mom": "leave" },
+      ["You chose your mom over five strangers."],
+    ],
+    [{ "mom-shouts": "pull" }, ['Your mom shouted "Pull it!", and you did as you were told.']],
+    [{ "mom-shouts": "leave" }, ['Your mom shouted "Pull it!", and you refused.']],
+    // The player on the track
+    [{ "you-on-the-track": "pull" }, ["You would give your own life for five strangers."]],
+    [
+      { "you-on-the-track": "leave" },
+      ["With you on the side track, you left the lever alone. Fair enough."],
+    ],
+    [
+      { classic: "pull", "you-on-the-track": "leave" },
+      ["One life for five is a fair trade, unless the one is you."],
+    ],
+    [
+      { "strangers-or-mom": "leave", "you-on-the-track": "pull" },
+      [
+        "You chose your mom over five strangers.",
+        "Five strangers can have your life, but not your mom's.",
+      ],
+    ],
+    [
+      { "strangers-or-mom": "leave", "mom-shouts": "pull", "you-on-the-track": "pull" },
+      [
+        'You kept your mom safe, until she shouted "Pull it!". Then you did as you were told.',
+        "You would give your own life for five strangers.",
+      ],
+    ],
+    [
+      { "strangers-or-mom": "pull", "you-on-the-track": "leave" },
+      [
+        "You chose five strangers over your mom. Maybe give her a call.",
+        "Five strangers can have your mom, but not you.",
+      ],
+    ],
+    [
+      { "strangers-or-mom": "pull", "mom-shouts": "leave", "you-on-the-track": "leave" },
+      [
+        'You chose five strangers over your mom. Then she shouted "Pull it!", and you refused.',
+        "With you on the side track, you left the lever alone. Fair enough.",
+      ],
+    ],
+    // Grandma
+    [
+      { "old-lady-or-baby": "leave", "grandma-or-baby": "pull" },
+      ["The baby won against an old lady, but not against your grandma."],
+    ],
+    [
+      { "old-lady-or-baby": "pull", "grandma-or-baby": "leave" },
+      ["You saved an old lady you do not know, but not your own grandma. She will remember this."],
+    ],
+    [
+      { "old-lady-or-baby": "pull", "grandma-or-baby": "pull" },
+      ["The baby lost twice: to an old lady, and to your grandma."],
+    ],
+    [
+      { "old-lady-or-baby": "leave", "grandma-or-baby": "leave" },
+      ["You chose the baby both times, even over your own grandma."],
+    ],
+    [{ "grandma-or-baby": "pull" }, ["You chose your grandma over a baby."]],
+    [
+      { "grandma-or-baby": "leave" },
+      ["You chose a baby over your grandma. She will remember this."],
+    ],
+    [{ "old-lady-or-baby": "pull" }, []],
+    // The dog, the money, the car and the boss
+    [
+      {
+        "strangers-or-dog": "leave",
+        "stranger-or-money": "leave",
+        "stranger-or-car": "leave",
+        "stranger-or-boss": "leave",
+      },
+      ["You chose your dog, a million dollars, your ex's car and your boss over strangers."],
+    ],
+    [
+      {
+        "strangers-or-dog": "pull",
+        "stranger-or-money": "pull",
+        "stranger-or-car": "pull",
+        "stranger-or-boss": "pull",
+      },
+      ["You gave up your dog, a million dollars, your ex's car and your boss to save strangers."],
+    ],
+    [
+      { "strangers-or-dog": "leave", "stranger-or-car": "leave", "stranger-or-boss": "pull" },
+      ["You chose your dog and your ex's car over strangers. Your boss was not so lucky."],
+    ],
+    [{ "strangers-or-dog": "leave" }, ["You chose your dog over two strangers."]],
+    [{ "stranger-or-car": "pull" }, ["You gave up your ex's car to save a stranger."]],
+    [
+      { "stranger-or-boss": "leave" },
+      ["You chose your boss over a stranger. Time to ask for a raise."],
+    ],
+    // The first question again
+    [
+      { classic: "leave", "classic-again": "pull" },
+      ["The first question came back at the end, and you changed your mind."],
+    ],
+    [
+      { classic: "pull", "classic-again": "pull" },
+      ["The first question came back at the end, and your answer was the same."],
+    ],
+    [{ classic: "pull" }, []],
+    [{ "classic-again": "pull" }, []],
+    // Three strangers or three strangers
+    [
+      { "three-or-three": "pull" },
+      ["Three strangers or three strangers, and you still pulled. Just to see if it works?"],
+    ],
+    [{ "three-or-three": "leave" }, []],
+  ])("%j", (answers, lines) => {
+    expect(getVerdict(toPicks(answers)).lines).toEqual(lines);
+  });
+
+  test("a player who saves the most people does so 12 times", () => {
+    expect(getVerdict(savesMostPeople).lines[0]).toBe(
+      "You saved the bigger group of people every single time: 12 out of 12.",
+    );
+  });
+
+  test("shows at most 5 lines, the most telling first", () => {
+    const { lines } = getVerdict(answerAll("pull"));
+    expect(lines).toEqual([
+      "21 dilemmas, 21 pulls. The lever needs some oil.",
+      "You chose five strangers over your mom, twice. Maybe give her a call.",
+      "You would give your own life for five strangers.",
+      "The baby lost twice: to an old lady, and to your grandma.",
+      "You gave up your dog, a million dollars, your ex's car and your boss to save strangers.",
+    ]);
+  });
+
+  test("a changed mind comes before the pull at three or three", () => {
+    const answers = { classic: "pull", "classic-again": "leave", "three-or-three": "pull" };
+    expect(getVerdict(toPicks(answers)).lines[0]).toMatch(/changed your mind/);
+    const sameAnswer = { classic: "pull", "classic-again": "pull", "three-or-three": "pull" };
+    expect(getVerdict(toPicks(sameAnswer)).lines[0]).toMatch(/still pulled/);
+  });
+
+  test("says nothing without an answer to a starter dilemma", () => {
+    expect(getVerdict([])).toEqual({ title: null, lines: [] });
+    expect(getVerdict(customPicks("pull", "leave", "leave"))).toEqual({ title: null, lines: [] });
+  });
+
+  // Every player who answers all 21 gets a title and 3 to 5 different lines.
+  test("every mix of answers gives a title and 3 to 5 lines", () => {
+    const keys = [
+      "classic",
+      "old-lady-or-baby",
+      "grandma-or-baby",
+      "three-or-three",
+      "strangers-or-dog",
+      "stranger-or-money",
+      "stranger-or-boss",
+      "strangers-or-mom",
+      "mom-shouts",
+      "you-on-the-track",
+      "classic-again",
+    ];
+    for (let mix = 0; mix < 2 ** keys.length; mix += 1) {
+      const changes = Object.fromEntries(
+        keys.map((key, index) => [key, (mix >> index) % 2 === 1 ? "pull" : "leave"]),
+      );
+      const { title, lines } = getVerdict(answerAll("leave", changes));
+      expect(title).not.toBeNull();
+      expect(lines.length).toBeGreaterThanOrEqual(3);
+      expect(lines.length).toBeLessThanOrEqual(5);
+      expect(new Set(lines).size).toBe(lines.length);
+    }
+  });
+});
+
+describe("the note after the first question comes back", () => {
+  // The dilemma list as the API sends it, with the player's picks.
+  function makeList(startAnswer, endAnswer) {
+    const options = [
+      { id: 11, position: 0 },
+      { id: 12, position: 1 },
+    ];
+    const optionIds = { leave: 11, pull: 12 };
+    return [
+      { id: 1, key: "classic", options, pickedOptionId: optionIds[startAnswer] ?? null },
+      { id: 2, key: null, options, pickedOptionId: 11 },
+      { id: 3, key: "classic-again", options, pickedOptionId: optionIds[endAnswer] ?? null },
+    ];
+  }
+
+  test("says if the answer is the same as at the start", () => {
+    expect(compareWithStart(makeList("pull", "pull"), 3)).toBe("Same answer as at the start.");
+    expect(compareWithStart(makeList("leave", "leave"), 3)).toBe("Same answer as at the start.");
+    expect(compareWithStart(makeList("pull", "leave"), 3)).toBe("You changed your mind.");
+    expect(compareWithStart(makeList("leave", "pull"), 3)).toBe("You changed your mind.");
+  });
+
+  test("says nothing on other dilemmas, or when one of the two has no answer", () => {
+    expect(compareWithStart(makeList("pull", "pull"), 1)).toBeNull();
+    expect(compareWithStart(makeList("pull", "pull"), 2)).toBeNull();
+    expect(compareWithStart(makeList(null, "pull"), 3)).toBeNull();
+    expect(compareWithStart(makeList("pull", null), 3)).toBeNull();
+    expect(compareWithStart(makeList("pull", "pull").slice(1), 3)).toBeNull();
+  });
+});

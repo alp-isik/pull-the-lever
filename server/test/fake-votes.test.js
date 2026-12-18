@@ -21,9 +21,9 @@ function pullShare(counts) {
 
 describe("fake vote targets", () => {
   test("every starter dilemma has a target, and every target a starter dilemma", () => {
-    const starterTexts = starterDilemmas.map((dilemma) => dilemma.text);
-    const targetTexts = voteTargets.map((target) => target.text);
-    expect(targetTexts).toEqual(starterTexts);
+    const starterKeys = starterDilemmas.map((dilemma) => dilemma.key);
+    const targetKeys = voteTargets.map((target) => target.key);
+    expect(targetKeys).toEqual(starterKeys);
   });
 
   test("every target is a share from 0 to 100 with a source", () => {

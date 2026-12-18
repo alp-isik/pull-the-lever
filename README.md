@@ -2,11 +2,11 @@
 
 [![Tests](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml)
 
-A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). The starter set has 25 serious ones: the classics, such as the switch, the loop and the trapdoor, and variants that ask who you would save.
+A game of trolley problems, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). The starter set has 21. It starts with the classic, five people or one person, and then makes it personal: your grandma, your dog, your boss, your mom, and you. The last one is the first one again, and the game tells you if you changed your mind. After the vote, some questions show who thought of them first.
 
-Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the tram goes straight on. If you pull it, the tram takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, so you see who would die.
+Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the tram goes straight on. If you pull it, the tram takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. A label can also be a thing: a car, or a bag of money. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, so you see who would die.
 
-The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you works a railway lever. Pick "Pull it", and the lever snaps over and the tram takes the turnout onto the lower track. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. The dolls that are left start to cry. Then you see what share of players chose the same. "Next dilemma" drives the tram on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the tram. The track it did not take ends at a buffer stop. The answers stay locked until the tram waits at the next switch. The share counts your own vote too. At the end you get your verdict: how many of your picks were mainstream, close calls or hot takes, with a button that copies it to paste in a chat.
+The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you works a railway lever. Pick "Pull it", and the lever snaps over and the tram takes the turnout onto the lower track. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke. In one question you stand on the track yourself, and in another a pull derails the tram with its passengers. Then you see what share of players chose the same. "Next dilemma" drives the tram on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the tram. The track it did not take ends at a buffer stop. The answers stay locked until the tram waits at the next switch. The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button copies it to paste in a chat.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 
@@ -62,7 +62,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 
 
 Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has three tabs:
 
-- **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. Or delete one from the game. This also deletes its votes.
+- **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. An edit is for fixes: a starter dilemma with a new track label or another number of people loses its credit and its line on the end screen. Or delete one from the game. This also deletes its votes.
 - **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
 - **Add a dilemma:** write the text, then say who is on the "Leave it" track and on the "Pull it" track.
 
@@ -72,33 +72,39 @@ A delete asks first, on its own row.
 
 Run these from the project root.
 
-| Command              | What it does                                                                                                                                                                                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                                                                                                                                                      |
-| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                                                                                                                                                 |
-| `npm run seed:votes` | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production.                                |
-| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                                                   |
-| `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”). It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                                                  |
-| `npm run test:cards` | Checks the answer cards on phone screens: a vote never changes their size, and every starter track label fits. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                               |
-| `npm run test:faces` | Checks the dolls' faces: calm, worried when you point at their answer (mouse, keyboard, finger), and crying after the hit, with no jump between them. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                        |
-| `npm run test:hit`   | Checks the hit on both tracks, with 1 and 5 dolls, on 5 screen sizes and for every role: the tram touches each doll, the flight ends on its own dead doll, and all of it stays in the scene. It needs Google Chrome. Run `npm run build` first. It uses a database in memory. |
-| `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                                                                                                         |
-| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                                                 |
-| `npm run format`     | Formats every file with Prettier.                                                                                                                                                                                                                                             |
-| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                                                                                                                                                  |
-| `npm run speed`      | Measures the speed of the Play page on a slow phone: load, download sizes (also images) and the frames of 3 votes. It needs Google Chrome. Run `npm run build` first.                                                                                                         |
+| Command              | What it does                                                                                                                                                                                                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Starts the API on port 3000 and the client on port 5173.                                                                                                                                                                                                                                                                           |
+| `npm run seed`       | Adds the starter dilemmas, but only if the database is empty.                                                                                                                                                                                                                                                                      |
+| `npm run seed:votes` | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production.                                                                                     |
+| `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                                                                                                        |
+| `npm run test:vote`  | Checks keyboard focus, rare vote shares (“<1%”, “>99%”) and the note when the first question comes back. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                                                          |
+| `npm run test:cards` | Checks the Play page: a vote never changes the size of the answer cards on phones or of the scene on any screen, with and without a credit, and every starter track label fits. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                   |
+| `npm run test:faces` | Checks the dolls' faces: calm, worried when you point at their answer (mouse, keyboard, finger), and crying or shocked after the hit, with no jump between them. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                  |
+| `npm run test:hit`   | Checks the hit on both tracks, with 1 and 5 dolls, on 5 screen sizes and for every role, thing, the player on the track and the derailed tram: the tram touches each one, the flight ends on its own dead doll, and all of it stays in the scene. It needs Google Chrome. Run `npm run build` first. It uses a database in memory. |
+| `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                                                                                                                                                              |
+| `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                                                                                                      |
+| `npm run format`     | Formats every file with Prettier.                                                                                                                                                                                                                                                                                                  |
+| `npm run lint`       | Checks the code for likely bugs with ESLint.                                                                                                                                                                                                                                                                                       |
+| `npm run speed`      | Measures the speed of the Play page on a slow phone: load, download sizes (also images) and the frames of 3 votes. It needs Google Chrome. Run `npm run build` first.                                                                                                                                                              |
 
 On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
 
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
-The server creates missing tables at start-up, but it does not add new columns to tables that already exist. After a change to a model in `server/src/models/`, delete the database file (`server/data/game.db`) and run `npm run seed` again. This deletes all votes, suggestions and dilemmas that you added on the admin page.
+The server creates missing tables at start-up, but it does not add new columns to tables that already exist. So after a change to a model in `server/src/models/`, an old database file does not work: the server starts, but the game shows “Something went wrong on the server” and the log says `no such column`. `npm run seed` does not change a database that has dilemmas.
+
+To get a new database with the newest starter dilemmas:
+
+1. Stop the server.
+2. Rename `server/data/game.db`, for example to `game-old.db`. It keeps the old votes, suggestions and your own dilemmas, and the game does not use it.
+3. Run `npm run seed`, and start the server again.
 
 ## Scene images
 
 The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`.
 
-Each of the 18 dolls has 4 pictures: calm, worried, crying and dead. The script puts them on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 4 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`.
+Each of the 30 dolls has 4 pictures: calm, worried, crying and dead. The script puts them on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 4 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
@@ -116,6 +122,7 @@ client/                    React app
   src/limits.js            Copy of the server's text limits
   src/pagePaths.js         The page paths, shared with the server
   src/percent.js           Vote shares on the cards and the results page
+  src/verdict.js           The verdict title and lines on the end screen, from the player's answers
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
@@ -135,18 +142,18 @@ server/                    Express API
   src/routes/              One file for each group of endpoints
   src/services/            Game logic: dilemmas, votes and results, suggestions
   src/db/connection.js     The SQLite connection
-  src/db/dilemmas.json     The starter dilemmas
+  src/db/dilemmas.json     The starter dilemmas, each with its key and sometimes a credit
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
   src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)
   src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
-  test/                    API tests
+  test/                    API tests, and tests of the client files without React
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/cut-sprites.js     Cuts the source art into the scene images (see below)
 scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-faces.js      The check of the dolls' faces (npm run test:faces)
 scripts/test-hit.js        The check of the hit and the dead dolls (npm run test:hit)
-scripts/test-phone-cards.js The answer card check (npm run test:cards)
+scripts/test-phone-cards.js The check of the answer cards and the scene size (npm run test:cards)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
 PLAN.md                    What comes next, and the decisions made
@@ -161,7 +168,7 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | ------ | ------------------------ | ------------------------------------------------------------------------- |
 | GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                  |
 | POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                   |
-| GET    | `/players/me/summary`    | Shows how often this player agreed with everyone else.                    |
+| GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.  |
 | POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.        |
 | POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                |
 | POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.  |
@@ -173,6 +180,8 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.          |
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
+
+Each dilemma also has a `key` and a `credit`. The `key` is the fixed name of a starter dilemma, such as `"strangers-or-mom"`. The `credit` says who thought of the question first, such as `"Based on the Moral Machine, 2018"`. The seed sets them. Both are `null` for a dilemma from the admin page. A new text keeps them. A new track label or number of people sets both to `null`, because it is then another question.
 
 A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
 
@@ -191,6 +200,8 @@ A new or changed dilemma has its text (up to 200 characters) and who is on each 
 ```
 
 ## Results
+
+The end screen starts with a verdict from the player's own answers (`client/src/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. With no title, the screen says how many decisions the player made.
 
 The results include your own vote. The API rounds each share to a whole percent. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`). If a share rounds to zero but has votes, the card shows “<1%” and the text says “less than 1%”. If a share rounds to 100 while another option has votes, the card shows “>99%” and the text says “more than 99%”.
 

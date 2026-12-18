@@ -5,37 +5,16 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
-  1. **The questions first, then their tracks** (2026-12-18). No special track is drawn before the set is final, so no art is made for a question that goes.
-     - What makes a good question: the 6 rules in `CLAUDE.md`.
-     - **The set, in this order** (all 21 approved, being built). A text has at most 130 characters, a label at most 16.
-       1. Five people, or one person. Credit: Philippa Foot, 1967, and Judith Jarvis Thomson, 1985.
-       2. An old lady, or a baby. Credit: based on the Moral Machine, 2018.
-       3. The same baby, but now the old lady is your grandma.
-       4. Three strangers, or three other strangers. Do you touch the lever at all?
-       5. Three railway workers, or three prisoners who work on the track.
-       6. Three people who ran across on red, or two who waited for green. Moral Machine.
-       7. Two workers, or a teenager on his phone who ignored the signs. Credit: based on Judith Jarvis Thomson, 1976.
-       8. A homeless man, or a rich CEO. Moral Machine.
-       9. A teacher, a nurse and a firefighter, or one scientist who is close to a cure for cancer.
-       10. A mom, a dad and their little kid, or five adults who do not know each other.
-       11. Two strangers, or your dog. Moral Machine.
-       12. One stranger, or a bag with a million dollars that is yours if it survives.
-       13. One stranger, or your ex's new car, parked on the side track.
-       14. One stranger, or your boss.
-       15. Two people or one. Nobody will ever know that you were here.
-       16. Four people who do not see the trolley, or one who looks at you and begs you not to.
-       17. Five strangers, or your mom.
-       18. The same, but she shouts: "Pull it!"
-       19. Three people on the track, or derail the trolley and kill the two passengers. Moral Machine.
-       20. Five strangers. The lever is on the side track, and so are you. Credit: based on Judith Jarvis Thomson, 2008. The player stands on the side track with the lever, so "you" are in the picture once.
-       21. Question 1 again: the same answer?
+  1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
+     - After "Leave it" on the question with passengers, they vanish from the windows at once on "Next dilemma". A short fade would fix it. They are also small to see.
+     - With 5 babies or dogs the first one flies off up to 0.04 seconds early.
+     - A derail on a phone: the last of 4 or 5 dead passengers may lie out of view. The set has 2.
+     - At 667 x 375 the Play page scrolls 36 px, because "Leave it" wraps.
      - **Cut, with the reason:** the loop and the trapdoor (need too much explaining), your town or far away (not personal), ten years in prison, ten years of your life and 40 minutes late (not a thing on a track), the man who tied them there (why is he on the other track?), a man who waves (changes nothing), "you told him it was safe" and "someone you saved before" (no context), the person who saved your life (does not hit), photos and messages (not on a track), 10 or 9 and 100 or your mother (more than 5), boxes and coin flips (chance).
      - **The Moral Machine** (2026-12-18) is the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game, in our own words. Not used: men or women, and body weight. Absurd Trolley Problems has some of the same pairs (old people or a baby, the best friend, the worst enemy): no text may be close to it.
-     - The tracks, after that: the derailed tram, the parked car, the bag, the dog, and the lever on the side track. Each needs a sprite or its own drive, and the new dolls need their 4 pictures.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
      - The hands go up in 3 painted steps between calm and worried (a quarter, half, three quarters), about 0.06 seconds each, and down the same way. Each doll starts a moment after the one next to it. All the dolls get them, and the player on the side track too.
      - New clothes for every doll (see Decisions, "One standard for every doll"): 5 sheets in 7 states.
-     - The player gets better clothes than the plain yellow smock: a hoodie with two strings, jeans and white sneakers. The hoodie is light gray: a dark gray one fades into the track at night, and a red one into the lever. The `you` doll (red hair, blue) becomes the same person as the player, so the player dies as itself on the side track: 4 player frames and 4 `you` pictures.
   3. **The page around the scene.**
      - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
      - Phones: at 390 x 844 there is free room above and below the scene, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
@@ -69,11 +48,11 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **Speed pass (FPS and size).** The trolley, the switch and the hit must run very clean, with no dropped frames. 60 fps at all times is the floor; the aim is the screen's refresh rate. Also make the download small. Measure first (download size, Lighthouse, Chrome DevTools Performance panel, also with CPU slowdown and on a laptop), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs).
   - Measured 2026-12-18 with `npm run speed` (a phone screen at 3x density, a 4x slower processor), the staircase scene (round 4), 3 runs: first paint 332 to 336 ms (round 3: 284 to 324). Download: 99 KB of script, 7 KB of CSS, 75 KB of font, and 259 KB of images (round 3: 295). The drives and the hits stay smooth. Vote 1 (a pull) has 3 frames over 17 ms right after the click, the slowest 63 to 83 ms (round 3: 3 frames, 58 to 71 ms). Votes 2 and 3: 29 to 38 ms (round 3: 25 to 33). The click on "Next dilemma" after the first pull is 75 to 83 ms, almost all script (React draws the new scene with 2 tiles of tracks; round 3: 58 to 71 ms), after the second pull 50 to 58 ms, after a leave 37 to 46 ms (round 3: 33 to 42).
   - With the 4 pictures for each doll (2026-12-18, 3 runs): first paint 264 to 280 ms, 302 KB of images (260 right before). The votes and the drives are as smooth as before, but one of the 3 drives after vote 3 had a frame of 75 ms (50 ms at most before). The first time the player points at an answer takes 8 to 13 ms in 8 of 9 runs, and 54 ms in one cold run.
+  - With the 21 questions and the derail (2026-12-18, 1 run): first paint 256 ms, 108 KB of script, 302 KB of images. The votes are as smooth as before. The derail has one slow frame of 38 ms, and the drive on after it one of 50 ms.
   - Where the click goes (a trace of vote 1 with the first painted scene): script (React and the start of the animations) and one GPU task that draws the painted images at 3x density for the first time in their new place.
   - Next, if the click frame should drop under 17 ms on a slow phone: find out which images the GPU task draws again, and what the frame of about 70 ms 200 ms after a pull is (maybe the decode of the next tile).
 - **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
 - **An overhead tram wire:** consider it when the look is stable.
-- **Old answer texts:** the existing dev database keeps "Do nothing" and "Pull the lever". A new `npm run seed` has the new ones. A migration (see Now) can rename them.
 - **The delete question runs off its card on a phone** (found 2026-12-18): at 390 and 320 px, "Delete this dilemma and its votes?" starts left of the card edge, so its start is cut off. Cause: the question's group in `ConfirmDelete.jsx` uses `rowActions`, which has `shrink-0`, so the text does not wrap.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
@@ -89,6 +68,12 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
+- **What stands on a track comes from its label** (2026-12-18), also for a question that the admin adds: "Your boss" gets the boss, and "a bag of money" the bag. So a question needs no extra field.
+- **Children and animals get no blood**, and nobody is happy after a hit: a death makes the others cry, a crash with no death on the tracks shocks them.
+- **The derailed tram lands on the grass**, so the lower track stays free for the next tram.
+- **The verdict comes from the player's own answers** (2026-12-18). The rules are in one file without React (`client/src/verdict.js`). The API sends only the key and the place of a question.
+- **A track edit makes another question** (2026-12-18): a starter question with a new label or another number of people loses its credit and its line in the verdict.
+- **The player is one person** (2026-12-18): light gray hoodie with two strings, jeans and white sneakers, at the lever and on the track. A dark gray hoodie fades into the track at night, and a red one into the lever.
 - **One standard for every doll** (2026-12-18), the player and the people on the tracks: real clothes as on the player. A top that ends at the hips, trousers or jeans (shorts on a child), and real shoes with soles. No bell-shaped smock and no bare wooden legs. Every state (calm, the 3 steps of the hands, worried, crying, dead) exists for every doll. A change to the look of one doll goes to all of them. A baby and a dog are the only exceptions. They are dolls, but nothing breaks realism: tears run under the glasses, a mask covers what is behind it, a held thing stays in the hand or falls.
 - **At most 5 people on a track, also in the text of a starter question** (2026-12-18). More looks crowded, and a label with 100 over 5 dolls does not match the picture. So "10 people or 9" and "100 people or your mother" go. Both tracks can have 5. Also no chance in a question (a mystery box, a coin flip): the player knows who dies.
 - **Short track labels** (2026-12-18): a starter label fits its card at 320 px, such as "1 + your trial". The question above tells the rest. `npm run test:cards` checks every starter label. A label from the admin form can still be cut.

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
 import { formatPercent, formatSmallPercent } from "../percent.js";
+import { getVerdict } from "../verdict.js";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
 import ShareVerdict from "./ShareVerdict.jsx";
@@ -41,7 +42,26 @@ function StatTile({ value, label, hint }) {
   );
 }
 
-// The end screen: how often the player agreed with everyone else.
+// The lines of the verdict as the stops of a line, like a metro map.
+function VerdictLines({ lines }) {
+  return (
+    <ul className="mt-2 flex max-w-2xl flex-col">
+      {lines.map((line) => (
+        <li
+          key={line}
+          className="group relative pb-3 pl-7 text-lg leading-snug text-pretty max-[24.375rem]:text-base last:pb-0"
+        >
+          {/* The line runs from this stop to the next one. 12px is the middle of the first row. */}
+          <span className="absolute top-3 bottom-[-0.75rem] left-1.75 w-0.5 bg-ink group-last:hidden" />
+          <span className="absolute top-1 left-0 size-4 rounded-full border-2 border-ink bg-paper" />
+          {line}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The end screen: what the player's own answers say, and how often they agreed with everyone else.
 // focusOnLoad: the player came here with "See your results", so the focus goes to the heading
 // once the numbers have loaded. Without it, the focus would be lost on the page.
 export default function SummaryScreen({ focusOnLoad = false }) {
@@ -85,6 +105,8 @@ export default function SummaryScreen({ focusOnLoad = false }) {
   }
 
   const hottestTakes = findHottestTakes(summary.picks);
+  const verdict = getVerdict(summary.picks);
+  const decisions = `You made ${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}.`;
 
   return (
     <section className="flex flex-col gap-10 pt-6">
@@ -97,25 +119,32 @@ export default function SummaryScreen({ focusOnLoad = false }) {
           tabIndex={-1}
           className="text-4xl font-extrabold tracking-tight text-balance outline-none sm:text-5xl"
         >
-          You made {summary.answered} {summary.answered === 1 ? "decision" : "decisions"}.
+          {verdict.title ? `${verdict.title}.` : decisions}
         </h1>
-        <p className="max-w-xl text-lg text-muted">
-          Here is how your picks compare with everyone else's.
-        </p>
+        {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile
-          value={summary.counts.mainstream}
-          label="Mainstream"
-          hint={`${summary.mainstreamPercent}% or more agreed with you`}
-        />
-        <StatTile value={summary.counts.closeCall} label="Close calls" hint="Players were split" />
-        <StatTile
-          value={summary.counts.hotTake}
-          label="Hot takes"
-          hint={`${summary.hotTakePercent}% or fewer agreed with you`}
-        />
+      <div className="flex flex-col gap-4">
+        <p className="text-lg text-muted">
+          {verdict.title && `${decisions} `}Here is how your picks compare with everyone else's.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatTile
+            value={summary.counts.mainstream}
+            label="Mainstream"
+            hint={`${summary.mainstreamPercent}% or more agreed with you`}
+          />
+          <StatTile
+            value={summary.counts.closeCall}
+            label="Close calls"
+            hint="Players were split"
+          />
+          <StatTile
+            value={summary.counts.hotTake}
+            label="Hot takes"
+            hint={`${summary.hotTakePercent}% or fewer agreed with you`}
+          />
+        </div>
       </div>
 
       {summary.counts.notEnoughData > 0 && (
@@ -124,7 +153,7 @@ export default function SummaryScreen({ focusOnLoad = false }) {
         </Notice>
       )}
 
-      <ShareVerdict counts={summary.counts} />
+      <ShareVerdict title={verdict.title} counts={summary.counts} />
 
       {hottestTakes.length > 0 && (
         <div className="flex flex-col gap-4">

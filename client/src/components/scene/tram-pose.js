@@ -1,17 +1,63 @@
 // The tram's pose at each point of its drive: where it is, which painted view shows (the tram
 // turns toward the viewer as it takes the curve down), and how far it tilts.
 import { getPointAt, ROUTES, SPRITE_MARGIN } from "./geometry.js";
-import { getSprite } from "./sprites.js";
+import { getSprite, PX_PER_UNIT } from "./sprites.js";
 
 // The 4 painted views, from the side to turned about 45 degrees toward the viewer.
 // slope: the angle of the tram's floor in the picture, in degrees (the camera looks from above,
 // so a 45 degree turn looks like 32). anchor: the middle between the wheels, where the tram sits
 // on the track, as shares of the image's width and height.
+// windows: the 5 side windows from the front to the back, each as [x, y, width, height, drop] in
+// image pixels: its top left corner, its size, and how much lower its right side is.
 export const TRAM_VIEWS = [
-  { name: "tram-0", slope: 0, anchor: [0.498, 0.969] },
-  { name: "tram-15", slope: 9, anchor: [0.43, 0.924] },
-  { name: "tram-30", slope: 17, anchor: [0.368, 0.902] },
-  { name: "tram-45", slope: 32, anchor: [0.324, 0.864] },
+  {
+    name: "tram-0",
+    slope: 0,
+    anchor: [0.498, 0.969],
+    windows: [
+      [177.5, 71, 27, 23, 0],
+      [143, 71, 27.5, 23, 0],
+      [108, 71, 27.5, 23, 0],
+      [52.5, 71, 26.5, 23, 0],
+      [19, 71, 26.5, 23, 0],
+    ],
+  },
+  {
+    name: "tram-15",
+    slope: 9,
+    anchor: [0.43, 0.924],
+    windows: [
+      [161.5, 77, 27, 24, 2],
+      [128.5, 74.5, 26, 23, 2],
+      [96, 71.5, 25.5, 23, 2],
+      [44.5, 66.5, 24, 22.5, 2],
+      [14, 64, 23.5, 22.5, 2],
+    ],
+  },
+  {
+    name: "tram-30",
+    slope: 17,
+    anchor: [0.368, 0.902],
+    windows: [
+      [133.5, 85.5, 25.5, 25, 4],
+      [104, 79.5, 24, 25, 4],
+      [75.5, 73, 22.5, 24, 4],
+      [32.5, 63.5, 20.5, 23, 3],
+      [8, 59, 19.5, 22, 3],
+    ],
+  },
+  {
+    name: "tram-45",
+    slope: 32,
+    anchor: [0.324, 0.864],
+    windows: [
+      [109, 95.5, 21, 26, 6],
+      [83.5, 85, 19.5, 25, 5.5],
+      [59.5, 74.5, 19, 24, 5.5],
+      [25.5, 60, 16.5, 23, 5],
+      [6, 51.5, 15.5, 22, 5],
+    ],
+  },
 ];
 // The tram tilts at most this many degrees to sit on the curve between two views. Every route
 // runs level or down, so the tram never tilts up far.
@@ -26,6 +72,15 @@ export function getViewLayout(view) {
     imageWidth: width,
     imageHeight: height,
   };
+}
+
+// The middle (x, y) and the size of each window of a view, in scene units from the anchor.
+export function getViewWindows(view) {
+  const { imageX, imageY } = getViewLayout(view);
+  return view.windows.map((pixels) => {
+    const [x, y, width, height, drop] = pixels.map((value) => value / PX_PER_UNIT);
+    return { x: imageX + x + width / 2, y: imageY + y + (height + drop) / 2, width, height, drop };
+  });
 }
 
 // Which view fits a direction: a position from 0 (the first view) to 3 (the last), between the
@@ -88,17 +143,27 @@ export function getTramPose(route, distance) {
   };
 }
 
-// How far the tram drives along a route until its front touches something at x. The front only
-// moves forward, so each step halves the part of the route that holds the touch.
+// How far the tram drives along a route until its front touches something at x.
 export function getTouchDistance(route, x) {
+  return findDistance(route, (pose) => pose.frontX >= x);
+}
+
+// How far the tram drives along a route until its own middle is at x.
+export function getDistanceToX(route, x) {
+  return findDistance(route, (pose) => pose.x >= x);
+}
+
+// The first distance on a route where the pose passes the check. The tram only moves forward, so
+// each step halves the part of the route that holds it.
+function findDistance(route, hasArrived) {
   let before = 0;
   let after = ROUTES[route].length;
   while (after - before > 0.5) {
     const middle = (before + after) / 2;
-    if (getTramPose(route, middle).frontX < x) {
-      before = middle;
-    } else {
+    if (hasArrived(getTramPose(route, middle))) {
       after = middle;
+    } else {
+      before = middle;
     }
   }
   return after;

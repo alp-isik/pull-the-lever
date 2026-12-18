@@ -216,6 +216,11 @@ main {
   transform-origin: center;
 }
 
+/* A passenger sits behind the glass of a tram window. */
+.scene-window-glass {
+  fill: rgb(70 35 10 / 0.16);
+}
+
 /* The faces of a doll lie on top of each other, and data-face on its group says which one shows:
    calm, worried or crying. The others are hidden, but not fully (drive.js: HIDDEN), so their
    pictures are ready when they show. */
@@ -231,11 +236,13 @@ main {
 
 /* A worried doll trembles from its feet, 3 times, then stands still: motion that runs longer than
    5 seconds needs a way to pause it (WCAG). */
-.scene-doll {
+.scene-doll,
+.scene-tremble {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
+.scene-tremble,
 .scene-dolls[data-face="worried"] .scene-doll {
   animation: scene-tremble 0.45s ease-in-out 6 alternate;
 }
@@ -297,6 +304,7 @@ main {
     animation: none;
   }
 
+  .scene-tremble,
   .scene-dolls[data-face="worried"] .scene-doll {
     animation: none;
   }

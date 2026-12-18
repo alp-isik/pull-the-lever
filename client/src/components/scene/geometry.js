@@ -77,7 +77,7 @@ const STOP_X = 1985;
 
 // The dolls stand on each track in a row around the same middle, so a smaller group stands under
 // the middle of a bigger one. A track has 1 to 5 dolls.
-const DOLL_MIDDLE_X = 1210;
+export const DOLL_MIDDLE_X = 1210;
 const DOLL_GAP = 90;
 
 export function getDollX(count, index) {
@@ -109,6 +109,14 @@ export function getLyingSpot(side, count, index) {
   };
 }
 
+// A thing the tram hits, such as a car, comes to rest on the grass next to the track, in the same
+// place as the dolls. x, y: the middle of its base. There is little room above the main track, so
+// the car leans on the ends of the sleepers there.
+export const THING_REST = {
+  car: { top: { x: 1500, y: 288 }, bottom: { x: 1500, y: 622 } },
+  bag: { top: { x: 1500, y: 264 }, bottom: { x: 1500, y: 622 } },
+};
+
 // How high a hit doll flies above the straight way to its spot. There is little room above the
 // main track.
 export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
@@ -116,6 +124,11 @@ export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
 // The player stands at the lever on the grass below the main track, left of the switch.
 // x, y: the middle of the player's base.
 export const PLAYER = { x: 546, y: 579 };
+// For the label "You" the player stands with the lever on the lower track: the player's body on
+// the middle of the row, at the near rail, so the tram passes behind the lever.
+export const PLAYER_ON_TRACK = { x: DOLL_MIDDLE_X + 49, y: 512 };
+// The middle of the lever's base, from the middle of the base of the player with the lever.
+export const LEVER_OFFSET_X = 27;
 
 // The cut keeps a margin of about this much around each sprite.
 export const SPRITE_MARGIN = 2;
@@ -125,6 +138,36 @@ export const SPRITE_MARGIN = 2;
 // narrow window (a phone) still shows the dolls the tram hits.
 export const CAMERA_WAIT_X = 940;
 export const CAMERA_AFTER_X = 1400;
+
+// The derailed tram: it leaves the rails on the turnout's curve, flies straight on over the lower
+// track, lands on the grass in front of it and slides on to its rest. So the lower track stays free
+// for the next tram. land, rest: the middle of the tram's base.
+// wheel: where a loose wheel comes to rest.
+export const DERAIL = {
+  leaveX: 850,
+  land: { x: 1005, y: 575 },
+  rest: { x: 1110, y: 612 },
+  wheel: { x: 1285, y: 632 },
+};
+// The passengers fly out of the tram as it lands, and lie in a row in front of the lower track,
+// past the wreck.
+const PASSENGER_LYING_X = 1395;
+// The camera's spot after it: the wreck, the passengers and the people on the main track are in
+// view.
+export const CAMERA_DERAIL_X = 1290;
+
+// A passenger in a window of the tram is this big next to a doll on a track. On the way out it
+// grows to the full size.
+export const PASSENGER_SCALE = 0.47;
+
+export function getPassengerExit() {
+  return { x: DERAIL.land.x + 60, y: DERAIL.land.y };
+}
+
+export function getPassengerLyingSpot(index) {
+  const { dx, dy, tilt } = LYING_OFFSETS[index];
+  return { x: PASSENGER_LYING_X + index * LYING_GAP + dx, y: LYING_Y.bottom + dy, tilt };
+}
 
 // Points along a cubic Bézier curve from its four points, without the first one.
 function sampleCurve([p0, p1, p2, p3], steps) {
@@ -161,6 +204,9 @@ function toFeet(points) {
 // the stop in the tile before to the wait in this tile. After a pull, the tile before lies one
 // step higher (its lower track leads on to this tile's main track), so "on" is the same drive
 // after both answers.
+// "fresh" is the way of the next tram after a derailed one: from out of sight in the tile before,
+// down its turnout and past the wreck, to the wait in this tile.
+const FRESH_START_X = 200;
 export const ROUTES = {
   top: makeRoute(
     toFeet([
@@ -179,6 +225,14 @@ export const ROUTES = {
   on: makeRoute(
     toFeet([
       [STOP_X - TILE_WIDTH, MAIN_Y],
+      [WAIT_X, MAIN_Y],
+    ]),
+  ),
+  fresh: makeRoute(
+    toFeet([
+      ...[[FRESH_START_X, MAIN_Y], [BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)].map(
+        ([x, y]) => [x - TILE_WIDTH, y - STEP],
+      ),
       [WAIT_X, MAIN_Y],
     ]),
   ),
