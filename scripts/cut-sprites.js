@@ -59,7 +59,7 @@ const JOBS = [
   },
   {
     // The player at the railway lever, from fully left to fully pulled (the signal turns green).
-    sheets: ["round2/player-at-railway-lever-frames-4"],
+    sheets: ["round5/player-hand-grip"],
     names: [["player-1", "player-2", "player-3", "player-4"]],
     unitsPerPixel: 0.37,
     alignBase: true,
