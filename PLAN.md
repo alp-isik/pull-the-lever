@@ -5,7 +5,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
-  1. **The questions first, then their tracks** (2026-12-18). Go through all 25 starter dilemmas before any special track is drawn, so no art is made for a question that goes. Weak now: too close to the first one (10, 16), an easy answer (23, and 20 or 21), hard to follow (5, the loop).
+  1. **The questions first, then their tracks** (2026-12-18). Go through all 25 starter dilemmas before any special track is drawn, so no art is made for a question that goes. Open: start with the classic dilemmas, with who wrote each one and when, then the personal ones. Weak now: too close to the first one (10, 16), an easy answer (20, 23).
      - The tracks, after that: The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
   3. **The page around the scene.**
