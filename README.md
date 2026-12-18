@@ -111,7 +111,7 @@ client/                    React app
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
-  src/components/          Shared parts: layout, question, option cards, end screen, styles
+  src/components/          Shared parts: layout, question, option cards, end screen, styles, line icons
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm

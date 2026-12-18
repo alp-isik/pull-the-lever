@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { rowActions, smallDangerButton, smallSecondaryButton } from "../styles.js";
+import { TrashIcon } from "../icons.jsx";
+import { iconButton, rowActions, smallDangerButton, smallSecondaryButton } from "../styles.js";
 
 // The rows that can take the focus after this row's delete: first the rows after it, nearest first,
 // then the rows before it, nearest first. Read them before the delete, while the row is in the list.
@@ -26,7 +27,8 @@ function findFocusAfterDelete(nearRows, panelTab) {
   return panelTab;
 }
 
-// A Delete button at the end of a list row (<li>) in a tab panel. It asks first, in the same place.
+// A Delete button (a trash can) at the end of a list row (<li>) in a tab panel. It asks first, in
+// the same place, with words: the red "Delete dilemma" and Cancel.
 // itemKind names what the row holds, for example "dilemma", for the confirm button.
 // onConfirm runs the delete and returns true if it worked. It handles its own errors.
 export default function ConfirmDelete({ question, itemKind, onConfirm }) {
@@ -75,10 +77,12 @@ export default function ConfirmDelete({ question, itemKind, onConfirm }) {
       <button
         ref={deleteButton}
         type="button"
-        className={smallSecondaryButton}
+        className={iconButton}
+        aria-label="Delete"
+        title="Delete"
         onClick={() => setIsAsking(true)}
       >
-        Delete
+        <TrashIcon />
       </button>
     );
   }

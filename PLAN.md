@@ -46,6 +46,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
   - The existing dev database keeps the old answer texts ("Do nothing", "Pull the lever"). A new `npm run seed` has the new ones. A migration (see Now) can rename them.
   - Still to do from the look: a lever that feels good (motion lines, a buzz on a phone, buttons that sink on a tap), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
+- **The delete question runs off its card on a phone** (found 2026-12-18): at 390 and 320 px, "Delete this dilemma and its votes?" starts left of the card edge, so its start is cut off. Cause: the question's group in `ConfirmDelete.jsx` uses `rowActions`, which has `shrink-0`, so the text does not wrap.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
