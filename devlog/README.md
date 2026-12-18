@@ -2,6 +2,18 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, new clothes and hands in steps
+
+- All 28 people on the tracks have new clothes: a knitted sweater, jeans with a belt, a cardigan, trousers and real shoes with soles. The held things, the hats and the glasses are painted again too. The player and the dog stay as they were.
+- The hands no longer jump up. They go up in 3 painted steps, and each doll starts a moment after the one next to it, like a wave. They go down the same way, also from halfway. With reduced motion they change at once.
+- After a hit, the dolls that are left raise their hands in the same steps, and then they cry.
+- On the side track you let go of the lever and raise your hands. When you pull, your hand is back on the lever.
+- The dead dolls are as long as the standing ones. The child's dead doll comes from the same sheet as the others.
+- `cut-sprites.js` cuts 7 pictures for each doll. Old pictures are gone. Speed and sizes are in `PLAN.md`.
+- `npm run test:faces` checks the steps, the order of the dolls and the way back from halfway.
+
+![Five dolls raise their hands one after the other, then they stand worried](images/2026-12-18-new-clothes.webp)
+
 ## 2026-12-18, the 21 questions and your verdict
 
 - 21 new starter questions in a fixed order. They start with the classic and get personal. The last is the first again, and the game says if your answer changed. After the vote, some show who thought of them first, and the scene keeps its size.

@@ -38,7 +38,7 @@ export default function Car({ item, state, shadowFill }) {
           <StandingSprite
             name="car-wreck"
             className="scene-thing-broken"
-            opacity={isWreck ? 1 : HIDDEN}
+            style={{ opacity: isWreck ? 1 : HIDDEN }}
           />
         </g>
         {!isWreck && <Dust scale={0.8} />}

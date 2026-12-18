@@ -127,8 +127,21 @@ describe("the dolls on a track", () => {
     }
   });
 
-  test("every thing has a whole and a broken picture", () => {
-    for (const name of ["car", "car-wreck", "bag", "bag-burst", "tram-wreck", "player-lever"]) {
+  test("every doll that raises its hands has a picture for each step", () => {
+    const standingDolls = Object.keys(sizes.sprites)
+      .filter((name) => name.endsWith("-worried") && name !== "dog-worried")
+      .map((name) => name.replace("-worried", ""));
+    expect(standingDolls).toHaveLength(29);
+    for (const name of standingDolls) {
+      for (const step of ["quarter", "half", "threequarter"]) {
+        expect(sizes.sprites).toHaveProperty(`${name}-${step}`);
+      }
+    }
+  });
+
+  test("every thing has a whole and a broken picture, and the lever a left and a pulled one", () => {
+    const things = ["car", "car-wreck", "bag", "bag-burst", "tram-wreck"];
+    for (const name of [...things, "player-lever-left", "player-lever-pulled"]) {
       expect(sizes.sprites).toHaveProperty(name);
     }
   });

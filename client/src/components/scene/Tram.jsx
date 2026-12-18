@@ -3,9 +3,9 @@
 // dolls as on the tracks, cut to the shape of a window.
 import { Fragment, useId } from "react";
 import { getTramTransform } from "./drive.js";
-import Faces from "./Faces.jsx";
 import { GroundShadow } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
+import StandingDoll from "./StandingDoll.jsx";
 import { PASSENGER_SCALE } from "./geometry.js";
 import { getViewLayout, getViewWindows, TRAM_VIEWS } from "./tram-pose.js";
 
@@ -29,7 +29,8 @@ function getWindowPath({ width, height, drop }) {
   ].join(" ");
 }
 
-function Passenger({ name, window, clipId }) {
+// seat: the place in the row, from 0.
+function Passenger({ name, seat, window, clipId }) {
   const { height } = getSprite(`${name}-calm`);
   const path = getWindowPath(window);
   const faceY = height * (1 - FACE_SHARE) * PASSENGER_SCALE;
@@ -40,7 +41,7 @@ function Passenger({ name, window, clipId }) {
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <g transform={`translate(0 ${faceY}) scale(${PASSENGER_SCALE})`}>
-          <Faces name={name} />
+          <StandingDoll name={name} index={seat} />
         </g>
       </g>
       <path d={path} className="scene-window-glass" />
@@ -90,6 +91,7 @@ export default function Tram({
                       <Passenger
                         key={seat}
                         name={name}
+                        seat={seat}
                         window={windows[seat]}
                         clipId={`${clipId}-${index}-${seat}`}
                       />

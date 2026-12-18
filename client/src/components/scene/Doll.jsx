@@ -1,10 +1,10 @@
 // A doll on a track: how it looks, and what happens when the tram hits it. It stands calm, gets
 // worried when the player points at its answer, flies off at the hit, and lies dead in its blood.
 import { swapOpacity } from "./effects.js";
-import Faces from "./Faces.jsx";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
-import { GroundShadow, StandingSprite } from "./Sprite.jsx";
+import { GroundShadow } from "./Sprite.jsx";
 import { getSprite, HIDDEN } from "./sprites.js";
+import StandingDoll from "./StandingDoll.jsx";
 
 const FLIGHT_MS = 650;
 // When a hit doll lies still, its dead doll shows on top of it this fast, and then it is gone.
@@ -20,7 +20,7 @@ const BLOOD_SCALE = 0.0039;
 const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
 
 // item: see lineup.js. state: "waiting" in the current round, or the end of a round: "left"
-// (standing) or "dead". leftFace: the one face a doll shows when it is left.
+// (standing) or "dead". leftFace: how the dolls that are left look.
 // The outer groups place the doll and knock it off. The inner group trembles it while it is
 // worried. The blood and the dead doll lie hidden where it comes to rest, until the hit shows them.
 export default function Doll({ item, state, leftFace, shadowFill }) {
@@ -28,6 +28,9 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
   if (state === "left" && isHiddenUntilHit) {
     return null;
   }
+  // A doll of the round before changes no more. Something else shows a hidden doll before the hit, so
+  // it needs only the picture for its flight.
+  const onlyPicture = isHiddenUntilHit ? "worried" : { left: leftFace }[state];
   const data = { "data-side": side, "data-index": index };
   const isDead = state === "dead";
   const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
@@ -67,13 +70,7 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
             {...data}
           >
             <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }} {...data}>
-              {/* Something else shows a hidden doll before the hit, so it needs only the face for
-                  its flight. */}
-              {isHiddenUntilHit ? (
-                <StandingSprite name={`${name}-worried`} face="worried" />
-              ) : (
-                <Faces name={name} onlyFace={state === "left" ? leftFace : null} />
-              )}
+              <StandingDoll name={name} index={index} onlyPicture={onlyPicture} />
             </g>
           </g>
         </g>
