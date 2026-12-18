@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the painted scene, round 3
+
+- New panorama tiles (day and night): the side track ends at a buffer stop and never joins the main track again. No building stands near the rails.
+- The switch moves: a short piece of rails swings with the lever, so the tram visibly takes the other track. From the side track the tram backs out, the switch swings back, and it drives on to the next dilemma.
+- The player doll stands only at the current switch. The one at the switch the tram leaves fades out.
+- The tram has no pantograph now: the scene has no overhead wire.
+- The day tiles have low, flat hills at both edges, so their outlines join. The night ones still jump (PLAN).
+- `npm run speed` takes a free port, and waits long enough for the drive on after a pull. Results in `PLAN.md`: 295 KB of images (329 before), and one frame of about 70 ms after a pull, as before, now split from the click.
+
 ## 2026-12-18, the painted scene, round 2
 
 - One long track: a panorama of 3 painted tiles that join into a loop. The camera follows the tram, and "Next dilemma" drives it on to the next tile. With reduced motion, each move is an instant cut.
