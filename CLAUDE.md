@@ -11,3 +11,16 @@ Read the README for the setup, commands and API.
 - The text limits are in `server/src/validation.js` and are copied in `client/src/limits.js`. Change both together.
 - Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
 - Run `npm run format` and `npm run lint` before you commit.
+
+## What makes a good question
+
+Check every new starter question, and every question that a player sends in, with these rules.
+
+1. Everything on a track is really there: a person, an animal, a thing. Never an idea, such as ten years of life, a prison sentence or a delay.
+2. It is clear at the first read, with no story before it. Who is there must make sense.
+3. It is about a relation or a feeling: your mom, age, a person who begs.
+4. The two sides are a fair comparison: a job against a job, not a scientist against strangers.
+5. 1 to 5 on each track, as the question needs. Not always five against one.
+6. No chance: no boxes, no coin flips, no "maybe".
+
+A second question can make the one before it deeper: your mom, then she shouts "Pull it!".
