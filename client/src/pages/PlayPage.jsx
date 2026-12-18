@@ -7,6 +7,8 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
+import { getDollCount } from "../components/scene/cast.js";
+import { getArrivalSeconds } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene } from "../components/scene/sprites.js";
 import { getResultsDelaySeconds } from "../components/scene/timing.js";
@@ -98,6 +100,16 @@ function describeAgreement(category, pickedResult, totalVotes) {
   return `${agreePercent} agree with you. People are split on this one.`;
 }
 
+// How long the results wait for the tram to reach the first doll, in seconds. The dolls stand
+// around the middle of each track, so it depends on how many there are.
+function getResultsDelay(options) {
+  const stakes = getStakes(options);
+  return getResultsDelaySeconds({
+    top: getDollCount(stakes.top.people),
+    bottom: getDollCount(stakes.bottom.people),
+  });
+}
+
 // The vote result of one option, or null before the vote.
 function findOptionResult(results, optionId) {
   if (!results) {
@@ -147,6 +159,9 @@ export default function PlayPage() {
   // The round before, as { stakes, pickedSide }, while the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
+  // True while the tram drives on to this dilemma's tile. The answers stay locked until it is
+  // there, so a fast click can not skip the drive.
+  const [isArriving, setIsArriving] = useState(false);
   const questionRef = useRef(null);
   const sceneBoxRef = useRef(null);
   const nextButtonRef = useRef(null);
@@ -179,13 +194,24 @@ export default function PlayPage() {
     const { sentence, details } = describeResults(results);
     announce(`${sentence} ${details}`);
   });
+  const getCurrentResultsDelay = useEffectEvent(() =>
+    getResultsDelay(dilemmas[currentIndex].options),
+  );
   useEffect(() => {
     if (results === null) {
       return;
     }
-    const timer = setTimeout(showResults, getResultsDelaySeconds() * 1000);
+    const timer = setTimeout(showResults, getCurrentResultsDelay() * 1000);
     return () => clearTimeout(timer);
   }, [results]);
+
+  useEffect(() => {
+    if (!isArriving) {
+      return;
+    }
+    const timer = setTimeout(() => setIsArriving(false), getArrivalSeconds() * 1000);
+    return () => clearTimeout(timer);
+  }, [isArriving]);
 
   function tryAgain() {
     setLoadError(null);
@@ -219,6 +245,7 @@ export default function PlayPage() {
   function moveTo(list, index, newMessage, round = null) {
     flushSync(() => {
       setPreviousRound(round);
+      setIsArriving(round !== null);
       setDilemmas(list);
       setCurrentIndex(index);
       setPickedOptionId(null);
@@ -274,8 +301,10 @@ export default function PlayPage() {
   }
 
   const resultTexts = results ? describeResults(results) : null;
+  // From the vote until the next dilemma's tram has arrived, the answers take no click.
+  const areCardsLocked = pickedOptionId !== null || isArriving;
   // Before the vote, the dolls on the track of the pointed option grow a little.
-  const atRiskSide = pickedOptionId === null ? getSide(dilemma.options, pointedOptionId) : null;
+  const atRiskSide = areCardsLocked ? null : getSide(dilemma.options, pointedOptionId);
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
@@ -286,7 +315,7 @@ export default function PlayPage() {
     // --results-delay: the result bars in index.css wait for the trolley.
     <section
       className="flex flex-1 flex-col gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
-      style={{ "--results-delay": `${getResultsDelaySeconds()}s` }}
+      style={{ "--results-delay": `${getResultsDelay(dilemma.options)}s` }}
     >
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
         <p className="text-center text-sm font-semibold text-muted">
@@ -326,7 +355,7 @@ export default function PlayPage() {
                 iconSrc={getSprite(LEVER_ICONS[side]).href}
                 option={option}
                 isPicked={option.id === pickedOptionId}
-                isLocked={pickedOptionId !== null}
+                isLocked={areCardsLocked}
                 result={findOptionResult(results, option.id)}
                 totalVotes={results?.totalVotes}
                 onPick={pickOption}
