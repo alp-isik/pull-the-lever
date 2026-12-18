@@ -46,7 +46,7 @@ export default function Layout() {
           to={pagePaths.home}
           className="flex items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
         >
-          <img src="/favicon.svg" alt="" className="logo-tile size-8" />
+          <img src="/logo.png" alt="" className="size-8" />
           Pull the Lever
         </Link>
         <div className="flex items-center gap-3">

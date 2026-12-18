@@ -46,12 +46,6 @@
   --color-field-border: #7a746a;
 }
 
-/* The logo tile in favicon.svg is near-black. In dark mode a light ring keeps its edge visible. */
-:root[data-theme="dark"] .logo-tile {
-  border-radius: 8px;
-  box-shadow: 0 0 0 1.5px var(--color-muted);
-}
-
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);

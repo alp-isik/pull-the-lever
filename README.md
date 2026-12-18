@@ -95,7 +95,9 @@ The server creates missing tables at start-up, but it does not add new columns t
 
 The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`.
 
-The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire.
+The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
+
+The app icon is the "leave" lever on a tile of the day felt. After a new cut, run `node scripts/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon in `client/public/`.
 
 The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. The limits: one tile up to 300 KB, all sprites together up to 300 KB.
 
@@ -104,6 +106,7 @@ The scene shows part of the stage through a window with soft edges, and the came
 ```
 client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
+  public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/make-app-icon.js)
   src/api.js               Every call to the API
   src/limits.js            Copy of the server's text limits
   src/pagePaths.js         The page paths, shared with the server
@@ -134,6 +137,7 @@ server/                    Express API
   test/                    API tests
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/cut-sprites.js     Cuts the source art into the scene images (see below)
+scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
