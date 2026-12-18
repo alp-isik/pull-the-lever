@@ -91,7 +91,7 @@ export default function SuggestPage() {
         {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
         {isSent && <Notice tone="success">Thanks! Your idea is on its way.</Notice>}
 
-        <button type="submit" className={`${primaryButton} self-start`} disabled={isSending}>
+        <button type="submit" className={`${primaryButton} self-end`} disabled={isSending}>
           {isSending ? "Sending…" : "Send it"}
         </button>
       </form>

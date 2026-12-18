@@ -220,15 +220,15 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" className={primaryButton} disabled={isSending}>
-          {isSending ? sendingLabel : submitLabel}
-        </button>
+      <div className="flex flex-wrap justify-end gap-3">
         {isEdit && (
           <button type="button" className={secondaryButton} disabled={isSending} onClick={onCancel}>
             Cancel
           </button>
         )}
+        <button type="submit" className={primaryButton} disabled={isSending}>
+          {isSending ? sendingLabel : submitLabel}
+        </button>
       </div>
     </form>
   );
