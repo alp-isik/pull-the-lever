@@ -8,7 +8,7 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import { getDollCount } from "../components/scene/cast.js";
+import { getCast } from "../components/scene/cast.js";
 import { getArrivalSeconds } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene } from "../components/scene/sprites.js";
@@ -104,10 +104,10 @@ function describeAgreement(category, pickedResult, totalVotes) {
 // How long the results wait for the tram to reach the first doll, in seconds. The dolls stand
 // around the middle of each track, so it depends on how many there are.
 function getResultsDelay(options) {
-  const stakes = getStakes(options);
+  const { top, bottom } = getStakes(options);
   return getResultsDelaySeconds({
-    top: getDollCount(stakes.top.people),
-    bottom: getDollCount(stakes.bottom.people),
+    top: getCast("top", top.label, top.people),
+    bottom: getCast("bottom", bottom.label, bottom.people),
   });
 }
 

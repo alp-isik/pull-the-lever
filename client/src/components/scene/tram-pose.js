@@ -1,6 +1,6 @@
 // The tram's pose at each point of its drive: where it is, which painted view shows (the tram
 // turns toward the viewer as it takes the curve down), and how far it tilts.
-import { getPointAt, ROUTES } from "./geometry.js";
+import { getPointAt, ROUTES, SPRITE_MARGIN } from "./geometry.js";
 import { getSprite } from "./sprites.js";
 
 // The 4 painted views, from the side to turned about 45 degrees toward the viewer.
@@ -61,8 +61,14 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+// How far the painted front of a view is from the anchor.
+function getFrontReach(view) {
+  const { imageX, imageWidth } = getViewLayout(view);
+  return imageX + imageWidth - SPRITE_MARGIN;
+}
+
 // The pose of the tram on a route, distance from its start: x, y, its tilt in degrees, and the
-// opacity of each view.
+// opacity of each view. frontX: where its front is.
 export function getTramPose(route, distance) {
   const point = getPointAt(ROUTES[route], distance);
   const position = getViewPosition(point.angle);
@@ -71,10 +77,29 @@ export function getTramPose(route, distance) {
   const shownSlope =
     TRAM_VIEWS[below].slope +
     (TRAM_VIEWS[above].slope - TRAM_VIEWS[below].slope) * (position - below);
+  const reach = getFrontReach(TRAM_VIEWS[below]);
+  const nextReach = getFrontReach(TRAM_VIEWS[above]);
   return {
     x: point.x,
     y: point.y,
+    frontX: point.x + reach + (nextReach - reach) * (position - below),
     tilt: clamp(point.angle - shownSlope, -MAX_TILT, MAX_TILT),
     opacities: TRAM_VIEWS.map((view, index) => getViewOpacity(position, index)),
   };
+}
+
+// How far the tram drives along a route until its front touches something at x. The front only
+// moves forward, so each step halves the part of the route that holds the touch.
+export function getTouchDistance(route, x) {
+  let before = 0;
+  let after = ROUTES[route].length;
+  while (after - before > 0.5) {
+    const middle = (before + after) / 2;
+    if (getTramPose(route, middle).frontX < x) {
+      before = middle;
+    } else {
+      after = middle;
+    }
+  }
+  return after;
 }

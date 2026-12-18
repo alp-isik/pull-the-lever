@@ -1,6 +1,8 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
 // A route is one of ROUTES in geometry.js.
-import { getDollX, getHitDistance, ROUTES } from "./geometry.js";
+import { getDollX, ROUTES, SPRITE_MARGIN } from "./geometry.js";
+import { getSprite } from "./sprites.js";
+import { getTouchDistance } from "./tram-pose.js";
 
 // The tram speeds up to its top speed, drives on, and brakes to stop at the end of its route.
 // In scene units per second, and per second each second.
@@ -90,23 +92,24 @@ function getSecondsAtDistance(length, distance) {
   return parts.speedUpSeconds + parts.cruiseSeconds + brakeTime;
 }
 
-// How long until the front of the tram reaches a doll at x, in seconds, from the vote.
-export function getSecondsUntilHit(side, x) {
+// How long until the front of the tram touches a doll, in seconds, from the vote.
+// name: the doll (cast.js), as a wide doll is hit a little earlier. x: its spot.
+export function getSecondsUntilHit(side, name, x) {
   if (prefersReducedMotion()) {
     return 0;
   }
-  return (
-    getStartDelaySeconds(side) + getSecondsAtDistance(ROUTES[side].length, getHitDistance(side, x))
-  );
+  const dollEdgeX = x - getSprite(`${name}-worried`).width / 2 + SPRITE_MARGIN;
+  const distance = getTouchDistance(side, dollEdgeX);
+  return getStartDelaySeconds(side) + getSecondsAtDistance(ROUTES[side].length, distance);
 }
 
 // How long the vote results wait before they show, in seconds: until the tram reaches the
-// first doll, on the side where that takes longer. counts: how many dolls stand on each track,
-// as { top, bottom }. PlayPage passes it to index.css for the bars, and waits for it before it
+// first doll, on the side where that takes longer. casts: the dolls on each track (getCast), as
+// { top, bottom }. PlayPage passes it to index.css for the bars, and waits for it before it
 // shows the results.
-export function getResultsDelaySeconds(counts) {
+export function getResultsDelaySeconds(casts) {
   return Math.max(
-    getSecondsUntilHit("top", getDollX(counts.top, 0)),
-    getSecondsUntilHit("bottom", getDollX(counts.bottom, 0)),
+    getSecondsUntilHit("top", casts.top[0], getDollX(casts.top.length, 0)),
+    getSecondsUntilHit("bottom", casts.bottom[0], getDollX(casts.bottom.length, 0)),
   );
 }

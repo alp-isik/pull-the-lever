@@ -62,14 +62,9 @@ export function getDeadDoll(name, index) {
   return `dead-doll-${(index % PLAIN_DEAD_DOLLS) + 1}`;
 }
 
-// How many dolls stand on a track: one for each person, at most MAX_DOLLS.
-export function getDollCount(people) {
-  return Math.min(Math.max(people, 1), MAX_DOLLS);
-}
-
-// The doll names for a track, left to right.
+// The doll names for a track, left to right: one doll for each person, at most MAX_DOLLS.
 export function getCast(side, label, people) {
-  const count = getDollCount(people);
+  const count = Math.min(Math.max(people, 1), MAX_DOLLS);
   const role = findRole(label ?? "");
   const dolls = [];
   for (let index = 0; index < count; index++) {

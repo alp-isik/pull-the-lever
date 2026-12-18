@@ -71,9 +71,9 @@ const BRANCH_CURVE = [
 // The wheels and the dolls' feet touch the track this far below the rails' middle line.
 const FEET_BELOW_RAILS = 14;
 
-// The tram waits here, before the switch, and stops here after the dolls.
+// The tram waits here, before the switch, and stops here, past the dead dolls.
 const WAIT_X = 450;
-const STOP_X = 1900;
+const STOP_X = 1985;
 
 // The dolls stand on each track in a row around the same middle, so a smaller group stands under
 // the middle of a bigger one. A track has 1 to 5 dolls.
@@ -84,24 +84,47 @@ export function getDollX(count, index) {
   return DOLL_MIDDLE_X + (index - (count - 1) / 2) * DOLL_GAP;
 }
 
-// Where a doll the tram hits lands, from its spot: forward, and off the track onto the grass,
-// away from the other track: behind the main track, in front of the lower track.
-export const LANDING = { top: { dx: 150, dy: -64 }, bottom: { dx: 140, dy: 90 } };
+// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 140 long.
+// The row is on the grass, away from the other track: behind the main track, in front of the lower
+// track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
+// dolls look thrown.
+const LYING_MIDDLE_X = 1475;
+const LYING_GAP = 145;
+const LYING_Y = { top: 218, bottom: 568 };
+const LYING_OFFSETS = [
+  { dx: 0, dy: 6, tilt: -7 },
+  { dx: 6, dy: -5, tilt: 5 },
+  { dx: -4, dy: 5, tilt: 9 },
+  { dx: 3, dy: -6, tilt: -6 },
+  { dx: 0, dy: 4, tilt: 4 },
+];
+
+// Where the middle of a hit doll's body comes to rest, and its tilt.
+export function getLyingSpot(side, count, index) {
+  const { dx, dy, tilt } = LYING_OFFSETS[index];
+  return {
+    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx,
+    y: LYING_Y[side] + dy,
+    tilt,
+  };
+}
+
+// How high a hit doll flies above the straight way to its spot. There is little room above the
+// main track.
+export const FLIGHT_HEIGHT = { top: 15, bottom: 90 };
 
 // The player stands at the lever on the grass below the main track, left of the switch.
 // x, y: the middle of the player's base.
 export const PLAYER = { x: 540, y: 578 };
 
-// From the tram's middle to its front bumper, and how close the front gets to a doll's middle
-// when it hits.
-const TRAM_FRONT = 112;
-const HIT_REACH = 22;
+// The cut keeps a margin of about this much around each sprite.
+export const SPRITE_MARGIN = 2;
 
 // The camera: the scene unit in the middle of the scene's window. It waits where the tram, the
 // lever and the dolls on both tracks are in view, and moves on a little during the drive, so a
 // narrow window (a phone) still shows the dolls the tram hits.
 export const CAMERA_WAIT_X = 940;
-export const CAMERA_AFTER_X = 1330;
+export const CAMERA_AFTER_X = 1400;
 
 // Points along a cubic Bézier curve from its four points, without the first one.
 function sampleCurve([p0, p1, p2, p3], steps) {
@@ -178,22 +201,6 @@ export function getPointAt(route, distance) {
     y: y0 + (y1 - y0) * share,
     angle: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI,
   };
-}
-
-// How far the tram drives along a route until its front hits a doll at x.
-export function getHitDistance(side, x) {
-  const { points, distances, length } = ROUTES[side];
-  const middleX = x - HIT_REACH - TRAM_FRONT;
-  // On every route x only grows along the way, so the first part that reaches middleX holds it.
-  for (let index = 1; index < points.length; index++) {
-    const [x0] = points[index - 1];
-    const [x1] = points[index];
-    if (x1 >= middleX) {
-      const share = x1 === x0 ? 0 : (middleX - x0) / (x1 - x0);
-      return distances[index - 1] + (distances[index] - distances[index - 1]) * share;
-    }
-  }
-  return length;
 }
 
 // The dolls' feet on a track.

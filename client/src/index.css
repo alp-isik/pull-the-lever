@@ -78,11 +78,11 @@ main {
 
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
-   least 1000 units across (the tram, the lever and every doll) and the rows from 150 to 620 (the
-   tram's roof to the player's feet), but no more than the images have pixels for (cut-sprites.js
-   makes them at 0.9 px per unit), so they stay sharp. Then the window is as wide and as tall as the room lets it be, up to
-   2000 by 724 units. The scene runs on past both sides and the bottom, so they fade out instead
-   of ending in a hard cut. */
+   least 1000 units across (the tram, the lever and every doll) and the rows from 150 to 640 (the
+   dolls' flight to the blood in front of the lower track), but no more than the images have pixels
+   for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window is as
+   wide and as tall as the room lets it be, up to 2000 by 724 units. The scene runs on past both
+   sides and the bottom, so they fade out instead of ending in a hard cut. */
 .scene-fit {
   position: absolute;
   inset: 0;
@@ -93,14 +93,14 @@ main {
 
 .scene-window {
   --unit-limit: 0.85px;
-  --unit: min(100cqw / 1000, 100cqh / 470, var(--unit-limit));
+  --unit: min(100cqw / 1000, 100cqh / 490, var(--unit-limit));
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
   height: min(100cqh, 724 * var(--unit));
   mask-image:
     linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
-    linear-gradient(to bottom, transparent, #000 3%, #000 96%, transparent);
+    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
 }
 
@@ -112,12 +112,12 @@ main {
 }
 
 /* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
-   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 620 stay
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 640 stay
    in the middle, as long as the stage still covers the window. */
 .scene-stage {
   position: absolute;
   left: 50%;
-  top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 385 * var(--unit)), 0px);
+  top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 395 * var(--unit)), 0px);
   width: calc(6516 * var(--unit));
   height: calc(724 * var(--unit));
 }
@@ -210,13 +210,7 @@ main {
   stop-color: rgb(0 0 10 / 0.55);
 }
 
-/* A dead doll lands with a squash from its bottom, and a blood piece pops from its middle
-   (drive.js). */
-.scene-dead {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
+/* A blood piece pops from its middle (drive.js). */
 .scene-blood {
   transform-box: fill-box;
   transform-origin: center;
