@@ -107,21 +107,21 @@ main {
   }
 }
 
-/* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
+/* The stage holds 4 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
    and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 620 stay
    in the middle, as long as the stage still covers the window. */
 .scene-stage {
   position: absolute;
   left: 50%;
   top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 385 * var(--unit)), 0px);
-  width: calc(6516 * var(--unit));
+  width: calc(8688 * var(--unit));
   height: calc(724 * var(--unit));
 }
 
 .scene-tile {
   position: absolute;
   top: 0;
-  width: calc(100% / 3);
+  width: calc(100% / 4);
   height: 100%;
   background-size: 100% 100%;
 }
