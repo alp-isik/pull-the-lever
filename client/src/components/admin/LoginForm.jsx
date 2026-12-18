@@ -41,7 +41,7 @@ export default function LoginForm({ notice, onLogin }) {
   return (
     <form onSubmit={handleSubmit} className={`${card} flex w-full max-w-sm flex-col gap-5`}>
       <header className="flex flex-col items-center gap-3 text-center">
-        <img src="/favicon.svg" alt="" className="logo-tile size-12" />
+        <img src="/logo.png" alt="" className="size-12" />
         <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
         <p className="text-balance text-muted">
           Add and remove dilemmas, and read the players' suggestions.

@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, app icon and one lever look
+
+- One lever look: the levers on the answer cards have their signal light on the right, far from the player, as in the player frames. The cut script swaps the lamps of the two card levers and mirrors them, so "Leave it" keeps its handle to the right and its red light, and "Pull it" its handle to the left and its green light. No new painting.
+- A new app icon: the "leave" lever on a rounded tile of the ground felt, in place of the flat `favicon.svg`. `scripts/make-app-icon.js` makes the tab icon (48 px), the header logo (144 px) and the iPhone Home Screen icon (180 px, a full square). The dark mode ring around the old dark logo is gone: the green tile shows on both themes.
+
 ## 2026-12-18, icon buttons
 
 - Small buttons whose word an icon says just as well show the icon: a pencil for Edit and a trash can for Delete on the admin rows, an eye for Show and Hide password. Each keeps its word as its accessible name and tooltip. Main actions and the delete question stay words.

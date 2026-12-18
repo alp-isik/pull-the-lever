@@ -29,6 +29,7 @@ const PX_PER_UNIT = 0.9;
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
 // clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
 // cut boxes stay as they were, so anchors in shares of the image size still fit.
+// lampBox: a box in sprite pixels that the 2 sprites swap, before both are mirrored.
 const JOBS = [
   {
     sheets: ["tram-angles"],
@@ -64,11 +65,17 @@ const JOBS = [
     alignBase: true,
   },
   {
-    // The railway lever alone, for the icons on the answer cards.
+    // The railway lever alone, for the icons on the answer cards (and the app icon). The sheet has
+    // the signal light on the left, the player frames have it on the right, far from the player. So
+    // the two sprites swap their lamps (lampBox), then both are mirrored. The sheet's first lever
+    // (handle right, red lamp) takes the green lamp and becomes "pull" (handle left), the second
+    // takes the red lamp and becomes "leave" (handle right).
     sheets: ["round2/lever-railway-new"],
-    names: [["lever-leave", "lever-pull"]],
+    names: [["lever-pull", "lever-leave"]],
     unitsPerPixel: 0.3,
     alignBase: true,
+    // The lamp in sprite pixels, before the mirror. The handle never enters this box.
+    lampBox: { x: 8, y: 74, width: 48, height: 45 },
   },
   {
     sheets: ["dolls-worried", "dolls-shocked"],
@@ -300,6 +307,7 @@ async function cutSheets({
   alignBase,
   despillAll,
   clearAbove,
+  lampBox,
   quality,
   helpers,
 }) {
@@ -307,6 +315,21 @@ async function cutSheets({
   const images = await Promise.all(urls.map(load));
   const keyed = images.map((image) => keyGreen(image, despillAll));
   const { width, height } = keyed[0];
+  // The two sprites swap the pixels in lampBox, then each is mirrored left to right.
+  function swapLampsAndMirror(sprites) {
+    const { x, y, width: boxWidth, height: boxHeight } = lampBox;
+    const contexts = sprites.map((sprite) => sprite.getContext("2d"));
+    const lamps = contexts.map((context) => context.getImageData(x, y, boxWidth, boxHeight));
+    contexts[0].putImageData(lamps[1], x, y);
+    contexts[1].putImageData(lamps[0], x, y);
+    sprites.forEach((sprite, index) => {
+      const mirrored = new OffscreenCanvas(sprite.width, sprite.height);
+      const context = mirrored.getContext("2d");
+      context.scale(-1, 1);
+      context.drawImage(sprite, -sprite.width, 0);
+      sprites[index] = mirrored;
+    });
+  }
   // Only after the boxes are found below, so the boxes keep their size.
   function clearAboveLines() {
     for (const sheet of keyed) {
@@ -390,15 +413,20 @@ async function cutSheets({
   const scale = unitsPerPixel * pxPerUnit;
   const sheets = [];
   for (const sheet of keyed) {
-    const sprites = [];
-    for (const box of boxes) {
+    const smalls = boxes.map((box) => {
       const boxWidth = box.x1 - box.x0;
       const boxHeight = box.y1 - box.y0;
       const cut = new OffscreenCanvas(boxWidth, boxHeight);
       cut
         .getContext("2d")
         .drawImage(sheet.canvas, box.x0, box.y0, boxWidth, boxHeight, 0, 0, boxWidth, boxHeight);
-      const small = resize(cut, Math.round(boxWidth * scale), Math.round(boxHeight * scale));
+      return resize(cut, Math.round(boxWidth * scale), Math.round(boxHeight * scale));
+    });
+    if (lampBox) {
+      swapLampsAndMirror(smalls);
+    }
+    const sprites = [];
+    for (const small of smalls) {
       sprites.push({
         base64: await toWebp(small, quality),
         width: small.width,
@@ -694,6 +722,7 @@ try {
       alignBase: Boolean(job.alignBase),
       despillAll: Boolean(job.despillAll),
       clearAbove: job.clearAbove ?? null,
+      lampBox: job.lampBox ?? null,
       quality: SPRITE_QUALITY,
       helpers,
     });
