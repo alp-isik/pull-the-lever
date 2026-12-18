@@ -79,6 +79,7 @@ Run these from the project root.
 | `npm run seed:votes` | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production. |
 | `npm test`           | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                    |
 | `npm run test:vote`  | Checks keyboard focus and rare vote shares (“<1%”, “>99%”). It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                   |
+| `npm run test:cards` | Checks the answer cards on phone screens: a vote never changes their size, and every starter track label fits. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                |
 | `npm run build`      | Builds the client into `client/dist`.                                                                                                                                                                                                          |
 | `npm start`          | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                  |
 | `npm run format`     | Formats every file with Prettier.                                                                                                                                                                                                              |
@@ -139,6 +140,7 @@ server/                    Express API
 scripts/cut-sprites.js     Cuts the source art into the scene images (see below)
 scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
+scripts/test-phone-cards.js The answer card check (npm run test:cards)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 docs/screenshots/          Images for this README
 PLAN.md                    What comes next, and the decisions made

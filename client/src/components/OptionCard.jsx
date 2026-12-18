@@ -6,7 +6,7 @@ import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../pe
 // The keyboard focus stays on the card after the vote, so every card has the focus outline.
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "group relative flex w-full items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-2.5 py-3 text-left max-[22.5rem]:gap-1 max-[22.5rem]:px-2 sm:gap-4 sm:px-5 short:py-2 short-wide:gap-1.5 short-wide:px-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "group relative flex w-full items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-2.5 py-3 text-left max-[24.375rem]:gap-1 max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:py-2 short-wide:gap-1.5 short-wide:px-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   if (isPicked) {
     return `${baseClass} border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]`;
   }
@@ -79,10 +79,11 @@ export default function OptionCard({
       onFocus={() => onPointAt(option.id)}
       onBlur={() => onPointAt(null)}
     >
+      {/* Under 390px wide, the card has no room for the lever next to the answer and its percent. */}
       <img
         src={iconSrc}
         alt=""
-        className="size-7 shrink-0 object-contain max-[22.5rem]:size-6 sm:size-12 short-wide:size-7"
+        className="size-7 shrink-0 object-contain max-[24.375rem]:hidden sm:size-12 short-wide:size-7"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
@@ -98,14 +99,14 @@ export default function OptionCard({
           )}
         </span>
 
-        {/* The percent has its room from the start, so the card does not change at the vote.
-          "invisible" hides it from the eye and from screen readers until the result comes. */}
-        <span className="flex items-baseline justify-between gap-2 max-[22.5rem]:gap-1">
-          <span className="min-w-0 text-base leading-snug font-semibold max-[22.5rem]:text-[0.9375rem] sm:text-xl short-wide:text-base">
+        {/* The percent has room for "100%" and ">99%" from the start, so the card does not change at
+          the vote. "invisible" hides it from the eye and from screen readers until the result comes. */}
+        <span className="flex items-baseline justify-between gap-2 max-[24.375rem]:gap-1">
+          <span className="min-w-0 text-base leading-snug font-semibold max-[24.375rem]:text-[0.9375rem] sm:text-xl short-wide:text-base">
             {option.text}
           </span>
           <span
-            className={`shrink-0 text-base font-extrabold tabular-nums max-[22.5rem]:text-[0.9375rem] sm:text-xl short-wide:text-base ${result ? "" : "invisible"}`}
+            className={`min-w-[2.95em] shrink-0 text-right text-base font-extrabold tabular-nums max-[24.375rem]:text-[0.9375rem] sm:text-xl short-wide:text-base ${result ? "" : "invisible"}`}
           >
             {result ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
           </span>
