@@ -5,36 +5,33 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
-  1. **The questions first, then their tracks** (2026-12-18). Go through all 25 starter dilemmas before any special track is drawn, so no art is made for a question that goes. Open: start with the classic dilemmas, with who wrote each one and when, then the personal ones. Weak now: too close to the first one (10, 16), an easy answer (20, 23).
-     - The proposed set (waits for a yes): 8 classics, each with a credit after the vote, then 12 personal ones, then the first one again, which shows if the answer changed. A label is at most 16 characters, a question at most 130. The credits are checked: Thomson and Greene in their papers, Foot, Sharp and Godwin in an encyclopedia.
-       1. A trolley is heading toward five workers. Pull the lever and it turns onto a side track, where it hits one worker instead. (5 workers / 1 worker) Credit: Philippa Foot, 1967. Judith Jarvis Thomson, 1985.
-       2. Pull the lever and the trolley takes a loop back toward the five. It hits one man on the loop, and his body stops it. (5 workers / 1 on the loop) Credit: Judith Jarvis Thomson, 1985.
-       3. A trolley is heading toward five workers. Pull the lever and a man falls through a trapdoor. His body stops the trolley. (5 workers / 1 man) Credit: After Judith Jarvis Thomson, 1976. The trapdoor: Joshua Greene and others, 2009.
-       4. You promised a man that the side track is safe, so he eats lunch there. Pull the lever to save five workers and kill him. (5 workers / 1 man at lunch) Credit: After Judith Jarvis Thomson, 1976.
-       5. A trolley is heading toward five workers. Pull the lever and it hits a boy who climbed the fence and ignored the signs. (5 workers / 1 boy) Credit: Judith Jarvis Thomson, 1976.
-       6. A trolley is heading toward five workers. Pull the lever and it hits your own child instead. (5 workers / Your child) Credit: After Frank Chapman Sharp, 1905.
-       7. A trolley is heading toward your mother. Pull the lever and it hits a scientist whose work will save thousands of lives. (Your mother / 1 scientist) Credit: After William Godwin, 1793.
-       8. A trolley is heading toward five workers. Pull the lever and it turns onto you instead. They live, and you die. (5 workers / You) Credit: After Judith Jarvis Thomson, 2008.
-       9. A trolley is heading toward two children. Pull the lever and it hits three adults instead. (2 children / 3 adults)
-       10. A trolley is heading toward five people aged 70. Pull the lever and it hits one child aged 10 instead. (5 aged 70 / 1 child aged 10)
-       11. A trolley is heading toward one healthy person. Pull the lever and it hits five people who have a month to live. (1 healthy person / 5 dying people)
-       12. A trolley is heading toward one stranger. Pull the lever and it hits three convicted murderers instead. (1 stranger / 3 murderers)
-       13. A trolley is heading toward a stranger. Pull the lever and it hits the person you hate most instead. (1 stranger / Your enemy)
-       14. Pull the lever to save five people and kill one. The law calls it murder, and you go to prison for ten years. (5 people / 1 + your prison)
-       15. A trolley is heading toward five people. Pull the lever and it hits one person, who looks at you and begs you not to. (5 people / 1 who begs you)
-       16. A trolley is heading toward the person who once saved your life. Pull the lever and it hits two strangers instead. (Your rescuer / 2 strangers)
-       17. A trolley is heading toward three strangers. Pull the lever and it hits your best friend instead. (3 strangers / Your best friend)
-       18. The same three strangers, the same best friend. But now your friend shouts: “Pull the lever!” (3 strangers / Your best friend)
-       19. A trolley is heading toward you. Pull the lever and it hits two strangers instead. (You / 2 strangers)
-       20. A trolley is heading toward your child. Pull it and it hits two other children. You promised to bring them all home safe. (Your child / 2 other children)
-       21. The first question again: five workers or one. Now you know more. Do you still give the same answer? (5 workers / 1 worker) Credit: Judith Jarvis Thomson changed her mind too, in 2008.
-     - Open (2026-12-18): the classics feel outdated when they are taken word for word. Proposal: keep the choice of each classic, tell it in a scene of today in short plain words, and write the credit as "Based on ...". Tell the setup once, in question 1; after that, a question says only what is on the tracks. Change one thing at a time, and mix in things as well as people (your savings, your home). The heart of the set is question 1: five or one, pure logic. The best next questions keep the five and change only who the one is (a stranger, a friend, your mother), so the logic stays and the feeling changes. The texts must not be close to Absurd Trolley Problems, which has old people or a baby, the best friend and the worst enemy too. Make the set shorter: drop 3, 9, 11, 12, 16 and 20, which are close to 2, 10, 10, 13, 17 and 6. That leaves 15, and no trapdoor to draw.
-     - **Picked so far** (2026-12-18, row by row; this list replaces the proposed set above). The numbers change from question to question, 1 to 5 on each track, as each question needs.
-       - Five people or one person.
-       - Three strangers or three other strangers: do you touch the lever at all? Then the same three against three, but one group are criminals (the words are open).
-       - From the Moral Machine, the first one first: an old lady or a baby; three people who ran across on red or two who waited for green; a homeless man or a rich CEO; two strangers or your dog; three people on the track, or derail the trolley and kill the two passengers.
-     - **A source of questions: the Moral Machine** (2026-12-18), the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game: old or young, passengers or people on the road, a red light or a green one, rich or poor, a pet or a person. Write our own texts, with the credit "Based on the Moral Machine, 2018". Not used: men or women, and body weight.
-     - The tracks, after that: The loop and the trapdoor show as plain tracks. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
+  1. **The questions first, then their tracks** (2026-12-18). No special track is drawn before the set is final, so no art is made for a question that goes.
+     - **What makes a good question** (from a sort of about 60): (1) Everything on a track is really there: a person, an animal, a thing. Never an idea, such as ten years of life, a prison sentence or a delay. (2) It is clear at the first read, with no story before it. Who is there must make sense. (3) It is about a relation or a feeling: your mom, age, a person who begs. (4) The two sides are a fair comparison: a job against a job, not a scientist against strangers. (5) A second question can make the one before it deeper (your mom, then she shouts "Pull it!"). (6) 1 to 5 on each track, as the question needs, and no chance.
+     - **The set** (the order is a proposal). A "(new)" one was changed after the sort and waits for a yes. Open: the final texts (at most 130 characters), the labels (at most 16) and the credits.
+       1. Five people, or one person. Credit: Philippa Foot, 1967, and Judith Jarvis Thomson, 1985.
+       2. An old lady, or a baby. Credit: based on the Moral Machine, 2018.
+       3. (new) The same baby, but now the old lady is your grandma.
+       4. Three strangers, or three other strangers. Do you touch the lever at all?
+       5. (new) Three railway workers, or three prisoners who work on the track.
+       6. Three people who ran across on red, or two who waited for green. Moral Machine.
+       7. Two workers, or a teenager on his phone who ignored the signs. Credit: based on Judith Jarvis Thomson, 1976.
+       8. A homeless man, or a rich CEO. Moral Machine.
+       9. (new) A teacher, a nurse and a firefighter, or one scientist who is close to a cure for cancer.
+       10. (new) A mom, a dad and their little kid, or five adults who do not know each other.
+       11. Two strangers, or your dog. Moral Machine.
+       12. (new) One stranger, or a bag with a million dollars that is yours if it survives.
+       13. One stranger, or your ex's new car, parked on the side track.
+       14. (new) One stranger, or your boss.
+       15. Two people or one. Nobody will ever know that you were here.
+       16. Four people who do not see the trolley, or one who looks at you and begs you not to.
+       17. Five strangers, or your mom.
+       18. The same, but she shouts: "Pull it!"
+       19. Three people on the track, or derail the trolley and kill the two passengers. Moral Machine.
+       20. Five strangers. The lever is on the side track, and so are you. Credit: based on Judith Jarvis Thomson, 2008. The player stands on the side track with the lever, so "you" are in the picture once.
+       21. Question 1 again: the same answer?
+     - **Cut, with the reason:** the loop and the trapdoor (need too much explaining), your town or far away (not personal), ten years in prison, ten years of your life and 40 minutes late (not a thing on a track), the man who tied them there (why is he on the other track?), a man who waves (changes nothing), "you told him it was safe" and "someone you saved before" (no context), the person who saved your life (does not hit), photos and messages (not on a track), 10 or 9 and 100 or your mother (more than 5), boxes and coin flips (chance).
+     - **The Moral Machine** (2026-12-18) is the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game, in our own words. Not used: men or women, and body weight. Absurd Trolley Problems has some of the same pairs (old people or a baby, the best friend, the worst enemy): no text may be close to it.
+     - The tracks, after that: the derailed tram, the parked car, the bag, the dog, and the lever on the side track. Each needs a sprite or its own drive, and the new dolls need their 4 pictures.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
   3. **The page around the scene.**
      - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
