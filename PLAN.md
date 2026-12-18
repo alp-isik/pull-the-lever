@@ -33,8 +33,9 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - **The Moral Machine** (2026-12-18) is the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game, in our own words. Not used: men or women, and body weight. Absurd Trolley Problems has some of the same pairs (old people or a baby, the best friend, the worst enemy): no text may be close to it.
      - The tracks, after that: the derailed tram, the parked car, the bag, the dog, and the lever on the side track. Each needs a sprite or its own drive, and the new dolls need their 4 pictures.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
-     - The dolls get worried too suddenly: the picture jumps from hands down to hands up. Decided: one more painted picture for each doll, with the hands halfway, so the hands go up in about 0.2 seconds, and down the same way. Each doll starts a moment after the one next to it. Try it on the 6 plain dolls first.
-     - The player gets better clothes than the plain yellow smock: a hoodie with two strings, jeans and white sneakers. The hoodie is light gray, unless another color wins: a dark gray one fades into the track at night, and a red one into the lever. The `you` doll (red hair, blue) becomes the same person as the player, so the player dies as itself on the side track: 4 player frames and 4 `you` pictures.
+     - The hands go up in 3 painted steps between calm and worried (a quarter, half, three quarters), about 0.06 seconds each, and down the same way. Each doll starts a moment after the one next to it. All the dolls get them, and the player on the side track too.
+     - New clothes for every doll (see Decisions, "One standard for every doll"): 5 sheets in 7 states.
+     - The player gets better clothes than the plain yellow smock: a hoodie with two strings, jeans and white sneakers. The hoodie is light gray: a dark gray one fades into the track at night, and a red one into the lever. The `you` doll (red hair, blue) becomes the same person as the player, so the player dies as itself on the side track: 4 player frames and 4 `you` pictures.
   3. **The page around the scene.**
      - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
      - Phones: at 390 x 844 there is free room above and below the scene, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
@@ -88,6 +89,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Decisions
 
+- **One standard for every doll** (2026-12-18), the player and the people on the tracks: real clothes as on the player. A top that ends at the hips, trousers or jeans (shorts on a child), and real shoes with soles. No bell-shaped smock and no bare wooden legs. Every state (calm, the 3 steps of the hands, worried, crying, dead) exists for every doll. A change to the look of one doll goes to all of them. A baby and a dog are the only exceptions.
 - **At most 5 people on a track, also in the text of a starter question** (2026-12-18). More looks crowded, and a label with 100 over 5 dolls does not match the picture. So "10 people or 9" and "100 people or your mother" go. Both tracks can have 5. Also no chance in a question (a mystery box, a coin flip): the player knows who dies.
 - **Short track labels** (2026-12-18): a starter label fits its card at 320 px, such as "1 + your trial". The question above tells the rest. `npm run test:cards` checks every starter label. A label from the admin form can still be cut.
 
