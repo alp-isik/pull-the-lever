@@ -66,6 +66,16 @@ main {
   }
 }
 
+/* The app logo (AppLogo.jsx): the day tile in light mode, the night tile in dark mode. */
+.logo-dark,
+:root[data-theme="dark"] .logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .logo-dark {
+  display: block;
+}
+
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
    least 1000 units across (the tram, the lever and every doll) and the rows from 150 to 620 (the
