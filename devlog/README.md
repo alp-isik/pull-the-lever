@@ -7,6 +7,8 @@ One short entry per work session, newest first. Open work is in [PLAN.md](../PLA
 - One lever look: the levers on the answer cards have their signal light on the right, far from the player, as in the player frames. The cut script swaps the lamps of the two card levers and mirrors them, so "Leave it" keeps its handle to the right and its red light, and "Pull it" its handle to the left and its green light. No new painting.
 - A new app icon: the "leave" lever on a rounded tile of the ground felt, in place of the flat `favicon.svg`. `scripts/make-app-icon.js` makes the tab icon (48 px), the header logo (144 px) and the iPhone Home Screen icon (180 px, a full square). The dark mode ring around the old dark logo is gone.
 - A dark mode icon: the same lever on a tile of the night felt (`icon-dark.png`, `logo-dark.png`). The header logo (`AppLogo.jsx`) follows the app's theme, so it switches with the theme toggle. The tab icon follows the system setting. The lever keeps its day colors: in the scene's moonlight it was too dim at 16 px. The iPhone Home Screen icon stays the day one.
+- The player's hand: new player frames, painted from the old ones, where the hand holds the handle with fingers and a thumb. Before, the closed hand looked like a lump of clay when the pulled lever was close to the body.
+- The main button of each form sits on the right ("Send it" on Suggest, and in the admin form with Cancel to its left).
 
 ## 2026-12-18, icon buttons
 
