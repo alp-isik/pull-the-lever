@@ -1,9 +1,9 @@
 // The motion of the scene, as Web Animations: after a vote, the lever, the tram on its route, the
-// camera that follows it, the dolls it knocks off the track and every doll's face. Before a new
-// dilemma, the tram drives on from the last tile to this one, with the camera. After a pull, the
-// last tile lies one step higher, so the camera also steps down with the tram (geometry.js). Each
-// part plays from a time worked out in timing.js, so the parts stay in step without a check on
-// every frame.
+// camera that follows it, the dolls it knocks off the track and the tears of the others. Before a
+// new dilemma, the tram drives on from the last tile to this one, with the camera. After a pull,
+// the last tile lies one step higher, so the camera also steps down with the tram (geometry.js).
+// Each part plays from a time worked out in timing.js, so the parts stay in step without a check
+// on every frame.
 // Everything moves with transform and opacity only, so the browser can play it off the main
 // thread.
 import {
@@ -31,7 +31,6 @@ const SAMPLES = 90;
 // The lever's 4 painted frames play this fast, one after the other.
 const LEVER_FRAME_MS = 70;
 const LEVER_MS = 3 * LEVER_FRAME_MS;
-const FACE_CHANGE_MS = 120;
 const FLIGHT_MS = 650;
 // When a hit doll lies still, its dead doll shows on top of it this fast, and then it is gone.
 const SWAP_MS = 80;
@@ -48,7 +47,8 @@ const CAMERA_FOLLOW = [1000, 1600];
 const STEP_PART = [0.2, 1];
 const FADE_PART = [0.05, 0.35];
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
-// so it would decode its image only when it shows, and that frame would be slow.
+// so it would decode its image only when it shows, and that frame would be slow. index.css hides
+// the dolls' other faces with the same value.
 export const HIDDEN = 0.004;
 
 export function getTramTransform(pose) {
@@ -181,6 +181,11 @@ export function animateLever(root, backward = false) {
   );
 }
 
+// A change at once, after a delay.
+function swapOpacity(element, opacity, delay) {
+  return element.animate([{ opacity }, { opacity }], { delay, duration: 1, fill: "forwards" });
+}
+
 // A doll the tram hits: it flies off in an arc (flight.js), and where it lies still it is dead,
 // and its blood spreads under it. count: how many dolls stand on the track. hitMs: when the tram
 // touches it.
@@ -193,6 +198,12 @@ function animateHit(root, side, name, count, index, hitMs) {
       delay: hitMs,
       duration: FLIGHT_MS,
       fill: "both",
+    }),
+    // It stops to tremble (index.css), so it ends exactly on its dead doll.
+    find("scene-doll").animate([{ rotate: "0deg" }, { rotate: "0deg" }], {
+      delay: hitMs,
+      duration: 1,
+      fill: "forwards",
     }),
     find("scene-doll-knock").animate([{ opacity: 1 }, { opacity: 0 }], {
       delay: landedMs + SWAP_MS,
@@ -246,15 +257,12 @@ export function startDrive(root, side) {
 
   // Nobody smiles when someone dies: at the first hit, every doll left standing starts to cry.
   const firstHitMs = Math.min(...hitTimes);
-  root.querySelectorAll(".scene-round .scene-doll-crying").forEach((face) => {
-    animations.push(
-      face.animate([{ opacity: HIDDEN }, { opacity: 1 }], {
-        delay: firstHitMs,
-        duration: FACE_CHANGE_MS,
-        fill: "both",
-      }),
-    );
-  });
+  root
+    .querySelectorAll(`.scene-round .scene-dolls:not([data-side="${side}"]) .scene-face`)
+    .forEach((face) => {
+      const opacity = face.dataset.face === "crying" ? 1 : HIDDEN;
+      animations.push(swapOpacity(face, opacity, firstHitMs));
+    });
 
   if (prefersReducedMotion()) {
     animations.forEach((animation) => animation.finish());

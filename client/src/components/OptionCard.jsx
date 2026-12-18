@@ -46,8 +46,9 @@ function ResultPercent({ result, totalVotes }) {
 
 // iconSrc: a picture of the lever in this answer's position.
 // result: this option's votes and percent, or null before the vote. totalVotes: the votes of all
-// options. onPointAt(optionId) runs when the mouse or the keyboard focus enters the card, and
-// onPointAt(null) when it leaves. The Play page uses it to show who is on this option's track.
+// options. onPointAt(optionId) runs when the mouse, a finger or the keyboard focus enters the card,
+// and onPointAt(null) when it leaves, also when a touch becomes a scroll. The Play page uses it to
+// show who is on this option's track.
 export default function OptionCard({
   label,
   iconSrc,
@@ -74,8 +75,8 @@ export default function OptionCard({
       className={getCardClass(isPicked, isLocked)}
       aria-disabled={isLocked}
       onClick={handleClick}
-      onMouseEnter={() => onPointAt(option.id)}
-      onMouseLeave={() => onPointAt(null)}
+      onPointerEnter={() => onPointAt(option.id)}
+      onPointerLeave={() => onPointAt(null)}
       onFocus={() => onPointAt(option.id)}
       onBlur={() => onPointAt(null)}
     >

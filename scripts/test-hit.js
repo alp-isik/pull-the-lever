@@ -1,5 +1,5 @@
 // Check the hit of the built game in Chrome: the tram touches each doll when it flies off, the
-// flight ends exactly on the dead doll, and all of it stays inside the scene. It pauses the drive
+// flight ends exactly on its own dead doll, and all of it stays inside the scene. It pauses the drive
 // and moves it by hand, so it measures the same frames each time. It uses a database in memory.
 // All sizes are scene units: one unit is 1/724 of the stage's height.
 import assert from "node:assert/strict";
@@ -26,12 +26,28 @@ const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
 const POSITIONS = { top: 0, bottom: 1 };
 const OTHER_SIDE = { top: "bottom", bottom: "top" };
 
+// Every kind of doll a label can name. The plain dolls come from "1 person" and "5 people".
+const ROLES = [
+  ["The man who tied them", "villain"],
+  ["5 railway workers", "worker"],
+  ["5 selfie-takers", "selfie"],
+  ["5 children", "child"],
+  ["5 murderers", "prisoner"],
+  ["5 bank robbers", "robber"],
+  ["5 surgeons", "surgeon"],
+  ["5 cancer scientists", "scientist"],
+  ["5 aged 90", "old"],
+  ["A pregnant woman", "pregnant"],
+  ["You", "you"],
+  ["Your mother", "mother"],
+];
+
 // The dead doll is another picture than the standing one, so its body fits to a few units.
 const MAX_JUMP = 4;
 const MAX_TURN = 3;
 const MAX_TOUCH_GAP = 6;
-// A lying plain doll is about 134 units long. Closer than this, two of them lie on a pile.
-const MIN_DISTANCE = 125;
+// A lying plain doll is about 150 units long. Closer than this, two of them lie on a pile.
+const MIN_DISTANCE = 140;
 // The scene fades out over 3% of its height and 4% of its width. A doll may reach into the outer
 // end of the fade by half of it.
 const EDGE = { x: 0.02, y: 0.015 };
@@ -90,6 +106,72 @@ function addMeasures() {
     };
   }
 
+  // The painted body in a doll's picture, in the units of the picture: its middle, its length from
+  // the top of its head or hat to its soles, and how thick it is. The middle line runs through the
+  // middle of the head. isLying: the head is on the left and there is blood at the lower edge, so
+  // the head is as wide as the one of the standing doll.
+  const bodies = new Map();
+  function findPaintedBody(image, isLying) {
+    const href = image.href.baseVal;
+    if (!bodies.has(href)) {
+      bodies.set(href, measurePaintedBody(image, isLying));
+    }
+    return bodies.get(href);
+  }
+
+  function measurePaintedBody(image, isLying) {
+    const { width, height } = getSize(image);
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(width * scale);
+    canvas.height = Math.ceil(height * scale);
+    const context = canvas.getContext("2d");
+    context.scale(scale, scale);
+    context.drawImage(image, 0, 0, width, height);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const range = (from, to) => Array.from({ length: to - from }, (_, index) => from + index);
+    // Along the body from the head, and across it.
+    const along = range(0, isLying ? canvas.width : canvas.height);
+    const across = range(0, isLying ? canvas.height : canvas.width);
+    const hasPaint = (atAlong, atAcross) => {
+      const [x, y] = isLying ? [atAlong, atAcross] : [atAcross, atAlong];
+      return data[(y * canvas.width + x) * 4 + 3] > 128;
+    };
+    const body = along.filter((a) => across.some((b) => hasPaint(a, b)));
+    const [head, soles] = [body[0], body.at(-1)];
+    const headPart = range(head, Math.round(head + (soles - head) * 0.3));
+    const headLines = across.filter(
+      (b) => headPart.filter((a) => hasPaint(a, b)).length > headPart.length * 0.25,
+    );
+    const headWidth = isLying
+      ? findPaintedBody(findStandingImage(image), false).headWidth
+      : (headLines.at(-1) - headLines[0]) / scale;
+    const middleAlong = (head + soles) / 2 / scale;
+    const middleAcross = headLines[0] / scale + headWidth / 2;
+    const sides = across.filter((b) => along.some((a) => hasPaint(a, b)));
+    const above = middleAcross - sides[0] / scale;
+    const below = sides.at(-1) / scale - middleAcross;
+    return {
+      middle: isLying ? { x: middleAlong, y: middleAcross } : { x: middleAcross, y: middleAlong },
+      length: (soles - head) / scale,
+      headWidth,
+      // The blood does not count.
+      thickness: 2 * (isLying ? above : Math.max(above, below)),
+    };
+  }
+
+  // The doll a picture shows, such as "robber" for "robber-dead-B1x2.webp".
+  function getPictureName(image) {
+    return image.href.baseVal.match(/([a-z]+(-\d)?)-(calm|worried|crying|dead)/)[1];
+  }
+
+  // A picture of the same doll on its feet.
+  function findStandingImage(deadImage) {
+    const name = getPictureName(deadImage);
+    const faces = [...document.querySelectorAll(".scene-doll image")];
+    return faces.find((face) => getPictureName(face) === name);
+  }
+
   // Where a doll's body is: its middle, the angle from its feet to its head, and its box.
   // middle: the body's middle in the picture. up: the way to the head in the picture.
   function getBody(image, middle, up, length, width) {
@@ -141,7 +223,7 @@ function addMeasures() {
   // How far the tram's painted front is from a doll's painted edge, in the rows of the doll.
   function getTouchGap(side, index) {
     const doll = document.querySelector(
-      `.scene-round .scene-doll-knock[data-side="${side}"][data-index="${index}"] image`,
+      `.scene-round .scene-doll-knock[data-side="${side}"][data-index="${index}"] [data-face="worried"]`,
     );
     const area = doll.getBoundingClientRect();
     return getPaintedColumns(doll, area).left - getPaintedColumns(getShownTram(), area).right;
@@ -162,27 +244,29 @@ function addMeasures() {
   // Each standing or flying doll of a round on one track, left to right.
   function getDolls(side, round = "scene-round") {
     return findAll(`.${round} .scene-doll-knock[data-side="${side}"]`).map((doll) => {
-      const image = doll.querySelector("image");
-      const { x, y, width, height } = getSize(image);
-      const middle = { x: x + width / 2, y: y + height / 2 };
+      const image = doll.querySelector('[data-face="worried"], [data-face="crying"]');
+      const { x, y } = getSize(image);
+      const { middle, length, thickness } = findPaintedBody(image, false);
+      const at = { x: x + middle.x, y: y + middle.y };
       return {
-        ...getBody(image, middle, { x: 0, y: -1 }, height, width),
-        width,
+        ...getBody(image, at, { x: 0, y: -1 }, length, thickness),
+        name: getPictureName(image),
+        length,
         opacity: Number(getComputedStyle(doll).opacity),
       };
     });
   }
 
-  // Each dead doll of a round on one track. In its picture the head is on the left, and the body
-  // lies along the top edge, as thick as the standing doll is wide, with the blood below it.
-  // thicknesses: the widths of the standing dolls.
-  function getDeadDolls(side, thicknesses, round = "scene-round") {
-    return findAll(`.${round} .scene-dead[data-side="${side}"]`).map((image, index) => {
-      const { x, y, width } = getSize(image);
-      const thickness = thicknesses[index];
-      const middle = { x: x + width / 2, y: y + thickness / 2 };
+  // Each dead doll of a round on one track. In its picture the head is on the left.
+  function getDeadDolls(side, round = "scene-round") {
+    return findAll(`.${round} .scene-dead[data-side="${side}"]`).map((image) => {
+      const { x, y } = getSize(image);
+      const { middle, length, thickness } = findPaintedBody(image, true);
+      const at = { x: x + middle.x, y: y + middle.y };
       return {
-        ...getBody(image, middle, { x: -1, y: 0 }, width, thickness),
+        ...getBody(image, at, { x: -1, y: 0 }, length, thickness),
+        name: getPictureName(image),
+        length,
         opacity: Number(getComputedStyle(image).opacity),
       };
     });
@@ -260,7 +344,6 @@ function measureHit(page, side) {
     ([side, frameMs]) => {
       const { scene } = window;
       const times = scene.getFlightTimes(side);
-      const thicknesses = scene.getDolls(side).map(({ width }) => width);
       const landings = times.map(({ start, end }, index) => {
         scene.showTime(start);
         const touchGap = scene.getTouchGap(side, index);
@@ -268,7 +351,7 @@ function measureHit(page, side) {
         return {
           touchGap,
           flying: scene.getDolls(side)[index],
-          dead: scene.getDeadDolls(side, thicknesses)[index],
+          dead: scene.getDeadDolls(side)[index],
         };
       });
       const flights = [];
@@ -288,7 +371,7 @@ function measureHit(page, side) {
         flights,
         windowSize: scene.getWindowSize(),
         trackRows: scene.getTrackRows(side),
-        deadDolls: scene.getDeadDolls(side, thicknesses),
+        deadDolls: scene.getDeadDolls(side),
         others,
       };
     },
@@ -321,6 +404,12 @@ function findLandingProblems(landings) {
     const jump = Math.hypot(flying.x - dead.x, flying.y - dead.y);
     const turn = getAngleBetween(flying.degrees, dead.degrees);
     const problems = [];
+    if (dead.name !== flying.name) {
+      problems.push(`${name} is a ${flying.name} and lands as a ${dead.name}`);
+    }
+    if (Math.abs(dead.length - flying.length) > MAX_JUMP) {
+      problems.push(`${name} is ${flying.length} units long and ${dead.length} when it is dead`);
+    }
     if (Math.abs(touchGap) > MAX_TOUCH_GAP) {
       problems.push(`${name} flies off when the tram is ${touchGap.toFixed(0)} units away`);
     }
@@ -378,24 +467,26 @@ for (const screen of SCREENS) {
   }
 }
 
-test("a role doll lands on its own dead doll", async () => {
-  const roles = [
-    ["3 surgeons", 3],
-    ["5 workers", 5],
-    ["2 children", 2],
-    ["5 aged 90", 5],
-    ["5 murderers", 5],
-  ];
-  for (const side of ["top", "bottom"]) {
-    for (const [label, people] of roles) {
-      const page = await openPlayPage({ side, label, people });
-      await voteAndPause(page, side);
-      const { landings } = await measureHit(page, side);
-      assert.deepEqual(findLandingProblems(landings), [], label);
-      await page.context().close();
+for (const [label, role] of ROLES) {
+  test(`the doll "${role}" lands as its own dead doll, 1 and 5 on both tracks`, async () => {
+    for (const side of ["top", "bottom"]) {
+      for (const people of [1, 5]) {
+        const page = await openPlayPage({ side, label, people });
+        // The votes of all these tests would go over the limit of 60 a minute. The drive does not
+        // wait for the server, so the vote stays without an answer.
+        await page.route("**/votes", () => {});
+        await voteAndPause(page, side);
+        const hit = await measureHit(page, side);
+        await page.context().close();
+
+        const names = hit.deadDolls.map(({ name }) => name);
+        assert.deepEqual(names, Array(people).fill(role));
+        const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit)];
+        assert.deepEqual(problems, [], `${people} on the ${side} track`);
+      }
     }
-  }
-});
+  });
+}
 
 // The dead dolls' places, from the shadow of the first doll on the other track, which stays where
 // it is.
@@ -407,8 +498,7 @@ function getDeadSpots(page, side, round) {
         `.${round} .scene-doll-shadow[data-side="${otherSide}"][data-index="0"]`,
       );
       const { left, top } = scene.getBox(shadow);
-      const thicknesses = scene.getDolls(otherSide, round).map(({ width }) => width);
-      return scene.getDeadDolls(side, thicknesses, round).map(({ x, y, degrees, opacity }) => ({
+      return scene.getDeadDolls(side, round).map(({ x, y, degrees, opacity }) => ({
         spot: [x - left, y - top, degrees].map(Math.round),
         opacity,
       }));

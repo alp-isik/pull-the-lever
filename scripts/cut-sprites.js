@@ -1,7 +1,8 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
-// cuts each green-screen sheet into sprites, cuts the far hills off each panorama tile and keys out
-// their plain sky, makes the repeated felt grass of the ground, cuts the track parts (a straight
-// piece, the turnout and the buffer stop), and saves everything as WebP in
+// cuts each green-screen sheet into sprites, puts the 4 pictures of each doll (calm, worried,
+// crying and dead) on the same spot at the same size, cuts the far hills off each panorama tile and
+// keys out their plain sky, makes the repeated felt grass of the ground, cuts the track parts (a
+// straight piece, the turnout and the buffer stop), and saves everything as WebP in
 // client/src/assets/scene/, with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/cut-sprites.js
@@ -23,8 +24,8 @@ const OUT_FOLDER = "client/src/assets/scene";
 const PX_PER_UNIT = 0.9;
 
 // Each job: sheets that share one cut layout (the same sprites in the same places), the sprite
-// names in reading order (row by row, left to right) for each sheet, and how many scene units
-// one sheet pixel is.
+// names in reading order (row by row, left to right) for each sheet (null: not used), and how many
+// scene units one sheet pixel is.
 // alignBase: the sprites share one box, lined up on their bases, so they can swap in place.
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
 // clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
@@ -59,7 +60,7 @@ const JOBS = [
   },
   {
     // The player at the railway lever, from fully left to fully pulled (the signal turns green).
-    sheets: ["round5/player-hand-grip"],
+    sheets: ["round6/player"],
     names: [["player-1", "player-2", "player-3", "player-4"]],
     unitsPerPixel: 0.37,
     alignBase: true,
@@ -78,46 +79,42 @@ const JOBS = [
     lampBox: { x: 8, y: 74, width: 48, height: 45 },
   },
   {
-    sheets: ["dolls-worried", "dolls-shocked"],
-    names: faces(["doll-1", "doll-2", "doll-3", "doll-4", "doll-5", "doll-6"]),
+    // 3 blood pieces for under the dead dolls. The first row of the sheet is not used.
+    sheets: ["round2/dead-dolls-plain-and-blood"],
+    names: [[null, null, null, null, null, "blood-splash", "blood-smear", "blood-splat"]],
+    unitsPerPixel: 0.45,
+  },
+];
+
+// The dolls: for each group one sheet for each state, with the same dolls in reading order.
+// unitsPerPixel: how many scene units one pixel of the worried sheet is. The other states get the
+// size of the worried doll.
+const DOLL_STATES = ["worried", "calm", "crying", "dead"];
+const DOLL_GROUPS = [
+  {
+    names: ["doll-1", "doll-2", "doll-3", "doll-4", "doll-5", "doll-6"],
+    sheets: {
+      worried: "round6/limbs-B",
+      calm: "round6/plain-calm",
+      crying: "round6/plain-crying",
+      dead: "round6/plain-dead",
+    },
     unitsPerPixel: 0.3,
   },
   {
-    sheets: ["roles-a-worried", "roles-a-crying"],
-    names: faces(["villain", "worker", "selfie", "child"]),
-    unitsPerPixel: 0.24,
+    names: ["villain", "worker", "selfie", "child"],
+    sheets: roleSheets("roles-a"),
+    unitsPerPixel: 0.265,
   },
   {
-    sheets: ["roles-b-worried", "roles-b-crying"],
-    names: faces(["prisoner", "robber", "surgeon", "scientist"]),
-    unitsPerPixel: 0.24,
+    names: ["prisoner", "robber", "surgeon", "scientist"],
+    sheets: roleSheets("roles-b"),
+    unitsPerPixel: 0.25,
   },
   {
-    sheets: ["roles-c-worried", "roles-c-crying"],
-    names: faces(["old", "pregnant", "you", "mother"]),
-    unitsPerPixel: 0.24,
-  },
-  {
-    // Dead dolls in painted blood (the plain dolls 1 to 5), and 3 blood pieces for the track.
-    sheets: ["round2/dead-dolls-plain-and-blood"],
-    names: [
-      [
-        "dead-doll-1",
-        "dead-doll-2",
-        "dead-doll-3",
-        "dead-doll-4",
-        "dead-doll-5",
-        "blood-splash",
-        "blood-smear",
-        "blood-splat",
-      ],
-    ],
-    unitsPerPixel: 0.45,
-  },
-  {
-    sheets: ["round2/dead-dolls-roles"],
-    names: [["dead-surgeon", "dead-worker", "dead-child", "dead-old", "dead-prisoner"]],
-    unitsPerPixel: 0.37,
+    names: ["old", "pregnant", "you", "mother"],
+    sheets: roleSheets("roles-c"),
+    unitsPerPixel: 0.29,
   },
 ];
 
@@ -150,8 +147,8 @@ const TRACK_PART_WIDTHS = {
 const BACKDROP_QUALITY = 0.8;
 const SPRITE_QUALITY = 0.85;
 
-function faces(roles) {
-  return [roles.map((role) => `${role}-worried`), roles.map((role) => `${role}-crying`)];
+function roleSheets(group) {
+  return Object.fromEntries(DOLL_STATES.map((state) => [state, `round6/${group}-${state}`]));
 }
 
 function readSheet(name) {
@@ -172,9 +169,9 @@ function pageHelpers() {
     return image;
   }
 
-  // Halves the size in steps, then the last step to the exact size: one big step blurs less
-  // well and can skip pixels.
-  function resize(canvas, width, height) {
+  // Halves the size in steps until it is less than twice this width: one big step blurs less well
+  // and can skip pixels.
+  function halve(canvas, width) {
     let current = canvas;
     while (current.width / 2 > width) {
       const half = new OffscreenCanvas(
@@ -186,10 +183,14 @@ function pageHelpers() {
       context.drawImage(current, 0, 0, half.width, half.height);
       current = half;
     }
+    return current;
+  }
+
+  function resize(canvas, width, height) {
     const result = new OffscreenCanvas(width, height);
     const context = result.getContext("2d");
     context.imageSmoothingQuality = "high";
-    context.drawImage(current, 0, 0, width, height);
+    context.drawImage(halve(canvas, width), 0, 0, width, height);
     return result;
   }
 
@@ -204,7 +205,9 @@ function pageHelpers() {
   }
 
   // Keys out the green of a green-screen sheet. Returns the canvas and its pixels.
-  function keyGreen(image, despillAll) {
+  // minLead: how much green must beat red and blue in the background. A sheet with light green
+  // clothes needs more than the default, or the key eats holes in them.
+  function keyGreen(image, despillAll, minLead = 50) {
     const width = image.width;
     const height = image.height;
     const canvas = new OffscreenCanvas(width, height);
@@ -214,7 +217,7 @@ function pageHelpers() {
     const pixels = data.data;
     // How much green beats red and blue.
     const greenLead = (i) => pixels[i * 4 + 1] - Math.max(pixels[i * 4], pixels[i * 4 + 2]);
-    const isKey = (i) => pixels[i * 4 + 1] > 140 && greenLead(i) > 50;
+    const hasGreen = (i, lead) => pixels[i * 4 + 1] > 140 && greenLead(i) > lead;
     // Flood fill from the border and from near-pure key pixels (holes, such as inside the
     // pantograph), so dull green inside a sprite (scrubs, a striped shirt) stays.
     const background = new Uint8Array(width * height);
@@ -232,7 +235,7 @@ function pageHelpers() {
     }
     while (stack.length > 0) {
       const i = stack.pop();
-      if (background[i] || !isKey(i)) {
+      if (background[i] || !hasGreen(i, minLead)) {
         continue;
       }
       background[i] = 1;
@@ -261,7 +264,7 @@ function pageHelpers() {
       }
     }
     for (let i = 0; i < width * height; i++) {
-      if (background[i]) {
+      if (background[i] || (nearEdge[i] && hasGreen(i, 50))) {
         const alpha = 1 - Math.min(1, Math.max(0, (greenLead(i) - 50) / 70));
         pixels[i * 4 + 3] = Math.round(alpha * 255);
       }
@@ -295,7 +298,42 @@ function pageHelpers() {
     return runs;
   }
 
-  return { load, resize, toWebp, keyGreen, findRuns };
+  // The box of paint of each sprite on a sheet, in reading order. isSolid(x, y): the pixel has
+  // paint. Rows of sprites are split by 50 or more empty rows, and the sprites in a row by 20 or
+  // more empty columns.
+  function findBoxes(width, height, isSolid) {
+    const rowHasPaint = (y) => {
+      for (let x = 0; x < width; x += 2) {
+        if (isSolid(x, y)) return true;
+      }
+      return false;
+    };
+    const boxes = [];
+    for (const [rowTop, rowBottom] of findRuns(height, rowHasPaint, 50)) {
+      const columnHasPaint = (x) => {
+        for (let y = rowTop; y <= rowBottom; y += 2) {
+          if (isSolid(x, y)) return true;
+        }
+        return false;
+      };
+      for (const [x0, x1] of findRuns(width, columnHasPaint, 20)) {
+        let top = rowBottom;
+        let bottom = rowTop;
+        for (let y = rowTop; y <= rowBottom; y++) {
+          for (let x = x0; x <= x1; x += 2) {
+            if (isSolid(x, y)) {
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        }
+        boxes.push({ x0, x1, y0: top, y1: bottom });
+      }
+    }
+    return boxes;
+  }
+
+  return { load, halve, resize, toWebp, keyGreen, findBoxes };
 }
 
 // Runs in the browser. Keys out the green, finds the rows of sprites as runs of rows with paint
@@ -311,7 +349,7 @@ async function cutSheets({
   quality,
   helpers,
 }) {
-  const { load, resize, toWebp, keyGreen, findRuns } = new Function(`return (${helpers})()`)();
+  const { load, resize, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
   const images = await Promise.all(urls.map(load));
   const keyed = images.map((image) => keyGreen(image, despillAll));
   const { width, height } = keyed[0];
@@ -346,37 +384,17 @@ async function cutSheets({
     }
   }
 
-  // A pixel has paint when any sheet has a solid pixel there. Rows of sprites are split by 60 or
-  // more empty rows, and the sprites in a row by 20 or more empty columns.
+  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin.
   const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
-  const rowHasPaint = (y) => {
-    for (let x = 0; x < width; x += 2) {
-      if (isSolid(x, y)) return true;
-    }
-    return false;
-  };
-  const boxes = [];
-  for (const [rowTop, rowBottom] of findRuns(height, rowHasPaint, 60)) {
-    const columnHasPaint = (x) => {
-      for (let y = rowTop; y <= rowBottom; y += 2) {
-        if (isSolid(x, y)) return true;
-      }
-      return false;
-    };
-    for (const [x0, x1] of findRuns(width, columnHasPaint, 20)) {
-      let top = rowBottom;
-      let bottom = rowTop;
-      for (let y = rowTop; y <= rowBottom; y++) {
-        for (let x = x0; x <= x1; x += 2) {
-          if (isSolid(x, y)) {
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y);
-          }
-        }
-      }
-      boxes.push({ x0: x0 - 6, x1: x1 + 6, y0: top - 6, y1: bottom + 6 });
-    }
-  }
+  // paintX0 and paintX1 stay: a lined up box can reach into the next sprite on the sheet.
+  const boxes = findBoxes(width, height, isSolid).map(({ x0, x1, y0, y1 }) => ({
+    x0: x0 - 6,
+    x1: x1 + 6,
+    paintX0: x0 - 6,
+    paintX1: x1 + 6,
+    y0: y0 - 6,
+    y1: y1 + 6,
+  }));
 
   if (alignBase) {
     // Line the boxes up on the middle of each sprite's base: its widest row near the bottom.
@@ -416,10 +434,21 @@ async function cutSheets({
     const smalls = boxes.map((box) => {
       const boxWidth = box.x1 - box.x0;
       const boxHeight = box.y1 - box.y0;
+      const paintWidth = box.paintX1 - box.paintX0;
       const cut = new OffscreenCanvas(boxWidth, boxHeight);
       cut
         .getContext("2d")
-        .drawImage(sheet.canvas, box.x0, box.y0, boxWidth, boxHeight, 0, 0, boxWidth, boxHeight);
+        .drawImage(
+          sheet.canvas,
+          box.paintX0,
+          box.y0,
+          paintWidth,
+          boxHeight,
+          box.paintX0 - box.x0,
+          0,
+          paintWidth,
+          boxHeight,
+        );
       return resize(cut, Math.round(boxWidth * scale), Math.round(boxHeight * scale));
     });
     if (lampBox) {
@@ -436,6 +465,120 @@ async function cutSheets({
     sheets.push(sprites);
   }
   return sheets;
+}
+
+// Runs in the browser. Cuts the 4 states of each doll of a group. A doll has the same length in
+// every state, from its top to its soles. The standing ones (worried, calm, crying) share one box,
+// with the doll's middle line (the middle of its head) in the middle and its soles at the bottom,
+// so they swap in place. urls: the worried sheet first, as the others take their size from it.
+// Returns for each state a list of { base64, width, height } in the order of the dolls, with:
+// - reach (worried): how far the left hand or side is from the middle line.
+// - middleX, middleY (dead): the middle of the lying body, without the blood.
+async function cutDolls({ urls, unitsPerPixel, pxPerUnit, quality, helpers }) {
+  const { load, halve, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
+  // The free edge around each sprite, in image pixels, and how much of a doll's length is
+  // surely its head.
+  const MARGIN = 2;
+  const HEAD_SHARE = 0.3;
+  // The light spots on the green clothes have a green lead of up to about 100 (keyGreen).
+  const CLOTHES_LEAD = 110;
+
+  // Where the head starts and ends across the doll: in columns for a standing doll, in rows for a
+  // lying one.
+  function findHead(sheet, box, isLying) {
+    const [top, soles] = isLying ? [box.x0, box.x1] : [box.y0, box.y1];
+    const headEnd = top + (soles - top) * HEAD_SHARE;
+    const isHead = (across) => {
+      let count = 0;
+      for (let along = top; along < headEnd; along++) {
+        const [x, y] = isLying ? [along, across] : [across, along];
+        if (sheet.pixels[(y * sheet.width + x) * 4 + 3] > 128) count++;
+      }
+      // Less than this can also be a hand.
+      return count >= (headEnd - top) * 0.25;
+    };
+    let [first, last] = isLying ? [box.y0, box.y1] : [box.x0, box.x1];
+    while (!isHead(first)) first++;
+    while (!isHead(last)) last--;
+    return { first, last };
+  }
+
+  // Draws a doll at this scale, with the top left corner of its box at (left, top).
+  function draw(sheet, box, scale, width, height, left, top) {
+    // A few pixels more, for the soft edge.
+    const edge = 4;
+    const cut = new OffscreenCanvas(box.x1 - box.x0 + 2 * edge, box.y1 - box.y0 + 2 * edge);
+    cut.getContext("2d").drawImage(sheet.canvas, edge - box.x0, edge - box.y0);
+    const result = new OffscreenCanvas(width, height);
+    const context = result.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(
+      halve(cut, cut.width * scale),
+      left - edge * scale,
+      top - edge * scale,
+      cut.width * scale,
+      cut.height * scale,
+    );
+    return result;
+  }
+
+  const states = {};
+  for (const [state, url] of Object.entries(urls)) {
+    const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
+    const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
+    const isLying = state === "dead";
+    const dolls = findBoxes(sheet.width, sheet.height, isSolid).map((box, index) => {
+      const length = isLying ? box.x1 - box.x0 : box.y1 - box.y0;
+      const { first, last } = findHead(sheet, box, isLying);
+      if (!isLying) {
+        return { box, length, headWidth: last - first, middle: (first + last) / 2 };
+      }
+      // The blood hides where the lying head ends, so it is as wide as the standing one.
+      const worried = states.worried.dolls[index];
+      return { box, length, middle: first + (worried.headWidth * length) / worried.length / 2 };
+    });
+    states[state] = { sheet, dolls };
+  }
+
+  const results = {};
+  for (const [state, { sheet, dolls }] of Object.entries(states)) {
+    results[state] = [];
+    for (const [index, { box, length, middle }] of dolls.entries()) {
+      const finalLength = states.worried.dolls[index].length * unitsPerPixel * pxPerUnit;
+      const scale = finalLength / length;
+      let sprite;
+      let more = {};
+      if (state === "dead") {
+        const width = Math.ceil(finalLength) + 2 * MARGIN;
+        const height = Math.ceil((box.y1 - box.y0) * scale) + 2 * MARGIN;
+        sprite = draw(sheet, box, scale, width, height, MARGIN, MARGIN);
+        more = { middleX: MARGIN + finalLength / 2, middleY: MARGIN + (middle - box.y0) * scale };
+      } else {
+        // The furthest any state of the doll reaches from its middle line.
+        const reaches = ["worried", "calm", "crying"].map((name) => {
+          const doll = states[name].dolls[index];
+          const furthest = Math.max(doll.middle - doll.box.x0, doll.box.x1 - doll.middle);
+          return (furthest * finalLength) / doll.length;
+        });
+        const halfWidth = Math.ceil(Math.max(...reaches)) + MARGIN;
+        const height = Math.ceil(finalLength) + 2 * MARGIN;
+        const left = halfWidth - (middle - box.x0) * scale;
+        const top = height - MARGIN - finalLength;
+        sprite = draw(sheet, box, scale, 2 * halfWidth, height, left, top);
+        if (state === "worried") {
+          more = { reach: (middle - box.x0) * scale };
+        }
+      }
+      for (const key of Object.keys(more)) {
+        more[key] = Math.round(more[key] * 10) / 10;
+      }
+      results[state].push({
+        base64: await toWebp(sprite, quality),
+        size: { width: sprite.width, height: sprite.height, ...more },
+      });
+    }
+  }
+  return results;
 }
 
 // Runs in the browser. Cuts the far hills off the day and the night image of one panorama tile:
@@ -733,11 +876,37 @@ try {
         );
       }
       names.forEach((name, index) => {
+        if (name === null) {
+          return;
+        }
         const { base64, width, height } = sheets[sheetIndex][index];
         saveImage(name, base64);
         sizes.sprites[name] = { width, height };
       });
     });
+  }
+
+  for (const { names, sheets, unitsPerPixel } of DOLL_GROUPS) {
+    const urls = Object.fromEntries(DOLL_STATES.map((state) => [state, readSheet(sheets[state])]));
+    const dolls = await page.evaluate(cutDolls, {
+      urls,
+      unitsPerPixel,
+      pxPerUnit: PX_PER_UNIT,
+      quality: SPRITE_QUALITY,
+      helpers,
+    });
+    for (const state of DOLL_STATES) {
+      if (dolls[state].length !== names.length) {
+        throw new Error(
+          `${sheets[state]}: found ${dolls[state].length} dolls, expected ${names.length}.`,
+        );
+      }
+      names.forEach((name, index) => {
+        const { base64, size } = dolls[state][index];
+        saveImage(`${name}-${state}`, base64);
+        sizes.sprites[`${name}-${state}`] = size;
+      });
+    }
   }
 
   writeFileSync(path.join(OUT_FOLDER, "sizes.json"), `${JSON.stringify(sizes, null, 2)}\n`);

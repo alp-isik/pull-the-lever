@@ -2,7 +2,7 @@
 // (client/src/components/scene/cast.js).
 import { describe, expect, test } from "vitest";
 import sizes from "../../client/src/assets/scene/sizes.json" with { type: "json" };
-import { getCast, getDeadDoll } from "../../client/src/components/scene/cast.js";
+import { getCast } from "../../client/src/components/scene/cast.js";
 import starterDilemmas from "../src/db/dilemmas.json" with { type: "json" };
 
 describe("the dolls on a track", () => {
@@ -46,22 +46,13 @@ describe("the dolls on a track", () => {
     expect(getCast("top", "", 0)).toHaveLength(1);
   });
 
-  test("a doll the tram hits becomes its own dead doll, or a plain one when it has none", () => {
-    expect(getDeadDoll("surgeon", 0)).toBe("dead-surgeon");
-    expect(getDeadDoll("child", 3)).toBe("dead-child");
-    expect(getDeadDoll("doll-4", 0)).toBe("dead-doll-4");
-    expect(getDeadDoll("doll-6", 0)).toBe("dead-doll-1");
-    expect(getDeadDoll("villain", 0)).toBe("dead-doll-1");
-    expect(getDeadDoll("selfie", 1)).toBe("dead-doll-2");
-  });
-
-  test("every dead doll has a painted image", () => {
-    const names = Object.keys(sizes.sprites);
-    for (const side of ["top", "bottom"]) {
-      for (const label of ["", "1 doctor", "Your worst enemy", "5 selfie-takers", "1 child"]) {
-        getCast(side, label, 5).forEach((name, index) => {
-          expect(names).toContain(getDeadDoll(name, index));
-        });
+  test("every doll has its own calm, worried, crying and dead picture", () => {
+    const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
+    const moreRoles = ["scientist", "old", "pregnant", "you", "mother"];
+    const plainDolls = [1, 2, 3, 4, 5, 6].map((number) => `doll-${number}`);
+    for (const name of [...roles, ...moreRoles, ...plainDolls]) {
+      for (const state of ["calm", "worried", "crying", "dead"]) {
+        expect(sizes.sprites).toHaveProperty(`${name}-${state}`);
       }
     }
   });
