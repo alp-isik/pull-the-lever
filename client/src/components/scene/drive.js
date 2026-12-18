@@ -182,8 +182,8 @@ export function animateLever(root, backward = false) {
   );
 }
 
-// A doll the tram hits: a blood piece splashes onto the track, the doll flies off in an arc,
-// and where it lands it lies dead in its own blood. x: the doll's spot.
+// A doll the tram hits: it flies off in an arc, and where it lands it lies dead, and its blood
+// spreads under it. x: the doll's spot.
 function animateHit(root, side, index, x) {
   const { dx, dy } = LANDING[side];
   const hitMs = getSecondsUntilHit(side, x) * 1000;
@@ -220,7 +220,12 @@ function animateHit(root, side, index, x) {
         { opacity: HIDDEN, transform: "scale(0.2)" },
         { opacity: 1, transform: "scale(1)" },
       ],
-      { delay: hitMs, duration: BLOOD_MS, easing: "cubic-bezier(0.2, 1.6, 0.4, 1)", fill: "both" },
+      {
+        delay: landedTiming.delay,
+        duration: BLOOD_MS,
+        easing: "cubic-bezier(0.2, 1.6, 0.4, 1)",
+        fill: "both",
+      },
     ),
   ];
 }

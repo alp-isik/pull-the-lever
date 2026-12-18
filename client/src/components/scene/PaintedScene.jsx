@@ -45,9 +45,11 @@ const SIDES = ["top", "bottom"];
 // How many panorama tiles there are. They loop: the last one joins the first.
 export const TILE_COUNT = 3;
 const PLAYER_FRAMES = ["player-1", "player-2", "player-3", "player-4"];
-// The blood pieces on the track, one for each doll the tram hits, at this size.
+// The blood pieces, one under each doll the tram hits, where it lands, at this size.
 const BLOOD_PIECES = ["blood-splash", "blood-smear", "blood-splat"];
 const BLOOD_SCALE = 0.55;
+// How far above the landing spot the blood's middle sits, so it spreads under the lying body.
+const BLOOD_LIFT = 18;
 
 const WAITING_POSE = getTramPose("top", 0);
 
@@ -111,8 +113,8 @@ function TileTracks({ x, y, endSide, patternId }) {
 
 // One doll on its spot. The outer groups place it and knock it off (drive.js). The inner group
 // grows it when it is at risk and trembles it while it waits (index.css). The crying face lies
-// on top of the worried one, and the blood and the dead doll lie hidden on the track and where it
-// lands, until drive.js shows them.
+// on top of the worried one, and the blood and the dead doll lie hidden where it lands, until
+// drive.js shows them.
 // state: "waiting", or the end of a round: "crying" (left standing) or "dead".
 function Doll({ name, side, index, x, state, shadowFill }) {
   const data = { "data-side": side, "data-index": index };
@@ -121,18 +123,6 @@ function Doll({ name, side, index, x, state, shadowFill }) {
   const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
   return (
     <g transform={`translate(${x} ${getFeetY(side)})`}>
-      <g transform={`translate(0 4) scale(${BLOOD_SCALE})`}>
-        <image
-          className="scene-sprite scene-blood"
-          href={blood.href}
-          x={-blood.width / 2}
-          y={-blood.height / 2}
-          width={blood.width}
-          height={blood.height}
-          style={{ opacity: isDead ? 1 : HIDDEN }}
-          {...data}
-        />
-      </g>
       {!isDead && (
         <>
           <ellipse
@@ -155,7 +145,20 @@ function Doll({ name, side, index, x, state, shadowFill }) {
           </g>
         </>
       )}
-      {/* The dead doll lies with its head toward the tram's way, as the hit turns it. */}
+      {/* Where the doll lands: its blood, then the dead doll on top, its head toward the tram's
+          way, as the hit turns it. */}
+      <g transform={`translate(${dx} ${dy - BLOOD_LIFT}) scale(${BLOOD_SCALE})`}>
+        <image
+          className="scene-sprite scene-blood"
+          href={blood.href}
+          x={-blood.width / 2}
+          y={-blood.height / 2}
+          width={blood.width}
+          height={blood.height}
+          style={{ opacity: isDead ? 1 : HIDDEN }}
+          {...data}
+        />
+      </g>
       <g transform={`translate(${dx} ${dy}) scale(-1 1)`}>
         <StandingSprite
           name={getDeadDoll(name, index)}
