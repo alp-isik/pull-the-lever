@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the painted scene, round 4
+
+- Staircase tracks: the tram never backs up, so it no longer drives over the dolls it spared. After a pull, the lower track runs on as the next dilemma's main track, one step lower. The camera steps down with the tram, and the far hills stay, so the old track goes behind them. The track not taken ends at a buffer stop.
+- New painted track: gravel, wooden sleepers with bolts and steel rails, and a real turnout with switch blades and a frog. The scene places the parts itself: one straight piece repeated, the turnout and the buffer stop. The panorama tiles give only the far hills now, over a repeated felt ground.
+- The answer cards stay locked from the vote until the tram waits at the next switch, so a fast click can not skip a drive. `npm run test:vote` checks it.
+- The dolls on the two tracks stand around one middle: 1 person under the middle of 5.
+- The drive on takes about 1.3 seconds after both answers (4.8 after a pull before). Images: 259 KB (295 before). Speed numbers in `PLAN.md`.
+
 ## 2026-12-18, the painted scene, round 3
 
 - New panorama tiles (day and night): the side track ends at a buffer stop and never joins the main track again. No building stands near the rails.

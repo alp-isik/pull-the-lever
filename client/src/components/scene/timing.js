@@ -1,7 +1,6 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
-// A route is one of ROUTES in geometry.js. A drive covers a length along a route: the whole route,
-// or a part of it, such as the back out of the side track.
-import { DOLL_XS, getHitDistance, ROUTES } from "./geometry.js";
+// A route is one of ROUTES in geometry.js.
+import { getDollX, getHitDistance, ROUTES } from "./geometry.js";
 
 // The tram speeds up to its top speed, drives on, and brakes to stop at the end of its route.
 // In scene units per second, and per second each second.
@@ -9,9 +8,8 @@ const TOP_SPEED = 900;
 const SPEED_UP = 1800;
 const SLOW_DOWN = 1800;
 
-// When the player pulls the lever, the tram waits this long, until the lever is over and the
-// switch has swung. The tram that backs out of the side track waits as long for the switch.
-export const SWITCH_SECONDS = 0.4;
+// When the player pulls the lever, the tram waits this long, until the lever is over.
+const SWITCH_SECONDS = 0.4;
 
 // Made once: the timing functions run many times in each render. matches follows a change of the
 // setting.
@@ -103,8 +101,12 @@ export function getSecondsUntilHit(side, x) {
 }
 
 // How long the vote results wait before they show, in seconds: until the tram reaches the
-// first doll, on the side where that takes longer. PlayPage passes it to index.css for the bars,
-// and waits for it before it shows the results.
-export function getResultsDelaySeconds() {
-  return Math.max(getSecondsUntilHit("top", DOLL_XS[0]), getSecondsUntilHit("bottom", DOLL_XS[0]));
+// first doll, on the side where that takes longer. counts: how many dolls stand on each track,
+// as { top, bottom }. PlayPage passes it to index.css for the bars, and waits for it before it
+// shows the results.
+export function getResultsDelaySeconds(counts) {
+  return Math.max(
+    getSecondsUntilHit("top", getDollX(counts.top, 0)),
+    getSecondsUntilHit("bottom", getDollX(counts.bottom, 0)),
+  );
 }

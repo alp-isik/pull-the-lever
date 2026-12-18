@@ -14,7 +14,7 @@ export const TRAM_VIEWS = [
   { name: "tram-45", slope: 32, anchor: [0.324, 0.864] },
 ];
 // The tram tilts at most this many degrees to sit on the curve between two views. Every route
-// runs level or down, and the back out drives a route backward, so the tram never tilts up far.
+// runs level or down, so the tram never tilts up far.
 const MAX_TILT = 12;
 
 // Where a view's image is, in scene units from the anchor.

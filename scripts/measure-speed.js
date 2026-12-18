@@ -20,9 +20,9 @@ const VOTES = 3;
 const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
-// The drive on to the next scene takes about 1.5 seconds after a Top vote, and about 5 after a
-// Bottom vote, when the tram backs out of the side track first: measure this long after the click.
-const DRIVE_ON_MS = { top: 1500, bottom: 5200 };
+// The drive on to the next scene takes about 1.3 seconds after either vote: measure this long
+// after the click.
+const DRIVE_ON_MS = 1500;
 // The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
 const BOTTOM_CARD_NAME = /^Bottom/;
 const TOP_CARD_NAME = /^Top/;
@@ -94,13 +94,13 @@ async function measureVote(page, card, nextButton) {
   return getFrameReport(page);
 }
 
-// From the click on "Next dilemma" until the tram waits at the next scene. side: the last vote.
-async function measureDriveOn(page, nextButton, side) {
+// From the click on "Next dilemma" until the tram waits at the next scene.
+async function measureDriveOn(page, nextButton) {
   await nextButton.hover();
   await page.evaluate(startRecording);
   await page.waitForTimeout(300);
   await nextButton.click();
-  await page.waitForTimeout(DRIVE_ON_MS[side]);
+  await page.waitForTimeout(DRIVE_ON_MS);
   return getFrameReport(page);
 }
 
@@ -246,7 +246,7 @@ async function main() {
       await card.waitFor();
       const result = await measureVote(page, card, nextButton);
       console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
-      const driveOn = await measureDriveOn(page, nextButton, isBottom ? "bottom" : "top");
+      const driveOn = await measureDriveOn(page, nextButton);
       console.log(`Drive on ${vote}:`, JSON.stringify(driveOn));
     }
   } finally {
