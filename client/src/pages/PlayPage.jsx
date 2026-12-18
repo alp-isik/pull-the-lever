@@ -8,7 +8,6 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import { getCast } from "../components/scene/cast.js";
 import { getArrivalSeconds } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene } from "../components/scene/sprites.js";
@@ -16,6 +15,7 @@ import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { primaryButton } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import usePageTitle from "../usePageTitle.js";
+import { compareWithStart } from "../verdict.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
 // The top track goes straight on: it is where the tram goes if nobody acts.
@@ -101,14 +101,9 @@ function describeAgreement(category, pickedResult, totalVotes) {
   return `${agreePercent} agree with you. People are split on this one.`;
 }
 
-// How long the results wait for the tram to reach the first doll, in seconds. The dolls stand
-// around the middle of each track, so it depends on how many there are.
+// How long the results wait for the first hit, in seconds. It depends on what stands on the tracks.
 function getResultsDelay(options) {
-  const { top, bottom } = getStakes(options);
-  return getResultsDelaySeconds({
-    top: getCast("top", top.label, top.people),
-    bottom: getCast("bottom", bottom.label, bottom.people),
-  });
+  return getResultsDelaySeconds(getStakes(options));
 }
 
 // The vote result of one option, or null before the vote.
@@ -120,8 +115,9 @@ function findOptionResult(results, optionId) {
 }
 
 // The result of a vote in words: how many agree with the kept pick, and below it the number of
-// votes, with a note when the server kept an earlier vote.
-function describeResults(results) {
+// votes, with a note when the server kept an earlier vote. Then two parts that are often null: if
+// the answer is the same as at the start, and who thought of the dilemma.
+function describeResults(results, dilemma, dilemmas) {
   const pickedResult = findOptionResult(results, results.pickedOptionId);
   const votes = results.totalVotes === 1 ? "vote" : "votes";
   let details = `${results.totalVotes} ${votes} so far.`;
@@ -131,6 +127,8 @@ function describeResults(results) {
   return {
     sentence: describeAgreement(results.category, pickedResult, results.totalVotes),
     details,
+    comparison: compareWithStart(dilemmas, dilemma.id),
+    credit: dilemma.credit,
   };
 }
 
@@ -192,8 +190,9 @@ export default function PlayPage() {
   const showResults = useEffectEvent(() => {
     flushSync(() => setAreResultsShown(true));
     nextButtonRef.current.focus();
-    const { sentence, details } = describeResults(results);
-    announce(`${sentence} ${details}`);
+    const texts = describeResults(results, dilemmas[currentIndex], dilemmas);
+    const { sentence, details, comparison, credit } = texts;
+    announce([sentence, details, comparison, credit].filter((text) => text !== null).join(" "));
   });
   const getCurrentResultsDelay = useEffectEvent(() =>
     getResultsDelay(dilemmas[currentIndex].options),
@@ -210,9 +209,10 @@ export default function PlayPage() {
     if (!isArriving) {
       return;
     }
-    const timer = setTimeout(() => setIsArriving(false), getArrivalSeconds() * 1000);
+    const arrivalSeconds = getArrivalSeconds(previousRound);
+    const timer = setTimeout(() => setIsArriving(false), arrivalSeconds * 1000);
     return () => clearTimeout(timer);
-  }, [isArriving]);
+  }, [isArriving, previousRound]);
 
   function tryAgain() {
     setLoadError(null);
@@ -278,6 +278,12 @@ export default function PlayPage() {
         setPreviousRound(null);
       }
       setPickedOptionId(voteResults.pickedOptionId);
+      // The list keeps every pick, as the server sends it after a reload.
+      setDilemmas((list) =>
+        list.map((item) =>
+          item.id === dilemma.id ? { ...item, pickedOptionId: voteResults.pickedOptionId } : item,
+        ),
+      );
       setResults({ ...voteResults, isEarlierVote });
     } catch (error) {
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
@@ -301,7 +307,7 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null, round);
   }
 
-  const resultTexts = results ? describeResults(results) : null;
+  const resultTexts = results ? describeResults(results, dilemma, dilemmas) : null;
   // From the vote until the next dilemma's tram has arrived, the answers take no click.
   const areCardsLocked = pickedOptionId !== null || isArriving;
   // Before the vote, the dolls on the track of the pointed option get worried.
@@ -367,20 +373,33 @@ export default function PlayPage() {
         </div>
 
         {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
-          On a phone the rare note about an earlier vote runs 20px into the page padding below. */}
-        <div className="flex h-36 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-28">
+          On a phone, 2 rows of result or the rare note about an earlier vote can run into the page
+          padding below. */}
+        <div className="flex h-40 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-32">
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
           {pickedOptionId === null && !message && <p className="text-muted">Pick a track.</p>}
 
           {results && (
             <div
-              className={`flex flex-col items-center gap-2 ${areResultsShown ? "fade-up" : "invisible"}`}
+              className={`flex flex-col items-center gap-2 short:gap-1.5 ${areResultsShown ? "fade-up" : "invisible"}`}
             >
-              <p className="text-lg font-bold text-balance sm:text-2xl short-wide:text-lg">
+              <p className="text-lg leading-snug font-bold text-balance sm:text-2xl sm:leading-8 short-wide:text-base short-wide:leading-snug">
                 {resultTexts.sentence}
               </p>
-              <p className="text-sm text-balance text-muted">{resultTexts.details}</p>
+              {/* One row on a wide screen. On a phone, the credit gets its own row, and -mx-3 lets the
+                longest one run into the page padding, so it stays one row at 320px. */}
+              <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-sm text-balance text-muted">
+                <p>{resultTexts.details}</p>
+                {resultTexts.comparison && (
+                  <p className="font-semibold text-ink">{resultTexts.comparison}</p>
+                )}
+                {resultTexts.credit && (
+                  <p className="-mx-3 w-[calc(100%+1.5rem)] shrink-0 text-xs sm:mx-0 sm:w-auto">
+                    {resultTexts.credit}
+                  </p>
+                )}
+              </div>
               <button
                 ref={nextButtonRef}
                 type="button"

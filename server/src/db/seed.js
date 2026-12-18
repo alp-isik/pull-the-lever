@@ -11,7 +11,8 @@ if (existingCount > 0) {
   console.log(`The database already has ${existingCount} dilemmas. Nothing was added.`);
 } else {
   for (const dilemma of starterDilemmas) {
-    await createDilemma(dilemma.text, dilemma.doNothing, dilemma.pullTheLever);
+    const { text, doNothing, pullTheLever, key, credit } = dilemma;
+    await createDilemma(text, doNothing, pullTheLever, { key, credit });
   }
   console.log(`Added ${starterDilemmas.length} dilemmas.`);
 }

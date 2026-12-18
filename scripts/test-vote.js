@@ -10,7 +10,6 @@ process.env.NODE_ENV = "test";
 const { default: app } = await import("../server/src/app.js");
 const { Vote, sequelize } = await import("../server/src/models/index.js");
 const { createDilemma } = await import("../server/src/services/dilemmas.js");
-const { createFiveOrOneDilemma } = await import("../server/test/helpers.js");
 
 // Votes of other players for one option of a dilemma.
 function otherVotes(dilemma, position, count) {
@@ -39,10 +38,10 @@ test("keyboard votes and rare vote shares", async (t) => {
     { trackLabel: "1 person", peopleOnTrack: 1 },
   ];
   // 1: the player pulls, 1 of 301. 2: the player does nothing, 301 of 302.
-  // 3: the player does nothing like everyone else, 6 of 6.
-  const first = await createFiveOrOneDilemma();
-  const second = await createDilemma("Two or one?", ...tracks);
-  const third = await createDilemma("Two or one, again?", ...tracks);
+  // 3: the player does nothing like everyone else, 6 of 6. It is the first question again.
+  const first = await createDilemma("Two or one?", ...tracks, { key: "classic" });
+  const second = await createDilemma("Another two or one?", ...tracks);
+  const third = await createDilemma("Two or one, again?", ...tracks, { key: "classic-again" });
   await Vote.bulkCreate([
     ...otherVotes(first, 0, 300),
     ...otherVotes(second, 0, 300),
@@ -117,6 +116,9 @@ test("keyboard votes and rare vote shares", async (t) => {
 
   await page.keyboard.press("Enter");
   await waitForUnlock(leaveIt);
+  // After a reload, the page still knows the answer to the first question.
+  await page.reload();
+  await page.getByText("Two or one, again?").waitFor();
   await leaveIt.press("Enter");
   const seeResults = page.getByRole("button", { name: /See your results/ });
   await seeResults.waitFor();
@@ -127,8 +129,21 @@ test("keyboard votes and rare vote shares", async (t) => {
     assert.match(await body.innerText(), /100% of people agree with you\./);
   });
 
+  await t.test(
+    "the last question says that the answer is another one than at the start",
+    async () => {
+      assert.match(await body.innerText(), /You changed your mind\./);
+      await page.waitForFunction(() =>
+        document.querySelector("[role=status]").textContent.includes("You changed your mind."),
+      );
+    },
+  );
+
   await page.keyboard.press("Enter");
   await page.getByText("All your answers").click();
+  await t.test("the end screen shows the line about the first question", async () => {
+    assert.match(await body.innerText(), /The first question came back at the end/);
+  });
   await t.test("the end screen shows the rare shares", async () => {
     assert.match(await body.innerText(), /Less than 1% agreed/);
     const answers = await page.locator("details").innerText();

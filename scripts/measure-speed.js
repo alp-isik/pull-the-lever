@@ -1,7 +1,8 @@
 // Measures the speed of the Play page on a phone screen with a 4x slower processor: the load,
 // then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote pulls the lever and takes the bend,
 // a Top vote does not. Each vote runs until the drive, the hit and the results are done. After each
-// vote, "Next dilemma" drives the tram on to the next scene: its frames count too.
+// vote, "Next dilemma" drives the tram on to the next scene: its frames count too. Then the same for
+// the question with passengers, where a pull derails the tram: the scene with the most parts.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database, on a port that no other program uses.
 // Run: npm run speed
@@ -20,9 +21,9 @@ const VOTES = 3;
 const FRAME_BUDGET_MS = 17;
 // After the results show, the train drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
-// The drive on to the next scene takes about 1.3 seconds after either vote: measure this long
-// after the click.
-const DRIVE_ON_MS = 1500;
+// The drive on to the next scene takes about 1.3 seconds after either vote, and about 2.6 seconds
+// after the derail: measure this long after the click.
+const DRIVE_ON_MS = { vote: 1500, derail: 2900 };
 // The answer cards start with their side label (SIDE_LABELS in PlayPage.jsx).
 const BOTTOM_CARD_NAME = /^Bottom/;
 const TOP_CARD_NAME = /^Top/;
@@ -95,12 +96,12 @@ async function measureVote(page, card, nextButton) {
 }
 
 // From the click on "Next dilemma" until the tram waits at the next scene.
-async function measureDriveOn(page, nextButton) {
+async function measureDriveOn(page, nextButton, driveOnMs) {
   await nextButton.hover();
   await page.evaluate(startRecording);
   await page.waitForTimeout(300);
   await nextButton.click();
-  await page.waitForTimeout(DRIVE_ON_MS);
+  await page.waitForTimeout(driveOnMs);
   return getFrameReport(page);
 }
 
@@ -144,6 +145,20 @@ async function measureLoad(page, baseUrl) {
       imageKb: kilobytes(/\.webp/),
     };
   });
+}
+
+// Answers every dilemma before the one with passengers without the page, and opens the page there.
+async function goToDerail(page, baseUrl) {
+  const response = await page.request.get(baseUrl + "/api/dilemmas");
+  for (const dilemma of await response.json()) {
+    if (dilemma.options.some((option) => option.trackLabel.includes("passengers"))) {
+      break;
+    }
+    const data = { optionId: dilemma.options[0].id };
+    await page.request.post(`${baseUrl}/api/dilemmas/${dilemma.id}/votes`, { data });
+  }
+  await page.goto(baseUrl + "/play");
+  await page.waitForLoadState("networkidle");
 }
 
 // A port that no program uses now: the system picks one.
@@ -222,6 +237,7 @@ async function main() {
   let browser = null;
   try {
     const port = await findFreePort();
+    const baseUrl = `http://localhost:${port}`;
     server = await startServer(path.join(tempFolder, "speed.db"), port);
     browser = await chromium.launch({ channel: "chrome" });
     const context = await browser.newContext({
@@ -235,7 +251,7 @@ async function main() {
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
     console.log(
       `Load, ${CPU_SLOWDOWN}x slower processor:`,
-      JSON.stringify(await measureLoad(page, `http://localhost:${port}`)),
+      JSON.stringify(await measureLoad(page, baseUrl)),
     );
 
     const nextButton = page.getByRole("button", { name: NEXT_BUTTON_NAME });
@@ -246,9 +262,16 @@ async function main() {
       await card.waitFor();
       const result = await measureVote(page, card, nextButton);
       console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
-      const driveOn = await measureDriveOn(page, nextButton);
+      const driveOn = await measureDriveOn(page, nextButton, DRIVE_ON_MS.vote);
       console.log(`Drive on ${vote}:`, JSON.stringify(driveOn));
     }
+
+    await goToDerail(page, baseUrl);
+    const pullCard = page.getByRole("button", { name: BOTTOM_CARD_NAME });
+    const derail = await measureVote(page, pullCard, nextButton);
+    console.log("Derail:", JSON.stringify(derail));
+    const driveOn = await measureDriveOn(page, nextButton, DRIVE_ON_MS.derail);
+    console.log("Drive on after the derail:", JSON.stringify(driveOn));
   } finally {
     if (browser !== null) {
       await browser.close();

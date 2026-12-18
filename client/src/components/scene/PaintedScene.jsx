@@ -3,34 +3,30 @@
 // and a camera window shows part of the stage. The stage has 3 layers: the ground with the tracks,
 // the far hills (panorama tiles, CSS backgrounds, so only the current mode's pictures load), and an
 // SVG of sprites on top. The ground and the sprites step down after a pull, and the far hills stay.
-// Before the vote the dolls stand calm. When the player points at an option, its dolls get
-// worried, and they stay worried after the vote until the tram hits them. After the vote the tram
-// drives over the picked track (drive.js): on a pull, the player throws the lever first. Each doll
-// the tram touches flies off (flight.js) and lies dead in its blood: behind the main track, or in
-// front of the lower one. From the first hit every doll left standing cries. A new dilemma starts with the tram driving on from the last tile, where the last
-// round stays, and its player fades out: the player is only at the current switch.
-import { useId, useLayoutEffect, useRef } from "react";
-import { getCast } from "./cast.js";
+// What stands on each track comes from its label (lineup.js). Before the vote the dolls stand calm.
+// When the player points at an option, its dolls get worried, and they stay worried after the vote
+// until the tram hits them. After the vote the tram drives over the picked track (drive.js): on a
+// pull, the player throws the lever first. What the tram touches flies off (kinds.js) and lies
+// behind the main track, or in front of the lower one. From the first hit every doll left standing
+// cries. Two labels change the round: "You" puts the player and the lever on the lower track, and
+// passengers sit in the tram, which derails on a pull.
+// A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
+// its player fades out: the player is only at the current switch. After a crash the wreck stays and
+// the next tram comes.
+import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import {
-  animateLever,
   getArrivalSeconds,
   getCameraTransform,
   getDropTransform,
-  HIDDEN,
+  isDerailed,
   startArrival,
   startDrive,
 } from "./drive.js";
-import { getMiddleY } from "./flight.js";
 import {
   CAMERA_WAIT_X,
-  getDollX,
-  getFeetY,
-  getLyingSpot,
   getStraightTracks,
   getTrackY,
-  PLAYER,
   SCENE_HEIGHT,
-  SPRITE_MARGIN,
   STAGE,
   STEP,
   TILE_WIDTH,
@@ -38,41 +34,19 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "./geometry.js";
+import { KINDS } from "./kinds.js";
+import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
+import Player, { animateLever } from "./Player.jsx";
 import { getSprite } from "./sprites.js";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
+import Wreck from "./Wreck.jsx";
 
 // How many panorama tiles there are. They loop: the last one joins the first.
 export const TILE_COUNT = 3;
-const PLAYER_FRAMES = ["player-1", "player-2", "player-3", "player-4"];
-// The faces a doll has in a round: a doll of the round before that still stands only cries.
-const FACES = { waiting: ["calm", "worried", "crying"], crying: ["crying"], dead: [] };
-// The blood pieces, one under each dead doll. A big doll gets a bigger one: the dead doll's width
-// times this.
-const BLOOD_PIECES = ["blood-splash", "blood-smear", "blood-splat"];
-const BLOOD_SCALE = 0.0039;
-// These dolls get only a little blood: their piece is half as big.
-const DOLLS_WITH_LITTLE_BLOOD = ["child", "pregnant"];
 
 const WAITING_POSE = getTramPose("top", 0);
-
-// A sprite stands on (0, 0): its bottom middle.
-function StandingSprite({ name, className = "", face, opacity }) {
-  const { href, width, height } = getSprite(name);
-  return (
-    <image
-      className={`scene-sprite ${className}`}
-      data-face={face}
-      href={href}
-      x={-width / 2}
-      y={SPRITE_MARGIN - height}
-      width={width}
-      height={height}
-      style={opacity === undefined ? undefined : { opacity }}
-    />
-  );
-}
 
 // A painted track part with its left edge at x, and its rails' middle line at railsY.
 function TrackPart({ name, x, railsY }) {
@@ -115,126 +89,52 @@ function TileTracks({ x, y, endSide, patternId }) {
   );
 }
 
-// One doll on its spot. The outer groups place it and knock it off (drive.js). The inner group
-// trembles it while it is worried. Its faces lie on top of each other, and index.css shows one of
-// them. The blood and the dead doll lie hidden where it comes to rest, until drive.js shows them.
-// state: "waiting", or the end of a round: "crying" (left standing) or "dead".
-function Doll({ name, side, count, index, state, shadowFill }) {
-  const data = { "data-side": side, "data-index": index };
-  const isDead = state === "dead";
-  const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
-  const dead = getSprite(`${name}-dead`);
-  const bloodShare = DOLLS_WITH_LITTLE_BLOOD.includes(name) ? 0.5 : 1;
-  const lying = getLyingSpot(side, count, index);
-  return (
-    <>
-      {/* The body lies along the top edge of the dead doll's picture, so it is as thick as two
-          times middleY. The blood lies at its lower edge. */}
-      <g transform={`translate(${lying.x} ${lying.y + dead.middleY})`}>
-        <g transform={`scale(${dead.width * BLOOD_SCALE * bloodShare})`}>
-          <image
-            className="scene-sprite scene-blood"
-            href={blood.href}
-            x={-blood.width / 2}
-            y={-blood.height / 2}
-            width={blood.width}
-            height={blood.height}
-            style={{ opacity: isDead ? 1 : HIDDEN }}
-            {...data}
-          />
-        </g>
+// The people and things of one round on one track. lineup: see lineup.js.
+// state: "waiting" in the current round, or the end of a round: "left" (standing) or "dead".
+// face: the face the dolls show now. After the vote, drive.js changes the ones left standing.
+function TrackItems({ side, lineup, state, face, shadowFill }) {
+  const items = lineup.items.map((item) => {
+    const { Component } = KINDS[item.kind];
+    return (
+      <g
+        key={`${item.name}-${item.index}`}
+        className="scene-item"
+        data-side={side}
+        data-index={item.index}
+      >
+        <Component item={item} state={state} leftFace={face} shadowFill={shadowFill} />
       </g>
-      {!isDead && (
-        <g transform={`translate(${getDollX(count, index)} ${getFeetY(side)})`}>
-          <ellipse
-            className="scene-doll-shadow"
-            cy={-3}
-            rx={36}
-            ry={10}
-            fill={shadowFill}
-            {...data}
-          />
-          <g
-            className="scene-doll-knock"
-            data-name={name}
-            style={{ transformOrigin: `0px ${getMiddleY(name)}px` }}
-            {...data}
-          >
-            <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }} {...data}>
-              {FACES[state].map((face) => (
-                <StandingSprite
-                  key={face}
-                  name={`${name}-${face}`}
-                  className="scene-face"
-                  face={face}
-                />
-              ))}
-            </g>
-          </g>
-        </g>
-      )}
-      {/* The picture has the head on the left. The mirror puts it toward the tram's way, as the
-          flight turns it. */}
-      <g transform={`translate(${lying.x} ${lying.y}) rotate(${lying.tilt}) scale(-1 1)`}>
-        <image
-          className="scene-sprite scene-dead"
-          href={dead.href}
-          x={-dead.middleX}
-          y={-dead.middleY}
-          width={dead.width}
-          height={dead.height}
-          style={{ opacity: isDead ? 1 : HIDDEN }}
-          {...data}
-        />
-      </g>
-    </>
-  );
-}
-
-// The dolls of one round on one track. stake: { label, people }. state: see Doll.
-// face: the face they show now. After the vote, drive.js makes the dolls left standing cry.
-function Dolls({ side, stake, state, face, shadowFill }) {
-  const cast = getCast(side, stake.label, stake.people);
-  const dolls = cast.map((name, index) => (
-    <Doll
-      key={`${name}-${index}`}
-      name={name}
-      side={side}
-      count={cast.length}
-      index={index}
-      state={state}
-      shadowFill={shadowFill}
-    />
-  ));
+    );
+  });
   // A hit doll flies past the dolls after it. On the main track it flies behind them, and on the
   // lower track in front of them, so there the first doll is drawn last.
   if (side === "bottom") {
-    dolls.reverse();
+    items.reverse();
   }
   return (
     <g className="scene-dolls" data-side={side} data-face={face}>
-      {dolls}
+      {items}
     </g>
   );
 }
 
-// The player at the lever: 4 painted frames on top of each other, from left to pulled.
-// isPulled: the round is over and the lever was pulled, so the last frame shows.
-function Player({ isPulled, shadowFill }) {
-  const shownFrame = isPulled ? PLAYER_FRAMES.length - 1 : 0;
-  return (
-    <g className="scene-player" transform={`translate(${PLAYER.x} ${PLAYER.y})`}>
-      <ellipse cy={-4} rx={86} ry={13} fill={shadowFill} />
-      {PLAYER_FRAMES.map((name, index) => (
-        <StandingSprite
-          key={name}
-          name={name}
-          className="scene-player-frame"
-          opacity={index === shownFrame ? 1 : HIDDEN}
-        />
-      ))}
-    </g>
-  );
+function getLineups(stakes) {
+  return { top: getLineup("top", stakes.top), bottom: getLineup("bottom", stakes.bottom) };
+}
+
+// How a round ended: which track's dolls are dead, how the others look, and if the tram crashed.
+function getRoundEnd({ stakes, pickedSide }) {
+  const lineups = getLineups(stakes);
+  return {
+    lineups,
+    isPulled: pickedSide === "bottom",
+    isCrashed: isDerailed(stakes, pickedSide),
+    states: {
+      top: pickedSide === "top" ? "dead" : "left",
+      bottom: pickedSide === "bottom" ? "dead" : "left",
+    },
+    face: getReaction(lineups[pickedSide]),
+  };
 }
 
 // A tile of the far hills, as a CSS background. place: -1 is the tile before, 0 this dilemma's,
@@ -275,17 +175,18 @@ export default function PaintedScene({
     if (!arrivingFrom) {
       return;
     }
-    const animations = startArrival(stageRef.current, arrivingFrom.pickedSide);
+    const animations = startArrival(stageRef.current, arrivingFrom);
     return () => animations.forEach((animation) => animation.cancel());
   }, [arrivingFrom]);
 
-  // After a failed vote, the lever goes back.
+  // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
+  const startDriveNow = useEffectEvent((stage) => startDrive(stage, pickedSide, stakes));
   useLayoutEffect(() => {
     if (!pickedSide) {
       return;
     }
     const stage = stageRef.current;
-    const animations = startDrive(stage, pickedSide);
+    const animations = startDriveNow(stage);
     return () => {
       animations.forEach((animation) => animation.cancel());
       if (pickedSide === "bottom") {
@@ -297,7 +198,10 @@ export default function PaintedScene({
   // The dolls in danger: on the track the player points at, and after the vote on the picked one.
   const endangeredSide = pickedSide ?? atRiskSide;
   const getFace = (side) => (side === endangeredSide ? "worried" : "calm");
+  const lineups = getLineups(stakes);
+  const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
+  const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;
   // After a pull, the tile before lies one step higher, and the next tile one step lower.
   const beforeY = arrivingFrom?.pickedSide === "bottom" ? -STEP : 0;
   const nextY = pickedSide === "bottom" ? STEP : 0;
@@ -373,54 +277,65 @@ export default function PaintedScene({
                   where it ended. */}
               {isArriving && (
                 <g className="scene-round-before" transform={beforePlace}>
-                  <Dolls
+                  <TrackItems
                     side="top"
-                    stake={arrivingFrom.stakes.top}
-                    state={arrivingFrom.pickedSide === "top" ? "dead" : "crying"}
-                    face="crying"
+                    lineup={roundBefore.lineups.top}
+                    state={roundBefore.states.top}
+                    face={roundBefore.face}
                     shadowFill={shadowFill}
                   />
                 </g>
               )}
               <g className="scene-round">
-                <Dolls
+                <TrackItems
                   side="top"
-                  stake={stakes.top}
+                  lineup={lineups.top}
                   state="waiting"
                   face={getFace("top")}
                   shadowFill={shadowFill}
                 />
+                {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
+                <Tram
+                  pose={WAITING_POSE}
+                  isWaiting={!pickedSide}
+                  waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
+                  passengers={hasPassengers ? lineups.bottom.items : []}
+                  face={getFace("bottom")}
+                  shadowFill={shadowFill}
+                />
               </g>
-
-              {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
-              <Tram
-                pose={WAITING_POSE}
-                isWaiting={!pickedSide}
-                waitDelaySeconds={isArriving ? getArrivalSeconds() : 0}
-                shadowFill={shadowFill}
-              />
 
               {isArriving && (
                 <g className="scene-round-before" transform={beforePlace}>
-                  <Dolls
+                  {roundBefore.isCrashed && <Wreck isCrashed shadowFill={shadowFill} />}
+                  <TrackItems
                     side="bottom"
-                    stake={arrivingFrom.stakes.bottom}
-                    state={arrivingFrom.pickedSide === "bottom" ? "dead" : "crying"}
-                    face="crying"
+                    lineup={roundBefore.lineups.bottom}
+                    state={roundBefore.states.bottom}
+                    face={roundBefore.face}
                     shadowFill={shadowFill}
                   />
-                  <Player isPulled={arrivingFrom.pickedSide === "bottom"} shadowFill={shadowFill} />
+                  <Player
+                    isOnTrack={roundBefore.lineups.bottom.place === "lever"}
+                    isPulled={roundBefore.isPulled}
+                    shadowFill={shadowFill}
+                  />
                 </g>
               )}
               <g className="scene-round">
-                <Dolls
+                {hasPassengers && <Wreck shadowFill={shadowFill} />}
+                <TrackItems
                   side="bottom"
-                  stake={stakes.bottom}
+                  lineup={lineups.bottom}
                   state="waiting"
                   face={getFace("bottom")}
                   shadowFill={shadowFill}
                 />
-                <Player isPulled={false} shadowFill={shadowFill} />
+                <Player
+                  isOnTrack={lineups.bottom.place === "lever"}
+                  isWorried={getFace("bottom") === "worried"}
+                  shadowFill={shadowFill}
+                />
               </g>
             </svg>
           </div>

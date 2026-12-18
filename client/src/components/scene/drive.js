@@ -1,40 +1,42 @@
 // The motion of the scene, as Web Animations: after a vote, the lever, the tram on its route, the
-// camera that follows it, the dolls it knocks off the track and the tears of the others. Before a
-// new dilemma, the tram drives on from the last tile to this one, with the camera. After a pull,
-// the last tile lies one step higher, so the camera also steps down with the tram (geometry.js).
+// camera that follows it, the dolls and things it hits (kinds.js) and the tears of the others. With
+// passengers in the tram, a pull derails it. Before a new dilemma, the tram drives on from the last
+// tile to this one, with the camera. After a pull, the last tile lies one step higher, so the camera
+// also steps down with the tram (geometry.js).
 // Each part plays from a time worked out in timing.js, so the parts stay in step without a check
 // on every frame.
 // Everything moves with transform and opacity only, so the browser can play it off the main
 // thread.
+import { swapOpacity } from "./effects.js";
 import {
   CAMERA_AFTER_X,
+  CAMERA_DERAIL_X,
   CAMERA_WAIT_X,
-  getDollX,
+  DERAIL,
   ROUTES,
   SCENE_HEIGHT,
   STAGE,
   STEP,
   TILE_WIDTH,
 } from "./geometry.js";
-import { getFlightKeyframes } from "./flight.js";
+import { KINDS } from "./kinds.js";
+import { getLineup, getReaction } from "./lineup.js";
+import { animateLever, animateLeverLeftAlone } from "./Player.jsx";
+import { HIDDEN } from "./sprites.js";
 import {
+  DERAIL_FLIGHT_SECONDS,
   getDistanceAt,
   getDriveSeconds,
+  getLeaveRailsSeconds,
   getSecondsUntilHit,
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "./timing.js";
 import { getTramPose, TRAM_VIEWS } from "./tram-pose.js";
+import { animateCrash } from "./Wreck.jsx";
 
 // A drive is sampled this many times. The browser draws straight steps between them.
 const SAMPLES = 90;
-// The lever's 4 painted frames play this fast, one after the other.
-const LEVER_FRAME_MS = 70;
-const LEVER_MS = 3 * LEVER_FRAME_MS;
-const FLIGHT_MS = 650;
-// When a hit doll lies still, its dead doll shows on top of it this fast, and then it is gone.
-const SWAP_MS = 80;
-const BLOOD_MS = 260;
 // The player at the switch the tram leaves fades out this fast: the player is only at the
 // current switch.
 const PLAYER_FADE_MS = 250;
@@ -46,10 +48,15 @@ const CAMERA_FOLLOW = [1000, 1600];
 // step, before they would stand on the far hills.
 const STEP_PART = [0.2, 1];
 const FADE_PART = [0.05, 0.35];
-// A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
-// so it would decode its image only when it shows, and that frame would be slow. index.css hides
-// the dolls' other faces with the same value.
-export const HIDDEN = 0.004;
+// A derailed tram flies this high above the straight way from the rails to the grass, and its nose
+// goes down to this tilt, in degrees.
+const DERAIL_HOP = 55;
+const DERAIL_TILT = 34;
+// The camera moves to the crash from this many seconds before the tram lands until this many after.
+const DERAIL_CAMERA = [0.5, 0.9];
+// The next tram after a crash comes from out of sight. The camera waits for it, and moves to the
+// next switch in this part of the drive (shares of its time).
+const FRESH_CAMERA_PART = [0.12, 0.95];
 
 export function getTramTransform(pose) {
   return `translate(${pose.x}px, ${pose.y}px) rotate(${pose.tilt}deg)`;
@@ -82,24 +89,18 @@ function getFollowCameraX(tramX) {
   return CAMERA_WAIT_X + (CAMERA_AFTER_X - CAMERA_WAIT_X) * share;
 }
 
-// The tram's poses along a whole route, each with its time as a share of the drive (offset),
-// and the time of the drive in seconds.
+// The poses of a whole drive on a route, each with its time as a share of the drive (offset).
 function getDrivePoses(route) {
-  const length = ROUTES[route].length;
-  const seconds = getDriveSeconds(length);
-  const poses = [];
-  for (let step = 0; step <= SAMPLES; step++) {
+  const seconds = getDriveSeconds(route);
+  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
     const offset = step / SAMPLES;
-    const pose = getTramPose(route, getDistanceAt(length, seconds * offset));
-    poses.push({ ...pose, offset });
-  }
-  return { poses, seconds };
+    return { ...getTramPose(route, getDistanceAt(route, seconds * offset)), offset };
+  });
 }
 
 // The keyframes of a drive: the tram's move, each view's opacity, and the camera.
 // getCameraX: where the camera is at a pose.
-function makeDrive(route, getCameraX) {
-  const { poses, seconds } = getDrivePoses(route);
+function makeDrive(seconds, poses, getCameraX) {
   return {
     seconds,
     move: poses.map((pose) => ({ transform: getTramTransform(pose), offset: pose.offset })),
@@ -113,6 +114,12 @@ function makeDrive(route, getCameraX) {
   };
 }
 
+function makeDriveAfterVote(route) {
+  return makeDrive(getDriveSeconds(route), getDrivePoses(route), (pose) =>
+    getFollowCameraX(pose.x),
+  );
+}
+
 // The drive on to this tile. The camera starts where the drive after the vote left it, keeps the
 // same distance to the tram, and that distance moves smoothly to the one of this tile's wait.
 function makeDriveOn() {
@@ -121,18 +128,73 @@ function makeDriveOn() {
   const stopX = points[0][0] + TILE_WIDTH;
   const startLead = getFollowCameraX(stopX) - stopX;
   const endLead = CAMERA_WAIT_X - points.at(-1)[0];
-  return makeDrive("on", (pose) => {
+  return makeDrive(getDriveSeconds("on"), getDrivePoses("on"), (pose) => {
     return pose.x + startLead + (endLead - startLead) * smoothStep(pose.offset);
   });
 }
 
-// Made once, when the page loads, so the click that starts the drive has less to do. "top" and
-// "bottom": the drive after a vote. "on": the drive on to the next tile, after either vote.
+// The drive after a pull with passengers in the tram: down the turnout as usual, then off the rails,
+// nose down, to the grass. There the wreck takes its place (Wreck.jsx).
+function makeDerail() {
+  const leaveSeconds = getLeaveRailsSeconds();
+  const landSeconds = leaveSeconds + DERAIL_FLIGHT_SECONDS;
+  const seconds = landSeconds + DERAIL_CAMERA[1];
+  const leavePose = getTramPose("bottom", getDistanceAt("bottom", leaveSeconds));
+  const { land } = DERAIL;
+  const poses = Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const offset = step / SAMPLES;
+    const time = offset * seconds;
+    if (time <= leaveSeconds) {
+      return { ...getTramPose("bottom", getDistanceAt("bottom", time)), offset };
+    }
+    const share = getShare(time, [leaveSeconds, landSeconds]);
+    const hop = DERAIL_HOP * 4 * share * (1 - share);
+    return {
+      ...leavePose,
+      x: leavePose.x + (land.x - leavePose.x) * share,
+      y: leavePose.y + (land.y - leavePose.y) * share - hop,
+      tilt: leavePose.tilt + (DERAIL_TILT - leavePose.tilt) * share,
+      offset,
+    };
+  });
+  const cameraTimes = [landSeconds - DERAIL_CAMERA[0], seconds];
+  return makeDrive(seconds, poses, ({ offset }) => {
+    const share = smoothStep(getShare(offset * seconds, cameraTimes));
+    return CAMERA_WAIT_X + (CAMERA_DERAIL_X - CAMERA_WAIT_X) * share;
+  });
+}
+
+// The drive of the next tram after a crash, past the wreck to this tile.
+function makeFreshDrive() {
+  const startX = CAMERA_DERAIL_X - TILE_WIDTH;
+  return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), ({ offset }) => {
+    return startX + (CAMERA_WAIT_X - startX) * smoothStep(getShare(offset, FRESH_CAMERA_PART));
+  });
+}
+
+// Made once, when the page loads, so the click that starts the drive has less to do. "top",
+// "bottom" and "derail": the drive after a vote. "on" and "fresh": the drive on to the next tile.
 const DRIVES = {
-  top: makeDrive("top", (pose) => getFollowCameraX(pose.x)),
-  bottom: makeDrive("bottom", (pose) => getFollowCameraX(pose.x)),
+  top: makeDriveAfterVote("top"),
+  bottom: makeDriveAfterVote("bottom"),
+  derail: makeDerail(),
   on: makeDriveOn(),
+  fresh: makeFreshDrive(),
 };
+
+// True when a pull derails the tram: there are passengers in it (cast.js: getPlace).
+// stakes: { top, bottom }, pickedSide: the answer, or null.
+export function isDerailed(stakes, pickedSide) {
+  return pickedSide === "bottom" && getLineup("bottom", stakes.bottom).place === "tram";
+}
+
+// Which tram drives on from the round before: the same one, or a fresh one after a crash.
+function getDriveOn({ stakes, pickedSide }) {
+  if (isDerailed(stakes, pickedSide)) {
+    return DRIVES.fresh;
+  }
+  return DRIVES.on;
+}
 
 // The camera's step down on the drive on after a pull: keyframes for the layers that move up and
 // down, and for the dolls left on the upper track of the last tile.
@@ -160,109 +222,59 @@ function animateDrive(root, drive, delayMs) {
     root.animate(drive.camera, timing),
   ];
   drive.views.forEach((viewKeyframes, index) => {
-    const view = root.querySelector(`.scene-tram-view[data-view="${index}"]`);
-    animations.push(view.animate(viewKeyframes, timing));
+    // The painted view, and its passengers.
+    root.querySelectorAll(`.scene-tram-view[data-view="${index}"]`).forEach((view) => {
+      animations.push(view.animate(viewKeyframes, timing));
+    });
   });
   return { animations, timing };
 }
 
-// The player throws the lever: its 4 frames play one after the other, and the signal turns
-// green. backward: the lever goes back, after a vote that failed.
-export function animateLever(root, backward = false) {
-  const frames = root.querySelectorAll(".scene-round .scene-player-frame");
-  return [...frames].map((frame, index) =>
-    frame.animate(
-      [...frames].map((other, shown) => ({
-        opacity: shown === index ? 1 : HIDDEN,
-        easing: "step-end",
-      })),
-      { duration: LEVER_MS, fill: "both", direction: backward ? "reverse" : "normal" },
-    ),
+// The tram hits everything on the picked track, each item in its own way (kinds.js).
+function animateHits(root, lineup, hitTimes) {
+  return lineup.items.flatMap((item, index) => {
+    const { side } = item;
+    const element = root.querySelector(
+      `.scene-round .scene-item[data-side="${side}"][data-index="${index}"]`,
+    );
+    return KINDS[item.kind].animateHit(element, item, hitTimes[index]);
+  });
+}
+
+// At the first hit, every doll left standing starts to cry, or gets a shock (lineup.js: getReaction).
+function animateReaction(root, side, face, hitMs) {
+  const faces = root.querySelectorAll(
+    `.scene-round .scene-dolls:not([data-side="${side}"]) .scene-face`,
+  );
+  return [...faces].map((image) =>
+    swapOpacity(image, image.dataset.face === face ? 1 : HIDDEN, hitMs),
   );
 }
 
-// A change at once, after a delay.
-function swapOpacity(element, opacity, delay) {
-  return element.animate([{ opacity }, { opacity }], { delay, duration: 1, fill: "forwards" });
-}
-
-// A doll the tram hits: it flies off in an arc (flight.js), and where it lies still it is dead,
-// and its blood spreads under it. count: how many dolls stand on the track. hitMs: when the tram
-// touches it.
-function animateHit(root, side, name, count, index, hitMs) {
-  const find = (part) =>
-    root.querySelector(`.scene-round .${part}[data-side="${side}"][data-index="${index}"]`);
-  const landedMs = hitMs + FLIGHT_MS;
-  return [
-    find("scene-doll-knock").animate(getFlightKeyframes(side, name, count, index), {
-      delay: hitMs,
-      duration: FLIGHT_MS,
-      fill: "both",
-    }),
-    // It stops to tremble (index.css), so it ends exactly on its dead doll.
-    find("scene-doll").animate([{ rotate: "0deg" }, { rotate: "0deg" }], {
-      delay: hitMs,
-      duration: 1,
-      fill: "forwards",
-    }),
-    find("scene-doll-knock").animate([{ opacity: 1 }, { opacity: 0 }], {
-      delay: landedMs + SWAP_MS,
-      duration: SWAP_MS,
-      fill: "both",
-    }),
-    find("scene-doll-shadow").animate([{ opacity: 1 }, { opacity: 0 }], {
-      delay: hitMs,
-      duration: 150,
-      fill: "both",
-    }),
-    find("scene-dead").animate([{ opacity: HIDDEN }, { opacity: 1 }], {
-      delay: landedMs,
-      duration: SWAP_MS,
-      fill: "both",
-    }),
-    find("scene-blood").animate(
-      [
-        { opacity: HIDDEN, transform: "scale(0.2)" },
-        { opacity: 1, transform: "scale(1)" },
-      ],
-      {
-        delay: landedMs,
-        duration: BLOOD_MS,
-        easing: "cubic-bezier(0.2, 1.6, 0.4, 1)",
-        fill: "both",
-      },
-    ),
-  ];
-}
-
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the
-// caller can cancel them. root: the stage, the element the camera moves. With reduced motion,
-// every part jumps to its end at once.
-export function startDrive(root, side) {
-  const { animations } = animateDrive(root, DRIVES[side], getStartDelaySeconds(side) * 1000);
+// caller can cancel them. root: the stage, the element the camera moves. stakes: { top, bottom }.
+// With reduced motion, every part jumps to its end at once.
+export function startDrive(root, side, stakes) {
+  const lineup = getLineup(side, stakes[side]);
+  const hitTimes = lineup.items.map((item) => getSecondsUntilHit(side, lineup.place, item) * 1000);
+  const firstHitMs = Math.min(...hitTimes);
+  const hasCrash = isDerailed(stakes, side);
+  const drive = hasCrash ? DRIVES.derail : DRIVES[side];
+  const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
   if (side === "bottom") {
     animations.push(...animateLever(root));
   }
-
-  const hitDolls = root.querySelectorAll(`.scene-round .scene-doll-knock[data-side="${side}"]`);
-  const count = hitDolls.length;
-  const hitTimes = [];
-  hitDolls.forEach((doll) => {
-    const index = Number(doll.dataset.index);
-    const { name } = doll.dataset;
-    const hitMs = getSecondsUntilHit(side, name, getDollX(count, index)) * 1000;
-    hitTimes.push(hitMs);
-    animations.push(...animateHit(root, side, name, count, index, hitMs));
-  });
-
-  // Nobody smiles when someone dies: at the first hit, every doll left standing starts to cry.
-  const firstHitMs = Math.min(...hitTimes);
-  root
-    .querySelectorAll(`.scene-round .scene-dolls:not([data-side="${side}"]) .scene-face`)
-    .forEach((face) => {
-      const opacity = face.dataset.face === "crying" ? 1 : HIDDEN;
-      animations.push(swapOpacity(face, opacity, firstHitMs));
-    });
+  animations.push(...animateHits(root, lineup, hitTimes));
+  if (lineup.place === "lever") {
+    animations.push(...animateLeverLeftAlone(root, firstHitMs));
+  }
+  if (hasCrash) {
+    animations.push(
+      swapOpacity(root.querySelector(".scene-tram-move"), 0, firstHitMs),
+      ...animateCrash(root, firstHitMs),
+    );
+  }
+  animations.push(...animateReaction(root, side, getReaction(lineup), firstHitMs));
 
   if (prefersReducedMotion()) {
     animations.forEach((animation) => animation.finish());
@@ -270,19 +282,19 @@ export function startDrive(root, side) {
   return animations;
 }
 
-// Starts the drive on from the tile before, where the last vote was on lastSide: the tram drives
-// from where it stopped to its wait before this tile's switch, and the camera follows. After a
-// pull the camera steps down with it, and the dolls left on the upper track there fade out. The
-// player there fades out too. Returns the animations. With reduced motion, the scene cuts to the
-// end at once.
-export function startArrival(root, lastSide) {
-  const { animations, timing } = animateDrive(root, DRIVES.on, 0);
+// Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
+// stopped to its wait before this tile's switch, and the camera follows. After a crash, a fresh
+// tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
+// there fade out. The player there fades out too. Returns the animations. With reduced motion, the
+// scene cuts to the end at once.
+export function startArrival(root, roundBefore) {
+  const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
   animations.push(
     root
       .querySelector(".scene-round-before .scene-player")
       .animate([{ opacity: 1 }, { opacity: 0 }], { duration: PLAYER_FADE_MS, fill: "both" }),
   );
-  if (lastSide === "bottom") {
+  if (roundBefore.pickedSide === "bottom") {
     root.querySelectorAll(".scene-drop").forEach((layer) => {
       animations.push(layer.animate(STEP_DOWN.drop, timing));
     });
@@ -298,11 +310,11 @@ export function startArrival(root, lastSide) {
   return animations;
 }
 
-// How long the drive on takes, in seconds: the tram rocks in its wait, and the answers unlock,
-// only after it.
-export function getArrivalSeconds() {
+// How long the drive on from the round before takes, in seconds: the tram rocks in its wait, and
+// the answers unlock, only after it.
+export function getArrivalSeconds(roundBefore) {
   if (prefersReducedMotion()) {
     return 0;
   }
-  return DRIVES.on.seconds;
+  return getDriveOn(roundBefore).seconds;
 }

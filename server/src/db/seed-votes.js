@@ -16,8 +16,8 @@ const FAKE_PLAYER_PREFIX = "fake-";
 // A dilemma without a target, such as one added on the admin page, gets an even split.
 const FALLBACK_PULL_PERCENT = 50;
 
-const pullPercentByText = new Map(
-  voteTargets.map((target) => [target.text, target.pullTheLeverPercent]),
+const pullPercentByKey = new Map(
+  voteTargets.map((target) => [target.key, target.pullTheLeverPercent]),
 );
 
 // A fake player ID with the same length as a real one (36 characters).
@@ -35,7 +35,7 @@ function makeVotes(dilemma, option, count) {
 
 // Votes for one dilemma. Its options come top track first: "Leave it", then "Pull it".
 function makeFakeVotes(dilemma, index, dilemmas) {
-  let pullPercent = pullPercentByText.get(dilemma.text);
+  let pullPercent = pullPercentByKey.get(dilemma.key);
   if (pullPercent === undefined) {
     console.warn(`No target share for dilemma ${dilemma.id}, so it gets about 50/50.`);
     pullPercent = FALLBACK_PULL_PERCENT;

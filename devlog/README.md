@@ -1,6 +1,18 @@
 # Devlog
 
-One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
+One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
+
+## 2026-12-18, the 21 questions and your verdict
+
+- 21 new starter questions in a fixed order. They start with the classic and get personal. The last is the first again, and the game says if your answer changed. After the vote, some show who thought of them first, and the scene keeps its size.
+- The end screen starts with a verdict from your own answers: one of 11 titles and at most 5 lines. The share text starts with the title.
+- 12 new dolls, a parked car and a bag of money that break, and you on the track with the lever. With passengers in the tram, a pull derails it: the wreck stays, and the next tram comes.
+- The player wears a light gray hoodie, jeans and white sneakers, and dies as the same person.
+- The scene is in smaller files: what stands on a track (`lineup.js`), and one file per kind of thing (`kinds.js`).
+- An old database does not work with this version: the README says how to get a new one.
+- Checks in Chrome: the hit 62, the faces 19, the answer cards 15, the keyboard vote 9. API tests: 219.
+
+![Question 20: you stand on the side track with the lever, then you pulled it](images/2026-12-18-you-on-the-track.webp)
 
 ## 2026-12-18, the new people
 

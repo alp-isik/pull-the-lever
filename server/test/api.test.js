@@ -76,6 +76,73 @@ describe("GET /api/dilemmas", () => {
   });
 });
 
+describe("the key and the credit of a starter dilemma", () => {
+  const tracks = {
+    doNothing: { trackLabel: "2 strangers", peopleOnTrack: 2 },
+    pullTheLever: { trackLabel: "Your dog", peopleOnTrack: 1 },
+  };
+  let starterDilemma;
+
+  beforeEach(async () => {
+    starterDilemma = await createDilemma(
+      "Two strangers or your dog?",
+      tracks.doNothing,
+      tracks.pullTheLever,
+      { key: "strangers-or-dog", credit: "Based on the Moral Machine, 2018" },
+    );
+  });
+
+  async function editStarterDilemma(changes) {
+    const admin = await loginAsAdmin(app);
+    const response = await admin
+      .put(`/api/admin/dilemmas/${starterDilemma.id}`)
+      .send({ text: starterDilemma.text, ...tracks, ...changes })
+      .expect(200);
+    return response.body;
+  }
+
+  test("are in the dilemma list, and null for a dilemma without them", async () => {
+    const list = await newPlayer().get("/api/dilemmas").expect(200);
+    expect(list.body.map(({ key, credit }) => ({ key, credit }))).toEqual([
+      { key: null, credit: null },
+      { key: null, credit: null },
+      { key: "strangers-or-dog", credit: "Based on the Moral Machine, 2018" },
+    ]);
+  });
+
+  test("the admin form can not set them", async () => {
+    const admin = await loginAsAdmin(app);
+    const added = await admin
+      .post("/api/admin/dilemmas")
+      .send({ ...newDilemma, key: "classic", credit: "Me" })
+      .expect(201);
+    expect(added.body).toMatchObject({ key: null, credit: null });
+  });
+
+  test("stay when the admin changes only the text", async () => {
+    const edited = await editStarterDilemma({ text: "Your dog, or two strangers?" });
+    expect(edited).toMatchObject({
+      text: "Your dog, or two strangers?",
+      key: "strangers-or-dog",
+      credit: "Based on the Moral Machine, 2018",
+    });
+  });
+
+  test("go when the admin puts something else on a track", async () => {
+    const otherAnimal = { trackLabel: "Your cat", peopleOnTrack: 1 };
+    const edited = await editStarterDilemma({ pullTheLever: otherAnimal });
+    expect(edited).toMatchObject({ key: null, credit: null });
+    expect(edited.options[1]).toMatchObject(otherAnimal);
+  });
+
+  test("go when the admin changes the number of people", async () => {
+    const edited = await editStarterDilemma({
+      doNothing: { trackLabel: "2 strangers", peopleOnTrack: 3 },
+    });
+    expect(edited).toMatchObject({ key: null, credit: null });
+  });
+});
+
 describe("POST /api/dilemmas/:id/votes", () => {
   test("saves the vote and returns the results", async () => {
     const [doNothing] = firstDilemma.Options;
@@ -345,7 +412,9 @@ describe("admin", () => {
 
     expect(edited.body).toEqual({
       id: firstDilemma.id,
+      key: null,
       text: newDilemma.text,
+      credit: null,
       options: [
         {
           id: doNothing.id,
@@ -461,6 +530,25 @@ describe("GET /api/players/me/summary", () => {
     expect(response.body.picks[0]).toMatchObject({ pickedText: "Leave it", agreePercent: 100 });
     // One vote is not enough to say anything yet.
     expect(response.body.counts.notEnoughData).toBe(1);
+  });
+
+  test("gives the key of each dilemma and the position of the pick, for the verdict", async () => {
+    const starterDilemma = await createDilemma(
+      "Five or your mom?",
+      { trackLabel: "5 strangers", peopleOnTrack: 5 },
+      { trackLabel: "Your mom", peopleOnTrack: 1 },
+      { key: "strangers-or-mom" },
+    );
+    const player = newPlayer();
+    await sendVote(player, firstDilemma, firstDilemma.Options[0]).expect(200);
+    await sendVote(player, starterDilemma, starterDilemma.Options[1]).expect(200);
+
+    const response = await player.get("/api/players/me/summary").expect(200);
+
+    expect(response.body.picks).toMatchObject([
+      { dilemmaId: firstDilemma.id, key: null, pickedPosition: 0 },
+      { dilemmaId: starterDilemma.id, key: "strangers-or-mom", pickedPosition: 1 },
+    ]);
   });
 
   test("sorts the player's picks by how many players agreed", async () => {

@@ -1,9 +1,49 @@
-// The dolls the Play page draws on each track, picked from the track's label
+// The dolls and things the Play page draws on each track, picked from the track's label
 // (client/src/components/scene/cast.js).
 import { describe, expect, test } from "vitest";
 import sizes from "../../client/src/assets/scene/sizes.json" with { type: "json" };
-import { getCast } from "../../client/src/components/scene/cast.js";
+import { getCast, getPlace } from "../../client/src/components/scene/cast.js";
 import starterDilemmas from "../src/db/dilemmas.json" with { type: "json" };
+
+// What stands on the two tracks of each starter dilemma, in play order.
+const STARTER_CASTS = {
+  classic: [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["doll-6"]],
+  "old-lady-or-baby": [["old"], ["baby"]],
+  "grandma-or-baby": [["grandma"], ["baby"]],
+  "three-or-three": [
+    ["doll-1", "doll-2", "doll-3"],
+    ["doll-6", "doll-5", "doll-4"],
+  ],
+  "workers-or-prisoners": [
+    ["worker", "worker", "worker"],
+    ["prisoner", "prisoner", "prisoner"],
+  ],
+  "red-or-green": [
+    ["doll-1", "doll-2", "doll-3"],
+    ["doll-6", "doll-5"],
+  ],
+  "workers-or-teenager": [["worker", "worker"], ["teenager"]],
+  "homeless-or-ceo": [["homeless"], ["ceo"]],
+  "helpers-or-scientist": [["teacher", "nurse", "firefighter"], ["scientist"]],
+  "family-or-strangers": [
+    ["mother", "child", "dad"],
+    ["doll-6", "doll-5", "doll-4", "doll-3", "doll-2"],
+  ],
+  "strangers-or-dog": [["doll-1", "doll-2"], ["dog"]],
+  "stranger-or-money": [["doll-1"], ["bag"]],
+  "stranger-or-car": [["doll-1"], ["car"]],
+  "stranger-or-boss": [["doll-1"], ["boss"]],
+  "nobody-knows": [["doll-1", "doll-2"], ["doll-6"]],
+  "one-begs": [["doll-1", "doll-2", "doll-3", "doll-4"], ["beggar"]],
+  "strangers-or-mom": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["mother"]],
+  "mom-shouts": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["mother"]],
+  derail: [
+    ["doll-1", "doll-2", "doll-3"],
+    ["doll-6", "doll-5"],
+  ],
+  "you-on-the-track": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["you"]],
+  "classic-again": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["doll-6"]],
+};
 
 describe("the dolls on a track", () => {
   test.each([
@@ -25,6 +65,14 @@ describe("the dolls on a track", () => {
     ["Mother-to-be", 1, ["pregnant"]],
     ["Your mother", 1, ["mother"]],
     ["You", 1, ["you"]],
+    ["2 babies", 2, ["baby", "baby"]],
+    ["1 nurse", 1, ["nurse"]],
+    ["Your dad", 1, ["dad"]],
+    ["Your grandmother", 1, ["grandma"]],
+    ["2 old women", 2, ["old", "old"]],
+    ["2 dogs", 2, ["dog", "dog"]],
+    ["5 helpers", 5, ["teacher", "nurse", "firefighter", "teacher", "nurse"]],
+    ["A family", 2, ["mother", "child"]],
   ])("%s gets its own doll", (label, people, dolls) => {
     expect(getCast("top", label, people)).toEqual(dolls);
   });
@@ -39,6 +87,27 @@ describe("the dolls on a track", () => {
     ]);
     expect(getCast("bottom", "1 person", 1)).toEqual(["doll-6"]);
     expect(getCast("bottom", "1 + your trial", 1)).toEqual(["doll-6"]);
+    expect(getCast("top", "2 people in a car", 2)).toEqual(["doll-1", "doll-2"]);
+    expect(getCast("top", "1 dog walker", 1)).toEqual(["doll-1"]);
+    expect(getCast("top", "1 old man", 1)).toEqual(["doll-1"]);
+  });
+
+  test("a thing stands alone, also when the number says more", () => {
+    expect(getCast("bottom", "Your new car", 1)).toEqual(["car"]);
+    expect(getCast("top", "Bags of money", 4)).toEqual(["bag"]);
+  });
+
+  test("only two labels on the lower track change where the people are", () => {
+    expect(getPlace("bottom", "2 passengers")).toBe("tram");
+    expect(getPlace("bottom", "You")).toBe("lever");
+    // On the main track these labels get dolls, as any other label.
+    expect(getPlace("top", "2 passengers")).toBe("track");
+    expect(getPlace("top", "You")).toBe("track");
+    expect(getPlace("bottom", "Your child")).toBe("track");
+    expect(getPlace("bottom", "")).toBe("track");
+    // The player is there once, also when the number says more.
+    expect(getCast("bottom", "You", 3)).toEqual(["you"]);
+    expect(getCast("top", "You", 3)).toEqual(["you", "you", "you"]);
   });
 
   test("a track never shows more than 5 dolls, and always at least 1", () => {
@@ -48,25 +117,32 @@ describe("the dolls on a track", () => {
 
   test("every doll has its own calm, worried, crying and dead picture", () => {
     const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
-    const moreRoles = ["scientist", "old", "pregnant", "you", "mother"];
+    const moreRoles = ["scientist", "old", "pregnant", "you", "mother", "grandma", "baby", "dad"];
+    const newerRoles = ["teenager", "homeless", "ceo", "boss", "teacher", "nurse", "firefighter"];
     const plainDolls = [1, 2, 3, 4, 5, 6].map((number) => `doll-${number}`);
-    for (const name of [...roles, ...moreRoles, ...plainDolls]) {
+    for (const name of [...roles, ...moreRoles, ...newerRoles, "beggar", "dog", ...plainDolls]) {
       for (const state of ["calm", "worried", "crying", "dead"]) {
         expect(sizes.sprites).toHaveProperty(`${name}-${state}`);
       }
     }
   });
 
-  test("every starter dilemma gets one doll for each person on each track", () => {
-    for (const dilemma of starterDilemmas) {
-      for (const [side, track] of [
-        ["top", dilemma.doNothing],
-        ["bottom", dilemma.pullTheLever],
-      ]) {
-        expect(getCast(side, track.trackLabel, track.peopleOnTrack)).toHaveLength(
-          track.peopleOnTrack,
-        );
-      }
+  test("every thing has a whole and a broken picture", () => {
+    for (const name of ["car", "car-wreck", "bag", "bag-burst", "tram-wreck", "player-lever"]) {
+      expect(sizes.sprites).toHaveProperty(name);
     }
+  });
+
+  test("every starter dilemma is in the list above", () => {
+    expect(Object.keys(STARTER_CASTS)).toEqual(starterDilemmas.map(({ key }) => key));
+  });
+
+  test.each(starterDilemmas)("$key: one doll or thing for each on the track", (dilemma) => {
+    const { doNothing, pullTheLever } = dilemma;
+    const top = getCast("top", doNothing.trackLabel, doNothing.peopleOnTrack);
+    const bottom = getCast("bottom", pullTheLever.trackLabel, pullTheLever.peopleOnTrack);
+    expect([top, bottom]).toEqual(STARTER_CASTS[dilemma.key]);
+    expect(top).toHaveLength(doNothing.peopleOnTrack);
+    expect(bottom).toHaveLength(pullTheLever.peopleOnTrack);
   });
 });
