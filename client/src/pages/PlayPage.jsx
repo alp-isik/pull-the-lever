@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getDilemmas, sendVote } from "../api.js";
 import { announce } from "../announce.js";
+import { ArrowRightIcon } from "../components/icons.jsx";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
@@ -386,8 +387,8 @@ export default function PlayPage() {
                 className={primaryButton}
                 onClick={goToNextDilemma}
               >
-                {isLastDilemma ? "See your results" : "Next dilemma"}{" "}
-                <span aria-hidden="true">→</span>
+                {isLastDilemma ? "See your results" : "Next dilemma"}
+                <ArrowRightIcon />
               </button>
             </div>
           )}

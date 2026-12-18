@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, icon buttons
+
+- Small buttons whose word an icon says just as well show the icon: a pencil for Edit and a trash can for Delete on the admin rows, an eye for Show and Hide password. Each keeps its word as its accessible name and tooltip. Main actions and the delete question stay words.
+- One icon style: line icons drawn in `client/src/components/icons.jsx` (24 grid, line of 2, 20px). The round icon buttons share `iconButton` in `styles.js`, also the light and dark mode switch. The arrow on "Next dilemma" is a drawn icon now, not a text character. Its middle sits within 0.25px of the middle of the capital letters.
+
 ## 2026-12-18, the painted scene, round 4
 
 - Staircase tracks: the tram never backs up, so it no longer drives over the dolls it spared. After a pull, the lower track runs on as the next dilemma's main track, one step lower. The camera steps down with the tram, and the far hills stay, so the old track goes behind them. The track not taken ends at a buffer stop.

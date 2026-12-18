@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { loginAsAdmin } from "../../api.js";
+import { EyeIcon, EyeOffIcon } from "../icons.jsx";
 import Notice from "../Notice.jsx";
 import { card, inFieldButton, primaryButton, textField } from "../styles.js";
 
@@ -62,17 +63,19 @@ export default function LoginForm({ notice, onLogin }) {
             autoComplete="current-password"
             aria-invalid={loginError?.status === 401}
             aria-describedby={errorId}
-            className={`${textField} pr-20`}
+            className={`${textField} pr-12`}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
           <button
             type="button"
             aria-label={isPasswordShown ? "Hide password" : "Show password"}
+            title={isPasswordShown ? "Hide password" : "Show password"}
             className={inFieldButton}
             onClick={() => setIsPasswordShown(!isPasswordShown)}
           >
-            {isPasswordShown ? "Hide" : "Show"}
+            {/* Show what the button does: the open eye shows, the crossed eye hides. */}
+            {isPasswordShown ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
       </div>

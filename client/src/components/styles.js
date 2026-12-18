@@ -19,7 +19,7 @@ export const largePrimaryButton = `${primaryButton} px-11.5 text-lg`;
 
 export const largeSecondaryButton = `${secondaryButton} text-lg`;
 
-// A smaller version for actions inside a list, such as Delete on the admin page.
+// A smaller version for actions inside a list, such as Cancel in a delete question.
 // 36px tall: 16 + 18 × (1 − π/4) = 20 (px-5).
 export const smallSecondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-5 py-1.5 text-sm font-semibold transition hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
@@ -32,9 +32,10 @@ export const rowActions =
 export const smallDangerButton =
   "inline-flex items-center justify-center gap-2 rounded-full border-2 border-accent bg-accent px-5 py-1.5 text-sm font-semibold text-on-accent transition hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
-// A round button that shows only an icon, such as the light and dark mode switch.
+// A round button that shows only an icon from icons.jsx, such as the light and dark mode switch,
+// or Edit and Delete in a list row. Its word goes in aria-label and title.
 export const iconButton =
-  "inline-flex size-10 items-center justify-center rounded-full border-2 border-line transition hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-line transition hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line";
 
 // A text button with the same height and border as iconButton, so the two match side by side.
 // 40px tall: 16 + 20 × (1 − π/4) = 20 (px-5).
@@ -44,10 +45,10 @@ export const headerButton =
 export const textField =
   "w-full rounded-xl border-2 border-field-border bg-card px-4 py-3 text-base transition placeholder:text-muted focus:border-ink focus:outline-hidden";
 
-// A text button inside the right end of a text field, such as Show on the password field.
-// The field needs room for it, for example pr-20.
+// An icon button inside the right end of a text field, such as Show on the password field.
+// It is 48px wide (a 20px icon and 14px on each side), so the field needs pr-12.
 export const inFieldButton =
-  "absolute inset-y-0 right-0 rounded-r-xl px-4 text-sm font-semibold text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
+  "absolute inset-y-0 right-0 flex items-center rounded-r-xl px-3.5 text-muted transition hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent";
 
 // A message under a form field that the user must fix.
 export const fieldError = "text-sm font-semibold text-accent-text";

@@ -2,7 +2,8 @@ import { Fragment, useState } from "react";
 import { flushSync } from "react-dom";
 import { announce } from "../../announce.js";
 import Notice from "../Notice.jsx";
-import { card, rowActions, smallSecondaryButton } from "../styles.js";
+import { PencilIcon } from "../icons.jsx";
+import { card, iconButton, rowActions } from "../styles.js";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 import DilemmaForm from "./DilemmaForm.jsx";
 
@@ -100,12 +101,14 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
               <button
                 id={editButtonId(dilemma.id)}
                 type="button"
-                className={smallSecondaryButton}
+                className={iconButton}
+                aria-label="Edit"
+                title="Edit"
                 // One form at a time. Else a save that returns late would close another row's form.
                 disabled={editingId !== null}
                 onClick={() => setEditingId(dilemma.id)}
               >
-                Edit
+                <PencilIcon />
               </button>
               <ConfirmDelete
                 question="Delete this dilemma and its votes?"
