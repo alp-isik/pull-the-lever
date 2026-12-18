@@ -4,6 +4,23 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
+- **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 5.
+  1. **The hit and the dead dolls.** Measured on both tracks at 1280 px:
+     - The flying doll turns around its feet (`.scene-doll-knock` has no `transform-box`), so it ends half a body to the right of the dead doll and lower, then jumps back about 45 px left and 35 px up. Turn it around its middle and end it exactly on the dead doll: the same middle, angle and size.
+     - On the lower track the doll flies out of the scene's bottom edge before the jump, and the dead doll lies on the rail. Both stay in the scene, on the grass.
+     - The tram's front is already about 12 px inside the doll when the doll starts to move (`HIT_REACH`). The hit starts at the touch.
+     - 5 dead dolls lie on top of each other: they land 90 units apart, and a body is about 140 wide. Spread them, so each one can be counted.
+     - Check: a test that compares the last frame of the flight with the dead doll, on both tracks, with 1 and 5 dolls.
+  2. **The special tracks.** The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
+  3. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
+  4. **The page around the scene.**
+     - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
+     - Phones: at 390 x 844 there is free room above and below the scene, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
+     - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
+     - A lever that feels good (motion lines, a buzz on a phone, buttons that sink on a tap), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
+  5. **The README, with one command.** A script (`npm run readme:pictures`) starts the built game with a fresh database in memory and fixed, realistic votes, and takes every picture. So a later change costs one run, and no picture depends on the dev database.
+     - The first screen has about 200 words before the first picture, and no picture shows the tram move. Proposal: a GIF of one vote at the top (the lever moves, the tram takes the turnout, then the result), the rules as 3 bullets, and a short list of what is interesting in the code.
+  6. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
 - **Database migrations** after the first deploy, at the first model change (decided 2026-12-18). Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: umzug, the small library that runs migration scripts in order and records in a table which ones ran (sequelize-cli runs it inside).
   - Why umzug alone and not sequelize-cli: `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug uses the app's own Sequelize connection and ES files with one small script. ChoreLog can use the same setup later.
 
@@ -28,19 +45,9 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - Measured 2026-12-18 with `npm run speed` (a phone screen at 3x density, a 4x slower processor), the staircase scene (round 4), 3 runs: first paint 332 to 336 ms (round 3: 284 to 324). Download: 99 KB of script, 7 KB of CSS, 75 KB of font, and 259 KB of images (round 3: 295). The drives and the hits stay smooth. Vote 1 (a pull) has 2 frames over 17 ms, the slowest 75 ms (round 3: 3 frames, 58 to 71 ms). Votes 2 and 3: 29 to 38 ms (round 3: 25 to 33). The click on "Next dilemma" after the first pull is 75 to 83 ms, almost all script (React draws the new scene with 2 tiles of tracks; round 3: 58 to 71 ms), after the second pull 50 to 58 ms, after a leave 37 to 46 ms (round 3: 33 to 42).
   - Where the click goes (a trace of vote 1 with the first painted scene): script (React and the start of the animations) and one GPU task that draws the painted images at 3x density for the first time in their new place.
   - Next, if the click frame should drop under 17 ms on a slow phone: find out which images the GPU task draws again, and what the frame of about 70 ms 200 ms after a pull is (maybe the decode of the next tile).
-- **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count. The README pictures use them.
-- **README first screen.** There are about 200 words before the first picture, and no picture shows the trolley move. Proposal: a GIF of one vote at the top (the lever moves and the trolley takes the turnout, then the result), the rules as 3 bullets, and a short list of what is interesting in the code.
-- **Results timing.** (a) The percent on each card shows when the answer comes, before the hit: show it with the bar? (b) Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
-- **Painted scene, open points:**
-  - A hit person still rolls a bit past the spot where the dead doll appears, so the switch still looks like a jump (2026-12-18). Make the roll end exactly on the landing spot (`LANDING` in `geometry.js`), or start the dead doll where the roll ends.
-  - The loop (dilemma 5) and the trapdoor (dilemma 7) show as plain tracks. Their special parts are not drawn. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
-  - Night tiles: paint after the limit resets. The day tiles of round 3 have low, flat hills at both edges, so their outlines join. The night tiles do not follow that, so their hill outlines still jump where two tiles meet. Paint them again from the day tiles, with the same flat edges. Only the far hills of a tile are used now (above row 272).
-  - The ground below the hills is plain felt now: the painted daisies and grass tufts there went with the painted tracks. Maybe a few painted ones as sprites.
-  - An overhead tram wire: consider it when the look is stable.
-  - Tall phones (390 x 844) have free room above and below the scene. At 320 x 568 the scene is small (about 113 px tall). Options: a taller crop for phones, or a smaller question font there.
-  - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
-  - The existing dev database keeps the old answer texts ("Do nothing", "Pull the lever"). A new `npm run seed` has the new ones. A migration (see Now) can rename them.
-  - Still to do from the look: a lever that feels good (motion lines, a buzz on a phone, buttons that sink on a tap), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
+- **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
+- **An overhead tram wire:** consider it when the look is stable.
+- **Old answer texts:** the existing dev database keeps "Do nothing" and "Pull the lever". A new `npm run seed` has the new ones. A migration (see Now) can rename them.
 - **The delete question runs off its card on a phone** (found 2026-12-18): at 390 and 320 px, "Delete this dilemma and its votes?" starts left of the card edge, so its start is cut off. Cause: the question's group in `ConfirmDelete.jsx` uses `rowActions`, which has `shrink-0`, so the text does not wrap.
 - **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
