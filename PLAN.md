@@ -32,6 +32,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - **Picked so far** (2026-12-18, row by row; this list replaces the proposed set above). The numbers change from question to question, 1 to 5 on each track, as each question needs.
        - Five people or one person.
        - Three strangers or three other strangers: do you touch the lever at all? Then the same three against three, but one group are criminals (the words are open).
+     - **A source of questions: the Moral Machine** (2026-12-18), the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game: old or young, passengers or people on the road, a red light or a green one, rich or poor, a pet or a person. Write our own texts, with the credit "Based on the Moral Machine, 2018". Not used: men or women, and body weight.
      - The tracks, after that: The loop and the trapdoor show as plain tracks. They need a sprite for the loop track and the trapdoor, and their own route in `geometry.js`. The tracks are a staircase now, so the loop needs its own track that comes back.
   2. **The scene's art.** Paint the night tiles again from the day tiles, with the same flat hill edges: their outlines still jump where two tiles meet. Only the far hills of a tile are used (above row 272). Maybe a few painted daisies and grass tufts as sprites on the plain felt.
   3. **The page around the scene.**
