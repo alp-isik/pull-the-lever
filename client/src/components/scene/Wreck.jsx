@@ -21,12 +21,12 @@ export default function Wreck({ isCrashed, shadowFill }) {
       <g transform={`translate(${rest.x} ${rest.y})`}>
         <g className="scene-wreck" style={{ opacity }}>
           <GroundShadow rx={140} ry={20} fill={shadowFill} />
-          <StandingSprite name="tram-wreck" />
+          <StandingSprite name="tram/wreck" />
         </g>
       </g>
       <g transform={`translate(${wheel.x} ${wheel.y})`}>
         <g className="scene-wheel" style={{ opacity, transformOrigin: "0px -22px" }}>
-          <StandingSprite name="tram-wheel" />
+          <StandingSprite name="tram/wheel" />
         </g>
       </g>
       {!isCrashed && (

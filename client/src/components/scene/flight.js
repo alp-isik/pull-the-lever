@@ -17,7 +17,7 @@ const LYING_TURN = 90;
 
 // The middle of a standing doll, from its feet.
 export function getMiddleY(name) {
-  return SPRITE_MARGIN - getSprite(`${name}-worried`).height / 2;
+  return SPRITE_MARGIN - getSprite(`dolls/${name}/worried`).height / 2;
 }
 
 // An arc from 0 up to 1 and back to 0, while share goes from 0 to 1.

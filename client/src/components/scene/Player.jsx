@@ -8,7 +8,7 @@ import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN } from "./sprites.js";
 import StandingDoll, { getHandsStyle } from "./StandingDoll.jsx";
 
-const FRAMES = ["player-1", "player-2", "player-3", "player-4"];
+const FRAMES = ["player/frame-1", "player/frame-2", "player/frame-3", "player/frame-4"];
 // The lever's frames play this fast, one after the other.
 const FRAME_MS = 70;
 const LEVER_MS = (FRAMES.length - 1) * FRAME_MS;
@@ -30,7 +30,7 @@ function LeverAlone({ isShown }) {
   return (
     <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
       <StandingSprite
-        name="player-lever-pulled"
+        name="player/lever-pulled"
         className="scene-lever-alone"
         style={{ opacity: isShown ? 1 : HIDDEN }}
       />
@@ -44,7 +44,7 @@ function HandsUp() {
   return (
     <g className="scene-hands-up">
       <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
-        <StandingSprite name="player-lever-left" />
+        <StandingSprite name="player/lever-left" />
       </g>
       <g transform={`translate(${DOLL_MIDDLE_X - PLAYER_ON_TRACK.x} 0)`}>
         <StandingDoll name="you" index={0} />

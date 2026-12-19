@@ -3,7 +3,7 @@ import { preload } from "react-dom";
 import sizes from "../../assets/scene/sizes.json";
 
 // Vite gives each file a URL with a hash of its content, so browsers can keep it for a long time.
-const urls = import.meta.glob("../../assets/scene/*.webp", {
+const urls = import.meta.glob("../../assets/scene/**/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
@@ -21,15 +21,15 @@ export const HIDDEN = 0.004;
 // panorama tile depends on the dilemma, so it loads with the scene.
 export function preloadScene() {
   const names = [
-    "tram-0",
-    "track",
-    "turnout",
-    "player-1",
-    "player-2",
-    "player-3",
-    "player-4",
-    "lever-leave",
-    "lever-pull",
+    "tram/view-0",
+    "tracks/straight",
+    "tracks/turnout",
+    "player/frame-1",
+    "player/frame-2",
+    "player/frame-3",
+    "player/frame-4",
+    "lever/leave",
+    "lever/pull",
   ];
   for (const name of names) {
     preload(getSprite(name).href, { as: "image" });
@@ -40,7 +40,7 @@ export function hasSprite(name) {
   return name in sizes.sprites;
 }
 
-// Some images have more measures:
+// name: the folder and the file, such as "dolls/robber/calm". Some images have more measures:
 // - railsY: for the track parts, how far below the image's top edge the rails' middle line is.
 // - middleX: for a thing on a track, where its middle is in the image.
 // - middleX, middleY: for a dead doll, where the middle of its body is in the image.

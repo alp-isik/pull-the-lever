@@ -97,10 +97,8 @@ async function openPlayPage({
   page.dollPictures = new Set();
   page.pictures = [];
   page.on("request", (request) => {
-    page.pictures.push(request.url().split("/").at(-1));
-    const picture = request
-      .url()
-      .match(/\/([a-z]+(-\d)?-(calm|quarter|half|threequarter|worried|crying|dead))-[^/]*\.webp/);
+    page.pictures.push(request.url().split("/scene/").at(-1));
+    const picture = request.url().match(/\/dolls\/([a-z]+(-\d)?\/[a-z]+)-[^/]*\.webp/);
     if (picture) {
       page.dollPictures.add(picture[1]);
     }
@@ -120,9 +118,7 @@ function getPicturesInPage(side) {
   return dolls.map((doll) =>
     [...doll.querySelectorAll("image")]
       .filter((image) => getComputedStyle(image).opacity > 0.01)
-      .map(
-        (image) => image.href.baseVal.match(/-(calm|quarter|half|threequarter|worried|crying)/)[1],
-      )
+      .map((image) => image.href.baseVal.match(/\/dolls\/[^/]+\/([a-z]+)/)[1])
       .join(" and "),
   );
 }
@@ -486,9 +482,7 @@ function measureFaces() {
         const headRows = bodyRows.slice(0, Math.round(bodyRows.length * 0.25));
         const headColumns = columns.filter((x) => headRows.some((y) => hasPaint(x, y)));
         return {
-          picture: image.href.baseVal.match(
-            /([a-z]+(-\d)?-(calm|quarter|half|threequarter|worried|crying))/,
-          )[1],
+          picture: image.href.baseVal.match(/\/dolls\/([^/]+\/[a-z]+)/)[1],
           top: bodyRows[0] / scale,
           soles: bodyRows.at(-1) / scale,
           middle: (headColumns[0] + headColumns.at(-1)) / 2 / scale,
@@ -505,7 +499,7 @@ test("no doll jumps when its face changes", async () => {
   for (const cast of casts) {
     const page = await openPlayPage({ top: cast, bottom: cast });
     for (const faces of await page.evaluate(measureFaces)) {
-      const name = faces[0].picture.replace("-calm", "");
+      const name = faces[0].picture.replace("/calm", "");
       assert.equal(faces.length, PICTURE_COUNT[name] ?? 6, name);
       measured.add(name);
       for (const face of faces) {
@@ -529,15 +523,17 @@ test("a dilemma loads only the pictures of its own dolls", async () => {
   const page = await openPlayPage({ top: robbers, bottom: robbers });
   await page.waitForLoadState("networkidle");
   assert.deepEqual([...page.dollPictures].sort(), [
-    "robber-calm",
-    "robber-crying",
-    "robber-dead",
-    "robber-half",
-    "robber-quarter",
-    "robber-threequarter",
-    "robber-worried",
+    "robber/calm",
+    "robber/crying",
+    "robber/dead",
+    "robber/half",
+    "robber/quarter",
+    "robber/threequarter",
+    "robber/worried",
   ]);
-  const things = page.pictures.filter((name) => /^(car|bag|note|dust|tram-w|player-l)/.test(name));
+  const things = page.pictures.filter((name) =>
+    /^(things|effects\/dust|tram\/w|player\/lever)/.test(name),
+  );
   assert.deepEqual(things, []);
   await page.context().close();
 });

@@ -6,6 +6,20 @@ Back to the [README](../README.md).
 
 The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`.
 
+The files lie in folders by what they show, and the code finds a picture by its folder and its name, such as `getSprite("dolls/robber/calm")`:
+
+```
+dolls/<name>/   the 7 pictures of one doll
+player/         the player at the lever, and that lever alone
+lever/          the lever icons of the answer cards
+tram/           the 4 views of the tram, its wreck and a loose wheel
+tracks/         a straight piece, the turnout and the buffer stop
+hills/          the far hills: 3 tiles by day and 3 by night
+ground/         the felt grass by day and by night
+things/         the car, the bag of money and its notes
+effects/        the blood and the dust
+```
+
 Each of the 30 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/index.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.

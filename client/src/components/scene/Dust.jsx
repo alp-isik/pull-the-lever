@@ -9,7 +9,7 @@ export default function Dust({ scale = 1 }) {
   return (
     <g transform={`scale(${scale})`}>
       <g className="scene-dust" style={{ opacity: HIDDEN }}>
-        <StandingSprite name="dust" />
+        <StandingSprite name="effects/dust" />
       </g>
     </g>
   );

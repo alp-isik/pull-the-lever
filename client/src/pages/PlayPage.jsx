@@ -22,7 +22,7 @@ import { compareWithStart } from "../verdict.js";
 const SIDES = ["top", "bottom"];
 const SIDE_LABELS = { top: "Top", bottom: "Bottom" };
 // Each answer card shows the lever in the position of its answer.
-const LEVER_ICONS = { top: "lever-leave", bottom: "lever-pull" };
+const LEVER_ICONS = { top: "lever/leave", bottom: "lever/pull" };
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",

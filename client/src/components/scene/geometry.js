@@ -22,7 +22,7 @@ export const STEP = 170;
 const LOWER_Y = MAIN_Y + STEP;
 
 // The painted sleepers: whole sleepers across one tile, so the tracks of two tiles join without
-// a jump. Every straight track is one repeated image of 3 sleepers (track.webp), from x 0.
+// a jump. Every straight track is one repeated image of 3 sleepers (tracks/straight.webp), from x 0.
 const SLEEPER_STEP = TILE_WIDTH / 36;
 export const TRACK_PIECE_WIDTH = 3 * SLEEPER_STEP;
 // The painted turnout lies between these two gaps between sleepers, so the straight tracks join

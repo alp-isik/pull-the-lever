@@ -122,26 +122,28 @@ describe("the dolls on a track", () => {
     const plainDolls = [1, 2, 3, 4, 5, 6].map((number) => `doll-${number}`);
     for (const name of [...roles, ...moreRoles, ...newerRoles, "beggar", "dog", ...plainDolls]) {
       for (const state of ["calm", "worried", "crying", "dead"]) {
-        expect(sizes.sprites).toHaveProperty(`${name}-${state}`);
+        expect(sizes.sprites).toHaveProperty(`dolls/${name}/${state}`);
       }
     }
   });
 
   test("every doll that raises its hands has a picture for each step", () => {
     const standingDolls = Object.keys(sizes.sprites)
-      .filter((name) => name.endsWith("-worried") && name !== "dog-worried")
-      .map((name) => name.replace("-worried", ""));
+      .filter((sprite) => sprite.endsWith("/worried"))
+      .map((sprite) => sprite.split("/")[1])
+      .filter((name) => name !== "dog");
     expect(standingDolls).toHaveLength(29);
     for (const name of standingDolls) {
       for (const step of ["quarter", "half", "threequarter"]) {
-        expect(sizes.sprites).toHaveProperty(`${name}-${step}`);
+        expect(sizes.sprites).toHaveProperty(`dolls/${name}/${step}`);
       }
     }
   });
 
   test("every thing has a whole and a broken picture, and the lever a left and a pulled one", () => {
-    const things = ["car", "car-wreck", "bag", "bag-burst", "tram-wreck"];
-    for (const name of [...things, "player-lever-left", "player-lever-pulled"]) {
+    const things = ["things/car", "things/car-wreck", "things/bag", "things/bag-burst"];
+    const levers = ["player/lever-left", "player/lever-pulled"];
+    for (const name of [...things, "tram/wreck", ...levers]) {
       expect(sizes.sprites).toHaveProperty(name);
     }
   });

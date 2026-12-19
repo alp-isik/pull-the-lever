@@ -194,12 +194,12 @@ main {
 .scene-ground {
   position: absolute;
   inset: -50% 0;
-  background-image: url("./assets/scene/ground-day.webp");
+  background-image: url("./assets/scene/ground/day.webp");
   background-size: calc(543 * var(--unit)) calc(170 * var(--unit));
 }
 
 :root[data-theme="dark"] .scene-ground {
-  background-image: url("./assets/scene/ground-night.webp");
+  background-image: url("./assets/scene/ground/night.webp");
 }
 
 .scene-tile {
@@ -213,27 +213,27 @@ main {
 /* Only the tiles on the stage load, in the current mode: the browser fetches a background image
    only when a rule that applies uses it. */
 .scene-tile-1 {
-  background-image: url("./assets/scene/panorama-day-1.webp");
+  background-image: url("./assets/scene/hills/day-1.webp");
 }
 
 .scene-tile-2 {
-  background-image: url("./assets/scene/panorama-day-2.webp");
+  background-image: url("./assets/scene/hills/day-2.webp");
 }
 
 .scene-tile-3 {
-  background-image: url("./assets/scene/panorama-day-3.webp");
+  background-image: url("./assets/scene/hills/day-3.webp");
 }
 
 :root[data-theme="dark"] .scene-tile-1 {
-  background-image: url("./assets/scene/panorama-night-1.webp");
+  background-image: url("./assets/scene/hills/night-1.webp");
 }
 
 :root[data-theme="dark"] .scene-tile-2 {
-  background-image: url("./assets/scene/panorama-night-2.webp");
+  background-image: url("./assets/scene/hills/night-2.webp");
 }
 
 :root[data-theme="dark"] .scene-tile-3 {
-  background-image: url("./assets/scene/panorama-night-3.webp");
+  background-image: url("./assets/scene/hills/night-3.webp");
 }
 
 /* A soft band where the ground will be, while the images load. */

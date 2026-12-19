@@ -195,11 +195,9 @@ function addMeasures() {
     };
   }
 
-  // The doll a picture shows, such as "robber" for "robber-dead-B1x2.webp".
+  // The doll a picture shows, such as "robber" for "dolls/robber/dead-B1x2.webp".
   function getPictureName(image) {
-    return image.href.baseVal.match(
-      /([a-z]+(-\d)?)-(calm|quarter|half|threequarter|worried|crying|dead)/,
-    )[1];
+    return image.href.baseVal.match(/\/dolls\/([^/]+)\//)[1];
   }
 
   // A picture of the same doll on its feet.

@@ -22,7 +22,7 @@ export default function Car({ item, state, shadowFill }) {
     return (
       <g transform={`translate(${x} ${y})`}>
         {shadow}
-        <StandingSprite name="car" />
+        <StandingSprite name="things/car" />
       </g>
     );
   }
@@ -34,9 +34,9 @@ export default function Car({ item, state, shadowFill }) {
       >
         {shadow}
         <g className="scene-thing-squash">
-          {!isWreck && <StandingSprite name="car" className="scene-thing-whole" />}
+          {!isWreck && <StandingSprite name="things/car" className="scene-thing-whole" />}
           <StandingSprite
-            name="car-wreck"
+            name="things/car-wreck"
             className="scene-thing-broken"
             style={{ opacity: isWreck ? 1 : HIDDEN }}
           />

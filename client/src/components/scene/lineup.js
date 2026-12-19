@@ -48,9 +48,14 @@ export function getLineup(side, { label, people }) {
   const items = names.map((name, index) => {
     const item = { name, side, index, ...PLACES[place](side, names.length, index) };
     if (isThing(name)) {
-      return { ...item, kind: name, rest: THING_REST[name][side], reach: getSprite(name).reach };
+      return {
+        ...item,
+        kind: name,
+        rest: THING_REST[name][side],
+        reach: getSprite(`things/${name}`).reach,
+      };
     }
-    return { ...item, kind: "doll", reach: getSprite(`${name}-worried`).reach };
+    return { ...item, kind: "doll", reach: getSprite(`dolls/${name}/worried`).reach };
   });
   return { place, items };
 }

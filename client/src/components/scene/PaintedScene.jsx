@@ -69,7 +69,7 @@ function TrackPart({ name, x, railsY }) {
 // took, or null before the vote. x, y: where the tile lies on the stage. startX: where the main track
 // starts on it.
 function TileTracks({ x, y, endSide, startX, patternId }) {
-  const piece = getSprite("track");
+  const piece = getSprite("tracks/straight");
   const endedSide = { top: "bottom", bottom: "top" }[endSide];
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -85,8 +85,10 @@ function TileTracks({ x, y, endSide, startX, patternId }) {
           />
         </g>
       ))}
-      <TrackPart name="turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
-      {endedSide && <TrackPart name="buffer-stop" x={TRACK_END_X} railsY={getTrackY(endedSide)} />}
+      <TrackPart name="tracks/turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
+      {endedSide && (
+        <TrackPart name="tracks/buffer-stop" x={TRACK_END_X} railsY={getTrackY(endedSide)} />
+      )}
     </g>
   );
 }
@@ -181,7 +183,7 @@ export default function PaintedScene({
   const shadowId = `${baseId}-shadow`;
   const shadowFill = `url(#${shadowId})`;
   const trackPatternId = `${baseId}-track`;
-  const trackPiece = getSprite("track");
+  const trackPiece = getSprite("tracks/straight");
 
   // useLayoutEffect starts each motion before the browser paints, so nothing shows a frame in the
   // wrong place. The cleanup cancels it when the scene goes away.

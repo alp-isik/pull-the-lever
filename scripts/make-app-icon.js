@@ -19,7 +19,7 @@ const LEVER_SHARE = 0.82;
 const CORNER_SHARE = 0.2;
 const VERSIONS = [
   {
-    felt: "ground-day",
+    felt: "ground/day",
     icons: [
       { name: "icon.png", size: 48, rounded: true },
       // The header shows the logo at up to 48 CSS px, so 144 px is sharp at 3x density.
@@ -30,7 +30,7 @@ const VERSIONS = [
   {
     // The lever keeps its day colors: in the scene's moonlight it is too dim at 16 px.
     // iOS uses one Home Screen icon, so the night version has none.
-    felt: "ground-night",
+    felt: "ground/night",
     icons: [
       { name: "icon-dark.png", size: 48, rounded: true },
       { name: "logo-dark.png", size: 144, rounded: true },
@@ -134,7 +134,7 @@ try {
   const saved = [];
   for (const { felt, icons } of VERSIONS) {
     const results = await page.evaluate(drawIcons, {
-      leverUrl: readScene("lever-leave"),
+      leverUrl: readScene("lever/leave"),
       feltUrl: readScene(felt),
       masterSize: MASTER_SIZE,
       leverShare: LEVER_SHARE,

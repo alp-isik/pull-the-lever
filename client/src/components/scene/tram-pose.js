@@ -11,7 +11,7 @@ import { getSprite, PX_PER_UNIT } from "./sprites.js";
 // image pixels: its top left corner, its size, and how much lower its right side is.
 export const TRAM_VIEWS = [
   {
-    name: "tram-0",
+    name: "tram/view-0",
     slope: 0,
     anchor: [0.498, 0.969],
     windows: [
@@ -23,7 +23,7 @@ export const TRAM_VIEWS = [
     ],
   },
   {
-    name: "tram-15",
+    name: "tram/view-15",
     slope: 9,
     anchor: [0.43, 0.924],
     windows: [
@@ -35,7 +35,7 @@ export const TRAM_VIEWS = [
     ],
   },
   {
-    name: "tram-30",
+    name: "tram/view-30",
     slope: 17,
     anchor: [0.368, 0.902],
     windows: [
@@ -47,7 +47,7 @@ export const TRAM_VIEWS = [
     ],
   },
   {
-    name: "tram-45",
+    name: "tram/view-45",
     slope: 32,
     anchor: [0.324, 0.864],
     windows: [

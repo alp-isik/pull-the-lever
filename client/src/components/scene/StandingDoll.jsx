@@ -12,7 +12,7 @@ const NEXT_DOLL_MS = 35;
 
 // The dog has no steps: it has no hands to raise.
 function getPictures(name) {
-  return PICTURES.filter((picture) => hasSprite(`${name}-${picture}`));
+  return PICTURES.filter((picture) => hasSprite(`dolls/${name}/${picture}`));
 }
 
 // For the class scene-hands in index.css. index: the place of the doll in its row, from 0.
@@ -23,14 +23,14 @@ export function getHandsStyle(name, index) {
 // onlyPicture: the one picture it needs when it never changes, or null for all of them.
 export default function StandingDoll({ name, index, onlyPicture = null }) {
   if (onlyPicture) {
-    return <StandingSprite name={`${name}-${onlyPicture}`} data-face={onlyPicture} />;
+    return <StandingSprite name={`dolls/${name}/${onlyPicture}`} data-face={onlyPicture} />;
   }
   return (
     <g className="scene-standing scene-hands" style={getHandsStyle(name, index)} data-index={index}>
       {getPictures(name).map((picture, number) => (
         <StandingSprite
           key={picture}
-          name={`${name}-${picture}`}
+          name={`dolls/${name}/${picture}`}
           className="scene-picture"
           style={{ "--number": number }}
           data-face={picture}

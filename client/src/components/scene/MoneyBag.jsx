@@ -13,12 +13,12 @@ const BURST_MS = 60;
 // The loose notes: where each lies at the end, from the bag's rest place, how long it flies, how
 // high, and how far it turns. On the main track there is less room above, so they fly lower.
 const NOTES = [
-  { name: "note-1", x: -150, y: -14, ms: 900, height: 190, turn: -260 },
-  { name: "note-2", x: 118, y: -30, ms: 1050, height: 230, turn: 320 },
-  { name: "note-3", x: 176, y: 0, ms: 950, height: 170, turn: 200 },
-  { name: "note-2", x: -104, y: 5, ms: 800, height: 140, turn: -180 },
-  { name: "note-1", x: 236, y: -22, ms: 1100, height: 210, turn: 280 },
-  { name: "note-3", x: -206, y: -34, ms: 1000, height: 160, turn: -300 },
+  { name: "things/note-1", x: -150, y: -14, ms: 900, height: 190, turn: -260 },
+  { name: "things/note-2", x: 118, y: -30, ms: 1050, height: 230, turn: 320 },
+  { name: "things/note-3", x: 176, y: 0, ms: 950, height: 170, turn: 200 },
+  { name: "things/note-2", x: -104, y: 5, ms: 800, height: 140, turn: -180 },
+  { name: "things/note-1", x: 236, y: -22, ms: 1100, height: 210, turn: 280 },
+  { name: "things/note-3", x: -206, y: -34, ms: 1000, height: 160, turn: -300 },
 ];
 const NOTE_HEIGHT_SHARE = { top: 0.1, bottom: 1 };
 // The notes start at the bag's neck.
@@ -34,7 +34,7 @@ export default function MoneyBag({ item, state, shadowFill }) {
     return (
       <g transform={`translate(${x} ${y})`}>
         {shadow}
-        <StandingSprite name="bag" />
+        <StandingSprite name="things/bag" />
       </g>
     );
   }
@@ -45,9 +45,9 @@ export default function MoneyBag({ item, state, shadowFill }) {
         style={{ transform: isBurst ? "none" : `translate(${x - rest.x}px, ${y - rest.y}px)` }}
       >
         {shadow}
-        {!isBurst && <StandingSprite name="bag" className="scene-thing-whole" />}
+        {!isBurst && <StandingSprite name="things/bag" className="scene-thing-whole" />}
         <StandingSprite
-          name="bag-burst"
+          name="things/bag-burst"
           className="scene-thing-broken"
           style={{ opacity: isBurst ? 1 : HIDDEN }}
         />

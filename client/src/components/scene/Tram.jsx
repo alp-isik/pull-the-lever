@@ -31,7 +31,7 @@ function getWindowPath({ width, height, drop }) {
 
 // seat: the place in the row, from 0.
 function Passenger({ name, seat, window, clipId }) {
-  const { height } = getSprite(`${name}-calm`);
+  const { height } = getSprite(`dolls/${name}/calm`);
   const path = getWindowPath(window);
   const faceY = height * (1 - FACE_SHARE) * PASSENGER_SCALE;
   return (

@@ -13,7 +13,7 @@ const BLOOD_MS = 260;
 
 // The blood pieces, one under each dead doll. A big doll gets a bigger one: the dead doll's width
 // times this.
-const BLOOD_PIECES = ["blood-splash", "blood-smear", "blood-splat"];
+const BLOOD_PIECES = ["effects/blood-splash", "effects/blood-smear", "effects/blood-splat"];
 const BLOOD_SCALE = 0.0039;
 // How big the blood piece of these dolls is. Children and animals get no blood: they lie there
 // like a toy that fell over.
@@ -35,7 +35,7 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
   const isDead = state === "dead";
   const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
   const bloodShare = BLOOD_SHARES[name] ?? 1;
-  const dead = getSprite(`${name}-dead`);
+  const dead = getSprite(`dolls/${name}/dead`);
   return (
     <>
       {/* The body lies along the top edge of the dead doll's picture, so it is as thick as two

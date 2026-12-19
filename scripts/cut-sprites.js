@@ -1,12 +1,13 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the standing pictures of each doll (calm, the
 // steps of its hands, worried and crying) on the same spot at one size, makes its dead picture just as
-// long, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated felt grass of the ground, cuts the track parts (a
-// straight piece, the turnout and the buffer stop), and saves everything as WebP in
-// client/src/assets/scene/, with the sprite sizes in sizes.json.
+// long, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated
+// felt grass of the ground, cuts the track parts (a straight piece, the turnout and the buffer stop),
+// and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
+// with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/cut-sprites.js
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import {
@@ -37,7 +38,7 @@ const PX_PER_UNIT = 0.9;
 const JOBS = [
   {
     sheets: ["tram-angles"],
-    names: [["tram-0", "tram-15", "tram-30", "tram-45"]],
+    names: [["tram/view-0", "tram/view-15", "tram/view-30", "tram/view-45"]],
     unitsPerPixel: 0.55,
     despillAll: true,
     // The pantographs, above the roof's back edge: the scene has no overhead wire, so the tram
@@ -64,7 +65,7 @@ const JOBS = [
   {
     // The player at the railway lever, from fully left to fully pulled (the signal turns green).
     sheets: ["round8/player"],
-    names: [["player-1", "player-2", "player-3", "player-4"]],
+    names: [["player/frame-1", "player/frame-2", "player/frame-3", "player/frame-4"]],
     unitsPerPixel: 0.37,
     alignBase: true,
   },
@@ -75,7 +76,7 @@ const JOBS = [
     // (handle right, red lamp) takes the green lamp and becomes "pull" (handle left), the second
     // takes the red lamp and becomes "leave" (handle right).
     sheets: ["round2/lever-railway-new"],
-    names: [["lever-pull", "lever-leave"]],
+    names: [["lever/pull", "lever/leave"]],
     unitsPerPixel: 0.3,
     alignBase: true,
     // The lamp in sprite pixels, before the mirror. The handle never enters this box.
@@ -84,28 +85,49 @@ const JOBS = [
   {
     // 3 blood pieces for under the dead dolls. The first row of the sheet is not used.
     sheets: ["round2/dead-dolls-plain-and-blood"],
-    names: [[null, null, null, null, null, "blood-splash", "blood-smear", "blood-splat"]],
+    names: [
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "effects/blood-splash",
+        "effects/blood-smear",
+        "effects/blood-splat",
+      ],
+    ],
     unitsPerPixel: 0.45,
   },
   {
     // The lever without the player, for the player on the track: left while the hands are up, and
     // pulled after the hit.
     sheets: ["round9/levers-alone"],
-    names: [["player-lever-left", "player-lever-pulled", null]],
+    names: [["player/lever-left", "player/lever-pulled", null]],
     unitsPerPixel: 0.37,
     alignBase: true,
   },
   {
     // The things on a track, whole and after the hit, and the loose notes that fly off.
     sheets: ["round7/things"],
-    names: [["car", "car-wreck", "bag", "bag-burst", "note-1", "note-2", "note-3"]],
+    names: [
+      [
+        "things/car",
+        "things/car-wreck",
+        "things/bag",
+        "things/bag-burst",
+        "things/note-1",
+        "things/note-2",
+        "things/note-3",
+      ],
+    ],
     unitsPerPixel: 0.33,
     despillAll: true,
     middles: [460, 1327, null, null, null, null, null],
   },
   {
     sheets: ["round7/wreck"],
-    names: [["tram-wreck", "dust", "tram-wheel"]],
+    names: [["tram/wreck", "effects/dust", "tram/wheel"]],
     unitsPerPixel: 0.36,
     despillAll: true,
   },
@@ -188,15 +210,15 @@ const TRACK_SHEET = "round4/track-and-turnout";
 const TRACK_UNITS_PER_PIXEL = STEP / 224.5;
 const TRACK_PARTS = [
   // 3 sleepers of the turnout's straight main track, repeated for every straight track.
-  { name: "track", left: 1013.5, right: 1249.5, top: 435, bottom: 590, railsY: 493 },
-  { name: "turnout", left: 211.5, right: 1091.5, top: 435, bottom: 815, railsY: 493 },
-  { name: "buffer-stop", left: 1193, right: 1400, top: 875, bottom: 1050, railsY: 953.75 },
+  { name: "tracks/straight", left: 1013.5, right: 1249.5, top: 435, bottom: 590, railsY: 493 },
+  { name: "tracks/turnout", left: 211.5, right: 1091.5, top: 435, bottom: 815, railsY: 493 },
+  { name: "tracks/buffer-stop", left: 1193, right: 1400, top: 875, bottom: 1050, railsY: 953.75 },
 ];
 // How wide the track and the turnout are in the scene, so their sleepers line up with each
 // other and with the tiles (geometry.js). The buffer stop keeps the sheet's shape.
 const TRACK_PART_WIDTHS = {
-  track: TRACK_PIECE_WIDTH,
-  turnout: TURNOUT.right - TURNOUT.left,
+  "tracks/straight": TRACK_PIECE_WIDTH,
+  "tracks/turnout": TURNOUT.right - TURNOUT.left,
 };
 
 const BACKDROP_QUALITY = 0.8;
@@ -210,8 +232,11 @@ function groupSheets(group) {
   return Object.fromEntries(DOLL_STATES.map((state) => [state, `${group}-${state}`]));
 }
 
+// name: the folder and the file, such as "dolls/robber/calm".
 function saveImage(name, base64) {
-  writeFileSync(path.join(OUT_FOLDER, `${name}.webp`), Buffer.from(base64, "base64"));
+  const file = path.join(OUT_FOLDER, `${name}.webp`);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, Buffer.from(base64, "base64"));
 }
 
 // Runs in the browser. Keys out the green, finds the rows of sprites as runs of rows with paint
@@ -710,11 +735,7 @@ async function finishPanorama({ pxPerUnit, quality, helpers }) {
     });
     for (const [index, canvas] of canvases.entries()) {
       const small = resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
-      results[index][mode] = {
-        base64: await toWebp(small, quality),
-        width: small.width,
-        height: small.height,
-      };
+      results[index][mode] = await toWebp(small, quality);
     }
   }
   return results;
@@ -740,10 +761,8 @@ try {
     helpers,
   });
   tiles.forEach((modes, index) => {
-    for (const [mode, { base64, width, height }] of Object.entries(modes)) {
-      const name = `panorama-${mode}-${TILES[index]}`;
-      saveImage(name, base64);
-      sizes.sprites[name] = { width, height };
+    for (const [mode, base64] of Object.entries(modes)) {
+      saveImage(`hills/${mode}-${TILES[index]}`, base64);
     }
   });
 
@@ -756,7 +775,7 @@ try {
     helpers,
   });
   for (const [mode, base64] of Object.entries(ground)) {
-    saveImage(`ground-${mode}`, base64);
+    saveImage(`ground/${mode}`, base64);
   }
 
   const trackParts = await page.evaluate(cutTrackParts, {
@@ -817,14 +836,14 @@ try {
     });
     names.forEach((name, index) => {
       for (const [state, { base64, size }] of Object.entries(dolls[index])) {
-        saveImage(`${name}-${state}`, base64);
-        sizes.sprites[`${name}-${state}`] = size;
+        saveImage(`dolls/${name}/${state}`, base64);
+        sizes.sprites[`dolls/${name}/${state}`] = size;
       }
     });
   }
 
   writeFileSync(path.join(OUT_FOLDER, "sizes.json"), `${JSON.stringify(sizes, null, 2)}\n`);
-  console.log(`Saved ${Object.keys(sizes.sprites).length} images in ${OUT_FOLDER}.`);
+  console.log(`Saved the images in ${OUT_FOLDER}.`);
 } finally {
   await browser.close();
 }
