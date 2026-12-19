@@ -120,7 +120,7 @@ main {
 
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
-   least 1040 units across (the tram, the lever and every doll) and the rows from 150 to 640 (the
+   least 1040 units across (the lever, every doll and a part of the tram) and the rows from 150 to 640 (the
    dolls' flight to the blood in front of the lower track), but no more than the images have pixels
    for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window is as
    wide and as tall as the room lets it be, up to 2000 by 724 units. The scene runs on past both
@@ -157,6 +157,13 @@ main {
     ),
     linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
+}
+
+/* A wide window also shows the whole waiting tram at its left side, which takes 1290 units across. */
+@container (width >= 50rem) {
+  .scene-window {
+    --unit: min(100cqw / 1290, 100cqh / 490, var(--unit-limit));
+  }
 }
 
 /* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
