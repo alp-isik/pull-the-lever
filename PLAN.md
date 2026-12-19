@@ -6,6 +6,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 - **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
   1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
+     - **Replace the question "Three people ran across on red"** (`red-or-green`, 2026-12-19). It is not solid: the picture does not show who ran and who waited (they are plain dolls, with no traffic light), and it is less fun than the others. The new one must show its point in the dolls alone. First proposal, not picked yet: "Three influencers film a video on the main track. One worker is fixing the side track." (3 influencers / 1 worker). It keeps the idea of blame, and the raised phones show it, but it needs a new doll. Check that it is not too close to the teenager on his phone. The key is also in `verdict.js`, `fake-vote-targets.json` and 2 tests.
      - After "Leave it" on the question with passengers, they vanish from the windows at once on "Next dilemma". A short fade would fix it. They are also small to see.
      - With 5 babies or dogs the first one flies off up to 0.04 seconds early.
      - A derail on a phone: the last of 4 or 5 dead passengers may lie out of view. The set has 2.
@@ -36,6 +37,11 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - A vote that fails after the drive keeps the jump back, and a late answer shows "Saving your vote..." after the hit.
   - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
   - The admin form says that an edit is for fixes and the votes stay.
+
+- **Google Translate must work on the whole game** (2026-12-19). Own languages are too much work for now, so the browser's translation is the way to play in another language. Check it in Chrome, in Norwegian and in a long language such as German:
+  - A full round: vote, results, "Next dilemma", the end screen, and the Suggest page. Trap to look for: Translate wraps the text in its own tags, and React can then crash, or leave the old text, when that text changes.
+  - The fixed heights: a longer question, the one-line track labels and "Pull it" must still fit, also on a phone.
+  - The dolls must stay the same: they come from the label in the data, not from the text on the page.
 
 - **The question rules on the Suggest page** (2026-12-18): show the rules of a good question (`CLAUDE.md`) to the player before they send one in, short and in plain words, with one good and one bad example. Open: a small list above the text box, or behind a "What makes a good question?" line on a phone.
 
