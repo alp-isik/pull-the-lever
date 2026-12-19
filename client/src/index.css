@@ -137,6 +137,9 @@ main {
 .scene-window {
   --unit-limit: 0.85px;
   --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
+  /* After a drive, a window that shows 1800 units or more across has its camera this much more to
+     the left, so it shows the whole player too. A narrow window needs its room for the dolls. */
+  --camera-back: clamp(0px, 100cqw - 1690 * var(--unit), 110 * var(--unit));
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));

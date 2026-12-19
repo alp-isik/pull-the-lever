@@ -64,8 +64,10 @@ export function getTramTransform(pose) {
 
 // The stage's left edge sits in the middle of the window. A percent of the stage's own width
 // keeps the move the same on every screen size.
-export function getCameraTransform(cameraX) {
-  return `translateX(${(-(cameraX - STAGE.left) / STAGE.width) * 100}%)`;
+// back: the share of --camera-back that the camera stands more to the left (index.css).
+export function getCameraTransform(cameraX, back = 0) {
+  const percent = (-(cameraX - STAGE.left) / STAGE.width) * 100;
+  return `translateX(calc(${percent}% + ${back} * var(--camera-back)))`;
 }
 
 // The ground and the sprites move up when the camera looks lower (cameraY grows). The far layer
@@ -84,9 +86,9 @@ function getShare(value, [from, to]) {
 }
 
 // Where the camera is while the tram is at tramX on a drive after a vote.
-function getFollowCameraX(tramX) {
-  const share = smoothStep((tramX - CAMERA_FOLLOW[0]) / (CAMERA_FOLLOW[1] - CAMERA_FOLLOW[0]));
-  return CAMERA_WAIT_X + (CAMERA_AFTER_X - CAMERA_WAIT_X) * share;
+function getFollowCamera(tramX) {
+  const share = smoothStep(getShare(tramX, CAMERA_FOLLOW));
+  return { x: CAMERA_WAIT_X + (CAMERA_AFTER_X - CAMERA_WAIT_X) * share, back: share };
 }
 
 // The poses of a whole drive on a route, each with its time as a share of the drive (offset).
@@ -99,25 +101,23 @@ function getDrivePoses(route) {
 }
 
 // The keyframes of a drive: the tram's move, each view's opacity, and the camera.
-// getCameraX: where the camera is at a pose.
-function makeDrive(seconds, poses, getCameraX) {
+// getCamera: where the camera is at a pose, as { x, back } (getCameraTransform).
+function makeDrive(seconds, poses, getCamera) {
   return {
     seconds,
     move: poses.map((pose) => ({ transform: getTramTransform(pose), offset: pose.offset })),
     views: TRAM_VIEWS.map((view, index) =>
       poses.map((pose) => ({ opacity: pose.opacities[index], offset: pose.offset })),
     ),
-    camera: poses.map((pose) => ({
-      transform: getCameraTransform(getCameraX(pose)),
-      offset: pose.offset,
-    })),
+    camera: poses.map((pose) => {
+      const { x, back } = getCamera(pose);
+      return { transform: getCameraTransform(x, back), offset: pose.offset };
+    }),
   };
 }
 
 function makeDriveAfterVote(route) {
-  return makeDrive(getDriveSeconds(route), getDrivePoses(route), (pose) =>
-    getFollowCameraX(pose.x),
-  );
+  return makeDrive(getDriveSeconds(route), getDrivePoses(route), (pose) => getFollowCamera(pose.x));
 }
 
 // The drive on to this tile. The camera starts where the drive after the vote left it, keeps the
@@ -126,10 +126,11 @@ function makeDriveOn() {
   const { points } = ROUTES.on;
   // Where the tram stopped, in the coordinates of the tile before.
   const stopX = points[0][0] + TILE_WIDTH;
-  const startLead = getFollowCameraX(stopX) - stopX;
+  const startLead = getFollowCamera(stopX).x - stopX;
   const endLead = CAMERA_WAIT_X - points.at(-1)[0];
   return makeDrive(getDriveSeconds("on"), getDrivePoses("on"), (pose) => {
-    return pose.x + startLead + (endLead - startLead) * smoothStep(pose.offset);
+    const share = smoothStep(pose.offset);
+    return { x: pose.x + startLead + (endLead - startLead) * share, back: 1 - share };
   });
 }
 
@@ -160,7 +161,7 @@ function makeDerail() {
   const cameraTimes = [landSeconds - DERAIL_CAMERA[0], seconds];
   return makeDrive(seconds, poses, ({ offset }) => {
     const share = smoothStep(getShare(offset * seconds, cameraTimes));
-    return CAMERA_WAIT_X + (CAMERA_DERAIL_X - CAMERA_WAIT_X) * share;
+    return { x: CAMERA_WAIT_X + (CAMERA_DERAIL_X - CAMERA_WAIT_X) * share };
   });
 }
 
@@ -168,7 +169,8 @@ function makeDerail() {
 function makeFreshDrive() {
   const startX = CAMERA_DERAIL_X - TILE_WIDTH;
   return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), ({ offset }) => {
-    return startX + (CAMERA_WAIT_X - startX) * smoothStep(getShare(offset, FRESH_CAMERA_PART));
+    const share = smoothStep(getShare(offset, FRESH_CAMERA_PART));
+    return { x: startX + (CAMERA_WAIT_X - startX) * share };
   });
 }
 
