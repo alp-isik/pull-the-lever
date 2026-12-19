@@ -16,6 +16,17 @@ export const PX_PER_UNIT = sizes.pxPerUnit;
 // so it would decode its image only when it shows, and that frame would be slow.
 export const HIDDEN = 0.004;
 
+// The player and the lever, from the arms down to the lever pulled over.
+export const PLAYER_FRAMES = [
+  "player/rest",
+  "player/reach-1",
+  "player/reach-2",
+  "player/pull-1",
+  "player/pull-2",
+  "player/pull-3",
+  "player/pull-4",
+];
+
 // Starts to load the images every dilemma needs while the Play page waits for its data: the
 // waiting tram, the tracks, the player at the lever, and the levers on the answer cards. The
 // panorama tile depends on the dilemma, so it loads with the scene.
@@ -24,10 +35,7 @@ export function preloadScene() {
     "tram/view-0",
     "tracks/straight",
     "tracks/turnout",
-    "player/frame-1",
-    "player/frame-2",
-    "player/frame-3",
-    "player/frame-4",
+    ...PLAYER_FRAMES,
     "lever/leave",
     "lever/pull",
   ];

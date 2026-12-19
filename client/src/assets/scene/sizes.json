@@ -32,19 +32,31 @@
       "width": 200,
       "height": 177
     },
-    "player/frame-1": {
+    "player/rest": {
       "width": 171,
       "height": 141
     },
-    "player/frame-2": {
+    "player/reach-1": {
       "width": 171,
       "height": 141
     },
-    "player/frame-3": {
+    "player/reach-2": {
       "width": 171,
       "height": 141
     },
-    "player/frame-4": {
+    "player/pull-1": {
+      "width": 171,
+      "height": 141
+    },
+    "player/pull-2": {
+      "width": 171,
+      "height": 141
+    },
+    "player/pull-3": {
+      "width": 171,
+      "height": 141
+    },
+    "player/pull-4": {
       "width": 171,
       "height": 141
     },

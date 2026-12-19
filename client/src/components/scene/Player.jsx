@@ -1,21 +1,22 @@
-// The player at the lever: 4 painted frames on top of each other, from left to pulled. The player
-// stands on the grass at the switch, or for the label "You" on the lower track. There the player lets
-// go of the lever and raises the hands while the player points at "Pull it". The tram hits the player
-// there: the doll flies off (Doll.jsx) and only the lever stays.
+// The player next to the lever: painted frames on top of each other, from the arms down to the lever
+// pulled over. The player stands on the grass at the switch, or for the label "You" on the lower
+// track. There the player raises the hands while the player points at "Pull it". The tram hits the
+// player there: the doll flies off (Doll.jsx) and only the lever stays.
 import { swapOpacity } from "./effects.js";
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER, PLAYER_ON_TRACK } from "./geometry.js";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
-import { HIDDEN } from "./sprites.js";
+import { HIDDEN, PLAYER_FRAMES } from "./sprites.js";
 import StandingDoll, { getHandsStyle } from "./StandingDoll.jsx";
+import { prefersReducedMotion } from "./timing.js";
 
-const FRAMES = ["player/frame-1", "player/frame-2", "player/frame-3", "player/frame-4"];
-// The lever's frames play this fast, one after the other.
-const FRAME_MS = 70;
-const LEVER_MS = (FRAMES.length - 1) * FRAME_MS;
+// The frames play this fast, one after the other. All of them fit in the time that the tram waits
+// for the lever (timing.js: SWITCH_SECONDS).
+const FRAME_MS = 60;
+const PULL_MS = (PLAYER_FRAMES.length - 1) * FRAME_MS;
 
 // shownFrame: the frame that shows before an animation.
 function Frames({ shownFrame }) {
-  return FRAMES.map((name, index) => (
+  return PLAYER_FRAMES.map((name, index) => (
     <StandingSprite
       key={name}
       name={name}
@@ -38,7 +39,7 @@ function LeverAlone({ isShown }) {
   );
 }
 
-// The player without a hand on the lever, next to the lever that is still left. It shows from the
+// The player with the hands on their way up, next to the lever that is still left. It shows from the
 // first step of the hands (index.css).
 function HandsUp() {
   return (
@@ -55,7 +56,7 @@ function HandsUp() {
 
 // isOnTrack: the lineup of the lower track has the place "lever" (lineup.js). There the player
 // trembles while the player points at "Pull it" (isWorried), like the other dolls, and raises the
-// hands until the vote (isPicked). The vote needs the hand on the lever at once.
+// hands until the vote (isPicked). The vote needs a hand for the lever at once.
 // isPulled: the round is over and the lever was pulled.
 export default function Player({ isOnTrack, isPicked, isPulled, isWorried, shadowFill }) {
   const { x, y } = isOnTrack ? PLAYER_ON_TRACK : PLAYER;
@@ -71,8 +72,8 @@ export default function Player({ isOnTrack, isPicked, isPulled, isWorried, shado
         >
           {/* It takes the same steps as the doll in HandsUp. */}
           <g className={canRaiseHands ? "scene-hands" : undefined} style={getHandsStyle("you", 0)}>
-            <g className="scene-hand-on-lever">
-              <Frames shownFrame={isPulled ? FRAMES.length - 1 : 0} />
+            <g className="scene-hands-down">
+              <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : 0} />
             </g>
             {canRaiseHands && <HandsUp />}
           </g>
@@ -83,24 +84,29 @@ export default function Player({ isOnTrack, isPicked, isPulled, isWorried, shado
   );
 }
 
-// The frames of the current round, from left to pulled.
+// The frames of the current round, from the arms down to the lever pulled over.
 function findFrames(root) {
   return [...root.querySelectorAll(".scene-round .scene-player-frame")];
 }
 
-// The player throws the lever: its 4 frames play one after the other, and the signal turns
-// green. root: the stage. backward: the lever goes back, after a vote that failed.
+// The player reaches for the lever, takes it and pulls it over: the frames play one after the other,
+// and the signal turns green. root: the stage. backward: the lever goes back and the player lets go,
+// after a vote that failed. With reduced motion, only the last frame shows.
 export function animateLever(root, backward = false) {
   const frames = findFrames(root);
-  return frames.map((frame, index) =>
+  const animations = frames.map((frame, index) =>
     frame.animate(
       frames.map((other, shown) => ({
         opacity: shown === index ? 1 : HIDDEN,
         easing: "step-end",
       })),
-      { duration: LEVER_MS, fill: "both", direction: backward ? "reverse" : "normal" },
+      { duration: PULL_MS, fill: "both", direction: backward ? "reverse" : "normal" },
     ),
   );
+  if (prefersReducedMotion()) {
+    animations.forEach((animation) => animation.finish());
+  }
+  return animations;
 }
 
 // The tram hits the player on the track: only the lever stays.

@@ -313,9 +313,8 @@ main {
   opacity: clamp(0.004, 1 - max(var(--picture) - var(--number), var(--number) - var(--picture)), 1);
 }
 
-/* The player on the track: from the first step of the hands, another picture shows, without a hand on
-   the lever. */
-.scene-hand-on-lever {
+/* The player on the track: from the first step of the hands, another picture shows. */
+.scene-hands-down {
   opacity: calc(1 - var(--picture));
 }
 

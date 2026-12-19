@@ -42,6 +42,7 @@ const DOLL_QUALITY = 0.65;
 // paints: the paints of palette.js that the sheet gets.
 // levers: where each lever is on the sheet, and leverSize: how big it is (repaintLever in
 // paint-tools.js).
+// quality: the WebP quality, when it is not SPRITE_QUALITY.
 // middles: for the things that the tram hits, the sheet x of the middle of each thing (null: the
 // middle of its box), so a whole thing and its wreck line up although loose parts lie next to it.
 // The sprite then gets a middleX, and a reach: how far its left edge is from there.
@@ -79,17 +80,32 @@ const JOBS = [
     ],
   },
   {
-    // The player at the railway lever, from fully left to fully pulled (the signal turns green).
-    sheets: ["round8/player"],
-    names: [["player/frame-1", "player/frame-2", "player/frame-3", "player/frame-4"]],
+    // The player at the railway lever: the arms down, two steps of the arm to the lever, and the
+    // pull from fully left to fully over (the signal turns green).
+    sheets: ["round11/player-reach"],
+    names: [
+      [
+        "player/rest",
+        "player/reach-1",
+        "player/reach-2",
+        "player/pull-1",
+        "player/pull-2",
+        "player/pull-3",
+        "player/pull-4",
+      ],
+    ],
     unitsPerPixel: 0.37,
     alignBase: true,
+    quality: DOLL_QUALITY,
     paints: SKIN_PAINTS,
     levers: [
-      { pivot: [327, 527], grip: [390, 403], top: [426, 336] },
-      { pivot: [838, 527], grip: [853, 399], top: [866, 324] },
-      { pivot: [1350, 527], grip: [1316, 408], top: [1297, 330] },
-      { pivot: [1863, 527], grip: [1803, 428], top: [1760, 358] },
+      { pivot: [327, 527], grip: [407, 370], top: [420, 345] },
+      { pivot: [839, 527], grip: [919, 370], top: [932, 345] },
+      { pivot: [1351, 527], grip: [1431, 370], top: [1444, 345] },
+      { pivot: [1863, 527], grip: [1926, 403], top: [1962, 336] },
+      { pivot: [2374, 527], grip: [2389, 399], top: [2402, 324] },
+      { pivot: [2886, 527], grip: [2852, 408], top: [2833, 330] },
+      { pivot: [3399, 527], grip: [3339, 428], top: [3296, 358] },
     ],
     leverSize: PLAYER_LEVER_SIZE,
   },
@@ -914,7 +930,7 @@ try {
       levers: job.levers ?? [],
       leverSize: job.leverSize ?? null,
       leverColors: LEVER_COLORS,
-      quality: SPRITE_QUALITY,
+      quality: job.quality ?? SPRITE_QUALITY,
       helpers,
     });
     job.names.forEach((names, sheetIndex) => {

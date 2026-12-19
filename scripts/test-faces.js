@@ -404,23 +404,22 @@ test("the passengers in the tram are worried when the player points at the derai
   await page.context().close();
 });
 
-// The player on the lower track: if it trembles, and if it shows with the hand on the lever or with
-// the hands up.
+// The player on the lower track: if it trembles, and if it shows with the hands down or up.
 function getPlayerOnTrack(page) {
   return page.locator(".scene-round .scene-player").evaluate((player) => {
     const isShown = (part) => getComputedStyle(player.querySelector(part)).opacity > 0.01;
     const animations = player.getAnimations({ subtree: true });
     return {
       isTrembling: animations.some(({ animationName }) => animationName === "scene-tremble"),
-      holdsLever: isShown(".scene-hand-on-lever"),
+      hasHandsDown: isShown(".scene-hands-down"),
       hasHandsUp: isShown(".scene-hands-up"),
     };
   });
 }
 
-test("the player on the track lets go of the lever when the player points at the pull", async () => {
-  const atEase = { isTrembling: false, holdsLever: true, hasHandsUp: false };
-  const inFear = { isTrembling: true, holdsLever: false, hasHandsUp: true };
+test("the player on the track raises the hands when the player points at the pull", async () => {
+  const atEase = { isTrembling: false, hasHandsDown: true, hasHandsUp: false };
+  const inFear = { isTrembling: true, hasHandsDown: false, hasHandsUp: true };
   const page = await openPlayPage({ bottom: { label: "You", people: 1 } });
   assert.deepEqual(await getPlayerOnTrack(page), atEase);
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
@@ -434,15 +433,15 @@ test("the player on the track lets go of the lever when the player points at the
   await waitForHands(page);
   assert.deepEqual(await getPlayerOnTrack(page), atEase);
 
-  // The vote needs the hand on the lever at once.
+  // The vote needs a hand for the lever at once.
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
   await waitForHands(page);
   await voteAndFindHit(page, "bottom");
   const parts = await page.locator(".scene-round .scene-player").evaluate((player) => ({
-    holding: getComputedStyle(player.querySelector(".scene-hand-on-lever")).opacity,
+    handsDown: getComputedStyle(player.querySelector(".scene-hands-down")).opacity,
     handsUp: player.querySelectorAll(".scene-hands-up").length,
   }));
-  assert.deepEqual(parts, { holding: "1", handsUp: 0 });
+  assert.deepEqual(parts, { handsDown: "1", handsUp: 0 });
   await page.context().close();
 });
 
