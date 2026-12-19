@@ -25,6 +25,12 @@ const OUT_FOLDER = "client/src/assets/scene";
 // The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
 const PX_PER_UNIT = 0.9;
 
+const BACKDROP_QUALITY = 0.78;
+const SPRITE_QUALITY = 0.85;
+// For the dolls and the player: a question loads up to 10 dolls with 7 pictures each. This looks the
+// same as SPRITE_QUALITY, also on a phone screen at 3x density, and is almost a quarter smaller.
+const DOLL_QUALITY = 0.65;
+
 // Each job: sheets that share one cut layout (the same sprites in the same places), the sprite
 // names in reading order (row by row, left to right) for each sheet (null: not used), and how many
 // scene units one sheet pixel is.
@@ -228,6 +234,56 @@ const DOLL_GROUPS = [
 // The panorama tiles: each day tile and the night tile painted over it, which lines up with it.
 // Only their far hills are used: the scene draws its own ground and tracks.
 const TILES = [1, 2, 3];
+// The blue things on the tiles, which must not get the green of the grass at night: the clouds, the
+// pond and the brook. Each is a shape around it, as corners in sheet pixels.
+const BLUE_PLACES = {
+  1: [getBox(590, 0, 790, 100), getBox(1595, 0, 1810, 105)],
+  2: [
+    getBox(490, 0, 655, 98),
+    getBox(1435, 22, 1610, 121),
+    [
+      [1186, 231],
+      [1214, 217],
+      [1280, 206],
+      [1336, 203],
+      [1405, 207],
+      [1415, 218],
+      [1455, 218],
+      [1460, 236],
+      [1511, 248],
+      [1461, 261],
+      [1392, 271],
+      [1336, 271],
+      [1267, 261],
+      [1243, 252],
+      [1243, 240],
+      [1222, 232],
+    ],
+  ],
+  3: [
+    getBox(455, 0, 630, 90),
+    getBox(1385, 0, 1570, 90),
+    [
+      [1212, 184],
+      [1270, 181],
+      [1272, 196],
+      [1290, 202],
+      [1312, 211],
+      [1270, 222],
+      [1240, 234],
+      [1262, 242],
+      [1330, 255],
+      [1400, 272],
+      [1330, 272],
+      [1200, 252],
+      [1136, 234],
+      [1150, 224],
+      [1200, 215],
+      [1244, 206],
+      [1240, 196],
+    ],
+  ],
+};
 // The felt grass of the ground: a clean patch of tile 1 (sheet pixels), and its size in scene
 // units (index.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
 // into each other.
@@ -251,11 +307,14 @@ const TRACK_PART_WIDTHS = {
   "tracks/turnout": TURNOUT.right - TURNOUT.left,
 };
 
-const BACKDROP_QUALITY = 0.78;
-const SPRITE_QUALITY = 0.85;
-// A question loads up to 10 dolls with 7 pictures each. This looks the same as 0.85, also on a phone
-// screen at 3x density, and is almost a quarter smaller.
-const DOLL_QUALITY = 0.65;
+function getBox(left, top, right, bottom) {
+  return [
+    [left, top],
+    [right, top],
+    [right, bottom],
+    [left, bottom],
+  ];
+}
 
 // The sheets of a group that has one for every state.
 function groupSheets(group) {
@@ -570,7 +629,7 @@ async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, paints, quality
 // Runs in the browser. Cuts the far hills off the day and the night image of one panorama tile:
 // the rows above the horizon, which fade out from horizon[0] to horizon[1], with the plain sky
 // keyed out. Keeps them in window.panoramaTiles for finishPanorama.
-async function cutFarTile({ dayUrl, nightUrl, horizon, paints, helpers }) {
+async function cutFarTile({ dayUrl, nightUrl, horizon, paints, bluePlaces, helpers }) {
   const { load, repaint } = new Function(`return (${helpers})()`)();
   const [day, night] = await Promise.all([dayUrl, nightUrl].map(load));
   const width = day.width;
@@ -621,7 +680,7 @@ async function cutFarTile({ dayUrl, nightUrl, horizon, paints, helpers }) {
       pixels[i * 4 + 3] = Math.round(255 * alpha * fade);
     }
     context.putImageData(data, 0, 0);
-    repaint({ canvas, pixels, width, height }, paints[mode]);
+    repaint({ canvas, pixels, width, height }, paints[mode], bluePlaces);
     tile[mode] = canvas;
   }
   window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
@@ -795,10 +854,11 @@ try {
 
   for (const tile of TILES) {
     await page.evaluate(cutFarTile, {
-      dayUrl: readSheet(`round3/panorama-day-tile-${tile}`),
-      nightUrl: readSheet(`round3/panorama-night-tile-${tile}`),
+      dayUrl: readSheet(`round11/panorama-day-tile-${tile}`),
+      nightUrl: readSheet(`round11/panorama-night-tile-${tile}`),
       horizon: HORIZON,
       paints: LAND_PAINTS,
+      bluePlaces: BLUE_PLACES[tile],
       helpers,
     });
   }

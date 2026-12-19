@@ -13,6 +13,7 @@
 // - glossy: other hues and colorful values from a lightness on, as a glossy light spot of the part
 //   has another color.
 // - keepHue: how much of the difference in hue stays, from 0 (one hue) to 1.
+// - huesNearBlue: the hues for the places where blue is no grass, but water or a cloud.
 
 // The red of the source art: the tram, the lever and its lamp.
 const RED = {
@@ -50,6 +51,7 @@ export const LAND_PAINTS = {
   night: [
     {
       hues: [125, 160, 238, 250],
+      huesNearBlue: [125, 160, 196, 208],
       colorful: [0.06, 0.12],
       from: "#003033",
       to: "#14361f",

@@ -144,11 +144,25 @@ export function paintHelpers() {
     context.putImageData(data, 0, 0);
   }
 
-  // Paints every part of a sheet that has the color of one of the paints.
-  function repaint(sheet, paints) {
-    paintPixels(sheet, (color) =>
-      paints.map((paint) => ({ paint, share: getPaintShare(color, paint) })),
-    );
+  // Paints every part of a sheet that has the color of one of the paints. bluePlaces: shapes around
+  // the water and the clouds, each as its corners [x, y]. A paint uses its huesNearBlue there.
+  function repaint(sheet, paints, bluePlaces = []) {
+    const context = new OffscreenCanvas(sheet.width, sheet.height).getContext("2d");
+    for (const corners of bluePlaces) {
+      context.beginPath();
+      corners.forEach(([x, y]) => context.lineTo(x, y));
+      context.fill();
+    }
+    const places = context.getImageData(0, 0, sheet.width, sheet.height).data;
+    const paintsNearBlue = paints.map(({ hues, huesNearBlue = hues, ...paint }) => ({
+      ...paint,
+      hues: huesNearBlue,
+    }));
+    paintPixels(sheet, (color, x, y) => {
+      const isNearBlue = places[(y * sheet.width + x) * 4 + 3] > 128;
+      const paintsHere = isNearBlue ? paintsNearBlue : paints;
+      return paintsHere.map((paint) => ({ paint, share: getPaintShare(color, paint) }));
+    });
   }
 
   // The lever is thin and has several colors, and the hand of the player lies over it. So its place on
