@@ -10,7 +10,7 @@ The files lie in folders by what they show, and the code finds a picture by its 
 
 ```
 dolls/<name>/   the 7 pictures of one doll
-player/         the player at the lever, and that lever alone
+player/         the player from rest to the pulled lever, and that lever alone
 lever/          the lever icons of the answer cards
 tram/           the 4 views of the tram, its wreck and a loose wheel
 tracks/         a straight piece, the turnout and the buffer stop
@@ -20,15 +20,15 @@ things/         the car, the bag of money and its notes
 effects/        the blood and the dust
 ```
 
-Each of the 30 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/index.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
+Each of the 33 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/index.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
-The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture. The hills and the grass have their own night pictures.
+The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. At night the water and the clouds have almost the same blue-green as the land, so the cut script knows where they are in each tile (`BLUE_PLACES`) and keeps them blue. New tiles need new places there. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture. The hills and the grass have their own night pictures.
 
 The app icon is the "leave" lever on a tile of the day felt, and in dark mode on the night felt. After a new cut, run `node scripts/make-app-icon.js`: it writes the tab icon and the header logo in both versions, and the iPhone Home Screen icon (day only), in `client/public/`. The header logo follows the app's theme, so it switches with the theme toggle. The tab icon follows the system setting.
 
-The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB.
+The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
 
 ## The toy parts
 

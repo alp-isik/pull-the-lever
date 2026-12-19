@@ -14,7 +14,7 @@ The game is closed: only the admin adds dilemmas. Players can send ideas through
 
 ## The vote
 
-The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you works a railway lever. Pick "Pull it", and the lever snaps over and the tram takes the turnout onto the lower track. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
+The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the tram takes the turnout onto the lower track. Pick "Leave it", and it does not move. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
 
 In one question you stand on the track yourself, and in another a pull derails the tram with its passengers. Then you see what share of players chose the same.
 

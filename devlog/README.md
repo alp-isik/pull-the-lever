@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, the player reaches for the lever
+
+- The player stands next to the lever with the arms down. On "Pull it", the hand reaches out, takes the grip and pulls the lever over, in 7 painted frames. On "Leave it", nothing moves. The tram does not wait longer than before.
+- After a pull, the whole player stays in view at 1280 x 800. The camera waits a bit more to the left, and the scene keeps its size.
+- The hills roll over the places where two parts of the panorama meet. Before, they ended there in a flat cut. The pond, the brook and the clouds are blue at night, not green.
+- Three new dolls, each with a phone: the influencers. A track with the label "3 influencers" gets them, by the same rule as every other doll.
+- The first question loads 12 KB more pictures by day and 7 KB more at night, because the player has 3 more frames.
+
+![A pull before and after, by day and by night, and the steps of the reach](images/2026-12-19-reach-for-the-lever.webp)
+
 ## 2026-12-19, one blue palette for day and night
 
 - Blue is the one main color now: the main button, your pick, the station signs and the tram. Red only means danger, such as a delete button, an error or blood.
