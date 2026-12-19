@@ -224,6 +224,11 @@ const DOLL_GROUPS = [
     ownUnitsPerPixel: { baby: 0.31 },
   },
   {
+    names: ["influencer-1", "influencer-2", "influencer-3"],
+    sheets: groupSheets("round11/influencers"),
+    unitsPerPixel: 0.265,
+  },
+  {
     // The player without the lever, as tall as in the player frames.
     names: ["you"],
     sheets: {

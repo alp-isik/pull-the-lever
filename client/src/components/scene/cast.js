@@ -14,6 +14,7 @@ const THING_RULES = [
 const DOLL_RULES = [
   { dolls: ["villain"], pattern: /\b(man who tied|captor|enemy)\b/i },
   { dolls: ["selfie"], pattern: /\bselfie/i },
+  { dolls: ["influencer-1", "influencer-2", "influencer-3"], pattern: /\binfluencers?\b/i },
   { dolls: ["worker"], pattern: /\bworkers?\b/i },
   { dolls: ["baby"], pattern: /\b(baby|babies)\b/i },
   { dolls: ["child"], pattern: /\b(child(ren)?|kids?)\b/i },

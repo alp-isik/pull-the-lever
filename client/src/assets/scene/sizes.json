@@ -1010,6 +1010,99 @@
       "middleX": 67.1,
       "middleY": 34.7
     },
+    "dolls/influencer-1/calm": {
+      "width": 80,
+      "height": 135
+    },
+    "dolls/influencer-1/quarter": {
+      "width": 80,
+      "height": 135
+    },
+    "dolls/influencer-1/half": {
+      "width": 80,
+      "height": 135
+    },
+    "dolls/influencer-1/threequarter": {
+      "width": 80,
+      "height": 135
+    },
+    "dolls/influencer-1/worried": {
+      "width": 80,
+      "height": 135,
+      "reach": 36.1
+    },
+    "dolls/influencer-1/crying": {
+      "width": 80,
+      "height": 135
+    },
+    "dolls/influencer-1/dead": {
+      "width": 135,
+      "height": 66,
+      "middleX": 67.3,
+      "middleY": 33.8
+    },
+    "dolls/influencer-2/calm": {
+      "width": 96,
+      "height": 138
+    },
+    "dolls/influencer-2/quarter": {
+      "width": 96,
+      "height": 138
+    },
+    "dolls/influencer-2/half": {
+      "width": 96,
+      "height": 138
+    },
+    "dolls/influencer-2/threequarter": {
+      "width": 96,
+      "height": 138
+    },
+    "dolls/influencer-2/worried": {
+      "width": 96,
+      "height": 138,
+      "reach": 31
+    },
+    "dolls/influencer-2/crying": {
+      "width": 96,
+      "height": 138
+    },
+    "dolls/influencer-2/dead": {
+      "width": 138,
+      "height": 65,
+      "middleX": 68.9,
+      "middleY": 29.5
+    },
+    "dolls/influencer-3/calm": {
+      "width": 82,
+      "height": 140
+    },
+    "dolls/influencer-3/quarter": {
+      "width": 82,
+      "height": 140
+    },
+    "dolls/influencer-3/half": {
+      "width": 82,
+      "height": 140
+    },
+    "dolls/influencer-3/threequarter": {
+      "width": 82,
+      "height": 140
+    },
+    "dolls/influencer-3/worried": {
+      "width": 82,
+      "height": 140,
+      "reach": 29.6
+    },
+    "dolls/influencer-3/crying": {
+      "width": 82,
+      "height": 140
+    },
+    "dolls/influencer-3/dead": {
+      "width": 140,
+      "height": 69,
+      "middleX": 69.9,
+      "middleY": 28.8
+    },
     "dolls/you/calm": {
       "width": 76,
       "height": 141

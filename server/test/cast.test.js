@@ -51,6 +51,8 @@ describe("the dolls on a track", () => {
     ["Their captor", 1, ["villain"]],
     ["Your worst enemy", 1, ["villain"]],
     ["5 selfie-takers", 2, ["selfie", "selfie"]],
+    ["3 influencers", 3, ["influencer-1", "influencer-2", "influencer-3"]],
+    ["1 influencer", 1, ["influencer-1"]],
     ["1 railway worker", 1, ["worker"]],
     ["2 children", 2, ["child", "child"]],
     ["Your child", 1, ["child"]],
@@ -119,8 +121,10 @@ describe("the dolls on a track", () => {
     const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
     const moreRoles = ["scientist", "old", "pregnant", "you", "mother", "grandma", "baby", "dad"];
     const newerRoles = ["teenager", "homeless", "ceo", "boss", "teacher", "nurse", "firefighter"];
+    const influencers = [1, 2, 3].map((number) => `influencer-${number}`);
     const plainDolls = [1, 2, 3, 4, 5, 6].map((number) => `doll-${number}`);
-    for (const name of [...roles, ...moreRoles, ...newerRoles, "beggar", "dog", ...plainDolls]) {
+    const otherDolls = ["beggar", "dog", ...influencers, ...plainDolls];
+    for (const name of [...roles, ...moreRoles, ...newerRoles, ...otherDolls]) {
       for (const state of ["calm", "worried", "crying", "dead"]) {
         expect(sizes.sprites).toHaveProperty(`dolls/${name}/${state}`);
       }
@@ -132,7 +136,7 @@ describe("the dolls on a track", () => {
       .filter((sprite) => sprite.endsWith("/worried"))
       .map((sprite) => sprite.split("/")[1])
       .filter((name) => name !== "dog");
-    expect(standingDolls).toHaveLength(29);
+    expect(standingDolls).toHaveLength(32);
     for (const name of standingDolls) {
       for (const step of ["quarter", "half", "threequarter"]) {
         expect(sizes.sprites).toHaveProperty(`dolls/${name}/${step}`);
