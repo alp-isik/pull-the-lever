@@ -49,15 +49,36 @@ function Passenger({ name, seat, window, clipId }) {
   );
 }
 
+// The passengers in the windows of one view, with one face.
+function Passengers({ passengers, face, windows, clipId, ...group }) {
+  return (
+    <g data-face={face} {...group}>
+      {passengers.map(({ name }, seat) => (
+        <Passenger
+          key={seat}
+          name={name}
+          seat={seat}
+          window={windows[seat]}
+          clipId={`${clipId}-${seat}`}
+        />
+      ))}
+    </g>
+  );
+}
+
 // pose: where the tram stands when the scene shows (tram-pose.js).
 // isWaiting: the tram rocks a little ("trolley-wait" in index.css), after waitDelaySeconds.
 // passengers: the dolls in the tram, as items of a lineup (lineup.js). face: the face they show.
+// passengersBefore, faceBefore: those of the round before, who fade out when the tram drives on
+// (drive.js). The tram drives straight then, so they sit only in that view.
 export default function Tram({
   pose,
   isWaiting,
   waitDelaySeconds,
   passengers = [],
   face,
+  passengersBefore = [],
+  faceBefore,
   shadowFill,
 }) {
   const clipId = useId();
@@ -86,18 +107,24 @@ export default function Tram({
               />
               {passengers.length > 0 && (
                 <g className="scene-tram-view" data-view={index} style={style}>
-                  <g className="scene-dolls" data-side="bottom" data-face={face}>
-                    {passengers.map(({ name }, seat) => (
-                      <Passenger
-                        key={seat}
-                        name={name}
-                        seat={seat}
-                        window={windows[seat]}
-                        clipId={`${clipId}-${index}-${seat}`}
-                      />
-                    ))}
-                  </g>
+                  <Passengers
+                    className="scene-dolls"
+                    data-side="bottom"
+                    passengers={passengers}
+                    face={face}
+                    windows={windows}
+                    clipId={`${clipId}-${index}`}
+                  />
                 </g>
+              )}
+              {index === 0 && passengersBefore.length > 0 && (
+                <Passengers
+                  className="scene-passengers-before"
+                  passengers={passengersBefore}
+                  face={faceBefore}
+                  windows={windows}
+                  clipId={`${clipId}-before`}
+                />
               )}
             </Fragment>
           );

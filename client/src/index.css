@@ -137,9 +137,6 @@ main {
 .scene-window {
   --unit-limit: 0.85px;
   --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
-  /* After a drive, a window that shows 1800 units or more across has its camera this much more to
-     the left, so it shows the whole player too. A narrow window needs its room for the dolls. */
-  --camera-back: clamp(0px, 100cqw - 1690 * var(--unit), 110 * var(--unit));
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
@@ -166,6 +163,15 @@ main {
 @container (width >= 50rem) {
   .scene-window {
     --unit: min(100cqw / 1290, 100cqh / 490, var(--unit-limit));
+  }
+}
+
+/* After a drive, a window that shows 1740 units across has room for the whole player, the tram and
+   the buffer stop (geometry.js: WHOLE_ROUND). When only a little is missing, the scene gets smaller
+   for it, by 4% at most. */
+@container (width >= 50rem) and (aspect-ratio >= 3.4) {
+  .scene-window {
+    --unit: min(100cqw / 1740, 100cqh / 490, var(--unit-limit));
   }
 }
 
@@ -220,25 +226,55 @@ main {
   background-image: url("./assets/scene/ground/night.webp");
 }
 
+/* A window without room for all rows would cut through the 2 clouds of each tile at its top edge. So
+   there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile.
+   --hide-clouds is 0 or far more than a box is high. --cloud-1, --cloud-2: the left edge of a box
+   and its height.
+   Each tile goes 2 units under the next one, or a thin line shows where they meet. */
 .scene-tile {
+  --hide-clouds: max(0px, (716 * var(--unit) - 100cqh) * 1000);
+  --cloud-width: calc(200 * var(--unit));
   position: absolute;
   top: 0;
-  width: calc(100% / 3);
+  width: calc(100% / 3 + 2 * var(--unit));
   height: calc(272 * var(--unit));
   background-size: 100% 100%;
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-position:
+    calc(var(--cloud-1-left) * var(--unit)) 0,
+    calc(var(--cloud-2-left) * var(--unit)) 0,
+    0 0;
+  mask-size:
+    var(--cloud-width) min(var(--hide-clouds), var(--cloud-1-height) * var(--unit)),
+    var(--cloud-width) min(var(--hide-clouds), var(--cloud-2-height) * var(--unit)),
+    100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
 }
 
 /* Only the tiles on the stage load, in the current mode: the browser fetches a background image
    only when a rule that applies uses it. */
 .scene-tile-1 {
+  --cloud-1-left: 595;
+  --cloud-1-height: 100;
+  --cloud-2-left: 1600;
+  --cloud-2-height: 105;
   background-image: url("./assets/scene/hills/day-1.webp");
 }
 
 .scene-tile-2 {
+  --cloud-1-left: 478;
+  --cloud-1-height: 94;
+  --cloud-2-left: 1430;
+  --cloud-2-height: 119;
   background-image: url("./assets/scene/hills/day-2.webp");
 }
 
 .scene-tile-3 {
+  --cloud-1-left: 440;
+  --cloud-1-height: 87;
+  --cloud-2-left: 1380;
+  --cloud-2-height: 89;
   background-image: url("./assets/scene/hills/day-3.webp");
 }
 

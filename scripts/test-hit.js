@@ -1,6 +1,7 @@
 // Check the hit of the built game in Chrome: the tram touches each doll when it flies off, the
 // flight ends exactly on its own dead doll, and all of it stays inside the scene. The same for a car
-// and a bag of money, for the player on the track, and for the tram that derails. It pauses the
+// and a bag of money, for the player on the track, and for the tram that derails. After the drive, the
+// scene's edge never cuts through the player. It pauses the
 // drive and moves it by hand, so it measures the same frames each time. It uses a database in memory.
 // All sizes are scene units: one unit is 1/724 of the stage's height.
 import assert from "node:assert/strict";
@@ -693,6 +694,51 @@ test('"You" lives when the tram stays on the main track', async () => {
 
 const PASSENGERS = { label: "2 passengers", people: 2 };
 
+// If the window has room for the player, the tram and the buffer stop after the drive.
+const REST_SCREENS = [
+  { screen: { width: 1280, height: 800 }, hasRoom: true },
+  { screen: { width: 1280, height: 860 }, hasRoom: true },
+  { screen: { width: 1440, height: 900 }, hasRoom: true },
+  { screen: { width: 1920, height: 1080 }, hasRoom: true },
+  { screen: { width: 1280, height: 1024 }, hasRoom: false },
+  { screen: { width: 1280, height: 880 }, hasRoom: false },
+  { screen: { width: 844, height: 390 }, hasRoom: false },
+  { screen: { width: 390, height: 844 }, hasRoom: false },
+];
+
+for (const { screen, hasRoom } of REST_SCREENS) {
+  const size = `${screen.width} x ${screen.height}`;
+  test(`after the drive, the player shows ${hasRoom ? "whole" : "not at all"} on ${size}`, async () => {
+    const rounds = [
+      { side: "top", ...FIVE_PEOPLE },
+      { side: "bottom", ...FIVE_PEOPLE },
+      { side: "bottom", ...PASSENGERS },
+    ];
+    for (const round of rounds) {
+      const page = await openPlayPage({ ...round, screen });
+      await blockVotes(page);
+      await voteAndPause(page, round.side);
+      const { players, tram, width } = await page.evaluate(() => {
+        const { scene } = window;
+        scene.showTime(60_000);
+        return {
+          players: scene.getShownBoxes(".scene-round .scene-player-frame"),
+          tram: scene.getShownBoxes(".scene-round .scene-tram-move .scene-tram-view")[0],
+          width: scene.getWindowSize().width,
+        };
+      });
+      await page.context().close();
+      assert.equal(players.length, 1);
+      if (hasRoom) {
+        assert.ok(players[0].left > 0);
+        assert.ok(!tram || tram.right < width);
+      } else {
+        assert.ok(players[0].right < 0);
+      }
+    }
+  });
+}
+
 // What shows of the tram and its passengers in the current round.
 function getTramParts(page) {
   return page.evaluate(() => {
@@ -749,6 +795,31 @@ test("passengers: the tram that goes straight on hits the people on the main tra
   assert.deepEqual(await getTramParts(page), { trams: 1, wrecks: 0, onTheTrack: 0, dead: 3 });
   await page.context().close();
   assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
+});
+
+test("passengers who lived fade out when the tram drives on", async () => {
+  const page = await openPlayPage({ side: "bottom", ...PASSENGERS });
+  await page.getByRole("button", { name: ANSWERS.top }).click();
+  await page.getByRole("button", { name: /Next dilemma/ }).click();
+  const getOpacityAt = (ms) =>
+    page.locator(".scene-passengers-before").evaluate((passengers, ms) => {
+      const [fade] = passengers.getAnimations();
+      fade.pause();
+      fade.currentTime = ms;
+      return Number(getComputedStyle(passengers).opacity);
+    }, ms);
+  assert.equal(await getOpacityAt(0), 1);
+  assert.equal(await getOpacityAt(125), 0.5);
+  assert.equal(await getOpacityAt(250), 0);
+  await page.context().close();
+});
+
+test("after a derail, nobody sits in the next tram", async () => {
+  const page = await openPlayPage({ side: "bottom", ...PASSENGERS });
+  await page.getByRole("button", { name: ANSWERS.bottom }).click();
+  await page.getByRole("button", { name: /Next dilemma/ }).click();
+  assert.equal(await page.locator(".scene-tram-move .scene-picture").count(), 0);
+  await page.context().close();
 });
 
 // The dead dolls' places, from the shadow of the first doll on the other track, which stays where

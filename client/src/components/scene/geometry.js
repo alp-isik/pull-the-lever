@@ -144,6 +144,12 @@ export const SPRITE_MARGIN = 2;
 // narrow window (a phone) still shows the dolls the tram hits.
 export const CAMERA_WAIT_X = 940;
 export const CAMERA_AFTER_X = 1400;
+// After the drive, a window that is at least this many units wide shows everything from the player
+// to the buffer stop, with the camera in the middle of them (index.css copies the width).
+export const WHOLE_ROUND = { middleX: 1290, width: 1740 };
+// A narrower window shows nothing of the player then, never a half one: it starts here at the
+// earliest, right of the lever.
+export const PLAYER_END_X = 650;
 
 // The derailed tram: it leaves the rails on the turnout's curve, flies straight on over the lower
 // track, lands on the grass in front of it and slides on to its rest. So the lower track stays free

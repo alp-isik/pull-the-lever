@@ -11,10 +11,11 @@
 // cries. Two labels change the round: "You" puts the player and the lever on the lower track, and
 // passengers sit in the tram, which derails on a pull.
 // A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
-// its player fades out: the player is only at the current switch. After a crash the wreck stays and
-// the next tram comes.
+// its player fades out: the player is only at the current switch. Passengers who lived fade out too.
+// After a crash the wreck stays and the next tram comes.
 import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import {
+  CAMERA_RESTS,
   getArrivalSeconds,
   getCameraTransform,
   getDropTransform,
@@ -154,13 +155,12 @@ function Tile({ tile, place }) {
 }
 
 // In a round with no tile before it, a wide, low window still shows a small part of that place. This
-// tile's own picture lies there, mirrored, so the hills run on and no other picture loads. It goes
-// 2 units under the tile, or a thin line shows where they meet.
+// tile's own picture lies there, mirrored, so the hills run on and no other picture loads.
 function MirroredTile({ tile }) {
   return (
     <div
       className={`scene-tile scene-tile-${tile + 1} -scale-x-100`}
-      style={{ left: `${((2 - TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
+      style={{ left: `${((-TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
     />
   );
 }
@@ -218,6 +218,8 @@ export default function PaintedScene({
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
   const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;
+  // After a crash they lie on the grass, and the next tram is empty.
+  const hadPassengers = roundBefore?.lineups.bottom.place === "tram" && !roundBefore.isCrashed;
   // After a pull, the tile before lies one step higher, and the next tile one step lower.
   const beforeY = arrivingFrom?.pickedSide === "bottom" ? -STEP : 0;
   const nextY = pickedSide === "bottom" ? STEP : 0;
@@ -226,7 +228,10 @@ export default function PaintedScene({
 
   return (
     <div className="scene-fit" aria-hidden="true">
-      <div className="scene-window" style={{ "--scene-moonlight": `url(#${baseId}-moonlight)` }}>
+      <div
+        className="scene-window"
+        style={{ "--scene-moonlight": `url(#${baseId}-moonlight)`, ...CAMERA_RESTS }}
+      >
         {/* Shows while the panorama loads, or if it does not. The panorama covers it. */}
         <div className="scene-skeleton" />
         <div
@@ -323,6 +328,8 @@ export default function PaintedScene({
                   waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
                   passengers={hasPassengers ? lineups.bottom.items : []}
                   face={getFace("bottom")}
+                  passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
+                  faceBefore={roundBefore?.face}
                   shadowFill={shadowFill}
                 />
               </g>

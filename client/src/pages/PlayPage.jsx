@@ -334,7 +334,7 @@ export default function PlayPage() {
             the whole width of the screen, and on a wide screen it is wider than the text. */}
         <div
           ref={sceneBoxRef}
-          className="relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-2rem,36rem))] short-wide:mx-0"
+          className="relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-1rem,48rem))] short-wide:mx-0"
         >
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}

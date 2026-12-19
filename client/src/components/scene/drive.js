@@ -13,11 +13,13 @@ import {
   CAMERA_DERAIL_X,
   CAMERA_WAIT_X,
   DERAIL,
+  PLAYER_END_X,
   ROUTES,
   SCENE_HEIGHT,
   STAGE,
   STEP,
   TILE_WIDTH,
+  WHOLE_ROUND,
 } from "./geometry.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
@@ -37,9 +39,9 @@ import { animateCrash } from "./Wreck.jsx";
 
 // A drive is sampled this many times. The browser draws straight steps between them.
 const SAMPLES = 90;
-// The player at the switch the tram leaves fades out this fast: the player is only at the
-// current switch.
-const PLAYER_FADE_MS = 250;
+// The player at the switch the tram leaves, and the passengers of that round, fade out this fast:
+// they are only at their own switch.
+const FADE_OUT_MS = 250;
 // While the tram drives from the first of these x to the second, the camera moves from its wait
 // to its place after the drive.
 const CAMERA_FOLLOW = [1000, 1600];
@@ -62,12 +64,26 @@ export function getTramTransform(pose) {
   return `translate(${pose.x}px, ${pose.y}px) rotate(${pose.tilt}deg)`;
 }
 
-// The stage's left edge sits in the middle of the window. A percent of the stage's own width
-// keeps the move the same on every screen size.
-// back: the share of --camera-back that the camera stands more to the left (index.css).
-export function getCameraTransform(cameraX, back = 0) {
-  const percent = (-(cameraX - STAGE.left) / STAGE.width) * 100;
-  return `translateX(calc(${percent}% + ${back} * var(--camera-back)))`;
+// Where the camera stands after a drive, as a CSS length from x 0. A window that is wide enough
+// shows the whole round. In a narrower one the camera stands at cameraX, or further right when the
+// left edge would cut through the player. The big factor makes a switch between the two.
+function getRest(cameraX) {
+  const past = `max(${cameraX} * var(--unit), ${PLAYER_END_X} * var(--unit) + 50cqw)`;
+  const missingWidth = `${WHOLE_ROUND.width} * var(--unit) - 100cqw`;
+  return `clamp(${WHOLE_ROUND.middleX} * var(--unit), (${missingWidth}) * 1000, ${past})`;
+}
+
+// The camera's two rests, as CSS variables for the scene's window.
+export const CAMERA_RESTS = {
+  "--camera-after": getRest(CAMERA_AFTER_X),
+  "--camera-derail": getRest(CAMERA_DERAIL_X),
+};
+
+// The stage's left edge sits in the middle of the window. The camera stands at cameraX units, plus
+// this share (restShare) of a rest, the name of one of CAMERA_RESTS.
+export function getCameraTransform(cameraX, restShare = 0, rest = "--camera-after") {
+  const x = STAGE.left - cameraX;
+  return `translateX(calc(${x} * var(--unit) - ${restShare} * var(${rest})))`;
 }
 
 // The ground and the sprites move up when the camera looks lower (cameraY grows). The far layer
@@ -85,10 +101,15 @@ function getShare(value, [from, to]) {
   return Math.min(1, Math.max(0, (value - from) / (to - from)));
 }
 
-// Where the camera is while the tram is at tramX on a drive after a vote.
-function getFollowCamera(tramX) {
-  const share = smoothStep(getShare(tramX, CAMERA_FOLLOW));
-  return { x: CAMERA_WAIT_X + (CAMERA_AFTER_X - CAMERA_WAIT_X) * share, back: share };
+// The camera on its way from its wait to a rest (CAMERA_RESTS). share: 0 is the wait, 1 the rest.
+function moveToRest(share, rest) {
+  return getCameraTransform(CAMERA_WAIT_X * (1 - share), share, rest);
+}
+
+// The camera on its way from a rest in the tile before to its wait in this tile. share: 0 is the
+// rest, 1 the wait.
+function moveFromRest(share, rest) {
+  return getCameraTransform(CAMERA_WAIT_X * share - TILE_WIDTH * (1 - share), 1 - share, rest);
 }
 
 // The poses of a whole drive on a route, each with its time as a share of the drive (offset).
@@ -101,7 +122,7 @@ function getDrivePoses(route) {
 }
 
 // The keyframes of a drive: the tram's move, each view's opacity, and the camera.
-// getCamera: where the camera is at a pose, as { x, back } (getCameraTransform).
+// getCamera: the camera's transform at a pose.
 function makeDrive(seconds, poses, getCamera) {
   return {
     seconds,
@@ -109,15 +130,14 @@ function makeDrive(seconds, poses, getCamera) {
     views: TRAM_VIEWS.map((view, index) =>
       poses.map((pose) => ({ opacity: pose.opacities[index], offset: pose.offset })),
     ),
-    camera: poses.map((pose) => {
-      const { x, back } = getCamera(pose);
-      return { transform: getCameraTransform(x, back), offset: pose.offset };
-    }),
+    camera: poses.map((pose) => ({ transform: getCamera(pose), offset: pose.offset })),
   };
 }
 
 function makeDriveAfterVote(route) {
-  return makeDrive(getDriveSeconds(route), getDrivePoses(route), (pose) => getFollowCamera(pose.x));
+  return makeDrive(getDriveSeconds(route), getDrivePoses(route), ({ x }) =>
+    moveToRest(smoothStep(getShare(x, CAMERA_FOLLOW)), "--camera-after"),
+  );
 }
 
 // The drive on to this tile. The camera starts where the drive after the vote left it, keeps the
@@ -126,11 +146,10 @@ function makeDriveOn() {
   const { points } = ROUTES.on;
   // Where the tram stopped, in the coordinates of the tile before.
   const stopX = points[0][0] + TILE_WIDTH;
-  const startLead = getFollowCamera(stopX).x - stopX;
   const endLead = CAMERA_WAIT_X - points.at(-1)[0];
-  return makeDrive(getDriveSeconds("on"), getDrivePoses("on"), (pose) => {
-    const share = smoothStep(pose.offset);
-    return { x: pose.x + startLead + (endLead - startLead) * share, back: 1 - share };
+  return makeDrive(getDriveSeconds("on"), getDrivePoses("on"), ({ x, offset }) => {
+    const share = smoothStep(offset);
+    return getCameraTransform(x + endLead * share - stopX * (1 - share), 1 - share);
   });
 }
 
@@ -159,19 +178,16 @@ function makeDerail() {
     };
   });
   const cameraTimes = [landSeconds - DERAIL_CAMERA[0], seconds];
-  return makeDrive(seconds, poses, ({ offset }) => {
-    const share = smoothStep(getShare(offset * seconds, cameraTimes));
-    return { x: CAMERA_WAIT_X + (CAMERA_DERAIL_X - CAMERA_WAIT_X) * share };
-  });
+  return makeDrive(seconds, poses, ({ offset }) =>
+    moveToRest(smoothStep(getShare(offset * seconds, cameraTimes)), "--camera-derail"),
+  );
 }
 
 // The drive of the next tram after a crash, past the wreck to this tile.
 function makeFreshDrive() {
-  const startX = CAMERA_DERAIL_X - TILE_WIDTH;
-  return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), ({ offset }) => {
-    const share = smoothStep(getShare(offset, FRESH_CAMERA_PART));
-    return { x: startX + (CAMERA_WAIT_X - startX) * share };
-  });
+  return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), ({ offset }) =>
+    moveFromRest(smoothStep(getShare(offset, FRESH_CAMERA_PART)), "--camera-derail"),
+  );
 }
 
 // Made once, when the page loads, so the click that starts the drive has less to do. "top",
@@ -286,15 +302,16 @@ export function startDrive(root, side, stakes) {
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
 // stopped to its wait before this tile's switch, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
-// there fade out. The player there fades out too. Returns the animations. With reduced motion, the
+// there fade out. The player there and its passengers fade out too. Returns the animations. With reduced motion, the
 // scene cuts to the end at once.
 export function startArrival(root, roundBefore) {
   const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
-  animations.push(
-    root
-      .querySelector(".scene-round-before .scene-player")
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: PLAYER_FADE_MS, fill: "both" }),
-  );
+  root
+    .querySelectorAll(".scene-round-before .scene-player, .scene-passengers-before")
+    .forEach((element) => {
+      const fade = { duration: FADE_OUT_MS, fill: "both" };
+      animations.push(element.animate([{ opacity: 1 }, { opacity: 0 }], fade));
+    });
   if (roundBefore.pickedSide === "bottom") {
     root.querySelectorAll(".scene-drop").forEach((layer) => {
       animations.push(layer.animate(STEP_DOWN.drop, timing));
