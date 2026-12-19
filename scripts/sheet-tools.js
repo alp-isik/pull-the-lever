@@ -2,6 +2,7 @@
 // reading a sheet from art-source/raw/ (not in git), and the pixel helpers for the browser.
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { paintHelpers } from "./paint-tools.js";
 
 const RAW_FOLDER = "art-source/raw";
 
@@ -11,7 +12,7 @@ export function readSheet(name) {
 }
 
 // Runs in the browser: the shared helpers, as one function that returns them.
-export function pageHelpers() {
+function pageHelpers() {
   async function load(url) {
     const image = new Image();
     image.src = url;
@@ -185,3 +186,6 @@ export function pageHelpers() {
 
   return { load, halve, resize, toWebp, keyGreen, findBoxes };
 }
+
+// Both sets of helpers as one piece of code, to pass to the browser.
+export const helpers = `() => ({ ...(${pageHelpers})(), ...(${paintHelpers})() })`;

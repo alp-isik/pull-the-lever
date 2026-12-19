@@ -19,19 +19,24 @@
   --color-ink: #2b1f16;
   --color-muted: #695747;
   --color-line: #dcc6a2;
-  --color-accent: #c9232f;
-  --color-accent-soft: #fde3dc;
-  /* The accent color for text. In dark mode the fill red is too dark for small text (WCAG needs
-     4.5:1), so text gets a lighter red there. */
-  --color-accent-text: #bb1f2b;
-  /* Text on the accent color. White stays readable on the red in both modes. */
+  /* Blue is the one main color: the accent is the player's pick and the small titles, and the main
+     button has its own blue below. The tram has it too (scripts/palette.js).
+     In dark mode the fill is too dark for small text (WCAG needs 4.5:1), so text gets a lighter one.
+     White stays readable on the fill in both modes. */
+  --color-accent: #2467b8;
+  --color-accent-text: #1d5ba6;
   --color-on-accent: #ffffff;
+  /* Red means danger, and only that: the delete button and the errors. */
+  --color-danger: #c9232f;
+  --color-danger-soft: #fde3dc;
+  --color-danger-text: #bb1f2b;
+  --color-on-danger: #ffffff;
   /* The main button, in both modes (toy.css makes its lower edge from it), and its text. It needs
      3:1 against both paper colors, and 4.5:1 against its text (WCAG). */
-  --color-button: #d0222c;
+  --color-button: #2a6fc4;
   --color-on-button: #ffffff;
   /* The keyboard focus ring. */
-  --color-ring: #1c5560;
+  --color-ring: #1d4f86;
   /* A text field: its edge needs 3:1 against the sign it is in (WCAG). */
   --color-field: #fffdf8;
   --color-field-border: #8f7250;
@@ -41,12 +46,13 @@
   /* The result bar of the answer the player did not pick. */
   --color-wood: #8f6238;
   /* The station signs of the steps: the name plate and its posts. */
-  --color-plate: #1c5560;
+  --color-plate: #1d4f86;
   --color-post: #8f6238;
 }
 
 /* public/theme.js sets <html data-theme="light"> or "dark" before the page draws.
-   Dark mode changes only the color values, so every class still works.
+   Dark mode changes only the color values, so every class still works. The night page has the dark
+   green of the night grass.
    color-scheme makes native parts, such as scroll bars and form fields, follow the same mode. */
 :root {
   color-scheme: light;
@@ -54,21 +60,23 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #072429;
+  --color-paper: #102720;
   --color-ink: #f8eed8;
-  --color-muted: #a8c0ba;
-  --color-line: #2c5a60;
-  --color-accent: #d02c38;
-  --color-accent-soft: #4a2229;
-  --color-accent-text: #ff8d88;
+  --color-muted: #abc0b9;
+  --color-line: #375b50;
+  --color-accent: #2d75cc;
+  --color-accent-text: #9ac7ff;
+  --color-danger: #d02c38;
+  --color-danger-soft: #4a2229;
+  --color-danger-text: #ff8d88;
   --color-ring: #ffd98a;
-  --color-field: #0a2b31;
-  --color-field-border: #6f9b98;
-  --color-groove: #072429;
+  --color-field: #142d26;
+  --color-field-border: #789d91;
+  --color-groove: #102720;
   --color-hollow: rgb(0 0 0 / 0.35);
-  --color-wood: #7ba6a1;
-  --color-plate: #1f6672;
-  --color-post: #7c8f8a;
+  --color-wood: #82a89c;
+  --color-plate: #245c99;
+  --color-post: #7a8e88;
 }
 
 body {

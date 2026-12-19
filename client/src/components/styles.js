@@ -50,7 +50,7 @@ export const textField = "toy-field w-full px-4 py-3 text-base placeholder:text-
 export const inFieldButton = `${iconButton} absolute top-1.5 right-1.5`;
 
 // A message under a form field that the user must fix.
-export const fieldError = "text-sm font-semibold text-accent-text";
+export const fieldError = "text-sm font-semibold text-danger-text";
 
 // The tabs of a page, such as the sections of the admin page: pieces in a wooden tray. The selected
 // one stands up, and the others lie flat.

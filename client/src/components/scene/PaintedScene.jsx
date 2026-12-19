@@ -287,7 +287,7 @@ export default function PaintedScene({
                   <stop offset="0" className="scene-shadow-color" />
                   <stop offset="1" className="scene-shadow-color" stopOpacity="0" />
                 </radialGradient>
-                {/* At night the sprites get darker and bluer, like the panorama. */}
+                {/* At night the sprites get darker, like the panorama. */}
                 <filter id={`${baseId}-moonlight`} colorInterpolationFilters="sRGB">
                   <feColorMatrix type="matrix" values={MOONLIGHT_MATRIX.flat().join(" ")} />
                 </filter>

@@ -16,7 +16,8 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../client/src/components/scene/geometry.js";
-import { pageHelpers, readSheet } from "./sheet-tools.js";
+import { CAR_PAINTS, LAND_PAINTS, LEVER_COLORS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
+import { helpers, readSheet } from "./sheet-tools.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
 
@@ -32,15 +33,24 @@ const PX_PER_UNIT = 0.9;
 // clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
 // cut boxes stay as they were, so anchors in shares of the image size still fit.
 // lampBox: a box in sprite pixels that the 2 sprites swap, before both are mirrored.
+// paints: the paints of palette.js that the sheet gets.
+// levers: where each lever is on the sheet, and leverSize: how big it is (repaintLever in
+// paint-tools.js).
 // middles: for the things that the tram hits, the sheet x of the middle of each thing (null: the
 // middle of its box), so a whole thing and its wreck line up although loose parts lie next to it.
 // The sprite then gets a middleX, and a reach: how far its left edge is from there.
+const PLAYER_LEVER_SIZE = {
+  armWidth: 27,
+  hub: 15,
+  frame: { left: -92, right: 145, top: -88, bottom: 32 },
+};
 const JOBS = [
   {
     sheets: ["tram-angles"],
     names: [["tram/view-0", "tram/view-15", "tram/view-30", "tram/view-45"]],
     unitsPerPixel: 0.55,
     despillAll: true,
+    paints: TRAM_PAINTS,
     // The pantographs, above the roof's back edge: the scene has no overhead wire, so the tram
     // runs without one, like a toy.
     clearAbove: [
@@ -68,6 +78,14 @@ const JOBS = [
     names: [["player/frame-1", "player/frame-2", "player/frame-3", "player/frame-4"]],
     unitsPerPixel: 0.37,
     alignBase: true,
+    paints: SKIN_PAINTS,
+    levers: [
+      { pivot: [327, 527], grip: [390, 403], top: [426, 336] },
+      { pivot: [838, 527], grip: [853, 399], top: [866, 324] },
+      { pivot: [1350, 527], grip: [1316, 408], top: [1297, 330] },
+      { pivot: [1863, 527], grip: [1803, 428], top: [1760, 358] },
+    ],
+    leverSize: PLAYER_LEVER_SIZE,
   },
   {
     // The railway lever alone, for the icons on the answer cards (and the app icon). The sheet has
@@ -81,6 +99,11 @@ const JOBS = [
     alignBase: true,
     // The lamp in sprite pixels, before the mirror. The handle never enters this box.
     lampBox: { x: 8, y: 74, width: 48, height: 45 },
+    levers: [
+      { pivot: [455, 598], grip: [658, 298], top: [742, 170] },
+      { pivot: [1347, 596], grip: [1135, 298], top: [1048, 170] },
+    ],
+    leverSize: { armWidth: 80, hub: 46, frame: { left: -375, right: 240, top: -230, bottom: 76 } },
   },
   {
     // 3 blood pieces for under the dead dolls. The first row of the sheet is not used.
@@ -106,6 +129,11 @@ const JOBS = [
     names: [["player/lever-left", "player/lever-pulled", null]],
     unitsPerPixel: 0.37,
     alignBase: true,
+    levers: [
+      { pivot: [327, 527], grip: [407, 370], top: [420, 345] },
+      { pivot: [1350, 527], grip: [1306, 378], top: [1300, 353] },
+    ],
+    leverSize: PLAYER_LEVER_SIZE,
   },
   {
     // The things on a track, whole and after the hit, and the loose notes that fly off.
@@ -123,6 +151,7 @@ const JOBS = [
     ],
     unitsPerPixel: 0.33,
     despillAll: true,
+    paints: CAR_PAINTS,
     middles: [460, 1327, null, null, null, null, null],
   },
   {
@@ -130,6 +159,7 @@ const JOBS = [
     names: [["tram/wreck", "effects/dust", "tram/wheel"]],
     unitsPerPixel: 0.36,
     despillAll: true,
+    paints: TRAM_PAINTS,
   },
 ];
 
@@ -221,7 +251,7 @@ const TRACK_PART_WIDTHS = {
   "tracks/turnout": TURNOUT.right - TURNOUT.left,
 };
 
-const BACKDROP_QUALITY = 0.8;
+const BACKDROP_QUALITY = 0.78;
 const SPRITE_QUALITY = 0.85;
 // A question loads up to 10 dolls with 7 pictures each. This looks the same as 0.85, also on a phone
 // screen at 3x density, and is almost a quarter smaller.
@@ -250,12 +280,24 @@ async function cutSheets({
   clearAbove,
   lampBox,
   middles,
+  paints,
+  levers,
+  leverSize,
+  leverColors,
   quality,
   helpers,
 }) {
-  const { load, resize, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
+  const { load, resize, toWebp, keyGreen, findBoxes, cleanEdges, repaint, repaintLever } =
+    new Function(`return (${helpers})()`)();
   const images = await Promise.all(urls.map(load));
   const keyed = images.map((image) => keyGreen(image, despillAll));
+  for (const sheet of keyed) {
+    if (paints.length > 0 || levers.length > 0) {
+      cleanEdges(sheet);
+    }
+    repaint(sheet, paints);
+    levers.forEach((lever) => repaintLever(sheet, lever, leverSize, leverColors));
+  }
   const { width, height } = keyed[0];
   // The two sprites swap the pixels in lampBox, then each is mirrored left to right.
   function swapLampsAndMirror(sprites) {
@@ -383,8 +425,10 @@ async function cutSheets({
 // height, and:
 // - reach (worried): how far the left hand or side is from the middle line.
 // - middleX, middleY (dead): the middle of the lying body, without the blood.
-async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, quality, helpers }) {
-  const { load, halve, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
+async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, paints, quality, helpers }) {
+  const { load, halve, toWebp, keyGreen, findBoxes, repaint } = new Function(
+    `return (${helpers})()`,
+  )();
   // The free edge around each sprite, in image pixels, and how much of a doll's length is
   // surely its head.
   const MARGIN = 2;
@@ -435,6 +479,7 @@ async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, quality, helper
   const sheets = {};
   for (const [state, url] of Object.entries(urls)) {
     const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
+    repaint(sheet, paints);
     const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
     const start = first[state] ?? 0;
     const boxes = findBoxes(sheet.width, sheet.height, isSolid).slice(start, start + count);
@@ -525,8 +570,8 @@ async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, quality, helper
 // Runs in the browser. Cuts the far hills off the day and the night image of one panorama tile:
 // the rows above the horizon, which fade out from horizon[0] to horizon[1], with the plain sky
 // keyed out. Keeps them in window.panoramaTiles for finishPanorama.
-async function cutFarTile({ dayUrl, nightUrl, horizon, helpers }) {
-  const { load } = new Function(`return (${helpers})()`)();
+async function cutFarTile({ dayUrl, nightUrl, horizon, paints, helpers }) {
+  const { load, repaint } = new Function(`return (${helpers})()`)();
   const [day, night] = await Promise.all([dayUrl, nightUrl].map(load));
   const width = day.width;
   const height = horizon[1];
@@ -576,6 +621,7 @@ async function cutFarTile({ dayUrl, nightUrl, horizon, helpers }) {
       pixels[i * 4 + 3] = Math.round(255 * alpha * fade);
     }
     context.putImageData(data, 0, 0);
+    repaint({ canvas, pixels, width, height }, paints[mode]);
     tile[mode] = canvas;
   }
   window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
@@ -585,8 +631,8 @@ async function cutFarTile({ dayUrl, nightUrl, horizon, helpers }) {
 // and night: a piece that repeats without a seam. The patch is blend pixels bigger than the piece
 // each way. Near its left and top edges, the piece blends into the pixels just past its right and
 // bottom edges, so where two pieces meet, the pixels run on. Returns WebP for each mode.
-async function makeGround({ dayUrl, nightUrl, ground, pxPerUnit, quality, helpers }) {
-  const { load, resize, toWebp } = new Function(`return (${helpers})()`)();
+async function makeGround({ dayUrl, nightUrl, ground, pxPerUnit, paints, quality, helpers }) {
+  const { load, resize, toWebp, repaint } = new Function(`return (${helpers})()`)();
   const images = await Promise.all([dayUrl, nightUrl].map(load));
   const { x, y, width, height, blend } = ground;
   const results = {};
@@ -620,6 +666,7 @@ async function makeGround({ dayUrl, nightUrl, ground, pxPerUnit, quality, helper
       }
     }
     context.putImageData(data, 0, 0);
+    repaint({ canvas: piece, pixels: data.data, width, height }, paints[mode]);
     const small = resize(piece, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
     results[mode] = await toWebp(small, quality);
   }
@@ -744,7 +791,6 @@ async function finishPanorama({ pxPerUnit, quality, helpers }) {
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
-  const helpers = pageHelpers.toString();
   const sizes = { pxPerUnit: PX_PER_UNIT, sprites: {} };
 
   for (const tile of TILES) {
@@ -752,6 +798,7 @@ try {
       dayUrl: readSheet(`round3/panorama-day-tile-${tile}`),
       nightUrl: readSheet(`round3/panorama-night-tile-${tile}`),
       horizon: HORIZON,
+      paints: LAND_PAINTS,
       helpers,
     });
   }
@@ -771,6 +818,7 @@ try {
     nightUrl: readSheet("round3/panorama-night-tile-1"),
     ground: GROUND,
     pxPerUnit: PX_PER_UNIT,
+    paints: LAND_PAINTS,
     quality: BACKDROP_QUALITY,
     helpers,
   });
@@ -802,6 +850,10 @@ try {
       clearAbove: job.clearAbove ?? null,
       lampBox: job.lampBox ?? null,
       middles: job.middles ?? null,
+      paints: job.paints ?? [],
+      levers: job.levers ?? [],
+      leverSize: job.leverSize ?? null,
+      leverColors: LEVER_COLORS,
       quality: SPRITE_QUALITY,
       helpers,
     });
@@ -831,6 +883,7 @@ try {
       first,
       unitsPerPixel: names.map((name) => ownUnitsPerPixel[name] ?? unitsPerPixel),
       pxPerUnit: PX_PER_UNIT,
+      paints: SKIN_PAINTS,
       quality: DOLL_QUALITY,
       helpers,
     });

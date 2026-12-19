@@ -1,0 +1,95 @@
+// The colors of the painted pictures. The source art keeps the colors it was painted in, and the cut
+// scripts paint each part over with its color here (paint-tools.js), so a new color is a
+// change in this file and a new cut. The colors of the page are in client/src/index.css, and the
+// night light on the sprites is in client/src/components/scene/moonlight.js.
+//
+// A paint turns the color "from", as it is in the source art, into the color "to". A lighter or
+// darker spot of the part stays as much lighter or darker, so the light and the grain stay.
+// It takes the pixels with these OKLCH values (lightness 0 to 1, chroma, hue in degrees):
+// - hues: [a, b, c, d], all of the paint from hue b to c, and less and less out to a and d.
+// - colorful: [a, b], how colorful a pixel is for its lightness (chroma / lightness): nothing at a,
+//   all of the paint from b on. So gray, cream and brown wood stay.
+// - light: [a, b], the same for the lightness.
+// - glossy: other hues and colorful values from a lightness on, as a glossy light spot of the part
+//   has another color.
+// - keepHue: how much of the difference in hue stays, from 0 (one hue) to 1.
+
+// The red of the source art: the tram, the lever and its lamp.
+const RED = {
+  hues: [-40, -20, 34, 39],
+  colorful: [0.2, 0.26],
+  glossy: { from: 0.6, hues: [-40, -20, 46, 56], colorful: [0.04, 0.1] },
+};
+
+export const TRAM_PAINTS = [{ ...RED, from: "#c71d14", to: "#1f66bb", keepHue: 0.2 }];
+
+// Yellow, because the tram is blue. Its bow stays red.
+export const CAR_PAINTS = [
+  {
+    hues: [235, 248, 275, 290],
+    colorful: [0.12, 0.22],
+    glossy: { from: 0.6, hues: [235, 248, 275, 290], colorful: [0.04, 0.1] },
+    from: "#003fa5",
+    to: "#e0a21b",
+    keepHue: 0.2,
+  },
+];
+
+// The far hills, the trees and the grass: the same green by day and by night, the night darker and
+// calmer. The house, the trunks and the light of its windows stay as they are.
+export const LAND_PAINTS = {
+  day: [
+    {
+      hues: [93, 103, 150, 165],
+      colorful: [0.08, 0.14],
+      from: "#bac320",
+      to: "#85af42",
+      keepHue: 0.6,
+    },
+  ],
+  night: [
+    {
+      hues: [125, 160, 238, 250],
+      colorful: [0.06, 0.12],
+      from: "#003033",
+      to: "#14361f",
+      keepHue: 0.2,
+    },
+  ],
+};
+
+// The wooden faces and hands of the dolls: less yellow than painted.
+export const SKIN_PAINTS = [
+  {
+    hues: [44, 52, 82, 90],
+    light: [0.6, 0.68],
+    colorful: [0.08, 0.12],
+    from: "#faa64e",
+    to: "#f2a96b",
+    keepHue: 1,
+  },
+];
+
+// The lever, as a real railway lever that moves a turnout: a black arm and a grip of polished steel.
+// The arm has white stripes, because an all-black one gets lost in the dark green of the night.
+// Its lamp keeps its red, and its green gets lighter, so it shows at night.
+export const LEVER_COLORS = {
+  red: { ...RED, glossy: { from: 0.6, hues: [-40, -20, 38, 47], colorful: [0.01, 0.04] } },
+  redStripe: { from: "#dc2018", to: "#26292d" },
+  creamStripe: { from: "#fbdcb0", to: "#e2e0da" },
+  greenLamp: { from: "#0f4a30", to: "#23a055" },
+  grip: { from: "#dc2018", to: "#b9c0c7" },
+  frame: { from: "#4b2a22", to: "#6a7077" },
+};
+
+// The wooden signs around the scene (cut-toy-parts.js): the face of the sign, and a rim for each use.
+// null keeps the paint of the source art. The rim says what a part is: dark wood (light at night) is
+// a part to press, light honey (dim at night) is a sign to read, and blue is the player's pick.
+// client/src/toy.css has the same colors, for the moment before a picture loads.
+export const SIGN_COLORS = {
+  day: { face: null, rims: { sign: null, answer: "#b0712c", picked: "#2a6fc4" } },
+  night: {
+    face: "#1c3a31",
+    rims: { sign: "#45665b", answer: "#82a89c", picked: "#3f86de" },
+  },
+};

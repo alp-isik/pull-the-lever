@@ -1,6 +1,6 @@
 // Makes the pictures of the painted toy parts around the scene from the sheets in
 // art-source/raw/round10/ (not in git): the wooden sign, the answer card (the same sign with a darker
-// rim) and the picked answer (with a red rim), each for day and night, and the sun and the moon of the
+// rim) and the picked answer (with a blue rim), each for day and night, and the sun and the moon of the
 // theme switch. Saves them as WebP in client/src/assets/toy/. CSS draws the buttons.
 // The browser cuts a sign in 9 parts and stretches them (border-image in client/src/toy.css), so only
 // the corners of a picture matter: the script takes the long middle out.
@@ -9,7 +9,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { pageHelpers, readSheet } from "./sheet-tools.js";
+import { SIGN_COLORS } from "./palette.js";
+import { helpers, readSheet } from "./sheet-tools.js";
 
 const OUT_FOLDER = "client/src/assets/toy";
 const QUALITY = 0.9;
@@ -19,16 +20,8 @@ const QUALITY = 0.9;
 const SIGN_SCALE = 0.55;
 const KNOB_SIZE = 120;
 
-// The painted rims of the sign. null keeps the wood as it is painted.
-// What they mean: dark wood (light at night) is a part to press, light honey (dim at night) is a
-// sign to read, and red is the player's pick.
-const SIGN_RIMS = {
-  day: { sign: null, answer: [176, 113, 44], picked: [205, 38, 50] },
-  night: { sign: [62, 100, 106], answer: [122, 164, 168], picked: [214, 48, 60] },
-};
-
 // Runs in the browser. Cuts the 2 sheets and returns each picture as WebP in base64, by name.
-async function cutToyParts({ urls, signScale, knobSize, signRims, quality, helpers }) {
+async function cutToyParts({ urls, signScale, knobSize, signColors, quality, helpers }) {
   const { load, resize, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
   const pictures = {};
 
@@ -78,6 +71,7 @@ async function cutToyParts({ urls, signScale, knobSize, signRims, quality, helpe
   const mix = (from, to, share) =>
     from.map((value, channel) => value * (1 - share) + to[channel] * share);
   const shade = (color, factor) => color.map((value) => value * factor);
+  const readHex = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
 
   // Keeps left pixels from the left end and right from the right end. The join lies in the plain
   // middle, and blends over blend pixels.
@@ -114,14 +108,17 @@ async function cutToyParts({ urls, signScale, knobSize, signRims, quality, helpe
     });
   }
 
-  // The painted face has faint spots: one plain color hides where it is stretched.
-  function flattenFace(sign) {
+  // The painted face has faint spots: one plain color hides where it is stretched. The soft shadow
+  // next to the rim gets the same change. newFace: the new color of the face, or null.
+  function paintFace(sign, newFace) {
     const { width, height } = sign;
     const face = getFaceColor({ width, height, canvas: sign });
+    const change = face.map((value, channel) => (newFace ? newFace[channel] / value : 1));
     return repaint(sign, (color, x, y) => {
       const isInside = x > 34 && x < width - 34 && y > 34 && y < height - 60;
       const isFace = color.every((value, channel) => Math.abs(value - face[channel]) < 16);
-      return isInside && isFace ? face : color;
+      const shown = isInside && isFace ? face : color;
+      return shown.map((value, channel) => value * change[channel]);
     });
   }
 
@@ -147,11 +144,12 @@ async function cutToyParts({ urls, signScale, knobSize, signRims, quality, helpe
 
   const signs = await cutSheet(urls.signs);
   for (const [index, mode] of ["day", "night"].entries()) {
-    const sign = flattenFace(signs[index]);
-    for (const [name, rimColor] of Object.entries(signRims[mode])) {
+    const { face, rims } = signColors[mode];
+    const sign = paintFace(signs[index], face && readHex(face));
+    for (const [name, rimColor] of Object.entries(rims)) {
       // At night the painted wood has deep shades: softer ones keep the light rims light.
       const contrast = mode === "night" && name !== "picked" ? 0.62 : 1;
-      const painted = rimColor === null ? sign : paintRim(sign, rimColor, contrast);
+      const painted = rimColor === null ? sign : paintRim(sign, readHex(rimColor), contrast);
       await save(`${name}-${mode}`, shorten(painted, 480, 160, 40), signScale);
     }
   }
@@ -177,9 +175,9 @@ try {
     },
     signScale: SIGN_SCALE,
     knobSize: KNOB_SIZE,
-    signRims: SIGN_RIMS,
+    signColors: SIGN_COLORS,
     quality: QUALITY,
-    helpers: pageHelpers.toString(),
+    helpers,
   });
   mkdirSync(OUT_FOLDER, { recursive: true });
   for (const [name, base64] of Object.entries(pictures)) {
