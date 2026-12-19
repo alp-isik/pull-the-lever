@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
@@ -52,7 +53,7 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <ol className="grid w-full gap-4 pt-6 text-left sm:grid-cols-3">
+      <ol className="grid w-full gap-4 pt-2 text-left sm:grid-cols-3">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3">
             <span className="station-sign shrink-0 font-bold">{index + 1}</span>
@@ -63,6 +64,11 @@ export default function HomePage() {
           </li>
         ))}
       </ol>
+
+      {/* It uses a part of the empty room around it, so the scene gets only a bit smaller. */}
+      <div className="-mt-2 -mb-4">
+        <ReportLink from="home" />
+      </div>
     </section>
   );
 }

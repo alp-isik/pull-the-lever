@@ -34,10 +34,11 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 
 
 ## The admin page
 
-Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has three tabs:
+Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has four tabs:
 
 - **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. An edit is for fixes: a starter dilemma with a new track label or another number of people loses its credit and its line on the end screen. Or delete one from the game. This also deletes its votes.
 - **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
+- **Reports:** the problems that players reported, oldest first, each with the facts that came with it. The dilemma number is its place in the list now. Delete one when you are done with it.
 - **Add a dilemma:** write the text, then say who is on the "Leave it" track and on the "Pull it" track.
 
 A delete asks first, on its own row.
@@ -76,7 +77,7 @@ The server creates missing tables at start-up, but it does not add new columns t
 To get a new database with the newest starter dilemmas:
 
 1. Stop the server.
-2. Rename `server/data/game.db`, for example to `game-old.db`. It keeps the old votes, suggestions and your own dilemmas, and the game does not use it.
+2. Rename `server/data/game.db`, for example to `game-old.db`. It keeps the old votes, suggestions, reports and your own dilemmas, and the game does not use it.
 3. Run `npm run seed`, and start the server again.
 
 ## Security
@@ -90,6 +91,7 @@ Players do not log in. Each browser gets a random player ID in a cookie, and vot
 - Rate limits count requests per IP address:
   - Admin login: 5 failed attempts per 15 minutes.
   - Suggestions: 10 per hour.
+  - Problem reports: 10 per hour.
   - Votes: 60 per minute. A real player needs a few seconds for each dilemma, so only a script that fakes new players hits it.
 - The limits are kept in memory, so they reset when the server restarts.
 - Behind a hosting proxy, every request seems to come from the proxy's IP address. Then one person can use up a limit for everyone. Set `TRUST_PROXY=1` in `.env` when you deploy, so the limits see each player's real IP address.

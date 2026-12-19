@@ -51,13 +51,16 @@ client/                    React app
   src/pagePaths.js         The page paths, shared with the server
   src/percent.js           Vote shares on the cards and the results page
   src/verdict.js           The verdict title and lines on the end screen, from the player's answers
+  src/reportFacts.js       What a problem report adds to the player's text
+  src/browserName.js       A short name for the player's browser, for a report
+  src/lastDilemma.js       Keeps the last dilemma the player saw, for a report
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/pressWithEnter.js    Makes a button sink with the Enter key too
   src/index.css            The colors of both modes, the font and the motion of the scene
   src/toy.css              The painted toy look: signs, buttons, fields, tabs and the theme switch
-  src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
-  src/components/          Shared parts: layout, logo, question, option cards, end screen, styles, line icons
+  src/pages/               One file for each page (Home, Play, Suggest, Report, Admin, Not found)
+  src/components/          Shared parts: layout, logo, question, option cards, end screen, text form, styles, line icons
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
@@ -70,9 +73,9 @@ server/                    Express API
   src/errors.js            httpError and the error handler
   src/validation.js        Text limits and input checks
   src/middleware/          Player cookie, admin login check, rate limits
-  src/models/              Dilemma, Option, Vote and Suggestion tables
+  src/models/              Dilemma, Option, Vote, Suggestion and Report tables
   src/routes/              One file for each group of endpoints
-  src/services/            Game logic: dilemmas, votes and results, suggestions
+  src/services/            Game logic: dilemmas, votes and results, suggestions, reports
   src/db/connection.js     The SQLite connection
   src/db/dilemmas.json     The starter dilemmas, each with its key and sometimes a credit
   src/db/seed.js           Adds the starter dilemmas (npm run seed)

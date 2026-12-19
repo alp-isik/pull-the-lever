@@ -5,6 +5,15 @@ export const MAX_TRACK_LABEL_LENGTH = 30;
 export const MIN_PEOPLE_ON_TRACK = 1;
 export const MAX_PEOPLE_ON_TRACK = 5;
 export const MAX_SUGGESTION_LENGTH = 300;
+export const MAX_REPORT_LENGTH = 300;
+// The name of a browser in a report, such as "Chrome 142 on Windows". Only the server has this limit.
+export const MAX_BROWSER_LENGTH = 60;
+
+// The pages with a link to the report page: the home page and the end screen.
+const REPORT_PAGES = ["home", "results"];
+const THEMES = ["light", "dark"];
+// For example "390 x 844".
+const WINDOW_SIZE = /^[0-9]{1,5} x [0-9]{1,5}$/;
 
 const DIGITS_ONLY = /^[0-9]+$/;
 // The text shows on one line, so a line break or a tab becomes a space.
@@ -67,4 +76,17 @@ export function parseTrack(track) {
     return null;
   }
   return { trackLabel, peopleOnTrack: track.peopleOnTrack };
+}
+
+// Read the facts that come with a report. The text is what counts, so a fact that is missing or
+// wrong becomes null and never stops the report.
+export function parseReportFacts(body) {
+  const { page, dilemmaId, windowSize, browser, theme } = body;
+  return {
+    page: REPORT_PAGES.includes(page) ? page : null,
+    dilemmaId: parseId(dilemmaId),
+    windowSize: typeof windowSize === "string" && WINDOW_SIZE.test(windowSize) ? windowSize : null,
+    browser: parseText(browser, MAX_BROWSER_LENGTH),
+    theme: THEMES.includes(theme) ? theme : null,
+  };
 }

@@ -3,5 +3,6 @@ export const pagePaths = {
   home: "/",
   play: "/play",
   suggest: "/suggest",
+  report: "/report",
   admin: "/admin",
 };

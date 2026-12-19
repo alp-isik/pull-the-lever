@@ -32,6 +32,10 @@ export const iconButton = `toy-second ${smallButton} h-[37px] w-10 shrink-0`;
 // A text button with the same height as iconButton, such as the Admin link in the header.
 export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
 
+// A text link for a side action that must not stand out, such as "Something broken?".
+export const quietLink =
+  "py-1 text-sm text-muted underline decoration-1 underline-offset-4 hover:text-ink";
+
 // The light and dark mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
 
@@ -53,11 +57,11 @@ export const inFieldButton = `${iconButton} absolute top-1.5 right-1.5`;
 export const fieldError = "text-sm font-semibold text-danger-text";
 
 // The tabs of a page, such as the sections of the admin page: pieces in a wooden tray. The selected
-// one stands up, and the others lie flat.
+// one stands up, and the others lie flat. On a phone there are two in a row (basis-[49%]).
 export const tabTray = "toy-tray flex flex-wrap gap-0.5 p-0.5 sm:self-start";
 
 const tab =
-  "flex min-h-7.5 grow items-center justify-center rounded-[13px] px-1.5 text-sm font-semibold whitespace-nowrap max-[360px]:text-xs sm:px-5 sm:text-base";
+  "flex min-h-7.5 grow basis-[49%] items-center justify-center rounded-[13px] px-1.5 text-sm font-semibold whitespace-nowrap sm:basis-auto sm:px-5 sm:text-base";
 
 export const selectedTab = `toy-small toy-second ${tab}`;
 

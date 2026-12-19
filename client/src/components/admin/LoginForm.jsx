@@ -45,7 +45,7 @@ export default function LoginForm({ notice, onLogin }) {
         <AppLogo className="size-12" />
         <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
         <p className="text-balance text-muted">
-          Add and remove dilemmas, and read the players' suggestions.
+          Add and remove dilemmas, and read the players' suggestions and reports.
         </p>
       </header>
 

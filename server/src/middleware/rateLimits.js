@@ -21,6 +21,13 @@ export const suggestionLimit = rateLimit({
   message: { error: "You sent a lot of ideas. Wait an hour and try again." },
 });
 
+// Stop one person from filling the report list with spam.
+export const reportLimit = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: 10,
+  message: { error: "You sent a lot of reports. Wait an hour and try again." },
+});
+
 // Stop one person from stuffing the results with votes from new cookies.
 // A player needs a few seconds for each dilemma, so 60 a minute is far above a real game.
 export const voteLimit = rateLimit({

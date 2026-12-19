@@ -2,5 +2,6 @@
   { "name": "Home", "path": "/" },
   { "name": "Play", "path": "/play" },
   { "name": "Suggest", "path": "/suggest" },
+  { "name": "Report", "path": "/report" },
   { "name": "Admin", "path": "/admin" }
 ]

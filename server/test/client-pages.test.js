@@ -23,7 +23,7 @@ afterAll(() => {
 
 describe("the built client", () => {
   test("serves each page of the game with index.html and no cache", async () => {
-    for (const page of ["/", "/play", "/suggest", "/admin", "/play/"]) {
+    for (const page of ["/", "/play", "/suggest", "/report", "/admin", "/play/"]) {
       const response = await request(app).get(page).expect(200);
       expect(response.text).toBe(indexPage);
       expect(response.headers["cache-control"]).toBe("no-cache");

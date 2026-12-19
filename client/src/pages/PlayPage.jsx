@@ -15,6 +15,7 @@ import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
 import { primaryButton } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
+import { saveLastDilemma } from "../lastDilemma.js";
 import usePageTitle from "../usePageTitle.js";
 import { compareWithStart } from "../verdict.js";
 
@@ -187,6 +188,14 @@ export default function PlayPage() {
   useEffect(() => {
     loadDilemmasOnMount();
   }, []);
+
+  // A problem report tells which dilemma the player saw last.
+  const shownDilemmaId = dilemmas?.[currentIndex]?.id;
+  useEffect(() => {
+    if (shownDilemmaId !== undefined) {
+      saveLastDilemma({ id: shownDilemmaId, number: currentIndex + 1 });
+    }
+  }, [shownDilemmaId, currentIndex]);
 
   // When the trolley hits: show the results, give the Next button the focus, and let screen
   // readers read the result out (see announce.js). A timer, not the end of the fade-in, so a

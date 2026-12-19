@@ -23,7 +23,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
      - A lever that feels good (motion lines, a buzz on a phone), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
   4. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
-- **Report a problem** (2026-12-19), after the sound and before the passes: a small "Something broken?" link on the home page and the end screen. One text box, like the Suggest page, with the same limits. The page adds what helps to find the bug (the page, the dilemma, the screen size, the browser, day or night) and shows the player what it adds. No name, no email. The admin page gets a tab with the reports.
 - **The passes before and after the deploy** (2026-12-19), in this order, after the sound:
   1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed.
   2. The review of the code, the security and the interface, with the speed pass (see Next) and a real screen reader (NVDA) in it.
@@ -43,7 +42,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - The admin form says that an edit is for fixes and the votes stay.
 
 - **Google Translate must work on the whole game** (2026-12-19). Own languages are too much work for now, so the browser's translation is the way to play in another language. Check it in Chrome, in Norwegian and in a long language such as German:
-  - A full round: vote, results, "Next dilemma", the end screen, and the Suggest page. Trap to look for: Translate wraps the text in its own tags, and React can then crash, or leave the old text, when that text changes.
+  - A full round: vote, results, "Next dilemma", the end screen, and the Suggest and Report pages. Trap to look for: Translate wraps the text in its own tags, and React can then crash, or leave the old text, when that text changes.
   - The fixed heights: a longer question, the one-line track labels and "Pull it" must still fit, also on a phone.
   - The dolls must stay the same: they come from the label in the data, not from the text on the page.
 
@@ -66,7 +65,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - Next, if the click frame should drop under 17 ms on a slow phone: find out which images the GPU task draws again, and what the frame of about 70 ms 200 ms after a pull is (maybe the decode of the next tile).
 - **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
 - **An overhead tram wire:** consider it when the look is stable.
-- **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`SuggestPage.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
+- **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`TextForm.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.

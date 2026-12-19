@@ -15,6 +15,7 @@ import {
   toDilemmaJson,
   updateDilemma,
 } from "../services/dilemmas.js";
+import { deleteReport, findAllReports, toReportJson } from "../services/reports.js";
 import { deleteSuggestion, findAllSuggestions, toSuggestionJson } from "../services/suggestions.js";
 import {
   endAdminSession,
@@ -122,6 +123,26 @@ router.delete("/suggestions/:id", requireAdmin, async (req, res) => {
   }
   if (!(await deleteSuggestion(suggestionId))) {
     throw httpError(404, "This suggestion does not exist.");
+  }
+
+  res.status(204).end();
+});
+
+// GET /api/admin/reports
+router.get("/reports", requireAdmin, async (req, res) => {
+  const reports = await findAllReports();
+  res.json(reports.map(toReportJson));
+});
+
+// DELETE /api/admin/reports/:id
+// The admin read the report and is done with it.
+router.delete("/reports/:id", requireAdmin, async (req, res) => {
+  const reportId = parseId(req.params.id);
+  if (!reportId) {
+    throw httpError(400, "Send a valid report ID.");
+  }
+  if (!(await deleteReport(reportId))) {
+    throw httpError(404, "This report does not exist.");
   }
 
   res.status(204).end();

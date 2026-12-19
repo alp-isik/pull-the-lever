@@ -32,7 +32,7 @@ function nextTabIndex(pressedKey, index, tabCount) {
   return null;
 }
 
-// tabs: [{ key, label, shortLabel }]. shortLabel is optional: small screens show it instead of label.
+// tabs: [{ key, label }].
 // onSelect(key) runs when the admin picks a tab.
 export default function AdminTabs({ tabs, activeTab, onSelect }) {
   function handleKeyDown(event) {
@@ -61,19 +61,10 @@ export default function AdminTabs({ tabs, activeTab, onSelect }) {
             aria-selected={isSelected}
             aria-controls={panelId(tab.key)}
             tabIndex={isSelected ? 0 : -1}
-            // The full label is the tab's name for screen readers on every screen size.
-            aria-label={tab.label}
             className={isSelected ? selectedTab : unselectedTab}
             onClick={() => onSelect(tab.key)}
           >
-            {tab.shortLabel ? (
-              <>
-                <span className="sm:hidden">{tab.shortLabel}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
-              </>
-            ) : (
-              tab.label
-            )}
+            {tab.label}
           </button>
         );
       })}

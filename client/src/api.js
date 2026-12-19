@@ -54,6 +54,11 @@ export function sendSuggestion(text) {
   return sendJson("POST", "/suggestions", { text });
 }
 
+// facts: from collectReportFacts in reportFacts.js.
+export function sendReport(text, { page, dilemmaId, windowSize, browser, theme }) {
+  return sendJson("POST", "/reports", { text, page, dilemmaId, windowSize, browser, theme });
+}
+
 export function getAdminSession() {
   return request("/admin/session");
 }
@@ -86,4 +91,12 @@ export function getSuggestions() {
 
 export function deleteSuggestion(suggestionId) {
   return request(`/admin/suggestions/${suggestionId}`, { method: "DELETE" });
+}
+
+export function getReports() {
+  return request("/admin/reports");
+}
+
+export function deleteReport(reportId) {
+  return request(`/admin/reports/${reportId}`, { method: "DELETE" });
 }

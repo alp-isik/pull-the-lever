@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, players can report a problem
+
+- A small "Something broken?" link on the home page and on the end screen opens a page with one text box. It shows what goes with the text: the page before, the last dilemma, the window size, the browser, and day or night mode. It saves no name, no email and no IP address.
+- The admin page has a new tab, Reports, with a count, the facts of each report in one line, and delete.
+
 ## 2026-12-19, a white and black page, and trams from 4 cities
 
 - The page is white and black, with no cream and no blue: the buttons, signs, answer cards, fields, tabs and the theme switch.

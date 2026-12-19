@@ -34,6 +34,10 @@ A pick counts once its dilemma has at least 5 votes:
 - **Close call:** between 41% and 59% agreed.
 - **Hot take:** 40% or fewer agreed.
 
+## Report a problem
+
+A small "Something broken?" link on the home page and on the end screen opens a page with one text box. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
+
 ## The look
 
 The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night. The browser keeps the choice.

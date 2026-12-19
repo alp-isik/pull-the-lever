@@ -54,4 +54,14 @@ describe("rate limits", () => {
     const response = await request(app).post("/api/suggestions").send(suggestion).expect(429);
     expect(response.body.error).toMatch(/a lot of ideas/);
   });
+
+  test("blocks a player after 10 reports in an hour", async () => {
+    const report = { text: "The tram stopped." };
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await request(app).post("/api/reports").send(report).expect(201);
+    }
+
+    const response = await request(app).post("/api/reports").send(report).expect(429);
+    expect(response.body.error).toMatch(/a lot of reports/);
+  });
 });

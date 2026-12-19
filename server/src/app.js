@@ -10,6 +10,7 @@ import { identifyPlayer } from "./middleware/player.js";
 import dilemmasRouter from "./routes/dilemmas.js";
 import playersRouter from "./routes/players.js";
 import suggestionsRouter from "./routes/suggestions.js";
+import reportsRouter from "./routes/reports.js";
 import adminRouter from "./routes/admin.js";
 import { pagePaths } from "../../client/src/pagePaths.js";
 
@@ -58,6 +59,7 @@ app.use("/api", identifyPlayer);
 app.use("/api/dilemmas", dilemmasRouter);
 app.use("/api/players", playersRouter);
 app.use("/api/suggestions", suggestionsRouter);
+app.use("/api/reports", reportsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api", () => {
   throw httpError(404, "This API endpoint does not exist.");

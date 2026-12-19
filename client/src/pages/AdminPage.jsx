@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import {
   deleteDilemma,
+  deleteReport,
   deleteSuggestion,
   getAdminSession,
   getDilemmas,
+  getReports,
   getSuggestions,
   logoutAdmin,
 } from "../api.js";
@@ -11,19 +13,29 @@ import AdminTabs, { focusTab, TabPanel } from "../components/admin/AdminTabs.jsx
 import DilemmaForm from "../components/admin/DilemmaForm.jsx";
 import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
+import MessageList from "../components/admin/MessageList.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
-import SuggestionList from "../components/admin/SuggestionList.jsx";
+import { describeReportFacts } from "../reportFacts.js";
 import usePageTitle from "../usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import { secondaryButton } from "../components/styles.js";
 
+// A report in the shape MessageList shows. The dilemma's number is its place in the list now.
+function toReportMessage(report, dilemmas) {
+  const index = dilemmas.findIndex((dilemma) => dilemma.id === report.dilemmaId);
+  const deletedNote = report.dilemmaId === null ? null : "deleted";
+  const dilemmaNumber = index === -1 ? deletedNote : index + 1;
+  return { ...report, facts: describeReportFacts({ ...report, dilemmaNumber }) };
+}
+
 export default function AdminPage() {
   // null while we check the session, then true or false.
   const [isAdmin, setIsAdmin] = useState(null);
-  // null until both lists have loaded.
+  // null until all three lists have loaded.
   const [dilemmas, setDilemmas] = useState(null);
   const [suggestions, setSuggestions] = useState(null);
+  const [reports, setReports] = useState(null);
   const [activeTab, setActiveTab] = useState("dilemmas");
   // The ID of the dilemma the admin just added, for the success message.
   const [addedDilemmaId, setAddedDilemmaId] = useState(null);
@@ -35,6 +47,7 @@ export default function AdminPage() {
     setIsAdmin(false);
     setDilemmas(null);
     setSuggestions(null);
+    setReports(null);
     setActiveTab("dilemmas");
     setAddedDilemmaId(null);
   }
@@ -51,8 +64,13 @@ export default function AdminPage() {
 
   async function loadAdminData() {
     try {
-      const [suggestionList, dilemmaList] = await Promise.all([getSuggestions(), getDilemmas()]);
+      const [suggestionList, reportList, dilemmaList] = await Promise.all([
+        getSuggestions(),
+        getReports(),
+        getDilemmas(),
+      ]);
       setSuggestions(suggestionList);
+      setReports(reportList);
       setDilemmas(dilemmaList);
     } catch (error) {
       showError(error);
@@ -127,20 +145,21 @@ export default function AdminPage() {
     });
   }
 
-  async function handleDeleteDilemma(dilemmaId) {
+  // Delete one item on the server with sendDelete, then take it out of its list with setItems.
+  // Return true if it worked.
+  async function deleteItem(itemId, sendDelete, setItems) {
     setErrorMessage(null);
     try {
-      await deleteDilemma(dilemmaId);
+      await sendDelete(itemId);
       // Filter the newest list, not the list from the time of the click.
       // Then two quick deletes do not bring a removed item back.
-      setDilemmas((currentDilemmas) => {
+      setItems((currentItems) => {
         // The admin logged out while the delete was on its way, so there is no list to change.
-        if (currentDilemmas === null) {
+        if (currentItems === null) {
           return null;
         }
-        return currentDilemmas.filter((dilemma) => dilemma.id !== dilemmaId);
+        return currentItems.filter((item) => item.id !== itemId);
       });
-      setAddedDilemmaId(null);
       return true;
     } catch (error) {
       showError(error);
@@ -148,22 +167,12 @@ export default function AdminPage() {
     }
   }
 
-  async function handleDeleteSuggestion(suggestionId) {
-    setErrorMessage(null);
-    try {
-      await deleteSuggestion(suggestionId);
-      setSuggestions((currentSuggestions) => {
-        // The admin logged out while the delete was on its way, like in handleDeleteDilemma.
-        if (currentSuggestions === null) {
-          return null;
-        }
-        return currentSuggestions.filter((suggestion) => suggestion.id !== suggestionId);
-      });
-      return true;
-    } catch (error) {
-      showError(error);
-      return false;
+  async function handleDeleteDilemma(dilemmaId) {
+    const isDeleted = await deleteItem(dilemmaId, deleteDilemma, setDilemmas);
+    if (isDeleted) {
+      setAddedDilemmaId(null);
     }
+    return isDeleted;
   }
 
   if (isAdmin === false) {
@@ -214,7 +223,8 @@ export default function AdminPage() {
             tabs={[
               { key: "dilemmas", label: `Dilemmas (${dilemmas.length})` },
               { key: "suggestions", label: `Suggestions (${suggestions.length})` },
-              { key: "add", label: "Add a dilemma", shortLabel: "Add" },
+              { key: "reports", label: `Reports (${reports.length})` },
+              { key: "add", label: "Add a dilemma" },
             ]}
             activeTab={activeTab}
             onSelect={handleSelectTab}
@@ -237,7 +247,24 @@ export default function AdminPage() {
             <p className="text-sm text-muted">
               Ideas from players, oldest first. Delete one when you are done with it.
             </p>
-            <SuggestionList suggestions={suggestions} onDelete={handleDeleteSuggestion} />
+            <MessageList
+              messages={suggestions}
+              itemKind="suggestion"
+              emptyNote='No suggestions yet. Players send them from the "Suggest a dilemma" page.'
+              onDelete={(id) => deleteItem(id, deleteSuggestion, setSuggestions)}
+            />
+          </TabPanel>
+
+          <TabPanel tabKey="reports" activeTab={activeTab}>
+            <p className="text-sm text-muted">
+              Problems from players, oldest first. Delete one when you are done with it.
+            </p>
+            <MessageList
+              messages={reports.map((report) => toReportMessage(report, dilemmas))}
+              itemKind="report"
+              emptyNote='No reports yet. Players send them from the "Something broken?" link.'
+              onDelete={(id) => deleteItem(id, deleteReport, setReports)}
+            />
           </TabPanel>
 
           <TabPanel tabKey="add" activeTab={activeTab}>

@@ -10,6 +10,7 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                   |
 | GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.  |
 | POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.        |
+| POST   | `/reports`               | Reports a problem: a text and some facts. See the body below.             |
 | POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                |
 | POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.  |
 | GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                  |
@@ -18,6 +19,8 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
 | DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                              |
 | GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                 |
 | DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.          |
+| GET    | `/admin/reports`         | Admin only. Lists the players' problem reports, oldest first.             |
+| DELETE | `/admin/reports/:id`     | Admin only. Deletes a report when the admin is done with it.              |
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
@@ -38,6 +41,24 @@ A new or changed dilemma has its text (up to 200 characters) and who is on each 
   "pullTheLever": { "trackLabel": "1 person", "peopleOnTrack": 1 }
 }
 ```
+
+A report has its text (up to 300 characters) and facts that help to find the problem. Only the text is required. A fact that is missing or wrong is saved as `null`, and never stops the report. The server saves nothing else about the player.
+
+```json
+{
+  "text": "I pulled the lever, and the tram stopped.",
+  "page": "results",
+  "dilemmaId": 7,
+  "windowSize": "390 x 844",
+  "browser": "Chrome 142 on Android",
+  "theme": "dark"
+}
+```
+
+- `page`: where the player came from, `"home"` or `"results"` (the end screen).
+- `dilemmaId`: the last dilemma the player saw.
+- `browser`: up to 60 characters.
+- `theme`: `"light"` or `"dark"`.
 
 ## Shares
 
