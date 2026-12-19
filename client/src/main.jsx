@@ -6,8 +6,10 @@ import App from "./App.jsx";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./index.css";
 import { sinkOnEnter } from "./pressWithEnter.js";
+import { startSounds } from "./sounds.js";
 
 sinkOnEnter();
+startSounds();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

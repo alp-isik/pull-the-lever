@@ -39,6 +39,12 @@ export const quietLink =
 // The light and dark mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
 
+// The sound button next to it (SoundControl.jsx). It has the same height, rim and lower edge.
+export const soundButton = "toy-key toy-press";
+
+// The volume slider that comes out under the sound button.
+export const volumeSlider = "toy-tray toy-slider";
+
 // The buttons at the end of a list row, such as Edit and Delete. On a phone they are on their own
 // line, no wider than the row.
 export const rowActions =

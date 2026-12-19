@@ -40,6 +40,19 @@ The signs, the answer cards and the sun and moon of the theme switch are painted
 
 The colors are at the top of `client/src/index.css`, as pairs for day and night: black, white and gray, and red for danger. `toy.css` uses only these, so a part has the same rules in both modes. The painted signs get their faces and rims from `SIGN_COLORS` in `scripts/palette.js`, and `index.css` has the same colors (`--color-face`, `--color-main`, `--color-quiet`): change both together.
 
+## How sound works
+
+The browser has its own sound tools, the Web Audio API, so the game needs no library. `client/src/sounds.js` holds all of it, and `client/src/components/scene/sceneSounds.js` says when the scene makes which sound.
+
+1. **Load:** the page fetches each MP3 from `client/src/assets/sounds/` and decodes it once into a buffer: the sound itself, as a long list of numbers.
+2. **Play:** each play makes a new source that reads the buffer. The source goes through a gain (its own volume) to the master gain (the volume of everything), and from there to the speakers. A fade moves the number of a gain softly.
+3. **The volume:** the slider and the sound button move only the master gain, so they count for everything at once. The gain is the square of the slider, because the ear hears half the gain as only a bit softer. At 100 it is `MAX_GAIN`, the loudest that the game gets.
+4. **Blocked at first:** a browser gives a page no sound before the first click, tap or key. So the `AudioContext`, which runs all of this, starts in that moment (`wakeUp`).
+5. **Loops:** an MP3 has a moment of silence at its ends. So the rails and the music repeat only a part inside the file, and no gap is heard.
+6. **When:** the scene asks `timing.js` when the tram starts and hits, the same times that the motion uses, and plays each sound with a timer.
+
+A new version of a sound needs only a file with the next number, such as `hit-4.mp3`. The volume of a file is in the file, and `MAX_GAIN` sets all of them together. A new kind of doll with a woman's voice goes in `WOMAN_VOICES` in `cast.js`.
+
 ## Project structure
 
 ```
@@ -56,14 +69,16 @@ client/                    React app
   src/lastDilemma.js       Keeps the last dilemma the player saw, for a report
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
+  src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
   src/pressWithEnter.js    Makes a button sink with the Enter key too
   src/index.css            The colors of both modes, the font and the motion of the scene
-  src/toy.css              The painted toy look: signs, buttons, fields, tabs and the theme switch
+  src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
   src/pages/               One file for each page (Home, Play, Suggest, Report, Admin, Not found)
   src/components/          Shared parts: layout, logo, the button that waits for the server, question, option cards, end screen, text form, styles, line icons
-  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
+  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing and the moments of the sounds
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
+  src/assets/sounds/       The voices, the things and the music (MP3)
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
@@ -91,6 +106,7 @@ scripts/paint-tools.js     Gives the parts of a sheet the colors of the palette
 scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-faces.js      The check of the dolls' faces (npm run test:faces)
+scripts/test-sounds.js     The check of the sounds (npm run test:sounds)
 scripts/test-hit.js        The check of the hit and the dead dolls (npm run test:hit)
 scripts/test-phone-cards.js The check of the answer cards and the scene size (npm run test:cards)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)

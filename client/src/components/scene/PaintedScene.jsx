@@ -13,6 +13,7 @@
 // A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
 // its player fades out: the player is only at the current switch. Passengers who lived fade out too.
 // After a crash the wreck stays and the next tram comes.
+// The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import {
   CAMERA_RESTS,
@@ -36,10 +37,12 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "./geometry.js";
+import { getVoice } from "./cast.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import Player, { animateLever } from "./Player.jsx";
+import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
 import { getSprite } from "./sprites.js";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
@@ -194,19 +197,26 @@ export default function PaintedScene({
       return;
     }
     const animations = startArrival(stageRef.current, arrivingFrom);
-    return () => animations.forEach((animation) => animation.cancel());
+    const stopSounds = playArrivalSounds(arrivingFrom);
+    return () => {
+      animations.forEach((animation) => animation.cancel());
+      stopSounds();
+    };
   }, [arrivingFrom]);
 
   // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
   const startDriveNow = useEffectEvent((stage) => startDrive(stage, pickedSide, stakes));
+  const playDriveNow = useEffectEvent(() => playDriveSounds(pickedSide, stakes));
   useLayoutEffect(() => {
     if (!pickedSide) {
       return;
     }
     const stage = stageRef.current;
     const animations = startDriveNow(stage);
+    const stopSounds = playDriveNow();
     return () => {
       animations.forEach((animation) => animation.cancel());
+      stopSounds();
       if (pickedSide === "bottom") {
         animateLever(stage, true);
       }
@@ -217,6 +227,18 @@ export default function PaintedScene({
   const endangeredSide = pickedSide ?? atRiskSide;
   const getFace = (side) => (side === endangeredSide ? "worried" : "calm");
   const lineups = getLineups(stakes);
+
+  // The voices go with the hands. A layout effect too, so at a vote the relief of the cleanup comes
+  // first, and the drive sounds take it back.
+  const voiceAtRisk = atRiskSide && getVoice(lineups[atRiskSide].items.map(({ name }) => name));
+  useLayoutEffect(() => {
+    if (!atRiskSide) {
+      return;
+    }
+    scarePeople(atRiskSide, voiceAtRisk);
+    return relievePeople;
+  }, [atRiskSide, voiceAtRisk]);
+
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
   const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;

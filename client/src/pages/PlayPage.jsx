@@ -16,6 +16,7 @@ import { changeTram, getTram } from "../components/scene/trams.js";
 import { primaryButton } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import { saveLastDilemma } from "../lastDilemma.js";
+import { startMusic, stopMusic } from "../sounds.js";
 import usePageTitle from "../usePageTitle.js";
 import { compareWithStart } from "../verdict.js";
 
@@ -188,6 +189,12 @@ export default function PlayPage() {
   const loadDilemmasOnMount = useEffectEvent(loadDilemmas);
   useEffect(() => {
     loadDilemmasOnMount();
+  }, []);
+
+  // The music plays on this page and its end screen.
+  useEffect(() => {
+    startMusic();
+    return stopMusic;
   }, []);
 
   // A problem report tells which dilemma the player saw last.

@@ -4,6 +4,7 @@ import { ALERT_REGION_ID, STATUS_REGION_ID } from "../announce.js";
 import { getAdminSession } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
 import AppLogo from "./AppLogo.jsx";
+import SoundControl from "./SoundControl.jsx";
 import { headerButton } from "./styles.js";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -40,16 +41,17 @@ export default function Layout() {
     // The page is exactly one screen high, and only <main> scrolls.
     // Then the Play page can share out the screen height and fit without scrolling.
     <div className="flex h-dvh flex-col">
-      {/* The logo on the left, the light and dark mode switch on the right, with the Admin link
-          next to it when the admin is logged in. The front page has the Play and Suggest buttons. */}
+      {/* The logo on the left, the sound button and the light and dark mode switch on the right,
+          with the Admin link next to them when the admin is logged in. The front page has the Play
+          and Suggest buttons. */}
       <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4 short:py-2">
         <Link
           to={pagePaths.home}
           className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
         >
           <AppLogo className="size-8 shrink-0" />
-          {/* On the smallest phones, there is no room for the name next to the Admin link. */}
-          <span className={showAdminLink ? "truncate max-[22.5rem]:sr-only" : "truncate"}>
+          {/* On a phone, there is no room for the name next to the Admin link. */}
+          <span className={showAdminLink ? "truncate max-[25.5rem]:sr-only" : "truncate"}>
             Pull the Lever
           </span>
         </Link>
@@ -59,6 +61,7 @@ export default function Layout() {
               Admin
             </Link>
           )}
+          <SoundControl />
           <ThemeToggle />
         </div>
       </header>

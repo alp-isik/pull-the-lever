@@ -1,0 +1,299 @@
+// The sound of the game, with the Web Audio that every browser has. From top to bottom: the files,
+// loading, playing, the music, the volume, and the first click.
+// When the scene makes which sound: components/scene/sceneSounds.js.
+//
+// The way of a sound, from the file to the speakers:
+//   MP3 file -> buffer (the sound itself, loaded once) -> source (one play of it)
+//   -> gain (its volume) -> master (the volume of everything) -> speakers
+
+// ---------- The files ----------
+
+// Vite gives each file a URL with a hash of its content, so browsers can keep it for a long time.
+const urls = import.meta.glob("./assets/sounds/**/*.mp3", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+// The URL of each file by its name, such as "man-scared-1" or "bell".
+const files = Object.fromEntries(
+  Object.entries(urls).map(([path, url]) => [path.split("/").at(-1).replace(".mp3", ""), url]),
+);
+
+const MUSIC = "calm-waltz-loop";
+
+// An MP3 has a moment of silence at its ends, so a loop of the whole file has a gap. The loop files
+// have 0.2 seconds too much at both ends, and only the part between them repeats.
+const LOOP_START = 0.2;
+const LOOP_SECONDS = { "rails-loop": 3.2, [MUSIC]: 64.6154 };
+
+// ---------- Loading ----------
+
+// The sample rate of the buffers and of the output. With the same one, a sound plays as it is.
+const SAMPLE_RATE = 44100;
+
+// The loaded sounds by the name of their file. A file that fails has none, and the game plays on
+// without it.
+const buffers = {};
+const loadings = {};
+
+async function fetchSound(file) {
+  try {
+    const response = await fetch(files[file], { priority: "low" });
+    const bytes = await response.arrayBuffer();
+    // A browser lets this kind of context work before the first click. It only unpacks the MP3.
+    const unpacker = new OfflineAudioContext(1, 1, SAMPLE_RATE);
+    buffers[file] = await unpacker.decodeAudioData(bytes);
+  } catch {
+    // Nothing to do.
+  }
+}
+
+// Loads a file once, also when more than one part asks for it.
+function loadSound(file) {
+  loadings[file] ??= fetchSound(file);
+  return loadings[file];
+}
+
+function waitForPage() {
+  if (document.readyState === "complete") {
+    return;
+  }
+  return new Promise((resolve) => window.addEventListener("load", resolve));
+}
+
+// Every file but the music. After the page itself and one at a time, so they never get in the way of
+// the pictures.
+async function loadShortSounds() {
+  await waitForPage();
+  for (const file of Object.keys(files)) {
+    if (file !== MUSIC) {
+      await loadSound(file);
+    }
+  }
+}
+
+// ---------- Playing ----------
+
+// The master gain when the player's volume is 100: the loudest that the game gets. The files have the
+// right volume next to each other. At 0.75 the loudest moment, a voice, a click, the bell, the rails
+// and the music at once, stays under the limit of 1, where sound starts to crack.
+const MAX_GAIN = 0.75;
+
+// Both are null until the first click (see wakeUp).
+let context = null;
+let master = null;
+
+// A hidden tab makes no sound, and a sound that it missed does not come later.
+function canPlay() {
+  return volume > 0 && context !== null && !document.hidden;
+}
+
+// Moves a gain softly to a new value. A jump would make a click.
+function fadeTo(gain, value, seconds) {
+  gain.gain.setTargetAtTime(value, context.currentTime, seconds / 5);
+}
+
+// Plays a file and returns a function that fades it out: fadeOut(seconds).
+function playFile(file, loudness, fadeInSeconds = 0) {
+  const buffer = buffers[file];
+  if (!buffer || !canPlay()) {
+    return () => {};
+  }
+  // A source plays only once, so each play gets a new one. The buffer stays the same.
+  const source = new AudioBufferSourceNode(context, { buffer });
+  const gain = new GainNode(context, { gain: fadeInSeconds > 0 ? 0 : loudness });
+  source.connect(gain).connect(master);
+  if (fadeInSeconds > 0) {
+    fadeTo(gain, loudness, fadeInSeconds);
+  }
+  if (file in LOOP_SECONDS) {
+    source.loop = true;
+    source.loopStart = LOOP_START;
+    source.loopEnd = LOOP_START + LOOP_SECONDS[file];
+    source.start(0, LOOP_START);
+  } else {
+    source.start();
+  }
+  return (seconds) => {
+    fadeTo(gain, 0, seconds);
+    source.stop(context.currentTime + seconds);
+  };
+}
+
+const lastPlayed = {};
+
+// Some sounds have more than one version: "hit" has hit-1, hit-2 and hit-3. Picks one by chance,
+// but never the same one twice in a row.
+export function pickVersion(name) {
+  const versions = Object.keys(files).filter((file) => file.replace(/-\d$/, "") === name);
+  const others = versions.filter((file) => file !== lastPlayed[name]);
+  lastPlayed[name] = others[Math.floor(Math.random() * others.length)] ?? versions[0];
+  return lastPlayed[name];
+}
+
+// playSound("lever") plays a lever. loudness: 1 is as loud as the file.
+export function playSound(name, loudness = 1) {
+  return playFile(pickVersion(name), loudness);
+}
+
+export function playLoop(name, fadeInSeconds) {
+  return playFile(name, 1, fadeInSeconds);
+}
+
+// ---------- The music ----------
+
+const MUSIC_FADE_IN = 3;
+const MUSIC_FADE_OUT = 1;
+
+// The page wants music. It can wait for the file, for the first click, or for the sound to go on.
+let isMusicWanted = false;
+let fadeOutMusic = null;
+
+async function playMusic() {
+  if (volume === 0 || !isMusicWanted) {
+    return;
+  }
+  await loadShortSounds();
+  await loadSound(MUSIC);
+  // The player can leave the page while it loads, and another call can be faster.
+  if (isMusicWanted && canPlay() && !fadeOutMusic) {
+    fadeOutMusic = playLoop(MUSIC, MUSIC_FADE_IN);
+  }
+}
+
+export function startMusic() {
+  isMusicWanted = true;
+  playMusic();
+}
+
+export function stopMusic() {
+  isMusicWanted = false;
+  fadeOutMusic?.(MUSIC_FADE_OUT);
+  fadeOutMusic = null;
+}
+
+// ---------- The volume ----------
+
+const VOLUME_FADE = 0.2;
+const MAX_VOLUME = 100;
+
+// From 0 to 100, like the slider. 0 is off. lastVolume is the last one above 0, to go back to.
+let lastVolume = readSavedVolume();
+let volume = isSavedAsOff() ? 0 : lastVolume;
+
+function readSaved(key) {
+  // localStorage can throw, for example when the browser blocks site data.
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function isSavedAsOff() {
+  return readSaved("sound") === "off";
+}
+
+// The first visit starts at 100. So does a saved value that the slider can not have, such as 500.
+function readSavedVolume() {
+  const saved = Number(readSaved("volume"));
+  if (saved > 0 && saved <= MAX_VOLUME) {
+    return saved;
+  }
+  return MAX_VOLUME;
+}
+
+// The ear hears half the gain as only a bit softer. With the square, the middle of the slider sounds
+// like the middle.
+function getMasterGain() {
+  return MAX_GAIN * (volume / MAX_VOLUME) ** 2;
+}
+
+export function getVolume() {
+  return volume;
+}
+
+// Runs on every step of the slider. Above 0 it also turns the sound on.
+export function setVolume(newVolume) {
+  volume = newVolume;
+  if (volume > 0) {
+    loadShortSounds();
+    wakeUp();
+    playMusic();
+  }
+  if (context) {
+    fadeTo(master, getMasterGain(), VOLUME_FADE);
+  }
+}
+
+// Runs when the slider rests. A slide down to 0 keeps the volume from before it, for the next time
+// the sound goes on.
+export function saveVolume() {
+  if (volume > 0) {
+    lastVolume = volume;
+  }
+  // Without site data, the volume stays only until the page reloads.
+  try {
+    localStorage.setItem("sound", volume > 0 ? "on" : "off");
+    localStorage.setItem("volume", lastVolume);
+  } catch {
+    // Nothing to do.
+  }
+}
+
+export function switchSound() {
+  setVolume(volume > 0 ? 0 : lastVolume);
+  saveVolume();
+}
+
+// ---------- The first click ----------
+
+// A browser lets a page make sound only after a click, a tap or a key. An AudioContext that starts
+// before it stays silent, with a warning in the console. So it starts here, at the first of them.
+function wakeUp() {
+  // Some keys do not count for the browser, such as Escape. An old browser has no Web Audio.
+  if (volume === 0 || navigator.userActivation?.isActive === false || !window.AudioContext) {
+    return;
+  }
+  if (!context) {
+    context = new AudioContext({ sampleRate: SAMPLE_RATE });
+    master = new GainNode(context, { gain: getMasterGain() });
+    master.connect(context.destination);
+    playMusic();
+  }
+  // A phone can pause the sound, for example for a call.
+  context.resume();
+}
+
+function pauseInHiddenTab() {
+  if (document.hidden) {
+    context?.suspend();
+  } else {
+    context?.resume();
+    // It can be loaded by now.
+    playMusic();
+  }
+}
+
+// Everything that sinks at a press (toy.css) clicks, but not a part that takes no press now.
+function clickOnPress(event) {
+  if (event.target.closest('.toy-press:not([aria-disabled="true"])')) {
+    playSound("click");
+  }
+}
+
+// main.jsx calls this once. With the sound off, no file loads.
+export function startSounds() {
+  // The press comes before the click, so the context is ready when the click makes a sound. A finger
+  // counts for the browser only when it goes up, also after it moved the slider.
+  for (const type of ["mousedown", "pointerup", "keydown", "click"]) {
+    document.addEventListener(type, wakeUp);
+  }
+  // true: before React handles the click and changes the part.
+  document.addEventListener("click", clickOnPress, true);
+  document.addEventListener("visibilitychange", pauseInHiddenTab);
+  if (volume > 0) {
+    loadShortSounds();
+  }
+}

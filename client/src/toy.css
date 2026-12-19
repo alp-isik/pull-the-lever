@@ -67,9 +67,11 @@
   --painting: url("./assets/toy/sign-day.webp");
 }
 
-/* The wood of a tray that holds the part to press: the theme switch and the tabs. */
+/* The wood of a tray that holds the part to press (the theme switch, the tabs and the volume), and the sound
+   button next to the switch. */
 .toy-tray,
-.toy-slide {
+.toy-slide,
+.toy-key {
   --rim: var(--color-main);
   --edge: var(--color-main-edge);
 }
@@ -189,7 +191,7 @@
 
 /* What sinks below the old lower side goes out of sight. A part with the focus ring keeps all of its
    shape, or the ring would be cut too, so it sinks half as far. */
-:is(.toy-button, .toy-board, .toy-slide).toy-press:is(
+:is(.toy-button, .toy-board, .toy-slide, .toy-key).toy-press:is(
     :active,
     [data-pressed],
     :disabled,
@@ -198,7 +200,7 @@
   clip-path: inset(-2px -2px var(--sink) round 20px);
 }
 
-:is(.toy-button, .toy-board, .toy-slide).toy-press:focus-visible:is(
+:is(.toy-button, .toy-board, .toy-slide, .toy-key).toy-press:focus-visible:is(
     :active,
     [data-pressed],
     [aria-disabled="true"]
@@ -233,12 +235,30 @@
    lies in the wood, 3px lower than the top of the hollow.
    No box-shadow here, only plain boxes. This part is in the first paint of every page, and a new
    browser needs about 50ms more to draw its first shadow. */
-.toy-slide {
+.toy-slide,
+.toy-key {
   position: relative;
   width: 68px;
   height: 40px;
   border-radius: 18px;
   background: var(--edge);
+}
+
+/* The sound button: the same part, with a face to press in the place of the hollow. */
+.toy-key {
+  width: 44px;
+}
+
+.toy-key-face {
+  position: absolute;
+  inset: 0 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--rim);
+  border-radius: 18px;
+  background: var(--color-face);
+  color: var(--color-ink);
 }
 
 .toy-slide-wood {
@@ -257,14 +277,82 @@
   background: var(--color-groove);
 }
 
+/* The sound button with its volume slider, which lies under it, over the page. It shows while the
+   mouse or the focus is on one of them, and while somebody drags it. The padding joins the two, so
+   the mouse does not lose them on its way. */
+.toy-volume {
+  position: relative;
+  display: flex;
+}
+
+.toy-volume-out {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 50%;
+  padding-top: 8px;
+  translate: -50% -4px;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    translate 120ms ease-out,
+    visibility 120ms;
+}
+
+.toy-volume:is(:hover, :focus-within, :active) .toy-volume-out {
+  translate: -50% 0;
+  visibility: visible;
+  opacity: 1;
+  /* At once, so the Tab key finds the slider. */
+  transition-duration: 120ms, 120ms, 0s;
+}
+
+/* A tray with a round piece to slide. The wood is darker up to the piece. */
+.toy-slider {
+  --knob: 26px;
+  display: block;
+  width: 136px;
+  height: 36px;
+  padding: 0 2px;
+  appearance: none;
+  background: linear-gradient(
+    to right,
+    var(--color-middle) var(--volume),
+    var(--color-groove) var(--volume)
+  );
+  cursor: pointer;
+}
+
+/* Each browser has its own name for the piece, and a rule with a name it does not know is lost. */
+.toy-slider::-webkit-slider-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  appearance: none;
+  border: 3px solid var(--rim);
+  border-radius: 50%;
+  background: var(--color-face);
+}
+
+.toy-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 3px solid var(--rim);
+  border-radius: 50%;
+  background: var(--color-face);
+}
+
 /* A finger gets 44px up and down. */
-.toy-slide::before {
+.toy-slide::before,
+.toy-key::before {
   content: "";
   position: absolute;
   inset: -2px 0;
 }
 
-.toy-slide.toy-press {
+.toy-slide.toy-press,
+.toy-key.toy-press {
   --sink: 3px;
 }
 
@@ -378,6 +466,10 @@
 
   .toy-press:hover:not(:active, [data-pressed], :disabled, [aria-disabled="true"]) {
     translate: none;
+  }
+
+  .toy-volume-out {
+    transition: none;
   }
 
   .toy-slide-rolls {

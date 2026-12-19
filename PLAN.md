@@ -5,12 +5,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Finish the look** (2026-12-18). The steps that change a picture come first, in this order.
-  - **Sound** (2026-12-19), right after the look.
-    - The people: when the player points at an answer, the people it hits get scared (a small gasp, worried voices), and when the player points away they are relieved (a soft "phew"). It goes with the hands that go up and down, so it starts at the same moments: the mouse, the keyboard focus or a finger. It fits who stands there: one person, a group, a baby, a dog. Quiet and short, and never the same sound twice in a row, or a fast mouse gets annoying.
-    - The things, as in a real miniature: the clank of the lever, wheels on the rails, the tram bell, the hit, the crash of the derail, a soft click on the buttons.
-    - Music: one mild, calm loop under it, quieter than the sounds.
-    - Everything is soft. Nothing is ever loud or sudden, also not the crash: one top level for all sounds, checked by measuring the files.
-    - A sound button next to the theme switch, and the choice is remembered. Browsers block sound before the first click. Free files whose license allows it (CC0). On at the first visit, but soft, with the button easy to see.
   1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
      - A derail on a phone: the last of 4 or 5 dead passengers may lie out of view. The set has 2.
      - At 667 x 375 the Play page scrolls 36 px, because "Leave it" wraps.
@@ -23,8 +17,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
      - A lever that feels good (motion lines, a buzz on a phone), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
   4. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
-- **The passes before and after the deploy** (2026-12-19), in this order, after the sound:
-  1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed. Done for all but the sound (2026-12-19): after the sound, check only that.
+- **The passes before and after the deploy** (2026-12-19), in this order:
+  1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed. Done for all but the sound (2026-12-19). Left: listen to one full game, also on a phone and in Safari and Firefox.
   2. The review of the code, the security and the interface, with the speed pass (see Next) and a real screen reader (NVDA) in it.
   3. The README and its pictures.
   4. The deploy, then one full game on the live site, on a computer and a phone.
@@ -81,6 +75,13 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Decisions
 
 - **The world is a realistic miniature** (2026-12-19): a toy, but like a high-quality scale model, with real weight and real construction, and everything touches the ground. Check each new picture and its shadow against this.
+- **The sound** (2026-12-20):
+  - All of it is our own and soft. No limiter: the volumes are low enough, so the loudest moment stays 1 dB under the limit. A browser's limiter also makes soft sounds louder.
+  - The top of the volume slider is this level, so the game never gets louder. The slider comes out under the speaker button, over the page, so it moves nothing in the header.
+  - The music plays on the Play page and its end screen only. Why: the other pages are for reading and writing, and on the front page the first click is often "Play", so nobody would hear it there before.
+  - The bell rings only after a vote, not when the tram drives on to the next dilemma. Why: twice for each dilemma gets annoying.
+  - In a row of people, only the first hit is loud. At most one voice plays at a time, with 0.4 seconds between two starts.
+  - A child has the woman's voice, the nearest one to a high voice.
 - **The page is white and black** (2026-12-19): black parts with white text on a near-white page. Real white, not cream: cream next to black looks dirty. The buttons, signs, cards and the switch follow it, and the logo is the lever of the game on the page color, with no tile (three drawn black and white logos lost: the lever is the game), so the colors of the scene are the only ones on the page.
 - **Day and night are one design** (2026-12-19): the night is the mirror of the day. What is black by day is white at night, with the same meaning, rim, edge, size and about the same contrast. No part has a hue in one mode that it does not have in the other. The colors of the page are pairs in `index.css`.
   - The scene at night is the same world with the light off. The night pictures of the hills and the grass come from the day pictures (`turnLightOff` in `scripts/paint-tools.js`), and the sprites get the same darker look in the browser, so no hue can drift. Only the windows of the houses keep their light.

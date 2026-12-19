@@ -38,6 +38,12 @@ A pick counts once its dilemma has at least 5 votes:
 
 A small "Something broken?" link on the home page and on the end screen opens a page with one text box. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
 
+## The sound
+
+Point at an answer, and the people on its track get a fright, together with their hands. Point away, and they are relieved. The voice fits who stands there: one man, one woman, a group, a baby or a dog. A car and a bag of money have no voice. After an answer come the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. On the Play page a calm waltz plays under it.
+
+The speaker button next to the theme switch turns all of it on or off. A volume slider comes out under it while the mouse or the focus is there, and on a phone after a tap. At 0 the sound is off. The first visit starts at the top of the slider, which is still soft, and the browser keeps the volume. Browsers let a page make sound only after the first click, tap or key, so the game is silent until then. A hidden tab is silent too.
+
 ## The look
 
 The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
