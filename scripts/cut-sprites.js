@@ -312,13 +312,26 @@ const GROUND = { x: 20, y: 370, width: 543, height: 170, blend: 60 };
 
 // The track sheet: a turnout with straight ends, and a buffer stop on a short end piece. Each part
 // is a box in sheet pixels, cut at gaps between sleepers, with the rails' middle line at railsY.
+// gravelEnds: from x to x, everything below y goes, so the edge of the gravel runs on in one line.
 // The turnout's lower track lies 224.5 sheet pixels below its main track: that is one STEP.
 const TRACK_SHEET = "round4/track-and-turnout";
 const TRACK_UNITS_PER_PIXEL = STEP / 224.5;
 const TRACK_PARTS = [
   // 3 sleepers of the turnout's straight main track, repeated for every straight track.
   { name: "tracks/straight", left: 1013.5, right: 1249.5, top: 435, bottom: 590, railsY: 493 },
-  { name: "tracks/turnout", left: 211.5, right: 1091.5, top: 435, bottom: 815, railsY: 493 },
+  {
+    name: "tracks/turnout",
+    left: 211.5,
+    right: 1091.5,
+    top: 435,
+    bottom: 815,
+    railsY: 493,
+    // Its gravel is painted a little deeper than the gravel of the straight piece (577).
+    gravelEnds: [
+      { from: 211.5, to: 329, y: 577 },
+      { from: 690, to: 1091.5, y: 577 + 224.5 },
+    ],
+  },
   { name: "tracks/buffer-stop", left: 1193, right: 1400, top: 875, bottom: 1050, railsY: 953.75 },
 ];
 // How wide the track and the turnout are in the scene, so their sleepers line up with each
@@ -777,6 +790,9 @@ async function cutTrackParts({ url, parts, widths, unitsPerPixel, pxPerUnit, qua
         sheetWidth,
         sheetHeight,
       );
+    for (const { from, to, y } of part.gravelEnds ?? []) {
+      cut.getContext("2d").clearRect(from - part.left, y - part.top, to - from, part.bottom - y);
+    }
     const small = resize(
       cut,
       Math.round(unitsAcross * pxPerUnit),

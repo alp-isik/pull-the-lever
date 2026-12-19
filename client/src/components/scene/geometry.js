@@ -38,6 +38,9 @@ export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
 // ground layer fades in under it (index.css copies these rows).
 export const HORIZON = [240, 272];
 
+// A straight track goes this far under the turnout, or a thin line of grass shows where they meet.
+const TURNOUT_OVERLAP = 2;
+
 // The tracks of one tile, each as its rails' middle line from x to x, without the turnout.
 // endSide: the track the tram took, which runs on to the next tile, or null before the vote, when
 // both run on out of sight. startX: where the main track starts.
@@ -47,9 +50,9 @@ export function getStraightTracks(endSide, startX = 0) {
     bottom: endSide === "bottom" ? TILE_WIDTH : TRACK_END_X,
   };
   return [
-    { y: MAIN_Y, from: startX, to: TURNOUT.left },
-    { y: MAIN_Y, from: TURNOUT.right, to: ends.top },
-    { y: LOWER_Y, from: TURNOUT.right, to: ends.bottom },
+    { y: MAIN_Y, from: startX, to: TURNOUT.left + TURNOUT_OVERLAP },
+    { y: MAIN_Y, from: TURNOUT.right - TURNOUT_OVERLAP, to: ends.top },
+    { y: LOWER_Y, from: TURNOUT.right - TURNOUT_OVERLAP, to: ends.bottom },
   ];
 }
 
