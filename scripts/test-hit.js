@@ -1,8 +1,9 @@
 // Check the hit of the built game in Chrome: the tram touches each doll when it flies off, the
 // flight ends exactly on its own dead doll, and all of it stays inside the scene. The same for a car
-// and a bag of money, for the player on the track, and for the tram that derails. After the drive, the
-// scene's edge never cuts through the player. It pauses the
-// drive and moves it by hand, so it measures the same frames each time. It uses a database in memory.
+// and a bag of money, for the player on the track, and for the tram that derails, after which
+// a tram of another city comes. After the drive, the scene's edge never cuts through the player. It
+// pauses the drive and moves it by hand, so it measures the same frames each time. It uses a database
+// in memory.
 // All sizes are scene units: one unit is 1/724 of the stage's height.
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -28,6 +29,8 @@ const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
 const OTHER_SIDE = { top: "bottom", bottom: "top" };
 
 const FIVE_PEOPLE = { label: "5 people", people: 5 };
+// Every player has this tram from the start (trams.js).
+const TRAM = "oslo";
 
 // Every kind of doll a label can name, and the groups of different dolls, from left to right. The
 // plain dolls come from "1 person" and "5 people".
@@ -67,10 +70,6 @@ const THINGS = [
 const MAX_JUMP = 4;
 const MAX_TURN = 3;
 const MAX_TOUCH_GAP = 6;
-// The first of 5 babies or dogs on the lower track stands right at the end of the bend. There the
-// front of the tram is still higher than they are, so they fly off up to 0.04 seconds early.
-const MAX_LOW_TOUCH_GAP = 36;
-const LOW_DOLLS = ["baby", "dog"];
 // A lying plain doll is about 150 units long. Closer than this, two of them lie on a pile.
 const MIN_DISTANCE = 140;
 // The scene fades out over 3% of its height and 4% of its width. A doll may reach into the outer
@@ -116,11 +115,24 @@ async function openPlayPage({
 }) {
   const tracks = { [side]: { label, people }, [OTHER_SIDE[side]]: others };
   await updateDilemma(firstDilemma.id, "First?", toTrack(tracks.top), toTrack(tracks.bottom));
-  const context = await browser.newContext({ viewport: screen, reducedMotion });
+  const context = await browser.newContext({
+    viewport: screen,
+    reducedMotion,
+    storageState: {
+      cookies: [],
+      origins: [{ origin, localStorage: [{ name: "tram", value: TRAM }] }],
+    },
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(`${origin}/play`);
   await page.getByRole("button", { name: ANSWERS[side] }).waitFor();
+  // The measures read the pixels of the pictures.
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.querySelectorAll(".scene-window image")].map((image) => image.decode()),
+    ),
+  );
   await page.evaluate(addMeasures);
   return page;
 }
@@ -229,42 +241,74 @@ function addMeasures() {
     };
   }
 
-  // The first and last column with solid pixels of a picture, drawn as on the screen with 2 pixels
-  // for each unit. The drawing shows 600 units across, and the rows of area, a box on the screen.
-  function getPaintedColumns(image, area) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = Math.round((area.height / unit) * 2);
-    const context = canvas.getContext("2d");
+  // Draws a picture as it is on the ground now, with 1 pixel for each unit. left, top: the corner of
+  // the drawing, in units from the corner of the stage.
+  function drawOnGround(context, image, { left, top }) {
+    const corner = stage.getBoundingClientRect();
     const { x, y, width, height } = getSize(image);
-    const toCanvas = new DOMMatrix()
-      .translate(canvas.width / 2, 0)
-      .scale(2 / unit)
-      .translate(-area.left, -area.top)
-      .multiply(image.getScreenCTM());
-    context.setTransform(toCanvas);
+    context.setTransform(
+      new DOMMatrix()
+        .translate(-left, -top)
+        .scale(1 / unit)
+        .translate(-corner.left, -corner.top)
+        .multiply(image.getScreenCTM()),
+    );
     context.drawImage(image, x, y, width, height);
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-    let left = Infinity;
-    let right = -Infinity;
-    for (let index = 0; index < canvas.width * canvas.height; index++) {
-      if (data[index * 4 + 3] > 128) {
-        left = Math.min(left, (index % canvas.width) / 2);
-        right = Math.max(right, (index % canvas.width) / 2);
-      }
-    }
-    return { left, right };
   }
 
-  // How far the tram's painted front is from the painted edge of a doll or a thing, in its rows.
-  function getTouchGap(side, index) {
+  // How far the tram still has to drive until a person sees it touch a doll or a thing, from the
+  // time it flies off (ms), in units. Negative: it flies off too late. In the curve the tram comes
+  // down from above, so this compares the solid pixels of the pictures, not their boxes.
+  function getTouchGap(side, index, ms) {
     const image = document.querySelector(
       [".scene-doll-knock [data-face='worried']", ".scene-thing-whole"]
         .map((part) => `.scene-round [data-side="${side}"][data-index="${index}"] ${part}`)
         .join(", "),
     );
-    const area = image.getBoundingClientRect();
-    return getPaintedColumns(image, area).left - getPaintedColumns(getShownTram(), area).right;
+    window.scene.showTime(ms);
+    const ground = stage.getBoundingClientRect();
+    const box = image.getBoundingClientRect();
+    const area = { left: (box.left - ground.left) / unit, top: (box.top - ground.top) / unit };
+    const makeCanvas = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(box.width / unit);
+      canvas.height = Math.ceil(box.height / unit);
+      return canvas;
+    };
+    const target = makeCanvas();
+    drawOnGround(target.getContext("2d"), image, area);
+
+    const touches = (time) => {
+      window.scene.showTime(time);
+      const canvas = makeCanvas();
+      const context = canvas.getContext("2d");
+      drawOnGround(context, getShownTram(), area);
+      context.resetTransform();
+      context.globalCompositeOperation = "destination-in";
+      context.drawImage(target, 0, 0);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value, at) => at % 4 === 3 && value > 128);
+    };
+    const getTramSpot = (time) => {
+      window.scene.showTime(time);
+      const { left, top } = stage.getBoundingClientRect();
+      const { e, f } = document.querySelector(".scene-tram-move").getScreenCTM();
+      return { x: (e - left) / unit, y: (f - top) / unit };
+    };
+
+    let before = ms - 300;
+    let after = ms + 300;
+    while (after - before > 1) {
+      const middle = (before + after) / 2;
+      if (touches(middle)) {
+        after = middle;
+      } else {
+        before = middle;
+      }
+    }
+    const [start, touch] = [getTramSpot(ms), getTramSpot(after)];
+    window.scene.showTime(ms);
+    return Math.sign(after - ms) * Math.hypot(touch.x - start.x, touch.y - start.y);
   }
 
   function getSize(image) {
@@ -311,9 +355,11 @@ function addMeasures() {
   }
 
   function getShownTram() {
-    return [...document.querySelectorAll("image.scene-tram-view")].reduce((shown, view) =>
-      getComputedStyle(view).opacity >= getComputedStyle(shown).opacity ? view : shown,
+    const views = [...document.querySelectorAll(".scene-tram-view")];
+    const shown = views.reduce((best, view) =>
+      getComputedStyle(view).opacity >= getComputedStyle(best).opacity ? view : best,
     );
+    return shown.querySelector(".scene-tram-picture");
   }
 
   // True when a person can see it: its own opacity and the one of every group around it.
@@ -402,7 +448,7 @@ function measureHit(page, side) {
       const times = scene.getFlightTimes(side);
       const landings = times.map(({ start, end }, index) => {
         scene.showTime(start);
-        const touchGap = scene.getTouchGap(side, index);
+        const touchGap = scene.getTouchGap(side, index, start);
         scene.showTime(end);
         return {
           touchGap,
@@ -459,8 +505,6 @@ function findLandingProblems(landings) {
     const name = `doll ${index + 1}`;
     const jump = Math.hypot(flying.x - dead.x, flying.y - dead.y);
     const turn = getAngleBetween(flying.degrees, dead.degrees);
-    const isLow = landings.length === 5 && LOW_DOLLS.includes(flying.name);
-    const maxTouchGap = isLow ? MAX_LOW_TOUCH_GAP : MAX_TOUCH_GAP;
     const problems = [];
     if (dead.name !== flying.name) {
       problems.push(`${name} is a ${flying.name} and lands as a ${dead.name}`);
@@ -468,7 +512,7 @@ function findLandingProblems(landings) {
     if (Math.abs(dead.length - flying.length) > MAX_JUMP) {
       problems.push(`${name} is ${flying.length} units long and ${dead.length} when it is dead`);
     }
-    if (Math.abs(touchGap) > maxTouchGap) {
+    if (Math.abs(touchGap) > MAX_TOUCH_GAP) {
       problems.push(`${name} flies off when the tram is ${touchGap.toFixed(0)} units away`);
     }
     if (jump > MAX_JUMP) {
@@ -581,7 +625,7 @@ function measureThingHit(page, side) {
       const start = Math.min(...times.map((time) => time.start));
       const end = Math.max(...times.map((time) => time.end));
       scene.showTime(start);
-      const touchGap = scene.getTouchGap(side, 0);
+      const touchGap = scene.getTouchGap(side, 0, start);
       const places = [];
       for (let ms = start; ms <= end; ms += frameMs) {
         scene.showTime(ms);
@@ -723,7 +767,7 @@ for (const { screen, hasRoom } of REST_SCREENS) {
         scene.showTime(60_000);
         return {
           players: scene.getShownBoxes(".scene-round .scene-player-frame"),
-          tram: scene.getShownBoxes(".scene-round .scene-tram-move .scene-tram-view")[0],
+          tram: scene.getShownBoxes(".scene-round .scene-tram-picture")[0],
           width: scene.getWindowSize().width,
         };
       });
@@ -744,7 +788,7 @@ function getTramParts(page) {
   return page.evaluate(() => {
     const count = (selector) => window.scene.getShownBoxes(`.scene-round ${selector}`).length;
     return {
-      trams: count("image.scene-tram-view") > 0 ? 1 : 0,
+      trams: count(".scene-tram-picture") > 0 ? 1 : 0,
       wrecks: count(".scene-wreck"),
       onTheTrack: count('.scene-doll-knock[data-side="bottom"]'),
       dead: count(".scene-dead"),
@@ -822,6 +866,32 @@ test("after a derail, nobody sits in the next tram", async () => {
   await page.context().close();
 });
 
+// The cities of the pictures that match the selector, such as ["oslo"].
+function getTramCities(page, selector) {
+  return page.locator(selector).evaluateAll((images) => {
+    const cities = images.map((image) => image.href.baseVal.match(/\/tram\/([a-z]+)\//)[1]);
+    return [...new Set(cities)];
+  });
+}
+
+test("after a derail, a tram of another city comes and stays, and the wreck keeps its city", async () => {
+  const page = await openPlayPage({ side: "bottom", ...PASSENGERS });
+  const shownTram = ".scene-round .scene-tram-picture";
+  assert.deepEqual(await getTramCities(page, shownTram), [TRAM]);
+  await page.getByRole("button", { name: ANSWERS.bottom }).click();
+  await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
+  assert.deepEqual(await getTramCities(page, shownTram), [TRAM]);
+  await page.getByRole("button", { name: /Next dilemma/ }).click();
+  const [nextTram] = await getTramCities(page, shownTram);
+  assert.notEqual(nextTram, TRAM);
+  const wreck = ".scene-round-before .scene-wreck .scene-sprite";
+  assert.deepEqual(await getTramCities(page, wreck), [TRAM]);
+  await page.reload();
+  await page.getByRole("button", { name: ANSWERS.bottom }).waitFor();
+  assert.deepEqual(await getTramCities(page, shownTram), [nextTram]);
+  await page.context().close();
+});
+
 // The dead dolls' places, from the shadow of the first doll on the other track, which stays where
 // it is.
 function getDeadSpots(page, side, round) {
@@ -895,7 +965,7 @@ const LEFT_BEHIND = [
   { label: "Your ex's car", people: 1, left: ".scene-thing-broken", count: 1 },
   { label: "Bag of money", people: 1, left: ".scene-thing-broken, .scene-note", count: 7 },
   { label: "You", people: 1, left: ".scene-dead, .scene-lever-alone", count: 2 },
-  { ...PASSENGERS, left: ".scene-wreck, .scene-wheel, .scene-dead", count: 4 },
+  { ...PASSENGERS, left: ".scene-wreck, .scene-dead", count: 3 },
 ];
 
 for (const { label, people, left, count } of LEFT_BEHIND) {

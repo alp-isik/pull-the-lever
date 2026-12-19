@@ -16,6 +16,9 @@ export const PX_PER_UNIT = sizes.pxPerUnit;
 // so it would decode its image only when it shows, and that frame would be slow.
 export const HIDDEN = 0.004;
 
+// The painted views of every tram, from the side to turned toward the viewer.
+export const TRAM_VIEW_NAMES = ["view-0", "view-15", "view-30", "view-45"];
+
 // The player and the lever, from the arms down to the lever pulled over.
 export const PLAYER_FRAMES = [
   "player/rest",
@@ -27,21 +30,40 @@ export const PLAYER_FRAMES = [
   "player/pull-4",
 ];
 
+function preloadSprites(names) {
+  for (const name of names) {
+    preload(getSprite(name).href, { as: "image" });
+  }
+}
+
 // Starts to load the images every dilemma needs while the Play page waits for its data: the
-// waiting tram, the tracks, the player at the lever, and the levers on the answer cards. The
-// panorama tile depends on the dilemma, so it loads with the scene.
-export function preloadScene() {
-  const names = [
-    "tram/view-0",
+// waiting tram (a city of trams.js), the tracks, the player at the lever, and the levers on the
+// answer cards. The panorama tile depends on the dilemma, so it loads with the scene.
+export function preloadScene(tram) {
+  preloadSprites([
+    `tram/${tram}/view-0`,
     "tracks/straight",
     "tracks/turnout",
     ...PLAYER_FRAMES,
     "lever/leave",
     "lever/pull",
-  ];
-  for (const name of names) {
-    preload(getSprite(name).href, { as: "image" });
-  }
+  ]);
+}
+
+// Loads every view of the tram that takes over after a derail, so it is ready when it drives in.
+export function preloadTram(tram) {
+  preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
+}
+
+// How far two points of an edge are from each other, up and down.
+export const EDGE_STEP = sizes.edgeBand / PX_PER_UNIT;
+
+// The painted outline of one side of a sprite, as points from the top left corner of its image: the
+// front of a view of the tram, or the side of a worried doll or a thing where the tram comes from.
+export function getEdge(name) {
+  return sizes.sprites[name].edge.flatMap((x, band) =>
+    x === null ? [] : [{ x: x / PX_PER_UNIT, y: (band + 0.5) * EDGE_STEP }],
+  );
 }
 
 export function hasSprite(name) {
@@ -52,16 +74,13 @@ export function hasSprite(name) {
 // - railsY: for the track parts, how far below the image's top edge the rails' middle line is.
 // - middleX: for a thing on a track, where its middle is in the image.
 // - middleX, middleY: for a dead doll, where the middle of its body is in the image.
-// - reach: how far the left edge of a thing, or the left hand or side of a worried doll, is from its
-//   middle.
 export function getSprite(name) {
-  const { width, height, railsY, reach, middleX, middleY } = sizes.sprites[name];
+  const { width, height, railsY, middleX, middleY } = sizes.sprites[name];
   return {
     href: urls[`../../assets/scene/${name}.webp`],
     width: width / PX_PER_UNIT,
     height: height / PX_PER_UNIT,
     railsY: railsY / PX_PER_UNIT,
-    reach: reach / PX_PER_UNIT,
     middleX: middleX / PX_PER_UNIT,
     middleY: middleY / PX_PER_UNIT,
   };

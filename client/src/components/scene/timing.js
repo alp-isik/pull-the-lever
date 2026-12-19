@@ -1,7 +1,7 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
 // A route is the name of one of ROUTES in geometry.js.
 import { DERAIL, ROUTES } from "./geometry.js";
-import { getLineup } from "./lineup.js";
+import { getItemEdge, getLineup } from "./lineup.js";
 import { getDistanceToX, getTouchDistance } from "./tram-pose.js";
 
 // The tram speeds up to its top speed, drives on, and brakes to stop at the end of its route.
@@ -114,7 +114,7 @@ export function getSecondsUntilHit(side, place, item) {
   if (place === "tram") {
     return getStartDelaySeconds(side) + getLeaveRailsSeconds() + DERAIL_FLIGHT_SECONDS;
   }
-  const distance = getTouchDistance(side, item.x - item.reach);
+  const distance = getTouchDistance(side, getItemEdge(item));
   return getStartDelaySeconds(side) + getSecondsAtDistance(side, distance);
 }
 

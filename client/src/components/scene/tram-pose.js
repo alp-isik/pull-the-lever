@@ -1,71 +1,83 @@
 // The tram's pose at each point of its drive: where it is, which painted view shows (the tram
-// turns toward the viewer as it takes the curve down), and how far it tilts.
+// turns toward the viewer as it takes the curve down), and how far each view turns to fit the rails.
 import { getPointAt, ROUTES, SPRITE_MARGIN } from "./geometry.js";
-import { getSprite, PX_PER_UNIT } from "./sprites.js";
+import { EDGE_STEP, getEdge, getSprite, HIDDEN, TRAM_VIEW_NAMES } from "./sprites.js";
+import { TRAMS } from "./trams.js";
 
-// The 4 painted views, from the side to turned about 45 degrees toward the viewer.
-// slope: the angle of the tram's floor in the picture, in degrees (the camera looks from above,
-// so a 45 degree turn looks like 32). anchor: the middle between the wheels, where the tram sits
-// on the track, as shares of the image's width and height.
-// windows: the 5 side windows from the front to the back, each as [x, y, width, height, drop] in
-// image pixels: its top left corner, its size, and how much lower its right side is.
+// The 4 painted views, from the side to turned about 45 degrees toward the viewer. They are the same
+// for the tram of every city. All places and sizes are shares of the image's width and height.
+// slope: the angle of the line under the wheels in the picture, in degrees (the camera looks from
+// above, so a 45 degree turn looks like 25). anchor: the middle of that line, which sits on the track.
+// windows: the 6 side windows from the front to the back, each as [x, y, width, height, drop]: its
+// top left corner, its size, and how much lower its right side is.
 export const TRAM_VIEWS = [
   {
-    name: "tram/view-0",
+    name: TRAM_VIEW_NAMES[0],
     slope: 0,
-    anchor: [0.498, 0.969],
+    anchor: [0.5, 0.985],
     windows: [
-      [177.5, 71, 27, 23, 0],
-      [143, 71, 27.5, 23, 0],
-      [108, 71, 27.5, 23, 0],
-      [52.5, 71, 26.5, 23, 0],
-      [19, 71, 26.5, 23, 0],
+      [0.755, 0.31, 0.092, 0.227, 0],
+      [0.649, 0.31, 0.092, 0.227, 0],
+      [0.547, 0.31, 0.088, 0.227, 0],
+      [0.358, 0.31, 0.088, 0.227, 0],
+      [0.252, 0.31, 0.09, 0.227, 0],
+      [0.151, 0.31, 0.088, 0.227, 0],
     ],
   },
   {
-    name: "tram/view-15",
-    slope: 9,
-    anchor: [0.43, 0.924],
+    name: TRAM_VIEW_NAMES[1],
+    slope: 8,
+    anchor: [0.411, 0.901],
     windows: [
-      [161.5, 77, 27, 24, 2],
-      [128.5, 74.5, 26, 23, 2],
-      [96, 71.5, 25.5, 23, 2],
-      [44.5, 66.5, 24, 22.5, 2],
-      [14, 64, 23.5, 22.5, 2],
+      [0.616, 0.342, 0.087, 0.21, 0.017],
+      [0.518, 0.321, 0.084, 0.208, 0.021],
+      [0.427, 0.311, 0.078, 0.2, 0.013],
+      [0.267, 0.29, 0.073, 0.191, 0.013],
+      [0.184, 0.273, 0.071, 0.191, 0.013],
+      [0.107, 0.261, 0.067, 0.187, 0.013],
     ],
   },
   {
-    name: "tram/view-30",
-    slope: 17,
-    anchor: [0.368, 0.902],
+    name: TRAM_VIEW_NAMES[2],
+    slope: 16,
+    anchor: [0.375, 0.855],
     windows: [
-      [133.5, 85.5, 25.5, 25, 4],
-      [104, 79.5, 24, 25, 4],
-      [75.5, 73, 22.5, 24, 4],
-      [32.5, 63.5, 20.5, 23, 3],
-      [8, 59, 19.5, 22, 3],
+      [0.553, 0.368, 0.085, 0.195, 0.03],
+      [0.459, 0.338, 0.08, 0.19, 0.026],
+      [0.374, 0.312, 0.073, 0.186, 0.026],
+      [0.226, 0.273, 0.068, 0.173, 0.023],
+      [0.153, 0.25, 0.064, 0.171, 0.019],
+      [0.087, 0.227, 0.059, 0.165, 0.023],
     ],
   },
   {
-    name: "tram/view-45",
-    slope: 32,
-    anchor: [0.324, 0.864],
+    name: TRAM_VIEW_NAMES[3],
+    slope: 25,
+    anchor: [0.338, 0.812],
     windows: [
-      [109, 95.5, 21, 26, 6],
-      [83.5, 85, 19.5, 25, 5.5],
-      [59.5, 74.5, 19, 24, 5.5],
-      [25.5, 60, 16.5, 23, 5],
-      [6, 51.5, 15.5, 22, 5],
+      [0.485, 0.39, 0.079, 0.179, 0.04],
+      [0.401, 0.349, 0.074, 0.171, 0.037],
+      [0.325, 0.312, 0.067, 0.166, 0.033],
+      [0.195, 0.254, 0.057, 0.154, 0.03],
+      [0.135, 0.231, 0.052, 0.15, 0.024],
+      [0.076, 0.199, 0.052, 0.146, 0.024],
     ],
   },
 ];
-// The tram tilts at most this many degrees to sit on the curve between two views. Every route
-// runs level or down, so the tram never tilts up far.
-const MAX_TILT = 12;
+// How far apart the first and the last wheel are on the track. On a curve both stay on the rails, so
+// the tram turns as the line between them.
+const WHEEL_BASE = 240;
+// The wheels that the player sees run on the near rail, this far from the rails' middle line.
+const NEAR_RAIL = 22;
+
+// The tram of every city has the same shape, so any of them gives the sizes.
+function getViewSprite(view) {
+  return `tram/${TRAMS[0]}/${view.name}`;
+}
 
 // Where a view's image is, in scene units from the anchor.
 export function getViewLayout(view) {
-  const { width, height } = getSprite(view.name);
+  const { width, height } = getSprite(getViewSprite(view));
   return {
     imageX: -view.anchor[0] * width,
     imageY: -view.anchor[1] * height,
@@ -76,9 +88,10 @@ export function getViewLayout(view) {
 
 // The middle (x, y) and the size of each window of a view, in scene units from the anchor.
 export function getViewWindows(view) {
-  const { imageX, imageY } = getViewLayout(view);
-  return view.windows.map((pixels) => {
-    const [x, y, width, height, drop] = pixels.map((value) => value / PX_PER_UNIT);
+  const { imageX, imageY, imageWidth, imageHeight } = getViewLayout(view);
+  return view.windows.map((shares) => {
+    const [x, width] = [shares[0], shares[2]].map((share) => share * imageWidth);
+    const [y, height, drop] = [shares[1], shares[3], shares[4]].map((share) => share * imageHeight);
     return { x: imageX + x + width / 2, y: imageY + y + (height + drop) / 2, width, height, drop };
   });
 }
@@ -98,54 +111,70 @@ function getViewPosition(angle) {
   return after - 1 + (angle - before) / (TRAM_VIEWS[after].slope - before);
 }
 
-// Between two views, the next one fades in on top of the one before, which stays solid until the
-// next one covers it. So the tram never looks see-through.
-function getViewOpacity(position, index) {
-  const before = Math.floor(position);
-  const share = position - before;
-  if (index === before) {
-    return share < 0.75 ? 1 : 0;
-  }
-  if (index === before + 1) {
-    return clamp((share - 0.25) / 0.5, 0, 1);
-  }
-  return 0;
-}
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
 // How far the painted front of a view is from the anchor.
 function getFrontReach(view) {
   const { imageX, imageWidth } = getViewLayout(view);
   return imageX + imageWidth - SPRITE_MARGIN;
 }
 
-// The pose of the tram on a route, distance from its start: x, y, its tilt in degrees, and the
-// opacity of each view. frontX: where its front is.
+// The pose of the tram on a route, distance from its start: x, y, and for each view if it shows
+// (opacity), how far it turns (tilt, in degrees), so its wheels lie along the near rail, and how far
+// it moves along the rail (shift), so the front does not jump when the next view takes its place.
 export function getTramPose(route, distance) {
-  const point = getPointAt(ROUTES[route], distance);
-  const position = getViewPosition(point.angle);
+  const front = getPointAt(ROUTES[route], distance + WHEEL_BASE / 2);
+  const back = getPointAt(ROUTES[route], distance - WHEEL_BASE / 2);
+  const direction = Math.atan2(front.y - back.y, front.x - back.x);
+  const x = (front.x + back.x) / 2 - Math.sin(direction) * NEAR_RAIL;
+  const y = (front.y + back.y) / 2 + Math.cos(direction) * NEAR_RAIL;
+  const angle = (direction * 180) / Math.PI;
+  const position = getViewPosition(angle);
   const below = Math.floor(position);
   const above = Math.min(below + 1, TRAM_VIEWS.length - 1);
-  const shownSlope =
-    TRAM_VIEWS[below].slope +
-    (TRAM_VIEWS[above].slope - TRAM_VIEWS[below].slope) * (position - below);
-  const reach = getFrontReach(TRAM_VIEWS[below]);
-  const nextReach = getFrontReach(TRAM_VIEWS[above]);
+  const reachBelow = getFrontReach(TRAM_VIEWS[below]);
+  const reachAbove = getFrontReach(TRAM_VIEWS[above]);
+  const reach = reachBelow + (reachAbove - reachBelow) * (position - below);
   return {
-    x: point.x,
-    y: point.y,
-    frontX: point.x + reach + (nextReach - reach) * (position - below),
-    tilt: clamp(point.angle - shownSlope, -MAX_TILT, MAX_TILT),
-    opacities: TRAM_VIEWS.map((view, index) => getViewOpacity(position, index)),
+    x,
+    y,
+    views: TRAM_VIEWS.map((view, index) => ({
+      opacity: index === Math.round(position) ? 1 : HIDDEN,
+      tilt: angle - view.slope,
+      shift: reach - getFrontReach(view),
+    })),
   };
 }
 
-// How far the tram drives along a route until its front touches something at x.
-export function getTouchDistance(route, x) {
-  return findDistance(route, (pose) => pose.frontX >= x);
+// Which of the painted views shows in a pose.
+export function getShownView({ views }) {
+  return views.findIndex(({ opacity }) => opacity === 1);
+}
+
+// The painted front of each view, as points from its anchor.
+const FRONTS = TRAM_VIEWS.map((view) => {
+  const { imageX, imageY } = getViewLayout(view);
+  return getEdge(getViewSprite(view)).map(({ x, y }) => ({ x: imageX + x, y: imageY + y }));
+});
+
+// The painted front of the tram in a pose, as points in the scene: the edge of the view that shows,
+// turned and moved like its picture (drive.js: getViewStyle).
+function getFront(pose) {
+  const index = getShownView(pose);
+  const { tilt, shift } = pose.views[index];
+  const angle = (tilt * Math.PI) / 180;
+  return FRONTS[index].map(({ x, y }) => ({
+    x: pose.x + shift + x * Math.cos(angle) - y * Math.sin(angle),
+    y: pose.y + x * Math.sin(angle) + y * Math.cos(angle),
+  }));
+}
+
+// How far the tram drives along a route until its front touches something. edge: the outline of the
+// side where the tram comes from, as points in the scene (lineup.js).
+export function getTouchDistance(route, edge) {
+  return findDistance(route, (pose) =>
+    getFront(pose).some((front) =>
+      edge.some((point) => Math.abs(point.y - front.y) <= EDGE_STEP / 2 && point.x <= front.x),
+    ),
+  );
 }
 
 // How far the tram drives along a route until its own middle is at x.

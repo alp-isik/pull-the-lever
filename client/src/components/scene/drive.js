@@ -34,7 +34,7 @@ import {
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "./timing.js";
-import { getTramPose, TRAM_VIEWS } from "./tram-pose.js";
+import { getShownView, getTramPose, TRAM_VIEWS } from "./tram-pose.js";
 import { animateCrash } from "./Wreck.jsx";
 
 // A drive is sampled this many times. The browser draws straight steps between them.
@@ -44,24 +44,30 @@ const SAMPLES = 90;
 const FADE_OUT_MS = 250;
 // While the tram drives from the first of these x to the second, the camera moves from its wait
 // to its place after the drive.
-const CAMERA_FOLLOW = [1000, 1600];
+const CAMERA_FOLLOW = [930, 1530];
 // On the drive on after a pull, the camera steps down in this part of the drive (shares of its
 // time), and the dolls left on the upper track of the last tile fade out in this part of the
 // step, before they would stand on the far hills.
 const STEP_PART = [0.2, 1];
 const FADE_PART = [0.05, 0.35];
 // A derailed tram flies this high above the straight way from the rails to the grass, and its nose
-// goes down to this tilt, in degrees.
+// goes down by this many degrees.
 const DERAIL_HOP = 55;
-const DERAIL_TILT = 34;
+const DERAIL_TURN = 12;
 // The camera moves to the crash from this many seconds before the tram lands until this many after.
 const DERAIL_CAMERA = [0.5, 0.9];
 // The next tram after a crash comes from out of sight. The camera waits for it, and moves to the
 // next switch in this part of the drive (shares of its time).
 const FRESH_CAMERA_PART = [0.12, 0.95];
 
-export function getTramTransform(pose) {
-  return `translate(${pose.x}px, ${pose.y}px) rotate(${pose.tilt}deg)`;
+// turn: how far the whole tram turns in the air, in degrees.
+export function getTramTransform({ x, y, turn = 0 }) {
+  return `translate(${x}px, ${y}px) rotate(${turn}deg)`;
+}
+
+// The style of one painted view in a pose, also as a keyframe.
+export function getViewStyle({ opacity, tilt, shift }) {
+  return { opacity, transform: `translateX(${shift}px) rotate(${tilt}deg)` };
 }
 
 // Where the camera stands after a drive, as a CSS length from x 0. A window that is wide enough
@@ -112,24 +118,62 @@ function moveFromRest(share, rest) {
   return getCameraTransform(CAMERA_WAIT_X * share - TILE_WIDTH * (1 - share), 1 - share, rest);
 }
 
-// The poses of a whole drive on a route, each with its time as a share of the drive (offset).
+// The poses of a whole drive on a route, each with its time as a share of the drive (offset). There is
+// one more pose where the tram changes to its next painted view, so the picture changes at the
+// moment that the hits count with (tram-pose.js: getTouchDistance).
 function getDrivePoses(route) {
   const seconds = getDriveSeconds(route);
-  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
-    const offset = step / SAMPLES;
-    return { ...getTramPose(route, getDistanceAt(route, seconds * offset)), offset };
+  const getPose = (offset) => ({
+    ...getTramPose(route, getDistanceAt(route, seconds * offset)),
+    offset,
+  });
+  const poses = [getPose(0)];
+  for (let step = 1; step <= SAMPLES; step++) {
+    const next = getPose(step / SAMPLES);
+    const before = poses.at(-1);
+    if (getShownView(next) !== getShownView(before)) {
+      poses.push(findViewChange(getPose, before, next));
+    }
+    poses.push(next);
+  }
+  return poses;
+}
+
+// The first pose with another view than the pose before it, to a 1000th of a sample.
+function findViewChange(getPose, before, next) {
+  let last = before;
+  let first = next;
+  for (let halving = 0; halving < 10; halving++) {
+    const middle = getPose((last.offset + first.offset) / 2);
+    if (getShownView(middle) === getShownView(before)) {
+      last = middle;
+    } else {
+      first = middle;
+    }
+  }
+  return first;
+}
+
+// The keyframes of one painted view. Where it comes or goes, two keyframes at the same time change
+// the opacity at once: the next view takes its place, and the tram never looks see-through.
+function getViewKeyframes(poses, index) {
+  return poses.flatMap(({ views, offset }, sample) => {
+    const keyframe = { ...getViewStyle(views[index]), offset };
+    const opacityBefore = poses[Math.max(0, sample - 1)].views[index].opacity;
+    if (opacityBefore === keyframe.opacity) {
+      return [keyframe];
+    }
+    return [{ ...keyframe, opacity: opacityBefore }, keyframe];
   });
 }
 
-// The keyframes of a drive: the tram's move, each view's opacity, and the camera.
+// The keyframes of a drive: the tram's move, the opacity and the turn of each view, and the camera.
 // getCamera: the camera's transform at a pose.
 function makeDrive(seconds, poses, getCamera) {
   return {
     seconds,
     move: poses.map((pose) => ({ transform: getTramTransform(pose), offset: pose.offset })),
-    views: TRAM_VIEWS.map((view, index) =>
-      poses.map((pose) => ({ opacity: pose.opacities[index], offset: pose.offset })),
-    ),
+    views: TRAM_VIEWS.map((view, index) => getViewKeyframes(poses, index)),
     camera: poses.map((pose) => ({ transform: getCamera(pose), offset: pose.offset })),
   };
 }
@@ -173,7 +217,7 @@ function makeDerail() {
       ...leavePose,
       x: leavePose.x + (land.x - leavePose.x) * share,
       y: leavePose.y + (land.y - leavePose.y) * share - hop,
-      tilt: leavePose.tilt + (DERAIL_TILT - leavePose.tilt) * share,
+      turn: DERAIL_TURN * share,
       offset,
     };
   });
@@ -240,10 +284,8 @@ function animateDrive(root, drive, delayMs) {
     root.animate(drive.camera, timing),
   ];
   drive.views.forEach((viewKeyframes, index) => {
-    // The painted view, and its passengers.
-    root.querySelectorAll(`.scene-tram-view[data-view="${index}"]`).forEach((view) => {
-      animations.push(view.animate(viewKeyframes, timing));
-    });
+    const view = root.querySelector(`.scene-tram-view[data-view="${index}"]`);
+    animations.push(view.animate(viewKeyframes, timing));
   });
   return { animations, timing };
 }
@@ -302,8 +344,8 @@ export function startDrive(root, side, stakes) {
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
 // stopped to its wait before this tile's switch, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
-// there fade out. The player there and its passengers fade out too. Returns the animations. With reduced motion, the
-// scene cuts to the end at once.
+// there fade out. The player there and its passengers fade out too. Returns the animations. With
+// reduced motion, the scene cuts to the end at once.
 export function startArrival(root, roundBefore) {
   const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
   root

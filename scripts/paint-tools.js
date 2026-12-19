@@ -49,17 +49,22 @@ export function paintHelpers() {
   // The difference between two hues, from -180 to 180 degrees.
   const getTurn = (hue, from) => ((((hue - from + 180) % 360) + 360) % 360) - 180;
 
-  // How much of a paint a color takes, from 0 to 1.
-  function getPaintShare({ light, chroma, hue }, paint) {
-    const { colorful = [0, 0.001], light: lights, glossy } = paint;
-    const isGlossy = glossy !== undefined && light > glossy.from;
-    const hues = isGlossy ? glossy.hues : paint.hues;
+  function getHueShare(hue, hues) {
     const middle = (hues[1] + hues[2]) / 2;
     const [start, first, last, end] = hues.map((edge) => edge - middle);
     const turn = getTurn(hue, middle);
-    const hueShare = ramp(turn, [start, first]) * ramp(-turn, [-end, -last]);
+    return ramp(turn, [start, first]) * ramp(-turn, [-end, -last]);
+  }
+
+  // How much of a paint a color takes, from 0 to 1.
+  function getPaintShare({ light, chroma, hue }, paint) {
+    const { colorful = [0, 0.001], pale, light: lights, glossy } = paint;
+    const isGlossy = glossy !== undefined && light > glossy.from;
+    const hues = isGlossy ? glossy.hues : paint.hues;
+    const hueShare = hues ? getHueShare(hue, hues) : 1;
     const colorShare = ramp(chroma / light, isGlossy ? glossy.colorful : colorful);
-    return hueShare * colorShare * (lights ? ramp(light, lights) : 1);
+    const paleShare = pale ? 1 - ramp(chroma / light, pale) : 1;
+    return hueShare * colorShare * paleShare * (lights ? ramp(light, lights) : 1);
   }
 
   // The color after a full coat of paint: as much lighter, darker and more colorful than "to" as it
@@ -81,8 +86,8 @@ export function paintHelpers() {
 
   // The edge of a sprite is a mix with the green of the sheet. A new color would show that mix as a
   // thin line around it, so each edge pixel first takes the color of the nearest pixel inside. Its
-  // transparency stays.
-  function cleanEdges({ pixels, width, height }) {
+  // transparency stays. skip: boxes that stay as they are.
+  function cleanEdges({ pixels, width, height }, skip = []) {
     const EDGE = 3;
     const REACH = 6;
     const isInside = new Uint8Array(width * height).fill(1);
@@ -107,7 +112,7 @@ export function paintHelpers() {
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = y * width + x;
-        if (isInside[i] || pixels[i * 4 + 3] === 0) continue;
+        if (isInside[i] || pixels[i * 4 + 3] === 0 || isInBoxes(skip, x, y)) continue;
         const step = steps.find(([dx, dy]) => {
           const [xx, yy] = [x + dx, y + dy];
           return xx >= 0 && yy >= 0 && xx < width && yy < height && isInside[yy * width + xx];
@@ -144,25 +149,39 @@ export function paintHelpers() {
     context.putImageData(data, 0, 0);
   }
 
-  // Paints every part of a sheet that has the color of one of the paints. bluePlaces: shapes around
-  // the water and the clouds, each as its corners [x, y]. A paint uses its huesNearBlue there.
-  function repaint(sheet, paints, bluePlaces = []) {
-    const context = new OffscreenCanvas(sheet.width, sheet.height).getContext("2d");
-    for (const corners of bluePlaces) {
-      context.beginPath();
-      corners.forEach(([x, y]) => context.lineTo(x, y));
-      context.fill();
+  function isInBoxes(boxes, x, y) {
+    return boxes.some(
+      ({ left, top, right, bottom }) => x >= left && x < right && y >= top && y < bottom,
+    );
+  }
+
+  // Paints every part of a sheet that has the color of one of the paints. boxes: only inside these
+  // boxes, each as { left, top, right, bottom }, or null for the whole sheet.
+  function repaint(sheet, paints, boxes = null) {
+    const isInside = (x, y) => boxes === null || isInBoxes(boxes, x, y);
+    paintPixels(sheet, (color, x, y) =>
+      isInside(x, y) ? paints.map((paint) => ({ paint, share: getPaintShare(color, paint) })) : [],
+    );
+  }
+
+  // Turns the light off in a sheet (NIGHT_LAND in palette.js): light says how light it stays, from 0
+  // to 1, and every color but green keeps its hue. windows: boxes around the windows of the
+  // houses, where the light stays on.
+  function turnLightOff(sheet, { light, colorful, greenTurn }, windows = []) {
+    const { canvas, pixels, width, height } = sheet;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] === 0) continue;
+      const color = toOklch([pixels[i], pixels[i + 1], pixels[i + 2]]);
+      const at = i / 4;
+      const isWindow = isInBoxes(windows, at % width, Math.floor(at / width));
+      const lit = isWindow ? ramp(color.light, [0.82, 0.92]) : 0;
+      const stays = light + (1 - light) * lit;
+      const chroma = color.chroma * stays * (colorful + (1 - colorful) * lit);
+      const greenShare = ramp(color.hue, [95, 110]) * ramp(-color.hue, [-165, -150]);
+      const hue = color.hue + greenTurn * greenShare;
+      pixels.set(fromOklch({ light: color.light * stays, chroma, hue }), i);
     }
-    const places = context.getImageData(0, 0, sheet.width, sheet.height).data;
-    const paintsNearBlue = paints.map(({ hues, huesNearBlue = hues, ...paint }) => ({
-      ...paint,
-      hues: huesNearBlue,
-    }));
-    paintPixels(sheet, (color, x, y) => {
-      const isNearBlue = places[(y * sheet.width + x) * 4 + 3] > 128;
-      const paintsHere = isNearBlue ? paintsNearBlue : paints;
-      return paintsHere.map((paint) => ({ paint, share: getPaintShare(color, paint) }));
-    });
+    canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
   }
 
   // The lever is thin and has several colors, and the hand of the player lies over it. So its place on
@@ -201,5 +220,5 @@ export function paintHelpers() {
     });
   }
 
-  return { cleanEdges, repaint, repaintLever };
+  return { toOklch, ramp, isInBoxes, cleanEdges, repaint, repaintLever, turnLightOff };
 }

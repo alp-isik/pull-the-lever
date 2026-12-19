@@ -1,7 +1,7 @@
 // Makes the pictures of the painted toy parts around the scene from the sheets in
-// art-source/raw/round10/ (not in git): the wooden sign, the answer card (the same sign with a darker
-// rim) and the picked answer (with a blue rim), each for day and night, and the sun and the moon of the
-// theme switch. Saves them as WebP in client/src/assets/toy/. CSS draws the buttons.
+// art-source/raw/round10/ (not in git): the wooden sign with a gray rim, the answer card with a black
+// one (white at night) and the picked answer with a wide one, each for day and night, and the sun and
+// the moon of the theme switch. Saves them as WebP in client/src/assets/toy/. CSS draws the buttons.
 // The browser cuts a sign in 9 parts and stretches them (border-image in client/src/toy.css), so only
 // the corners of a picture matter: the script takes the long middle out.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
@@ -19,9 +19,19 @@ const QUALITY = 0.9;
 // screen with 2 or 3 pixels per CSS px.
 const SIGN_SCALE = 0.55;
 const KNOB_SIZE = 120;
+// How much wider the rim of the player's pick is than the other rims, in pixels of the sheet: 2 CSS px.
+const PICKED_RIM_WIDTH = 10;
 
 // Runs in the browser. Cuts the 2 sheets and returns each picture as WebP in base64, by name.
-async function cutToyParts({ urls, signScale, knobSize, signColors, quality, helpers }) {
+async function cutToyParts({
+  urls,
+  signScale,
+  pickedRimWidth,
+  knobSize,
+  signColors,
+  quality,
+  helpers,
+}) {
   const { load, resize, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
   const pictures = {};
 
@@ -108,49 +118,49 @@ async function cutToyParts({ urls, signScale, knobSize, signColors, quality, hel
     });
   }
 
-  // The painted face has faint spots: one plain color hides where it is stretched. The soft shadow
-  // next to the rim gets the same change. newFace: the new color of the face, or null.
-  function paintFace(sign, newFace) {
+  // Gives a sign a face and a rim of this color. The grain and the shadows of the wood stay, without
+  // the hue they were painted in. The painted face has faint spots: one plain color hides where it is
+  // stretched. rimWidth: how much wider the rim gets, in pixels of the part.
+  function paintSign(sign, faceColor, rimColor, rimWidth) {
     const { width, height } = sign;
-    const face = getFaceColor({ width, height, canvas: sign });
-    const change = face.map((value, channel) => (newFace ? newFace[channel] / value : 1));
-    return repaint(sign, (color, x, y) => {
-      const isInside = x > 34 && x < width - 34 && y > 34 && y < height - 60;
-      const isFace = color.every((value, channel) => Math.abs(value - face[channel]) < 16);
-      const shown = isInside && isFace ? face : color;
-      return shown.map((value, channel) => value * change[channel]);
-    });
-  }
-
-  // Gives the rim and the lower edge of a sign another paint. The grain of the wood stays.
-  // contrast: how strong the light and the shade of the wood stay. 1 is as painted.
-  function paintRim(sign, rimColor, contrast) {
-    const { width, height } = sign;
-    // The inner side of the rim: a box with round corners, in pixels of the part.
+    const faceLight = getLight(getFaceColor({ width, height, canvas: sign }));
+    // The inner side of the painted rim: a box with round corners, in pixels of the part.
     const inner = { left: 20, right: width - 20, top: 21, bottom: height - 45, radius: 58 };
-    const getLightAt = (data, i) => getLight([data[i], data[i + 1], data[i + 2]]);
-    const { data } = sign.getContext("2d").getImageData(200, 5, 200, 11);
-    const lights = [];
-    for (let i = 0; i < data.length; i += 4) lights.push(getLightAt(data, i));
-    const rimLight = lights.sort((a, b) => a - b)[Math.floor(lights.length / 2)];
-    return repaint(sign, (color, x, y) => {
+    // How far a pixel is outside of the inner side of the rim, or less than 0 inside of it.
+    function getRimDepth(x, y) {
       const { left, right, top, bottom, radius } = inner;
       const outX = Math.max(left + radius - x, x - (right - radius), 0);
       const outY = Math.max(top + radius - y, y - (bottom - radius), 0);
-      const rimShare = limit(Math.hypot(outX, outY) - radius + 0.5);
-      return mix(color, shade(rimColor, (getLight(color) / rimLight) ** contrast), rimShare);
+      return Math.hypot(outX, outY) - radius;
+    }
+    const { data } = sign.getContext("2d").getImageData(200, 5, 200, 11);
+    const lights = [];
+    for (let i = 0; i < data.length; i += 4) {
+      lights.push(getLight([data[i], data[i + 1], data[i + 2]]));
+    }
+    const rimLight = lights.sort((a, b) => a - b)[Math.floor(lights.length / 2)];
+    return repaint(sign, (color, x, y) => {
+      const depth = getRimDepth(x, y);
+      const isFace = depth < -14 || Math.abs(getLight(color) - faceLight) < 16;
+      const face = shade(faceColor, isFace ? 1 : getLight(color) / faceLight);
+      // The wood inside of the painted rim is face, so the wider part of the rim is plain.
+      const isPaintedRim = depth > -0.5;
+      const rim = shade(rimColor, isPaintedRim ? getLight(color) / rimLight : 1);
+      return mix(face, rim, limit(depth + rimWidth + 0.5));
     });
   }
 
-  const signs = await cutSheet(urls.signs);
-  for (const [index, mode] of ["day", "night"].entries()) {
-    const { face, rims } = signColors[mode];
-    const sign = paintFace(signs[index], face && readHex(face));
-    for (const [name, rimColor] of Object.entries(rims)) {
-      // At night the painted wood has deep shades: softer ones keep the light rims light.
-      const contrast = mode === "night" && name !== "picked" ? 0.62 : 1;
-      const painted = rimColor === null ? sign : paintRim(sign, readHex(rimColor), contrast);
-      await save(`${name}-${mode}`, shorten(painted, 480, 160, 40), signScale);
+  // The same painted sign makes every part, so the parts differ only in color and in their rim.
+  const [sign] = await cutSheet(urls.signs);
+  for (const [mode, colors] of Object.entries(signColors)) {
+    const [face, main, quiet] = [colors.face, colors.main, colors.quiet].map(readHex);
+    const parts = {
+      sign: paintSign(sign, face, quiet, 0),
+      answer: paintSign(sign, face, main, 0),
+      picked: paintSign(sign, face, main, pickedRimWidth),
+    };
+    for (const [name, part] of Object.entries(parts)) {
+      await save(`${name}-${mode}`, shorten(part, 480, 160, 40), signScale);
     }
   }
 
@@ -174,6 +184,7 @@ try {
       knobs: readSheet("round10/toy-switch"),
     },
     signScale: SIGN_SCALE,
+    pickedRimWidth: PICKED_RIM_WIDTH,
     knobSize: KNOB_SIZE,
     signColors: SIGN_COLORS,
     quality: QUALITY,

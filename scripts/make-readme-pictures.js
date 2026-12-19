@@ -43,6 +43,9 @@ const LEFT_DILEMMAS = [
   "you-on-the-track",
 ];
 
+// Every picture shows the same tram (trams.js).
+const TRAM = "istanbul";
+
 // In place of Math.random, so each run gives the same votes. It puts every share about 1 point above
 // its target.
 const fixedRandom = () => 0.6;
@@ -86,7 +89,9 @@ function runFfmpeg(args) {
 
 // A new player on a page of this size, in the day ("light") or the night ("dark") look.
 async function openPage(browser, baseURL, viewport, colorScheme) {
-  const context = await browser.newContext({ baseURL, viewport, colorScheme });
+  const origins = [{ origin: baseURL, localStorage: [{ name: "tram", value: TRAM }] }];
+  const storageState = { cookies: [], origins };
+  const context = await browser.newContext({ baseURL, viewport, colorScheme, storageState });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   return page;

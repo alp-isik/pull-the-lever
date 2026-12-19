@@ -10,9 +10,10 @@ import {
   getPassengerLyingSpot,
   PASSENGER_SCALE,
   PLAYER_ON_TRACK,
+  SPRITE_MARGIN,
   THING_REST,
 } from "./geometry.js";
-import { getSprite } from "./sprites.js";
+import { getEdge, getSprite } from "./sprites.js";
 
 // How each place (cast.js) puts a doll on its spot. x, y: the middle between its feet.
 // startScale: how big the doll is at the start of its flight, when that is not its full size.
@@ -39,23 +40,27 @@ const PLACES = {
   }),
 };
 
+// The outline of the left side of an item, where the tram hits it, as points ({ x, y }) in the scene.
+// The picture stands on the item's spot (Sprite.jsx).
+export function getItemEdge({ kind, name, x, y }) {
+  const sprite = kind === "doll" ? `dolls/${name}/worried` : `things/${name}`;
+  const { width, height, middleX } = getSprite(sprite);
+  const left = x - (middleX || width / 2);
+  const top = y + SPRITE_MARGIN - height;
+  return getEdge(sprite).map((point) => ({ x: left + point.x, y: top + point.y }));
+}
+
 // stake: { label, people }. Returns { place, items }, with the items from left to right:
 // - name: its pictures. kind: "doll", "car" or "bag" (kinds.js).
-// - reach: how far its left edge is from x, where the tram touches it.
 export function getLineup(side, { label, people }) {
   const place = getPlace(side, label);
   const names = getCast(side, label, people);
   const items = names.map((name, index) => {
     const item = { name, side, index, ...PLACES[place](side, names.length, index) };
     if (isThing(name)) {
-      return {
-        ...item,
-        kind: name,
-        rest: THING_REST[name][side],
-        reach: getSprite(`things/${name}`).reach,
-      };
+      return { ...item, kind: name, rest: THING_REST[name][side] };
     }
-    return { ...item, kind: "doll", reach: getSprite(`dolls/${name}/worried`).reach };
+    return { ...item, kind: "doll" };
   });
   return { place, items };
 }

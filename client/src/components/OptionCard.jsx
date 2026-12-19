@@ -7,7 +7,7 @@ import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../pe
 // The padding makes room for the painted rim, the result bar and the lower edge.
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "toy-board relative flex w-full items-center gap-1.5 overflow-hidden px-2.5 pt-[9.5px] pb-[20.5px] text-left max-[24.375rem]:gap-1 max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:pt-[6.5px] short:pb-[15.5px] short-wide:gap-1.5 short-wide:px-2.5";
+    "toy-board relative flex w-full items-center gap-1 overflow-hidden px-2.5 pt-[9.5px] pb-[20.5px] text-left max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:pt-[6.5px] short:pb-[15.5px] short-wide:gap-1.5 short-wide:px-2.5";
   if (isPicked) {
     return `${baseClass} toy-picked`;
   }
@@ -93,7 +93,7 @@ export default function OptionCard({
         <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
           {isPicked ? (
             // The round ends make the text look close to the sides, so the padding is 2px wider.
-            <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
+            <span className="rounded-full bg-main px-2.5 py-0.5 whitespace-nowrap text-on-main">
               Your pick
             </span>
           ) : (
@@ -103,7 +103,7 @@ export default function OptionCard({
 
         {/* The percent has room for "100%" and ">99%" from the start, so the card does not change at
           the vote. "invisible" hides it from the eye and from screen readers until the result comes. */}
-        <span className="flex items-baseline justify-between gap-2 max-[24.375rem]:gap-1">
+        <span className="flex items-baseline justify-between gap-1 sm:gap-2">
           <span className="min-w-0 text-base leading-snug font-semibold max-[24.375rem]:text-[0.9375rem] sm:text-xl short-wide:text-base">
             {option.text}
           </span>
@@ -129,9 +129,9 @@ export default function OptionCard({
       {/* The result bar lies in a groove along the bottom of the card. The card keeps room for it from
         the start. */}
       {result && (
-        <span className="toy-groove absolute inset-x-2.5 bottom-3 h-2 sm:inset-x-5 short:bottom-2.5 short:h-1.5 short-wide:inset-x-2.5">
+        <span className="toy-groove absolute inset-x-2.5 bottom-3.5 h-1.5 sm:inset-x-5 short:bottom-3 short:h-[5px] short-wide:inset-x-2.5">
           <span
-            className={`toy-bar bar-grow block h-full ${isPicked ? "bg-accent" : "bg-wood"}`}
+            className={`toy-bar bar-grow block h-full ${isPicked ? "bg-main" : "bg-middle"}`}
             style={{ width: `${result.percent}%` }}
           />
         </span>

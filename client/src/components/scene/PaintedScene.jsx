@@ -168,11 +168,13 @@ function MirroredTile({ tile }) {
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
+// tram: the city whose colors the tram has (trams.js).
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
-// { stakes, pickedSide }, when the tram drives on from it, or null.
+// { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 export default function PaintedScene({
   pickedSide = null,
   stakes,
+  tram,
   atRiskSide = null,
   tile = 0,
   arrivingFrom = null,
@@ -323,6 +325,7 @@ export default function PaintedScene({
                 />
                 {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
                 <Tram
+                  tram={tram}
                   pose={WAITING_POSE}
                   isWaiting={!pickedSide}
                   waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
@@ -336,7 +339,9 @@ export default function PaintedScene({
 
               {isArriving && (
                 <g className="scene-round-before" transform={beforePlace}>
-                  {roundBefore.isCrashed && <Wreck isCrashed shadowFill={shadowFill} />}
+                  {roundBefore.isCrashed && (
+                    <Wreck tram={arrivingFrom.tram} isCrashed shadowFill={shadowFill} />
+                  )}
                   <TrackItems
                     side="bottom"
                     lineup={roundBefore.lineups.bottom}
@@ -353,7 +358,7 @@ export default function PaintedScene({
                 </g>
               )}
               <g className="scene-round">
-                {hasPassengers && <Wreck shadowFill={shadowFill} />}
+                {hasPassengers && <Wreck tram={tram} shadowFill={shadowFill} />}
                 <TrackItems
                   side="bottom"
                   lineup={lineups.bottom}

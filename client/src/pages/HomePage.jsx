@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
+import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
 import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
@@ -22,11 +24,13 @@ const classicStakes = {
 export default function HomePage() {
   // The front page has only the app name as its title.
   usePageTitle(null);
+  // The tram of the game that "Play" starts or goes on with.
+  const [tram] = useState(getTram);
 
   return (
     <section className="flex flex-1 flex-col items-center gap-6 pt-4 text-center sm:pt-8">
       <div className="flex flex-col items-center gap-4">
-        <p className="text-sm font-bold tracking-widest text-accent-text uppercase">
+        <p className="text-sm font-bold tracking-widest text-muted uppercase">
           A game of trolley problems
         </p>
         <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
@@ -36,7 +40,7 @@ export default function HomePage() {
 
       {/* Same as on the Play page: the scene takes the height that is left over. */}
       <div className="relative min-h-24 w-full flex-1">
-        <PaintedScene stakes={classicStakes} />
+        <PaintedScene stakes={classicStakes} tram={tram} />
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">

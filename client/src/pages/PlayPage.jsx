@@ -8,10 +8,11 @@ import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/OptionCard.jsx";
 import Question from "../components/Question.jsx";
 import SummaryScreen from "../components/SummaryScreen.jsx";
-import { getArrivalSeconds } from "../components/scene/drive.js";
+import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
-import { getSprite, preloadScene } from "../components/scene/sprites.js";
+import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
 import { getResultsDelaySeconds } from "../components/scene/timing.js";
+import { changeTram, getTram } from "../components/scene/trams.js";
 import { primaryButton } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import usePageTitle from "../usePageTitle.js";
@@ -133,8 +134,11 @@ function describeResults(results, dilemma, dilemmas) {
 }
 
 export default function PlayPage() {
+  // The tram in the scene. After a derail, the game has another one at once, and it shows when the
+  // player moves on (moveTo).
+  const [tram, setTram] = useState(getTram);
   // The scene's images start to load while the dilemmas load.
-  preloadScene();
+  preloadScene(tram);
   const [dilemmas, setDilemmas] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [pickedOptionId, setPickedOptionId] = useState(null);
@@ -155,7 +159,7 @@ export default function PlayPage() {
   const [driveCount, setDriveCount] = useState(0);
   // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
   const [tile, setTile] = useState(0);
-  // The round before, as { stakes, pickedSide }, while the tram drives on from it to this
+  // The round before, as { stakes, pickedSide, tram }, while the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
   // True while the tram drives on to this dilemma's tile. The answers stay locked until it is
@@ -244,7 +248,12 @@ export default function PlayPage() {
   // flushSync draws the new dilemma at once, so its question can take the focus.
   // round: the round the tram drives on from, or null.
   function moveTo(list, index, newMessage, round = null) {
+    // The game is over: the next one gets another tram, if a derail did not change it just now.
+    if (index === list.length && getTram() === tram) {
+      changeTram();
+    }
     flushSync(() => {
+      setTram(getTram());
       setPreviousRound(round);
       setIsArriving(round !== null);
       setDilemmas(list);
@@ -285,6 +294,10 @@ export default function PlayPage() {
         ),
       );
       setResults({ ...voteResults, isEarlierVote });
+      const { options } = dilemma;
+      if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
+        preloadTram(changeTram());
+      }
     } catch (error) {
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
       // fail, so drop it and go on to the next one.
@@ -303,6 +316,7 @@ export default function PlayPage() {
     const round = {
       stakes: getStakes(dilemma.options),
       pickedSide: getSide(dilemma.options, pickedOptionId),
+      tram,
     };
     moveTo(dilemmas, nextIndex, null, round);
   }
@@ -342,6 +356,7 @@ export default function PlayPage() {
             key={`${dilemma.id}-${driveCount}`}
             pickedSide={getSide(dilemma.options, pickedOptionId)}
             stakes={getStakes(dilemma.options)}
+            tram={tram}
             atRiskSide={atRiskSide}
             tile={tile}
             arrivingFrom={previousRound}

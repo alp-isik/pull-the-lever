@@ -184,7 +184,24 @@ function pageHelpers() {
     return boxes;
   }
 
-  return { load, halve, resize, toWebp, keyGreen, findBoxes };
+  // The outline of one side of a sprite ("left" or "right"), from its top down: the furthest x with
+  // paint in each band of rows, or null for a band without paint. band: how many rows.
+  function getEdge(canvas, side, band) {
+    const { width, height } = canvas;
+    const { data } = canvas.getContext("2d").getImageData(0, 0, width, height);
+    const edge = [];
+    for (let top = 0; top < height; top += band) {
+      const painted = [];
+      for (let i = top * width; i < Math.min(top + band, height) * width; i++) {
+        if (data[i * 4 + 3] > 128) painted.push(i % width);
+      }
+      const furthest = side === "left" ? Math.min(...painted) : Math.max(...painted) + 1;
+      edge.push(painted.length > 0 ? furthest : null);
+    }
+    return edge;
+  }
+
+  return { load, halve, resize, toWebp, keyGreen, findBoxes, getEdge };
 }
 
 // Both sets of helpers as one piece of code, to pass to the browser.

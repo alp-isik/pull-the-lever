@@ -1,110 +1,90 @@
 /* The painted toy look of everything around the scene: buttons, signs, answer cards, fields, tabs and
    the theme switch. styles.js gives these classes their names for the components.
 
-   A part is a piece of painted wood: a face, a rim around it and a thick lower edge. The color of the
-   rim says what it is: dark wood (light at night) is a part to press, light honey (dim at night) is a
-   sign to read, and blue is the player's pick. The big signs and answer cards show the grain of the
-   wood, so they are painted pictures (scripts/cut-toy-parts.js). The buttons have smooth paint and
-   no grain, so CSS draws them. */
+   A part is a piece of painted wood: a face, a rim around it and a thick lower edge. All of it is
+   black, white and gray, and the night is the mirror of the day (index.css). The rim says what a part
+   is: black (white at night) is a part to press, gray is a sign to read, and a wide black one is the
+   player's pick. The big signs and answer cards show the grain of the wood, so they are painted
+   pictures (scripts/cut-toy-parts.js). The buttons have smooth paint and no grain, so CSS draws
+   them. */
 
 /* ---------- What a part is made of ---------- */
 
-/* The main button has one color in both modes, --color-button (index.css), and no rim. The delete
+/* The main button is all black (white at night), so it has no rim. Glossy paint shows its shape: it
+   is lighter at the top, and a thin light line lies between the face and the lower edge. The delete
    button has the same shape in red. */
 .toy-main,
 .toy-danger {
-  --face: var(--color-button);
+  --face: var(--color-main);
   --rim: var(--face);
   --rim-width: 0px;
-  --edge: color-mix(in srgb, var(--face), black 38%);
-  --shine: rgb(255 255 255 / 0.35);
-  --recess: transparent;
-  color: var(--color-on-button);
+  --edge: var(--color-main-edge);
+  --shine: rgb(255 255 255 / 0.6);
+  --top: var(--color-main-top);
+  --paint: linear-gradient(var(--top), var(--face) 80%);
+  --lip: color-mix(in srgb, var(--face), white 30%);
+  color: var(--color-on-main);
 }
 
 .toy-danger {
   --face: var(--color-danger);
+  --edge: color-mix(in srgb, var(--face), black 38%);
+  --top: color-mix(in srgb, var(--face), white 8%);
   color: var(--color-on-danger);
 }
 
-.toy-cream {
-  --face: #fff0d6;
-  --rim: #b16522;
+/* Every other button. */
+.toy-second {
+  --face: var(--color-face);
+  --rim: var(--color-main);
   --rim-width: 2px;
-  --edge: #78401a;
-  --shine: rgb(255 255 255 / 0.7);
+  --edge: var(--color-main-edge);
+  --shine: transparent;
   color: var(--color-ink);
 }
 
 /* --painting loads only when a part uses it, so a page gets only the pictures of its own parts in
    the current mode. */
-.toy-answer {
-  --face: #fcf1de;
-  --rim: #b0712c;
-  --edge: #6b4014;
+.toy-answer,
+.toy-picked {
+  --face: var(--color-face);
+  --rim: var(--color-main);
+  --rim-width: 3px;
+  --edge: var(--color-main-edge);
   --painting: url("./assets/toy/answer-day.webp");
 }
 
 .toy-picked {
-  --face: #fcf1de;
-  --rim: #2a6fc4;
-  --edge: #153f74;
+  --rim-width: 5px;
   --painting: url("./assets/toy/picked-day.webp");
 }
 
 .toy-sign {
-  --face: #fcf1de;
-  --rim: #e2a44b;
-  --edge: #a96112;
+  --face: var(--color-face);
+  --rim: var(--color-quiet);
+  --rim-width: 3px;
+  --edge: var(--color-quiet-edge);
   --painting: url("./assets/toy/sign-day.webp");
 }
 
 /* The wood of a tray that holds the part to press: the theme switch and the tabs. */
 .toy-tray,
 .toy-slide {
-  --rim: #b0712c;
-  --edge: #7d4a17;
+  --rim: var(--color-main);
+  --edge: var(--color-main-edge);
 }
 
 :root[data-theme="dark"] {
-  .toy-cream {
-    --face: #285145;
-    --rim: #fbe6c6;
-    --edge: #446d60;
-    --shine: rgb(255 255 255 / 0.12);
-  }
-
   .toy-answer {
-    --face: #1c3a31;
-    --rim: #82a89c;
-    --edge: #4e6e64;
     --painting: url("./assets/toy/answer-night.webp");
   }
 
   .toy-picked {
-    --face: #1c3a31;
-    --rim: #3f86de;
-    --edge: #163f70;
     --painting: url("./assets/toy/picked-night.webp");
   }
 
   .toy-sign {
-    --face: #1c3a31;
-    --rim: #45665b;
-    --edge: #2b463e;
     --painting: url("./assets/toy/sign-night.webp");
-  }
-
-  /* On a night sign, the blue and the red have too little contrast with the sign (WCAG needs 3:1).
-     So the button lies in a recess of 2px as dark as the page. */
-  .toy-sign :is(.toy-main, .toy-danger) {
-    --recess: var(--color-paper);
-  }
-
-  .toy-tray,
-  .toy-slide {
-    --rim: #82a89c;
-    --edge: #446d60;
   }
 }
 
@@ -114,13 +94,13 @@
    too: the radius minus the width of the rim. Each part's padding makes room for the edge. */
 .toy-button {
   border-radius: 19px;
-  background: var(--face);
+  background: var(--paint, var(--face));
   box-shadow:
     inset 0 -6px 0 var(--edge),
+    inset 0 -7px 0 var(--lip, transparent),
     inset 0 -6px 0 var(--rim-width) var(--rim),
     inset 0 0 0 var(--rim-width) var(--rim),
-    inset 0 calc(var(--rim-width) + 3px) 3px -1px var(--shine),
-    0 0 0 2px var(--recess, transparent);
+    inset 0 2px 1px -1px var(--shine);
 }
 
 /* A painted part has a rim of 4px, and 1px of it is a border, because border-image needs one. The
@@ -136,11 +116,11 @@
   border-radius: 18px;
   box-shadow:
     inset 0 -5px 0 var(--edge),
-    inset 0 -5px 0 3px var(--rim),
-    inset 0 0 0 3px var(--rim);
+    inset 0 -5px 0 var(--rim-width) var(--rim),
+    inset 0 0 0 var(--rim-width) var(--rim);
 }
 
-/* An error: the same sign with its face painted soft red. The rim stays honey, as on every sign. */
+/* An error: the same sign with its face painted soft red. The rim stays gray, as on every sign. */
 .toy-board-error {
   position: relative;
   isolation: isolate;
@@ -174,12 +154,10 @@
   margin-bottom: 3px;
   border: 2px solid var(--rim);
   border-radius: 14px;
-  background: var(--face);
+  background: var(--paint, var(--face));
   box-shadow:
     inset 0 2px 2px -1px var(--shine),
-    0 3px 0 var(--edge),
-    0 0 0 2px var(--recess, transparent),
-    0 3px 0 2px var(--recess, transparent);
+    0 3px 0 var(--edge);
 }
 
 /* ---------- The press ---------- */
@@ -220,10 +198,7 @@
 }
 
 .toy-small.toy-press:is(:active, [data-pressed], :disabled) {
-  box-shadow:
-    0 1px 0 var(--edge),
-    0 0 0 2px var(--recess, transparent),
-    0 1px 0 2px var(--recess, transparent);
+  box-shadow: 0 1px 0 var(--edge);
 }
 
 .toy-press:disabled {
@@ -249,7 +224,6 @@
    No box-shadow here, only plain boxes. This part is in the first paint of every page, and a new
    browser needs about 50ms more to draw its first shadow. */
 .toy-slide {
-  --track: #b3d3ea;
   position: relative;
   width: 68px;
   height: 40px;
@@ -257,16 +231,12 @@
   background: var(--edge);
 }
 
-:root[data-theme="dark"] .toy-slide {
-  --track: #285145;
-}
-
 .toy-slide-wood {
   position: absolute;
   inset: 0 0 4px;
   border: 3px solid var(--rim);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--track), black 28%);
+  background: color-mix(in srgb, var(--color-groove), black 28%);
 }
 
 .toy-slide-wood::before {
@@ -274,7 +244,7 @@
   position: absolute;
   inset: 3px 0 0;
   border-radius: 15px;
-  background: var(--track);
+  background: var(--color-groove);
 }
 
 /* A finger gets 44px up and down. */
@@ -295,7 +265,7 @@
   width: 26px;
   height: 26px;
   background: url("./assets/toy/sun.webp") 0 0 / 100% 100%;
-  filter: drop-shadow(0 1.5px 0 rgb(40 20 0 / 0.45));
+  filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / 0.45));
 }
 
 :root[data-theme="dark"] .toy-slide-knob {
@@ -326,9 +296,9 @@
 
 /* A field is a hollow in the sign: the shadow falls in from the top. */
 .toy-field {
-  border: 2px solid var(--color-field-border);
+  border: 2px solid var(--color-middle);
   border-radius: 12px;
-  background: var(--color-field);
+  background: var(--color-paper);
   box-shadow: inset 0 3px 0 var(--color-hollow);
 }
 
@@ -362,7 +332,7 @@
   isolation: isolate;
   width: 32px;
   height: 32px;
-  color: #fff6e2;
+  color: var(--color-on-main);
   font-size: 15px;
   line-height: 24px;
   text-align: center;
@@ -374,10 +344,10 @@
   z-index: -1;
   inset: 0 0 8px;
   border-radius: 5px;
-  background: var(--color-plate);
+  background: var(--color-main);
   box-shadow:
-    inset 0 0 0 2px var(--color-plate),
-    inset 0 0 0 3px #fff6e2;
+    inset 0 0 0 2px var(--color-main),
+    inset 0 0 0 3px var(--color-on-main);
 }
 
 .station-sign::after {
@@ -385,7 +355,7 @@
   position: absolute;
   z-index: -2;
   inset: 20px 6px 0;
-  border: solid var(--color-post);
+  border: solid var(--color-middle);
   border-width: 0 4px;
 }
 

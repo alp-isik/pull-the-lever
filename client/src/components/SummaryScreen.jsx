@@ -52,8 +52,8 @@ function VerdictLines({ lines }) {
           className="group relative pb-3 pl-7 text-lg leading-snug text-pretty max-[24.375rem]:text-base last:pb-0"
         >
           {/* The line runs from this stop to the next one. 12px is the middle of the first row. */}
-          <span className="absolute top-3 bottom-[-0.75rem] left-1.5 w-1 bg-accent group-last:hidden" />
-          <span className="absolute top-1 left-0 size-4 rounded-full border-3 border-accent bg-paper" />
+          <span className="absolute top-3 bottom-[-0.75rem] left-1.5 w-1 bg-main group-last:hidden" />
+          <span className="absolute top-1 left-0 size-4 rounded-full border-3 border-main bg-paper" />
           {line}
         </li>
       ))}
@@ -111,9 +111,7 @@ export default function SummaryScreen({ focusOnLoad = false }) {
   return (
     <section className="flex flex-col gap-10 pt-6">
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-bold tracking-widest text-accent-text uppercase">
-          End of the line
-        </p>
+        <p className="text-sm font-bold tracking-widest text-muted uppercase">End of the line</p>
         <h1
           ref={headingRef}
           tabIndex={-1}

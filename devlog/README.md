@@ -2,6 +2,22 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, a white and black page, and trams from 4 cities
+
+- The page is white and black, with no cream and no blue: the buttons, signs, answer cards, fields, tabs and the theme switch.
+- The logo is the lever of the game with no green tile behind it, the same picture by day and night.
+- Day and night are one design. What is black by day is white at night, with the same rims and edges. The scene at night has the hues of the day, only darker, because the cut script now makes its night pictures from the day ones.
+- A new tram. Its shape is inspired by the SL79, the light blue articulated tram of Oslo, built as our own toy version that can drive both ways: two equal wagons, with a cab and a door at each end.
+- The tram is much bigger, and now higher than the people next to it. The people are a bit smaller. The passengers are easy to see in the windows.
+- The four paints follow the trams of Istanbul, Oslo, Lisbon and Melbourne. Each new game gets another one, and it stays for the whole game, also after a reload. After a derail, a tram of another city drives in.
+- The wreck is new too: the rear wagon stands on the grass, and the front one is tipped over.
+- On the curve the wheels stay on the rails, and the people fly off when the painted front touches them.
+- After a quick tap on "Pull it", the player on the track no longer disappears for a moment.
+- The car of your ex is purple, a color that no tram has.
+- The result bar on the answer cards is a bit thinner, so it does not touch the wide rim of your pick. "Leave it" stays on one line on a phone.
+
+![A pull by day and by night, and the four trams on the curve and after the derail](images/2026-12-19-four-trams.webp)
+
 ## 2026-12-19, the influencers, and a scene without cut-off parts
 
 - A new question: three influencers film a video on the main track, and one worker is fixing the side track. It replaces the one about the people who ran on red, because its picture did not show who ran and who waited.

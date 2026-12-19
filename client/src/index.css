@@ -14,45 +14,42 @@
   /* The size of the page titles. The limit only counts for very large text on a small phone, where
      a long word would run out of the page. */
   --text-4xl: min(2.25rem, 18vw);
-  /* index.html has the two paper colors too, for the moment before this file is in. */
-  --color-paper: #fbf4e4;
-  --color-ink: #2b1f16;
-  --color-muted: #695747;
-  --color-line: #dcc6a2;
-  /* Blue is the one main color: the accent is the player's pick and the small titles, and the main
-     button has its own blue below. The tram has it too (scripts/palette.js).
-     In dark mode the fill is too dark for small text (WCAG needs 4.5:1), so text gets a lighter one.
-     White stays readable on the fill in both modes. */
-  --color-accent: #2467b8;
-  --color-accent-text: #1d5ba6;
-  --color-on-accent: #ffffff;
+  /* The page has no hue, only a gray scale, and the night is the mirror of the day: what is black by
+     day is white at night. So each color here has a partner of the same strength in the dark block
+     below. The one hue is red, for danger, and it is the same red in both modes.
+     index.html has the two paper colors too, for the moment before this file is in. */
+  --color-paper: #f6f6f6;
+  --color-ink: #1c1c1c;
+  --color-muted: #595959;
+  --color-line: #d2d2d2;
+  /* The main parts: the main button, the rim of a part to press, the player's pick and the station
+     signs, with the text on them and the shade of their thick lower edge. */
+  --color-main: #2b2b2b;
+  /* The top of the main button, where the light falls on the paint. */
+  --color-main-top: #5a5a5a;
+  --color-on-main: #ffffff;
+  --color-main-edge: #000000;
+  /* The face of a sign, a card and the other buttons, and the rim and the lower edge of a part that
+     is only there to read. */
+  --color-face: #ffffff;
+  --color-quiet: #bdbdbd;
+  --color-quiet-edge: #8e8e8e;
+  /* A hollow, such as the groove of a result bar, and the shadow inside it. */
+  --color-groove: #dadada;
+  --color-hollow: rgb(0 0 0 / 0.16);
+  /* A middle gray that shows in both modes: the result bar of the answer the player did not pick, the
+     edge of a text field and the posts of the station signs. It needs 3:1 against what is around it
+     (WCAG). */
+  --color-middle: #757575;
   /* Red means danger, and only that: the delete button and the errors. */
-  --color-danger: #c9232f;
-  --color-danger-soft: #fde3dc;
-  --color-danger-text: #bb1f2b;
+  --color-danger: #d32f3b;
   --color-on-danger: #ffffff;
-  /* The main button, in both modes (toy.css makes its lower edge from it), and its text. It needs
-     3:1 against both paper colors, and 4.5:1 against its text (WCAG). */
-  --color-button: #2a6fc4;
-  --color-on-button: #ffffff;
-  /* The keyboard focus ring. */
-  --color-ring: #1d4f86;
-  /* A text field: its edge needs 3:1 against the sign it is in (WCAG). */
-  --color-field: #fffdf8;
-  --color-field-border: #8f7250;
-  /* A groove in a wooden part, and the shadow inside every hollow. */
-  --color-groove: #e4cfa9;
-  --color-hollow: rgb(60 35 10 / 0.2);
-  /* The result bar of the answer the player did not pick. */
-  --color-wood: #8f6238;
-  /* The station signs of the steps: the name plate and its posts. */
-  --color-plate: #1d4f86;
-  --color-post: #8f6238;
+  --color-danger-soft: #fbe4e5;
+  --color-danger-text: #b81f2b;
 }
 
 /* public/theme.js sets <html data-theme="light"> or "dark" before the page draws.
-   Dark mode changes only the color values, so every class still works. The night page has the dark
-   green of the night grass.
+   Dark mode changes only the color values, so every class still works.
    color-scheme makes native parts, such as scroll bars and form fields, follow the same mode. */
 :root {
   color-scheme: light;
@@ -60,23 +57,22 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #102720;
-  --color-ink: #f8eed8;
-  --color-muted: #abc0b9;
-  --color-line: #375b50;
-  --color-accent: #2d75cc;
-  --color-accent-text: #9ac7ff;
-  --color-danger: #d02c38;
-  --color-danger-soft: #4a2229;
-  --color-danger-text: #ff8d88;
-  --color-ring: #ffd98a;
-  --color-field: #142d26;
-  --color-field-border: #789d91;
-  --color-groove: #102720;
-  --color-hollow: rgb(0 0 0 / 0.35);
-  --color-wood: #82a89c;
-  --color-plate: #245c99;
-  --color-post: #7a8e88;
+  --color-paper: #141414;
+  --color-ink: #f2f2f2;
+  --color-muted: #a6a6a6;
+  --color-line: #3a3a3a;
+  --color-main: #f2f2f2;
+  --color-main-top: #ffffff;
+  --color-on-main: #1a1a1a;
+  --color-main-edge: #bdbdbd;
+  --color-face: #1f1f1f;
+  --color-quiet: #4a4a4a;
+  --color-quiet-edge: #333333;
+  --color-groove: #0a0a0a;
+  --color-hollow: rgb(0 0 0 / 0.4);
+  --color-middle: #858585;
+  --color-danger-soft: #43191d;
+  --color-danger-text: #ff8f95;
 }
 
 body {
@@ -88,7 +84,7 @@ body {
    take it away, as on a heading that only the page itself gives the focus. */
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-ring);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
 }
@@ -106,16 +102,6 @@ main {
   main {
     scrollbar-gutter: stable both-edges;
   }
-}
-
-/* The app logo (AppLogo.jsx): the day tile in light mode, the night tile in dark mode. */
-.logo-dark,
-:root[data-theme="dark"] .logo-light {
-  display: none;
-}
-
-:root[data-theme="dark"] .logo-dark {
-  display: block;
 }
 
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
@@ -180,19 +166,19 @@ main {
   mask-composite: intersect;
 }
 
-/* A wide window also shows the whole waiting tram at its left side, which takes 1290 units across. */
+/* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
 @container (width >= 50rem) {
   .scene-window {
-    --unit: min(100cqw / 1290, 100cqh / 490, var(--unit-limit));
+    --unit: min(100cqw / 1340, 100cqh / 490, var(--unit-limit));
   }
 }
 
-/* After a drive, a window that shows 1740 units across has room for the whole player, the tram and
+/* After a drive, a window that shows 1790 units across has room for the whole player, the tram and
    the buffer stop (geometry.js: WHOLE_ROUND). When only a little is missing, the scene gets smaller
    for it, by 4% at most. */
 @container (width >= 50rem) and (aspect-ratio >= 3.4) {
   .scene-window {
-    --unit: min(100cqw / 1740, 100cqh / 490, var(--unit-limit));
+    --unit: min(100cqw / 1790, 100cqh / 490, var(--unit-limit));
   }
 }
 
@@ -320,7 +306,7 @@ main {
 }
 
 .scene-shadow-color {
-  stop-color: rgb(45 30 10 / 0.38);
+  stop-color: rgb(0 0 0 / 0.38);
 }
 
 /* At night the sprites get the moonlight filter from PaintedScene.jsx. */
@@ -329,7 +315,7 @@ main {
 }
 
 :root[data-theme="dark"] .scene-shadow-color {
-  stop-color: rgb(0 0 10 / 0.55);
+  stop-color: rgb(0 0 0 / 0.55);
 }
 
 /* A blood piece pops from its middle (drive.js). */
@@ -373,8 +359,10 @@ main {
   opacity: clamp(0.004, 1 - max(var(--picture) - var(--number), var(--number) - var(--picture)), 1);
 }
 
-/* The player on the track: from the first step of the hands, another picture shows. */
-.scene-hands-down {
+/* The player on the track: from the first step of the hands, another picture shows. After the vote
+   the player is no longer in scene-hands, and the first one shows at once: after a quick tap, the
+   hands are still on their way up. */
+.scene-hands > .scene-hands-down {
   opacity: calc(1 - var(--picture));
 }
 

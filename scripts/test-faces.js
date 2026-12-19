@@ -3,7 +3,7 @@
 // and crying after the first hit, or in shock when the tram hit a thing or derailed. On the way, the
 // hands go up and down in steps, one doll after the other, and turn back halfway. It also checks
 // that a doll does not jump when its face changes, that children and animals get no blood, and that a
-// dilemma loads only the pictures of its own dolls. It uses a database in memory.
+// dilemma loads only the pictures of its own dolls and its own tram. It uses a database in memory.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { after, before, test } from "node:test";
@@ -517,7 +517,7 @@ test("no doll jumps when its face changes", async () => {
   assert.deepEqual(problems, []);
 });
 
-test("a dilemma loads only the pictures of its own dolls", async () => {
+test("a dilemma loads only the pictures of its own dolls and its own tram", async () => {
   const robbers = { label: "5 bank robbers", people: 5 };
   const page = await openPlayPage({ top: robbers, bottom: robbers });
   await page.waitForLoadState("networkidle");
@@ -531,8 +531,10 @@ test("a dilemma loads only the pictures of its own dolls", async () => {
     "robber/worried",
   ]);
   const things = page.pictures.filter((name) =>
-    /^(things|effects\/dust|tram\/w|player\/lever)/.test(name),
+    /^(things|effects\/dust|tram\/[a-z]+\/wreck|player\/lever)/.test(name),
   );
   assert.deepEqual(things, []);
+  const trams = page.pictures.map((name) => name.match(/^tram\/([a-z]+)\//)?.[1]);
+  assert.equal(new Set(trams.filter((city) => city !== undefined)).size, 1);
   await page.context().close();
 });

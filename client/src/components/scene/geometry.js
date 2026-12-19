@@ -74,28 +74,28 @@ const BRANCH_CURVE = [
   [BRANCH_X + 355, LOWER_Y],
 ];
 
-// The wheels and the dolls' feet touch the track this far below the rails' middle line.
+// The dolls' feet touch the track this far below the rails' middle line.
 const FEET_BELOW_RAILS = 14;
 
 // The tram waits here, before the switch, and stops here, past the dead dolls.
-const WAIT_X = 450;
-const STOP_X = 1985;
+const WAIT_X = 470;
+const STOP_X = 1972;
 
 // The dolls stand on each track in a row around the same middle, so a smaller group stands under
 // the middle of a bigger one. A track has 1 to 5 dolls.
 export const DOLL_MIDDLE_X = 1210;
-const DOLL_GAP = 90;
+const DOLL_GAP = 83;
 
 export function getDollX(count, index) {
   return DOLL_MIDDLE_X + (index - (count - 1) / 2) * DOLL_GAP;
 }
 
-// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 150 long.
+// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 140 long.
 // The row is on the grass, away from the other track: behind the main track, in front of the lower
 // track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
 // dolls look thrown.
-const LYING_MIDDLE_X = 1462;
-const LYING_GAP = 156;
+const LYING_MIDDLE_X = 1405;
+const LYING_GAP = 150;
 const LYING_Y = { top: 220, bottom: 568 };
 const LYING_OFFSETS = [
   { dx: 0, dy: 6, tilt: -7 },
@@ -132,9 +132,9 @@ export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
 export const PLAYER = { x: 546, y: 579 };
 // For the label "You" the player stands with the lever on the lower track: the player's body on
 // the middle of the row, at the near rail, so the tram passes behind the lever.
-export const PLAYER_ON_TRACK = { x: DOLL_MIDDLE_X + 49, y: 512 };
+export const PLAYER_ON_TRACK = { x: DOLL_MIDDLE_X + 45, y: 512 };
 // The middle of the lever's base, from the middle of the base of the player with the lever.
-export const LEVER_OFFSET_X = 27;
+export const LEVER_OFFSET_X = 25;
 
 // The cut keeps a margin of about this much around each sprite.
 export const SPRITE_MARGIN = 2;
@@ -142,11 +142,11 @@ export const SPRITE_MARGIN = 2;
 // The camera: the scene unit in the middle of the scene's window. It waits where the tram, the
 // lever and the dolls on both tracks are in view, and moves on a little during the drive, so a
 // narrow window (a phone) still shows the dolls the tram hits.
-export const CAMERA_WAIT_X = 940;
+export const CAMERA_WAIT_X = 920;
 export const CAMERA_AFTER_X = 1400;
 // After the drive, a window that is at least this many units wide shows everything from the player
 // to the buffer stop, with the camera in the middle of them (index.css copies the width).
-export const WHOLE_ROUND = { middleX: 1290, width: 1740 };
+export const WHOLE_ROUND = { middleX: 1320, width: 1790 };
 // A narrower window shows nothing of the player then, never a half one: it starts here at the
 // earliest, right of the lever.
 export const PLAYER_END_X = 650;
@@ -154,23 +154,21 @@ export const PLAYER_END_X = 650;
 // The derailed tram: it leaves the rails on the turnout's curve, flies straight on over the lower
 // track, lands on the grass in front of it and slides on to its rest. So the lower track stays free
 // for the next tram. land, rest: the middle of the tram's base.
-// wheel: where a loose wheel comes to rest.
 export const DERAIL = {
   leaveX: 850,
-  land: { x: 1005, y: 575 },
-  rest: { x: 1110, y: 612 },
-  wheel: { x: 1285, y: 632 },
+  land: { x: 1005, y: 570 },
+  rest: { x: 1090, y: 630 },
 };
 // The passengers fly out of the tram as it lands, and lie in a row in front of the lower track,
 // past the wreck.
-const PASSENGER_LYING_X = 1395;
+const PASSENGER_LYING_X = 1440;
 // The camera's spot after it: the wreck, the passengers and the people on the main track are in
 // view.
 export const CAMERA_DERAIL_X = 1290;
 
 // A passenger in a window of the tram is this big next to a doll on a track. On the way out it
 // grows to the full size.
-export const PASSENGER_SCALE = 0.47;
+export const PASSENGER_SCALE = 0.6;
 
 export function getPassengerExit() {
   return { x: DERAIL.land.x + 60, y: DERAIL.land.y };
@@ -208,50 +206,37 @@ function makeRoute(points) {
   return { points, distances, length: distances.at(-1) };
 }
 
-function toFeet(points) {
-  return points.map(([x, y]) => [x, y + FEET_BELOW_RAILS]);
-}
-
-// The tram's routes: "top" and "bottom" from the wait to the stop after the vote, and "on" from
-// the stop in the tile before to the wait in this tile. After a pull, the tile before lies one
-// step higher (its lower track leads on to this tile's main track), so "on" is the same drive
-// after both answers.
+// The tram's routes, along the middle line of the rails: "top" and "bottom" from the wait to the
+// stop after the vote, and "on" from the stop in the tile before to the wait in this tile. After a
+// pull, the tile before lies one step higher (its lower track leads on to this tile's main track),
+// so "on" is the same drive after both answers.
 // "fresh" is the way of the next tram after a derailed one: from out of sight in the tile before,
 // down its turnout and past the wreck, to the wait in this tile.
-const FRESH_START_X = 200;
+const FRESH_START_X = 130;
 export const ROUTES = {
-  top: makeRoute(
-    toFeet([
-      [WAIT_X, MAIN_Y],
-      [STOP_X, MAIN_Y],
-    ]),
-  ),
-  bottom: makeRoute(
-    toFeet([
-      [WAIT_X, MAIN_Y],
-      [BRANCH_X, MAIN_Y],
-      ...sampleCurve(BRANCH_CURVE, 60),
-      [STOP_X, LOWER_Y],
-    ]),
-  ),
-  on: makeRoute(
-    toFeet([
-      [STOP_X - TILE_WIDTH, MAIN_Y],
-      [WAIT_X, MAIN_Y],
-    ]),
-  ),
-  fresh: makeRoute(
-    toFeet([
-      ...[[FRESH_START_X, MAIN_Y], [BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)].map(
-        ([x, y]) => [x - TILE_WIDTH, y - STEP],
-      ),
-      [WAIT_X, MAIN_Y],
-    ]),
-  ),
+  top: makeRoute([
+    [WAIT_X, MAIN_Y],
+    [STOP_X, MAIN_Y],
+  ]),
+  bottom: makeRoute([
+    [WAIT_X, MAIN_Y],
+    [BRANCH_X, MAIN_Y],
+    ...sampleCurve(BRANCH_CURVE, 60),
+    [STOP_X, LOWER_Y],
+  ]),
+  on: makeRoute([
+    [STOP_X - TILE_WIDTH, MAIN_Y],
+    [WAIT_X, MAIN_Y],
+  ]),
+  fresh: makeRoute([
+    ...[[FRESH_START_X, MAIN_Y], [BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)].map(
+      ([x, y]) => [x - TILE_WIDTH, y - STEP],
+    ),
+    [WAIT_X, MAIN_Y],
+  ]),
 };
 
-// The point at distance along a route, and the direction there in degrees (0 is right, positive
-// is down).
+// The point at distance along a route. Before its start and past its end, the route goes straight on.
 export function getPointAt(route, distance) {
   const { points, distances } = route;
   let index = 1;
@@ -265,7 +250,6 @@ export function getPointAt(route, distance) {
   return {
     x: x0 + (x1 - x0) * share,
     y: y0 + (y1 - y0) * share,
-    angle: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI,
   };
 }
 

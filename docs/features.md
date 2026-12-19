@@ -14,9 +14,9 @@ The game is closed: only the admin adds dilemmas. Players can send ideas through
 
 ## The vote
 
-The scene is a painted wooden toy world, with a day and a night version. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the tram takes the turnout onto the lower track. Pick "Leave it", and it does not move. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
+The scene is a painted wooden toy world, with a day and a night version. The tram has the colors of Istanbul, Oslo, Lisbon or Melbourne: each new game gets another one. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the tram takes the turnout onto the lower track. Pick "Leave it", and it does not move. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
 
-In one question you stand on the track yourself, and in another a pull derails the tram with its passengers. Then you see what share of players chose the same.
+In one question you stand on the track yourself, and in another a pull derails the tram with its passengers. After that, a tram of another city takes over. After each vote you see what share of players chose the same.
 
 "Next dilemma" drives the tram on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the tram. The track it did not take ends at a buffer stop. The answers stay locked until the tram waits at the next switch.
 
@@ -38,6 +38,6 @@ A pick counts once its dilemma has at least 5 votes:
 
 The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
 
-The page around the scene is painted wood too. The rim of a part says what it is: dark wood (light at night) is a part you can press, light honey (dim at night) is a sign to read, and blue is your pick. Red only means danger: a delete button or an error.
+The page around the scene is painted wood too, in black and white. The night is the mirror of the day: what is black by day is white at night, and the scene is the same world with the light off. The rim of a part says what it is: black (white at night) is a part you can press, gray is a sign to read, and a wide black one (white at night) is your pick. Red only means danger: a delete button or an error.
 
 How the pictures are made: [The code and the art](code.md).

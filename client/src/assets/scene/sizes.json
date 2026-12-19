@@ -1,5 +1,6 @@
 {
   "pxPerUnit": 0.9,
+  "edgeBand": 5,
   "sprites": {
     "tracks/straight": {
       "width": 163,
@@ -16,49 +17,469 @@
       "height": 119,
       "railsY": 53.7
     },
-    "tram/view-0": {
-      "width": 223,
-      "height": 145
+    "tram/istanbul/view-0": {
+      "width": 344,
+      "height": 157,
+      "edge": [
+        265,
+        273,
+        275,
+        326,
+        332,
+        337,
+        338,
+        338,
+        337,
+        337,
+        337,
+        338,
+        338,
+        338,
+        339,
+        339,
+        339,
+        340,
+        340,
+        340,
+        339,
+        339,
+        342,
+        342,
+        342,
+        339,
+        338,
+        334,
+        325,
+        323,
+        320,
+        null
+      ]
     },
-    "tram/view-15": {
-      "width": 222,
-      "height": 153
+    "tram/istanbul/view-15": {
+      "width": 349,
+      "height": 183,
+      "edge": [
+        107, 111, 252, 263, 274, 330, 337, 340, 340, 341, 341, 342, 342, 343, 343, 344, 344, 344,
+        344, 345, 345, 345, 345, 345, 345, 347, 347, 347, 343, 340, 334, 324, 312, 294, 281, 278,
+        267
+      ]
     },
-    "tram/view-30": {
-      "width": 212,
-      "height": 163
+    "tram/istanbul/view-30": {
+      "width": 329,
+      "height": 206,
+      "edge": [
+        93,
+        106,
+        117,
+        122,
+        228,
+        231,
+        243,
+        269,
+        304,
+        315,
+        318,
+        320,
+        321,
+        321,
+        321,
+        322,
+        322,
+        323,
+        323,
+        324,
+        324,
+        324,
+        324,
+        325,
+        325,
+        325,
+        325,
+        325,
+        325,
+        327,
+        327,
+        327,
+        325,
+        321,
+        317,
+        308,
+        294,
+        278,
+        259,
+        245,
+        239,
+        null
+      ]
     },
-    "tram/view-45": {
-      "width": 200,
-      "height": 177
+    "tram/istanbul/view-45": {
+      "width": 313,
+      "height": 233,
+      "edge": [
+        83, 101, 102, 113, 127, 181, 199, 213, 218, 231, 250, 267, 286, 297, 302, 304, 305, 306,
+        306, 307, 307, 307, 308, 308, 308, 308, 309, 309, 310, 310, 310, 309, 309, 309, 309, 311,
+        311, 311, 309, 305, 301, 289, 274, 252, 229, 213, 198
+      ]
+    },
+    "tram/istanbul/wreck": {
+      "width": 437,
+      "height": 185
+    },
+    "tram/oslo/view-0": {
+      "width": 344,
+      "height": 157,
+      "edge": [
+        265,
+        273,
+        275,
+        326,
+        332,
+        337,
+        338,
+        338,
+        337,
+        337,
+        337,
+        338,
+        338,
+        338,
+        339,
+        339,
+        339,
+        340,
+        340,
+        340,
+        339,
+        339,
+        342,
+        342,
+        342,
+        339,
+        338,
+        334,
+        325,
+        323,
+        320,
+        null
+      ]
+    },
+    "tram/oslo/view-15": {
+      "width": 349,
+      "height": 183,
+      "edge": [
+        107, 111, 252, 263, 274, 330, 337, 340, 340, 341, 341, 342, 342, 343, 343, 344, 344, 344,
+        344, 345, 345, 345, 345, 345, 345, 347, 347, 347, 343, 340, 334, 324, 312, 294, 281, 278,
+        267
+      ]
+    },
+    "tram/oslo/view-30": {
+      "width": 329,
+      "height": 206,
+      "edge": [
+        93,
+        106,
+        117,
+        122,
+        228,
+        231,
+        243,
+        269,
+        304,
+        315,
+        318,
+        320,
+        321,
+        321,
+        321,
+        322,
+        322,
+        323,
+        323,
+        324,
+        324,
+        324,
+        324,
+        325,
+        325,
+        325,
+        325,
+        325,
+        325,
+        327,
+        327,
+        327,
+        325,
+        321,
+        317,
+        308,
+        294,
+        278,
+        259,
+        245,
+        239,
+        null
+      ]
+    },
+    "tram/oslo/view-45": {
+      "width": 313,
+      "height": 233,
+      "edge": [
+        83, 101, 102, 113, 127, 181, 199, 213, 218, 231, 250, 267, 286, 297, 302, 304, 305, 306,
+        306, 307, 307, 307, 308, 308, 308, 308, 309, 309, 310, 310, 310, 309, 309, 309, 309, 311,
+        311, 311, 309, 305, 301, 289, 274, 252, 229, 213, 198
+      ]
+    },
+    "tram/oslo/wreck": {
+      "width": 437,
+      "height": 185
+    },
+    "tram/lisbon/view-0": {
+      "width": 344,
+      "height": 157,
+      "edge": [
+        265,
+        273,
+        275,
+        326,
+        332,
+        337,
+        338,
+        338,
+        337,
+        337,
+        337,
+        338,
+        338,
+        338,
+        339,
+        339,
+        339,
+        340,
+        340,
+        340,
+        339,
+        339,
+        342,
+        342,
+        342,
+        339,
+        338,
+        334,
+        325,
+        323,
+        320,
+        null
+      ]
+    },
+    "tram/lisbon/view-15": {
+      "width": 349,
+      "height": 183,
+      "edge": [
+        107, 111, 252, 263, 274, 330, 337, 340, 340, 341, 341, 342, 342, 343, 343, 344, 344, 344,
+        344, 345, 345, 345, 345, 345, 345, 347, 347, 347, 343, 340, 334, 324, 312, 294, 281, 278,
+        267
+      ]
+    },
+    "tram/lisbon/view-30": {
+      "width": 329,
+      "height": 206,
+      "edge": [
+        93,
+        106,
+        117,
+        122,
+        228,
+        231,
+        243,
+        269,
+        304,
+        315,
+        318,
+        320,
+        321,
+        321,
+        321,
+        322,
+        322,
+        323,
+        323,
+        324,
+        324,
+        324,
+        324,
+        325,
+        325,
+        325,
+        325,
+        325,
+        325,
+        327,
+        327,
+        327,
+        325,
+        321,
+        317,
+        308,
+        294,
+        278,
+        259,
+        245,
+        239,
+        null
+      ]
+    },
+    "tram/lisbon/view-45": {
+      "width": 313,
+      "height": 233,
+      "edge": [
+        83, 101, 102, 113, 127, 181, 199, 213, 218, 231, 250, 267, 286, 297, 302, 304, 305, 306,
+        306, 307, 307, 307, 308, 308, 308, 308, 309, 309, 310, 310, 310, 309, 309, 309, 309, 311,
+        311, 311, 309, 305, 301, 289, 274, 252, 229, 213, 198
+      ]
+    },
+    "tram/lisbon/wreck": {
+      "width": 437,
+      "height": 185
+    },
+    "tram/melbourne/view-0": {
+      "width": 344,
+      "height": 157,
+      "edge": [
+        265,
+        273,
+        275,
+        326,
+        332,
+        337,
+        338,
+        338,
+        337,
+        337,
+        337,
+        338,
+        338,
+        338,
+        339,
+        339,
+        339,
+        340,
+        340,
+        340,
+        339,
+        339,
+        342,
+        342,
+        342,
+        339,
+        338,
+        334,
+        325,
+        323,
+        320,
+        null
+      ]
+    },
+    "tram/melbourne/view-15": {
+      "width": 349,
+      "height": 183,
+      "edge": [
+        107, 111, 252, 263, 274, 330, 337, 340, 340, 341, 341, 342, 342, 343, 343, 344, 344, 344,
+        344, 345, 345, 345, 345, 345, 345, 347, 347, 347, 343, 340, 334, 324, 312, 294, 281, 278,
+        267
+      ]
+    },
+    "tram/melbourne/view-30": {
+      "width": 329,
+      "height": 206,
+      "edge": [
+        93,
+        106,
+        117,
+        122,
+        228,
+        231,
+        243,
+        269,
+        304,
+        315,
+        318,
+        320,
+        321,
+        321,
+        321,
+        322,
+        322,
+        323,
+        323,
+        324,
+        324,
+        324,
+        324,
+        325,
+        325,
+        325,
+        325,
+        325,
+        325,
+        327,
+        327,
+        327,
+        325,
+        321,
+        317,
+        308,
+        294,
+        278,
+        259,
+        245,
+        239,
+        null
+      ]
+    },
+    "tram/melbourne/view-45": {
+      "width": 313,
+      "height": 233,
+      "edge": [
+        83, 101, 102, 113, 127, 181, 199, 213, 218, 231, 250, 267, 286, 297, 302, 304, 305, 306,
+        306, 307, 307, 307, 308, 308, 308, 308, 309, 309, 310, 310, 310, 309, 309, 309, 309, 311,
+        311, 311, 309, 305, 301, 289, 274, 252, 229, 213, 198
+      ]
+    },
+    "tram/melbourne/wreck": {
+      "width": 437,
+      "height": 185
+    },
+    "effects/dust": {
+      "width": 214,
+      "height": 101
     },
     "player/rest": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/reach-1": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/reach-2": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/pull-1": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/pull-2": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/pull-3": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "player/pull-4": {
-      "width": 171,
-      "height": 141
+      "width": 157,
+      "height": 129
     },
     "lever/pull": {
       "width": 201,
@@ -81,1077 +502,1469 @@
       "height": 86
     },
     "player/lever-left": {
-      "width": 173,
-      "height": 140
+      "width": 159,
+      "height": 128
     },
     "player/lever-pulled": {
-      "width": 173,
-      "height": 140
+      "width": 159,
+      "height": 128
     },
     "things/car": {
       "width": 199,
       "height": 94,
       "middleX": 100.1,
-      "reach": 98.3
+      "edge": [114, 60, 51, 47, 32, 22, 17, 14, 7, 6, 6, 3, 2, 2, 5, 10, 34, 37, 44]
     },
     "things/car-wreck": {
       "width": 225,
       "height": 118,
       "middleX": 127.1,
-      "reach": 125.3
+      "edge": [
+        39, 34, 33, 33, 37, 57, 43, 36, 34, 35, 46, 40, 38, 31, 31, 31, 28, 27, 11, 3, 2, 2, 3, 9
+      ]
     },
     "things/bag": {
       "width": 81,
       "height": 101,
       "middleX": 40.5,
-      "reach": 38.8
+      "edge": [29, 19, 15, 13, 12, 14, 18, 18, 14, 10, 7, 5, 4, 2, 2, 2, 2, 4, 8, 15, null]
     },
     "things/bag-burst": {
       "width": 138,
       "height": 73,
       "middleX": 68.8,
-      "reach": 67
+      "edge": [31, 22, 17, 13, 10, 8, 6, 5, 3, 2, 2, 8, 32, 66, 71]
     },
     "things/note-1": {
       "width": 60,
       "height": 45,
       "middleX": 30,
-      "reach": 28.2
+      "edge": [41, 26, 10, 2, 2, 4, 5, 7, 9]
     },
     "things/note-2": {
       "width": 62,
       "height": 39,
       "middleX": 31,
-      "reach": 29.3
+      "edge": [11, 9, 7, 5, 3, 2, 22, 32]
     },
     "things/note-3": {
       "width": 51,
       "height": 48,
       "middleX": 25.4,
-      "reach": 23.6
-    },
-    "tram/wreck": {
-      "width": 234,
-      "height": 100
-    },
-    "effects/dust": {
-      "width": 214,
-      "height": 101
-    },
-    "tram/wheel": {
-      "width": 34,
-      "height": 34
+      "edge": [34, 21, 10, 4, 4, 3, 3, 2, 2, 5]
     },
     "dolls/doll-1/calm": {
-      "width": 72,
-      "height": 137
+      "width": 66,
+      "height": 126
     },
     "dolls/doll-1/quarter": {
-      "width": 72,
-      "height": 137
+      "width": 66,
+      "height": 126
     },
     "dolls/doll-1/half": {
-      "width": 72,
-      "height": 137
+      "width": 66,
+      "height": 126
     },
     "dolls/doll-1/threequarter": {
-      "width": 72,
-      "height": 137
+      "width": 66,
+      "height": 126
     },
     "dolls/doll-1/worried": {
-      "width": 72,
-      "height": 137,
-      "reach": 30.1
+      "width": 66,
+      "height": 126,
+      "edge": [
+        22,
+        14,
+        10,
+        7,
+        6,
+        5,
+        5,
+        7,
+        9,
+        12,
+        14,
+        11,
+        7,
+        6,
+        6,
+        10,
+        11,
+        11,
+        11,
+        15,
+        15,
+        14,
+        15,
+        14,
+        14,
+        null
+      ]
     },
     "dolls/doll-1/crying": {
-      "width": 72,
-      "height": 137
+      "width": 66,
+      "height": 126
     },
     "dolls/doll-1/dead": {
-      "width": 137,
-      "height": 80,
-      "middleX": 68.2,
-      "middleY": 31.9
-    },
-    "dolls/doll-2/calm": {
-      "width": 74,
-      "height": 145
-    },
-    "dolls/doll-2/quarter": {
-      "width": 74,
-      "height": 145
-    },
-    "dolls/doll-2/half": {
-      "width": 74,
-      "height": 145
-    },
-    "dolls/doll-2/threequarter": {
-      "width": 74,
-      "height": 145
-    },
-    "dolls/doll-2/worried": {
-      "width": 74,
-      "height": 145,
-      "reach": 34.2
-    },
-    "dolls/doll-2/crying": {
-      "width": 74,
-      "height": 145
-    },
-    "dolls/doll-2/dead": {
-      "width": 145,
-      "height": 82,
-      "middleX": 72.5,
-      "middleY": 33.7
-    },
-    "dolls/doll-3/calm": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/doll-3/quarter": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/doll-3/half": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/doll-3/threequarter": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/doll-3/worried": {
-      "width": 74,
-      "height": 137,
-      "reach": 32.9
-    },
-    "dolls/doll-3/crying": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/doll-3/dead": {
-      "width": 137,
-      "height": 82,
-      "middleX": 68.3,
-      "middleY": 34.6
-    },
-    "dolls/doll-4/calm": {
-      "width": 70,
-      "height": 135
-    },
-    "dolls/doll-4/quarter": {
-      "width": 70,
-      "height": 135
-    },
-    "dolls/doll-4/half": {
-      "width": 70,
-      "height": 135
-    },
-    "dolls/doll-4/threequarter": {
-      "width": 70,
-      "height": 135
-    },
-    "dolls/doll-4/worried": {
-      "width": 70,
-      "height": 135,
-      "reach": 31.2
-    },
-    "dolls/doll-4/crying": {
-      "width": 70,
-      "height": 135
-    },
-    "dolls/doll-4/dead": {
-      "width": 135,
-      "height": 79,
-      "middleX": 67.1,
-      "middleY": 32.9
-    },
-    "dolls/doll-5/calm": {
-      "width": 88,
-      "height": 136
-    },
-    "dolls/doll-5/quarter": {
-      "width": 88,
-      "height": 136
-    },
-    "dolls/doll-5/half": {
-      "width": 88,
-      "height": 136
-    },
-    "dolls/doll-5/threequarter": {
-      "width": 88,
-      "height": 136
-    },
-    "dolls/doll-5/worried": {
-      "width": 88,
-      "height": 136,
-      "reach": 30.8
-    },
-    "dolls/doll-5/crying": {
-      "width": 88,
-      "height": 136
-    },
-    "dolls/doll-5/dead": {
-      "width": 136,
-      "height": 80,
-      "middleX": 67.5,
-      "middleY": 33.1
-    },
-    "dolls/doll-6/calm": {
-      "width": 70,
-      "height": 136
-    },
-    "dolls/doll-6/quarter": {
-      "width": 70,
-      "height": 136
-    },
-    "dolls/doll-6/half": {
-      "width": 70,
-      "height": 136
-    },
-    "dolls/doll-6/threequarter": {
-      "width": 70,
-      "height": 136
-    },
-    "dolls/doll-6/worried": {
-      "width": 70,
-      "height": 136,
-      "reach": 29.9
-    },
-    "dolls/doll-6/crying": {
-      "width": 70,
-      "height": 136
-    },
-    "dolls/doll-6/dead": {
-      "width": 136,
-      "height": 80,
-      "middleX": 67.8,
-      "middleY": 33.4
-    },
-    "dolls/villain/calm": {
-      "width": 70,
-      "height": 147
-    },
-    "dolls/villain/quarter": {
-      "width": 70,
-      "height": 147
-    },
-    "dolls/villain/half": {
-      "width": 70,
-      "height": 147
-    },
-    "dolls/villain/threequarter": {
-      "width": 70,
-      "height": 147
-    },
-    "dolls/villain/worried": {
-      "width": 70,
-      "height": 147,
-      "reach": 30.3
-    },
-    "dolls/villain/crying": {
-      "width": 70,
-      "height": 147
-    },
-    "dolls/villain/dead": {
-      "width": 147,
-      "height": 78,
-      "middleX": 73.1,
-      "middleY": 32.8
-    },
-    "dolls/worker/calm": {
-      "width": 70,
-      "height": 139
-    },
-    "dolls/worker/quarter": {
-      "width": 70,
-      "height": 139
-    },
-    "dolls/worker/half": {
-      "width": 70,
-      "height": 139
-    },
-    "dolls/worker/threequarter": {
-      "width": 70,
-      "height": 139
-    },
-    "dolls/worker/worried": {
-      "width": 70,
-      "height": 139,
-      "reach": 29.4
-    },
-    "dolls/worker/crying": {
-      "width": 70,
-      "height": 139
-    },
-    "dolls/worker/dead": {
-      "width": 139,
-      "height": 76,
-      "middleX": 69.2,
-      "middleY": 29.7
-    },
-    "dolls/selfie/calm": {
-      "width": 82,
-      "height": 140
-    },
-    "dolls/selfie/quarter": {
-      "width": 82,
-      "height": 140
-    },
-    "dolls/selfie/half": {
-      "width": 82,
-      "height": 140
-    },
-    "dolls/selfie/threequarter": {
-      "width": 82,
-      "height": 140
-    },
-    "dolls/selfie/worried": {
-      "width": 82,
-      "height": 140,
-      "reach": 29.2
-    },
-    "dolls/selfie/crying": {
-      "width": 82,
-      "height": 140
-    },
-    "dolls/selfie/dead": {
-      "width": 140,
-      "height": 72,
-      "middleX": 69.6,
-      "middleY": 29
-    },
-    "dolls/child/calm": {
-      "width": 52,
-      "height": 105
-    },
-    "dolls/child/quarter": {
-      "width": 52,
-      "height": 105
-    },
-    "dolls/child/half": {
-      "width": 52,
-      "height": 105
-    },
-    "dolls/child/threequarter": {
-      "width": 52,
-      "height": 105
-    },
-    "dolls/child/worried": {
-      "width": 52,
-      "height": 105,
-      "reach": 21
-    },
-    "dolls/child/crying": {
-      "width": 52,
-      "height": 105
-    },
-    "dolls/child/dead": {
-      "width": 105,
-      "height": 47,
-      "middleX": 52.1,
-      "middleY": 21.7
-    },
-    "dolls/pregnant/calm": {
-      "width": 70,
-      "height": 137
-    },
-    "dolls/pregnant/quarter": {
-      "width": 70,
-      "height": 137
-    },
-    "dolls/pregnant/half": {
-      "width": 70,
-      "height": 137
-    },
-    "dolls/pregnant/threequarter": {
-      "width": 70,
-      "height": 137
-    },
-    "dolls/pregnant/worried": {
-      "width": 70,
-      "height": 137,
-      "reach": 31.5
-    },
-    "dolls/pregnant/crying": {
-      "width": 70,
-      "height": 137
-    },
-    "dolls/pregnant/dead": {
-      "width": 137,
+      "width": 126,
       "height": 74,
-      "middleX": 68,
-      "middleY": 34.1
-    },
-    "dolls/prisoner/calm": {
-      "width": 68,
-      "height": 142
-    },
-    "dolls/prisoner/quarter": {
-      "width": 68,
-      "height": 142
-    },
-    "dolls/prisoner/half": {
-      "width": 68,
-      "height": 142
-    },
-    "dolls/prisoner/threequarter": {
-      "width": 68,
-      "height": 142
-    },
-    "dolls/prisoner/worried": {
-      "width": 68,
-      "height": 142,
-      "reach": 27.1
-    },
-    "dolls/prisoner/crying": {
-      "width": 68,
-      "height": 142
-    },
-    "dolls/prisoner/dead": {
-      "width": 142,
-      "height": 77,
-      "middleX": 70.9,
-      "middleY": 30.2
-    },
-    "dolls/robber/calm": {
-      "width": 76,
-      "height": 142
-    },
-    "dolls/robber/quarter": {
-      "width": 76,
-      "height": 142
-    },
-    "dolls/robber/half": {
-      "width": 76,
-      "height": 142
-    },
-    "dolls/robber/threequarter": {
-      "width": 76,
-      "height": 142
-    },
-    "dolls/robber/worried": {
-      "width": 76,
-      "height": 142,
-      "reach": 33.8
-    },
-    "dolls/robber/crying": {
-      "width": 76,
-      "height": 142
-    },
-    "dolls/robber/dead": {
-      "width": 142,
-      "height": 77,
-      "middleX": 70.8,
-      "middleY": 31
-    },
-    "dolls/surgeon/calm": {
-      "width": 70,
-      "height": 142
-    },
-    "dolls/surgeon/quarter": {
-      "width": 70,
-      "height": 142
-    },
-    "dolls/surgeon/half": {
-      "width": 70,
-      "height": 142
-    },
-    "dolls/surgeon/threequarter": {
-      "width": 70,
-      "height": 142
-    },
-    "dolls/surgeon/worried": {
-      "width": 70,
-      "height": 142,
-      "reach": 27.2
-    },
-    "dolls/surgeon/crying": {
-      "width": 70,
-      "height": 142
-    },
-    "dolls/surgeon/dead": {
-      "width": 142,
-      "height": 76,
-      "middleX": 70.9,
-      "middleY": 28.7
-    },
-    "dolls/scientist/calm": {
-      "width": 74,
-      "height": 143
-    },
-    "dolls/scientist/quarter": {
-      "width": 74,
-      "height": 143
-    },
-    "dolls/scientist/half": {
-      "width": 74,
-      "height": 143
-    },
-    "dolls/scientist/threequarter": {
-      "width": 74,
-      "height": 143
-    },
-    "dolls/scientist/worried": {
-      "width": 74,
-      "height": 143,
-      "reach": 32.9
-    },
-    "dolls/scientist/crying": {
-      "width": 74,
-      "height": 143
-    },
-    "dolls/scientist/dead": {
-      "width": 143,
-      "height": 84,
-      "middleX": 71,
-      "middleY": 31.1
-    },
-    "dolls/old/calm": {
-      "width": 76,
-      "height": 137
-    },
-    "dolls/old/quarter": {
-      "width": 76,
-      "height": 137
-    },
-    "dolls/old/half": {
-      "width": 76,
-      "height": 137
-    },
-    "dolls/old/threequarter": {
-      "width": 76,
-      "height": 137
-    },
-    "dolls/old/worried": {
-      "width": 76,
-      "height": 137,
-      "reach": 35.3
-    },
-    "dolls/old/crying": {
-      "width": 76,
-      "height": 137
-    },
-    "dolls/old/dead": {
-      "width": 137,
-      "height": 78,
-      "middleX": 68.5,
-      "middleY": 32.2
-    },
-    "dolls/mother/calm": {
-      "width": 68,
-      "height": 148
-    },
-    "dolls/mother/quarter": {
-      "width": 68,
-      "height": 148
-    },
-    "dolls/mother/half": {
-      "width": 68,
-      "height": 148
-    },
-    "dolls/mother/threequarter": {
-      "width": 68,
-      "height": 148
-    },
-    "dolls/mother/worried": {
-      "width": 68,
-      "height": 148,
-      "reach": 27.8
-    },
-    "dolls/mother/crying": {
-      "width": 68,
-      "height": 148
-    },
-    "dolls/mother/dead": {
-      "width": 148,
-      "height": 79,
-      "middleX": 74,
-      "middleY": 29.4
-    },
-    "dolls/homeless/calm": {
-      "width": 80,
-      "height": 141
-    },
-    "dolls/homeless/quarter": {
-      "width": 80,
-      "height": 141
-    },
-    "dolls/homeless/half": {
-      "width": 80,
-      "height": 141
-    },
-    "dolls/homeless/threequarter": {
-      "width": 80,
-      "height": 141
-    },
-    "dolls/homeless/worried": {
-      "width": 80,
-      "height": 141,
-      "reach": 32.6
-    },
-    "dolls/homeless/crying": {
-      "width": 80,
-      "height": 141
-    },
-    "dolls/homeless/dead": {
-      "width": 141,
-      "height": 75,
-      "middleX": 70.4,
-      "middleY": 32.4
-    },
-    "dolls/ceo/calm": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/ceo/quarter": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/ceo/half": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/ceo/threequarter": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/ceo/worried": {
-      "width": 74,
-      "height": 137,
-      "reach": 31.1
-    },
-    "dolls/ceo/crying": {
-      "width": 74,
-      "height": 137
-    },
-    "dolls/ceo/dead": {
-      "width": 137,
-      "height": 74,
-      "middleX": 68.3,
-      "middleY": 31.1
-    },
-    "dolls/boss/calm": {
-      "width": 72,
-      "height": 133
-    },
-    "dolls/boss/quarter": {
-      "width": 72,
-      "height": 133
-    },
-    "dolls/boss/half": {
-      "width": 72,
-      "height": 133
-    },
-    "dolls/boss/threequarter": {
-      "width": 72,
-      "height": 133
-    },
-    "dolls/boss/worried": {
-      "width": 72,
-      "height": 133,
-      "reach": 33.6
-    },
-    "dolls/boss/crying": {
-      "width": 72,
-      "height": 133
-    },
-    "dolls/boss/dead": {
-      "width": 133,
-      "height": 77,
-      "middleX": 66.3,
-      "middleY": 32.3
-    },
-    "dolls/teenager/calm": {
-      "width": 76,
-      "height": 138
-    },
-    "dolls/teenager/quarter": {
-      "width": 76,
-      "height": 138
-    },
-    "dolls/teenager/half": {
-      "width": 76,
-      "height": 138
-    },
-    "dolls/teenager/threequarter": {
-      "width": 76,
-      "height": 138
-    },
-    "dolls/teenager/worried": {
-      "width": 76,
-      "height": 138,
-      "reach": 33.8
-    },
-    "dolls/teenager/crying": {
-      "width": 76,
-      "height": 138
-    },
-    "dolls/teenager/dead": {
-      "width": 138,
-      "height": 75,
-      "middleX": 68.8,
-      "middleY": 36
-    },
-    "dolls/dad/calm": {
-      "width": 68,
-      "height": 135
-    },
-    "dolls/dad/quarter": {
-      "width": 68,
-      "height": 135
-    },
-    "dolls/dad/half": {
-      "width": 68,
-      "height": 135
-    },
-    "dolls/dad/threequarter": {
-      "width": 68,
-      "height": 135
-    },
-    "dolls/dad/worried": {
-      "width": 68,
-      "height": 135,
-      "reach": 28.9
-    },
-    "dolls/dad/crying": {
-      "width": 68,
-      "height": 135
-    },
-    "dolls/dad/dead": {
-      "width": 135,
-      "height": 75,
-      "middleX": 67,
-      "middleY": 29.8
-    },
-    "dolls/teacher/calm": {
-      "width": 76,
-      "height": 136
-    },
-    "dolls/teacher/quarter": {
-      "width": 76,
-      "height": 136
-    },
-    "dolls/teacher/half": {
-      "width": 76,
-      "height": 136
-    },
-    "dolls/teacher/threequarter": {
-      "width": 76,
-      "height": 136
-    },
-    "dolls/teacher/worried": {
-      "width": 76,
-      "height": 136,
-      "reach": 35.5
-    },
-    "dolls/teacher/crying": {
-      "width": 76,
-      "height": 136
-    },
-    "dolls/teacher/dead": {
-      "width": 136,
-      "height": 78,
-      "middleX": 67.6,
-      "middleY": 31.8
-    },
-    "dolls/nurse/calm": {
-      "width": 70,
-      "height": 143
-    },
-    "dolls/nurse/quarter": {
-      "width": 70,
-      "height": 143
-    },
-    "dolls/nurse/half": {
-      "width": 70,
-      "height": 143
-    },
-    "dolls/nurse/threequarter": {
-      "width": 70,
-      "height": 143
-    },
-    "dolls/nurse/worried": {
-      "width": 70,
-      "height": 143,
-      "reach": 28.6
-    },
-    "dolls/nurse/crying": {
-      "width": 70,
-      "height": 143
-    },
-    "dolls/nurse/dead": {
-      "width": 143,
-      "height": 79,
-      "middleX": 71.1,
-      "middleY": 29.8
-    },
-    "dolls/firefighter/calm": {
-      "width": 80,
-      "height": 146
-    },
-    "dolls/firefighter/quarter": {
-      "width": 80,
-      "height": 146
-    },
-    "dolls/firefighter/half": {
-      "width": 80,
-      "height": 146
-    },
-    "dolls/firefighter/threequarter": {
-      "width": 80,
-      "height": 146
-    },
-    "dolls/firefighter/worried": {
-      "width": 80,
-      "height": 146,
-      "reach": 37.4
-    },
-    "dolls/firefighter/crying": {
-      "width": 80,
-      "height": 146
-    },
-    "dolls/firefighter/dead": {
-      "width": 146,
-      "height": 85,
-      "middleX": 72.7,
-      "middleY": 41.4
-    },
-    "dolls/grandma/calm": {
-      "width": 80,
-      "height": 139
-    },
-    "dolls/grandma/quarter": {
-      "width": 80,
-      "height": 139
-    },
-    "dolls/grandma/half": {
-      "width": 80,
-      "height": 139
-    },
-    "dolls/grandma/threequarter": {
-      "width": 80,
-      "height": 139
-    },
-    "dolls/grandma/worried": {
-      "width": 80,
-      "height": 139,
-      "reach": 37.2
-    },
-    "dolls/grandma/crying": {
-      "width": 80,
-      "height": 139
-    },
-    "dolls/grandma/dead": {
-      "width": 139,
-      "height": 85,
-      "middleX": 69.3,
-      "middleY": 34.4
-    },
-    "dolls/baby/calm": {
-      "width": 52,
-      "height": 76
-    },
-    "dolls/baby/quarter": {
-      "width": 52,
-      "height": 76
-    },
-    "dolls/baby/half": {
-      "width": 52,
-      "height": 76
-    },
-    "dolls/baby/threequarter": {
-      "width": 52,
-      "height": 76
-    },
-    "dolls/baby/worried": {
-      "width": 52,
-      "height": 76,
-      "reach": 24
-    },
-    "dolls/baby/crying": {
-      "width": 52,
-      "height": 76
-    },
-    "dolls/baby/dead": {
-      "width": 76,
-      "height": 48,
-      "middleX": 37.6,
-      "middleY": 23.9
-    },
-    "dolls/beggar/calm": {
-      "width": 74,
-      "height": 135
-    },
-    "dolls/beggar/quarter": {
-      "width": 74,
-      "height": 135
-    },
-    "dolls/beggar/half": {
-      "width": 74,
-      "height": 135
-    },
-    "dolls/beggar/threequarter": {
-      "width": 74,
-      "height": 135
-    },
-    "dolls/beggar/worried": {
-      "width": 74,
-      "height": 135,
-      "reach": 34.1
-    },
-    "dolls/beggar/crying": {
-      "width": 74,
-      "height": 135
-    },
-    "dolls/beggar/dead": {
-      "width": 135,
-      "height": 80,
-      "middleX": 67.1,
-      "middleY": 34.7
-    },
-    "dolls/influencer-1/calm": {
-      "width": 80,
-      "height": 135
-    },
-    "dolls/influencer-1/quarter": {
-      "width": 80,
-      "height": 135
-    },
-    "dolls/influencer-1/half": {
-      "width": 80,
-      "height": 135
-    },
-    "dolls/influencer-1/threequarter": {
-      "width": 80,
-      "height": 135
-    },
-    "dolls/influencer-1/worried": {
-      "width": 80,
-      "height": 135,
-      "reach": 36.1
-    },
-    "dolls/influencer-1/crying": {
-      "width": 80,
-      "height": 135
-    },
-    "dolls/influencer-1/dead": {
-      "width": 135,
-      "height": 66,
-      "middleX": 67.3,
-      "middleY": 33.8
-    },
-    "dolls/influencer-2/calm": {
-      "width": 96,
-      "height": 138
-    },
-    "dolls/influencer-2/quarter": {
-      "width": 96,
-      "height": 138
-    },
-    "dolls/influencer-2/half": {
-      "width": 96,
-      "height": 138
-    },
-    "dolls/influencer-2/threequarter": {
-      "width": 96,
-      "height": 138
-    },
-    "dolls/influencer-2/worried": {
-      "width": 96,
-      "height": 138,
-      "reach": 31
-    },
-    "dolls/influencer-2/crying": {
-      "width": 96,
-      "height": 138
-    },
-    "dolls/influencer-2/dead": {
-      "width": 138,
-      "height": 65,
-      "middleX": 68.9,
+      "middleX": 62.9,
       "middleY": 29.5
     },
-    "dolls/influencer-3/calm": {
-      "width": 82,
-      "height": 140
+    "dolls/doll-2/calm": {
+      "width": 68,
+      "height": 134
     },
-    "dolls/influencer-3/quarter": {
-      "width": 82,
-      "height": 140
+    "dolls/doll-2/quarter": {
+      "width": 68,
+      "height": 134
     },
-    "dolls/influencer-3/half": {
-      "width": 82,
-      "height": 140
+    "dolls/doll-2/half": {
+      "width": 68,
+      "height": 134
     },
-    "dolls/influencer-3/threequarter": {
-      "width": 82,
-      "height": 140
+    "dolls/doll-2/threequarter": {
+      "width": 68,
+      "height": 134
     },
-    "dolls/influencer-3/worried": {
-      "width": 82,
-      "height": 140,
-      "reach": 29.6
+    "dolls/doll-2/worried": {
+      "width": 68,
+      "height": 134,
+      "edge": [
+        27, 23, 22, 16, 11, 8, 6, 6, 6, 8, 3, 3, 4, 4, 4, 4, 10, 13, 15, 16, 16, 16, 16, 16, 17, 16,
+        16
+      ]
     },
-    "dolls/influencer-3/crying": {
-      "width": 82,
-      "height": 140
+    "dolls/doll-2/crying": {
+      "width": 68,
+      "height": 134
     },
-    "dolls/influencer-3/dead": {
-      "width": 140,
-      "height": 69,
-      "middleX": 69.9,
+    "dolls/doll-2/dead": {
+      "width": 134,
+      "height": 76,
+      "middleX": 66.9,
+      "middleY": 31.2
+    },
+    "dolls/doll-3/calm": {
+      "width": 68,
+      "height": 127
+    },
+    "dolls/doll-3/quarter": {
+      "width": 68,
+      "height": 127
+    },
+    "dolls/doll-3/half": {
+      "width": 68,
+      "height": 127
+    },
+    "dolls/doll-3/threequarter": {
+      "width": 68,
+      "height": 127
+    },
+    "dolls/doll-3/worried": {
+      "width": 68,
+      "height": 127,
+      "edge": [
+        29,
+        15,
+        10,
+        7,
+        5,
+        4,
+        4,
+        5,
+        10,
+        11,
+        15,
+        14,
+        10,
+        8,
+        8,
+        10,
+        12,
+        12,
+        12,
+        16,
+        16,
+        16,
+        16,
+        16,
+        15,
+        null
+      ]
+    },
+    "dolls/doll-3/crying": {
+      "width": 68,
+      "height": 127
+    },
+    "dolls/doll-3/dead": {
+      "width": 127,
+      "height": 76,
+      "middleX": 63,
+      "middleY": 32
+    },
+    "dolls/doll-4/calm": {
+      "width": 66,
+      "height": 124
+    },
+    "dolls/doll-4/quarter": {
+      "width": 66,
+      "height": 124
+    },
+    "dolls/doll-4/half": {
+      "width": 66,
+      "height": 124
+    },
+    "dolls/doll-4/threequarter": {
+      "width": 66,
+      "height": 124
+    },
+    "dolls/doll-4/worried": {
+      "width": 66,
+      "height": 124,
+      "edge": [
+        22, 14, 10, 7, 5, 4, 4, 7, 10, 13, 16, 11, 8, 8, 8, 11, 11, 11, 12, 15, 16, 16, 16, 15, 15
+      ]
+    },
+    "dolls/doll-4/crying": {
+      "width": 66,
+      "height": 124
+    },
+    "dolls/doll-4/dead": {
+      "width": 124,
+      "height": 73,
+      "middleX": 62,
+      "middleY": 30.5
+    },
+    "dolls/doll-5/calm": {
+      "width": 82,
+      "height": 125
+    },
+    "dolls/doll-5/quarter": {
+      "width": 82,
+      "height": 125
+    },
+    "dolls/doll-5/half": {
+      "width": 82,
+      "height": 125
+    },
+    "dolls/doll-5/threequarter": {
+      "width": 82,
+      "height": 125
+    },
+    "dolls/doll-5/worried": {
+      "width": 82,
+      "height": 125,
+      "edge": [
+        31, 22, 18, 15, 13, 13, 13, 14, 17, 20, 21, 17, 15, 14, 14, 20, 20, 20, 23, 24, 24, 24, 25,
+        23, 23
+      ]
+    },
+    "dolls/doll-5/crying": {
+      "width": 82,
+      "height": 125
+    },
+    "dolls/doll-5/dead": {
+      "width": 125,
+      "height": 74,
+      "middleX": 62.3,
+      "middleY": 30.6
+    },
+    "dolls/doll-6/calm": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/doll-6/quarter": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/doll-6/half": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/doll-6/threequarter": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/doll-6/worried": {
+      "width": 64,
+      "height": 126,
+      "edge": [
+        23,
+        15,
+        10,
+        7,
+        5,
+        4,
+        4,
+        5,
+        8,
+        11,
+        15,
+        12,
+        8,
+        6,
+        5,
+        6,
+        10,
+        10,
+        10,
+        14,
+        14,
+        14,
+        15,
+        13,
+        13,
+        null
+      ]
+    },
+    "dolls/doll-6/crying": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/doll-6/dead": {
+      "width": 126,
+      "height": 74,
+      "middleX": 62.6,
+      "middleY": 31
+    },
+    "dolls/villain/calm": {
+      "width": 66,
+      "height": 135
+    },
+    "dolls/villain/quarter": {
+      "width": 66,
+      "height": 135
+    },
+    "dolls/villain/half": {
+      "width": 66,
+      "height": 135
+    },
+    "dolls/villain/threequarter": {
+      "width": 66,
+      "height": 135
+    },
+    "dolls/villain/worried": {
+      "width": 66,
+      "height": 135,
+      "edge": [
+        20, 14, 14, 14, 13, 6, 5, 6, 9, 9, 12, 8, 5, 6, 6, 5, 6, 11, 12, 12, 12, 12, 12, 13, 16, 14,
+        14
+      ]
+    },
+    "dolls/villain/crying": {
+      "width": 66,
+      "height": 135
+    },
+    "dolls/villain/dead": {
+      "width": 135,
+      "height": 72,
+      "middleX": 67.3,
+      "middleY": 30.3
+    },
+    "dolls/worker/calm": {
+      "width": 66,
+      "height": 128
+    },
+    "dolls/worker/quarter": {
+      "width": 66,
+      "height": 128
+    },
+    "dolls/worker/half": {
+      "width": 66,
+      "height": 128
+    },
+    "dolls/worker/threequarter": {
+      "width": 66,
+      "height": 128
+    },
+    "dolls/worker/worried": {
+      "width": 66,
+      "height": 128,
+      "edge": [
+        27, 18, 14, 12, 10, 7, 8, 9, 11, 12, 13, 12, 8, 6, 6, 8, 12, 11, 11, 13, 14, 14, 14, 13, 13,
+        14
+      ]
+    },
+    "dolls/worker/crying": {
+      "width": 66,
+      "height": 128
+    },
+    "dolls/worker/dead": {
+      "width": 128,
+      "height": 70,
+      "middleX": 63.8,
+      "middleY": 27.5
+    },
+    "dolls/selfie/calm": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/selfie/quarter": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/selfie/half": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/selfie/threequarter": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/selfie/worried": {
+      "width": 76,
+      "height": 129,
+      "edge": [
+        33, 29, 29, 22, 17, 15, 14, 14, 14, 17, 19, 18, 15, 12, 11, 12, 17, 16, 16, 19, 20, 21, 21,
+        21, 20, 20
+      ]
+    },
+    "dolls/selfie/crying": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/selfie/dead": {
+      "width": 129,
+      "height": 66,
+      "middleX": 64.1,
+      "middleY": 26.8
+    },
+    "dolls/child/calm": {
+      "width": 48,
+      "height": 97
+    },
+    "dolls/child/quarter": {
+      "width": 48,
+      "height": 97
+    },
+    "dolls/child/half": {
+      "width": 48,
+      "height": 97
+    },
+    "dolls/child/threequarter": {
+      "width": 48,
+      "height": 97
+    },
+    "dolls/child/worried": {
+      "width": 48,
+      "height": 97,
+      "edge": [26, 14, 9, 6, 6, 6, 7, 9, 7, 5, 5, 8, 7, 7, 9, 9, 11, 9, 8, null]
+    },
+    "dolls/child/crying": {
+      "width": 48,
+      "height": 97
+    },
+    "dolls/child/dead": {
+      "width": 97,
+      "height": 43,
+      "middleX": 48.1,
+      "middleY": 20.2
+    },
+    "dolls/pregnant/calm": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/pregnant/quarter": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/pregnant/half": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/pregnant/threequarter": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/pregnant/worried": {
+      "width": 64,
+      "height": 126,
+      "edge": [
+        21,
+        14,
+        10,
+        8,
+        7,
+        5,
+        5,
+        6,
+        4,
+        3,
+        3,
+        6,
+        7,
+        6,
+        5,
+        6,
+        8,
+        9,
+        9,
+        12,
+        13,
+        15,
+        16,
+        14,
+        14,
+        null
+      ]
+    },
+    "dolls/pregnant/crying": {
+      "width": 64,
+      "height": 126
+    },
+    "dolls/pregnant/dead": {
+      "width": 126,
+      "height": 68,
+      "middleX": 62.7,
+      "middleY": 31.5
+    },
+    "dolls/prisoner/calm": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/prisoner/quarter": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/prisoner/half": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/prisoner/threequarter": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/prisoner/worried": {
+      "width": 64,
+      "height": 131,
+      "edge": [
+        20,
+        15,
+        15,
+        14,
+        10,
+        8,
+        7,
+        7,
+        9,
+        11,
+        13,
+        16,
+        12,
+        10,
+        10,
+        11,
+        13,
+        13,
+        12,
+        12,
+        14,
+        15,
+        15,
+        15,
+        13,
+        13,
+        null
+      ]
+    },
+    "dolls/prisoner/crying": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/prisoner/dead": {
+      "width": 131,
+      "height": 71,
+      "middleX": 65.4,
+      "middleY": 27.9
+    },
+    "dolls/robber/calm": {
+      "width": 70,
+      "height": 131
+    },
+    "dolls/robber/quarter": {
+      "width": 70,
+      "height": 131
+    },
+    "dolls/robber/half": {
+      "width": 70,
+      "height": 131
+    },
+    "dolls/robber/threequarter": {
+      "width": 70,
+      "height": 131
+    },
+    "dolls/robber/worried": {
+      "width": 70,
+      "height": 131,
+      "edge": [
+        26,
+        19,
+        15,
+        13,
+        9,
+        9,
+        9,
+        10,
+        12,
+        7,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        13,
+        13,
+        12,
+        14,
+        17,
+        17,
+        17,
+        17,
+        15,
+        15,
+        null
+      ]
+    },
+    "dolls/robber/crying": {
+      "width": 70,
+      "height": 131
+    },
+    "dolls/robber/dead": {
+      "width": 131,
+      "height": 71,
+      "middleX": 65.3,
+      "middleY": 28.7
+    },
+    "dolls/surgeon/calm": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/surgeon/quarter": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/surgeon/half": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/surgeon/threequarter": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/surgeon/worried": {
+      "width": 64,
+      "height": 131,
+      "edge": [
+        20,
+        13,
+        10,
+        9,
+        8,
+        7,
+        7,
+        7,
+        10,
+        11,
+        14,
+        15,
+        11,
+        8,
+        8,
+        8,
+        12,
+        12,
+        11,
+        13,
+        14,
+        15,
+        14,
+        14,
+        12,
+        12,
+        null
+      ]
+    },
+    "dolls/surgeon/crying": {
+      "width": 64,
+      "height": 131
+    },
+    "dolls/surgeon/dead": {
+      "width": 131,
+      "height": 70,
+      "middleX": 65.4,
+      "middleY": 26.6
+    },
+    "dolls/scientist/calm": {
+      "width": 68,
+      "height": 132
+    },
+    "dolls/scientist/quarter": {
+      "width": 68,
+      "height": 132
+    },
+    "dolls/scientist/half": {
+      "width": 68,
+      "height": 132
+    },
+    "dolls/scientist/threequarter": {
+      "width": 68,
+      "height": 132
+    },
+    "dolls/scientist/worried": {
+      "width": 68,
+      "height": 132,
+      "edge": [
+        30,
+        21,
+        13,
+        8,
+        8,
+        7,
+        7,
+        8,
+        11,
+        12,
+        6,
+        6,
+        6,
+        4,
+        4,
+        4,
+        13,
+        13,
+        13,
+        12,
+        16,
+        17,
+        17,
+        17,
+        15,
+        15,
+        null
+      ]
+    },
+    "dolls/scientist/crying": {
+      "width": 68,
+      "height": 132
+    },
+    "dolls/scientist/dead": {
+      "width": 132,
+      "height": 77,
+      "middleX": 65.5,
       "middleY": 28.8
     },
-    "dolls/you/calm": {
+    "dolls/old/calm": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/old/quarter": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/old/half": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/old/threequarter": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/old/worried": {
+      "width": 70,
+      "height": 127,
+      "edge": [
+        25,
+        18,
+        12,
+        9,
+        8,
+        7,
+        7,
+        9,
+        10,
+        16,
+        5,
+        3,
+        3,
+        6,
+        6,
+        12,
+        12,
+        12,
+        12,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        null
+      ]
+    },
+    "dolls/old/crying": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/old/dead": {
+      "width": 127,
+      "height": 73,
+      "middleX": 63.2,
+      "middleY": 29.8
+    },
+    "dolls/mother/calm": {
+      "width": 62,
+      "height": 137
+    },
+    "dolls/mother/quarter": {
+      "width": 62,
+      "height": 137
+    },
+    "dolls/mother/half": {
+      "width": 62,
+      "height": 137
+    },
+    "dolls/mother/threequarter": {
+      "width": 62,
+      "height": 137
+    },
+    "dolls/mother/worried": {
+      "width": 62,
+      "height": 137,
+      "edge": [
+        24,
+        19,
+        19,
+        16,
+        11,
+        7,
+        6,
+        5,
+        5,
+        7,
+        10,
+        12,
+        16,
+        12,
+        9,
+        8,
+        9,
+        11,
+        10,
+        9,
+        9,
+        13,
+        14,
+        14,
+        14,
+        13,
+        13,
+        null
+      ]
+    },
+    "dolls/mother/crying": {
+      "width": 62,
+      "height": 137
+    },
+    "dolls/mother/dead": {
+      "width": 137,
+      "height": 73,
+      "middleX": 68.2,
+      "middleY": 27.2
+    },
+    "dolls/homeless/calm": {
+      "width": 74,
+      "height": 130
+    },
+    "dolls/homeless/quarter": {
+      "width": 74,
+      "height": 130
+    },
+    "dolls/homeless/half": {
+      "width": 74,
+      "height": 130
+    },
+    "dolls/homeless/threequarter": {
+      "width": 74,
+      "height": 130
+    },
+    "dolls/homeless/worried": {
+      "width": 74,
+      "height": 130,
+      "edge": [
+        29, 22, 17, 14, 13, 10, 10, 10, 10, 14, 14, 14, 12, 9, 7, 7, 10, 14, 14, 16, 18, 19, 18, 19,
+        18, 18
+      ]
+    },
+    "dolls/homeless/crying": {
+      "width": 74,
+      "height": 130
+    },
+    "dolls/homeless/dead": {
+      "width": 130,
+      "height": 69,
+      "middleX": 64.9,
+      "middleY": 30
+    },
+    "dolls/ceo/calm": {
+      "width": 68,
+      "height": 126
+    },
+    "dolls/ceo/quarter": {
+      "width": 68,
+      "height": 126
+    },
+    "dolls/ceo/half": {
+      "width": 68,
+      "height": 126
+    },
+    "dolls/ceo/threequarter": {
+      "width": 68,
+      "height": 126
+    },
+    "dolls/ceo/worried": {
+      "width": 68,
+      "height": 126,
+      "edge": [
+        23,
+        15,
+        12,
+        9,
+        8,
+        8,
+        8,
+        8,
+        11,
+        13,
+        13,
+        11,
+        8,
+        6,
+        6,
+        7,
+        12,
+        12,
+        14,
+        15,
+        15,
+        16,
+        16,
+        15,
+        14,
+        null
+      ]
+    },
+    "dolls/ceo/crying": {
+      "width": 68,
+      "height": 126
+    },
+    "dolls/ceo/dead": {
+      "width": 126,
+      "height": 68,
+      "middleX": 63,
+      "middleY": 28.8
+    },
+    "dolls/boss/calm": {
+      "width": 66,
+      "height": 123
+    },
+    "dolls/boss/quarter": {
+      "width": 66,
+      "height": 123
+    },
+    "dolls/boss/half": {
+      "width": 66,
+      "height": 123
+    },
+    "dolls/boss/threequarter": {
+      "width": 66,
+      "height": 123
+    },
+    "dolls/boss/worried": {
+      "width": 66,
+      "height": 123,
+      "edge": [
+        25, 17, 11, 8, 6, 6, 6, 8, 11, 14, 16, 10, 6, 2, 2, 3, 11, 12, 14, 14, 14, 15, 14, 13, 15
+      ]
+    },
+    "dolls/boss/crying": {
+      "width": 66,
+      "height": 123
+    },
+    "dolls/boss/dead": {
+      "width": 123,
+      "height": 72,
+      "middleX": 61.1,
+      "middleY": 29.9
+    },
+    "dolls/teenager/calm": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/teenager/quarter": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/teenager/half": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/teenager/threequarter": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/teenager/worried": {
+      "width": 70,
+      "height": 127,
+      "edge": [
+        24,
+        15,
+        14,
+        8,
+        7,
+        6,
+        4,
+        4,
+        4,
+        6,
+        15,
+        16,
+        12,
+        9,
+        8,
+        8,
+        12,
+        14,
+        15,
+        17,
+        17,
+        17,
+        17,
+        17,
+        16,
+        null
+      ]
+    },
+    "dolls/teenager/crying": {
+      "width": 70,
+      "height": 127
+    },
+    "dolls/teenager/dead": {
+      "width": 127,
+      "height": 69,
+      "middleX": 63.4,
+      "middleY": 33.3
+    },
+    "dolls/dad/calm": {
+      "width": 64,
+      "height": 124
+    },
+    "dolls/dad/quarter": {
+      "width": 64,
+      "height": 124
+    },
+    "dolls/dad/half": {
+      "width": 64,
+      "height": 124
+    },
+    "dolls/dad/threequarter": {
+      "width": 64,
+      "height": 124
+    },
+    "dolls/dad/worried": {
+      "width": 64,
+      "height": 124,
+      "edge": [
+        21, 14, 10, 7, 7, 7, 6, 6, 10, 12, 12, 10, 7, 6, 6, 11, 11, 11, 14, 14, 14, 14, 14, 13, 14
+      ]
+    },
+    "dolls/dad/crying": {
+      "width": 64,
+      "height": 124
+    },
+    "dolls/dad/dead": {
+      "width": 124,
+      "height": 69,
+      "middleX": 61.8,
+      "middleY": 27.6
+    },
+    "dolls/teacher/calm": {
+      "width": 70,
+      "height": 125
+    },
+    "dolls/teacher/quarter": {
+      "width": 70,
+      "height": 125
+    },
+    "dolls/teacher/half": {
+      "width": 70,
+      "height": 125
+    },
+    "dolls/teacher/threequarter": {
+      "width": 70,
+      "height": 125
+    },
+    "dolls/teacher/worried": {
+      "width": 70,
+      "height": 125,
+      "edge": [
+        24, 16, 12, 9, 8, 7, 8, 9, 11, 14, 18, 15, 9, 6, 3, 2, 3, 8, 13, 13, 16, 17, 17, 15, 15
+      ]
+    },
+    "dolls/teacher/crying": {
+      "width": 70,
+      "height": 125
+    },
+    "dolls/teacher/dead": {
+      "width": 125,
+      "height": 72,
+      "middleX": 62.3,
+      "middleY": 29.4
+    },
+    "dolls/nurse/calm": {
+      "width": 66,
+      "height": 132
+    },
+    "dolls/nurse/quarter": {
+      "width": 66,
+      "height": 132
+    },
+    "dolls/nurse/half": {
+      "width": 66,
+      "height": 132
+    },
+    "dolls/nurse/threequarter": {
+      "width": 66,
+      "height": 132
+    },
+    "dolls/nurse/worried": {
+      "width": 66,
+      "height": 132,
+      "edge": [
+        24,
+        16,
+        16,
+        16,
+        12,
+        9,
+        7,
+        7,
+        7,
+        9,
+        7,
+        7,
+        8,
+        11,
+        8,
+        7,
+        8,
+        13,
+        12,
+        12,
+        12,
+        14,
+        14,
+        14,
+        14,
+        13,
+        null
+      ]
+    },
+    "dolls/nurse/crying": {
+      "width": 66,
+      "height": 132
+    },
+    "dolls/nurse/dead": {
+      "width": 132,
+      "height": 73,
+      "middleX": 65.5,
+      "middleY": 27.6
+    },
+    "dolls/firefighter/calm": {
+      "width": 74,
+      "height": 134
+    },
+    "dolls/firefighter/quarter": {
+      "width": 74,
+      "height": 134
+    },
+    "dolls/firefighter/half": {
+      "width": 74,
+      "height": 134
+    },
+    "dolls/firefighter/threequarter": {
+      "width": 74,
+      "height": 134
+    },
+    "dolls/firefighter/worried": {
+      "width": 74,
+      "height": 134,
+      "edge": [
+        34, 24, 18, 15, 13, 11, 4, 3, 3, 6, 14, 16, 16, 14, 11, 9, 9, 11, 14, 14, 14, 17, 18, 18,
+        17, 16, 16
+      ]
+    },
+    "dolls/firefighter/crying": {
+      "width": 74,
+      "height": 134
+    },
+    "dolls/firefighter/dead": {
+      "width": 134,
+      "height": 78,
+      "middleX": 67,
+      "middleY": 38.2
+    },
+    "dolls/grandma/calm": {
+      "width": 74,
+      "height": 128
+    },
+    "dolls/grandma/quarter": {
+      "width": 74,
+      "height": 128
+    },
+    "dolls/grandma/half": {
+      "width": 74,
+      "height": 128
+    },
+    "dolls/grandma/threequarter": {
+      "width": 74,
+      "height": 128
+    },
+    "dolls/grandma/worried": {
+      "width": 74,
+      "height": 128,
+      "edge": [
+        26, 19, 15, 10, 8, 7, 7, 7, 10, 12, 18, 7, 3, 3, 4, 4, 4, 6, 7, 9, 13, 13, 13, 13, 13, 14
+      ]
+    },
+    "dolls/grandma/crying": {
+      "width": 74,
+      "height": 128
+    },
+    "dolls/grandma/dead": {
+      "width": 128,
+      "height": 78,
+      "middleX": 63.9,
+      "middleY": 31.8
+    },
+    "dolls/baby/calm": {
+      "width": 50,
+      "height": 70
+    },
+    "dolls/baby/quarter": {
+      "width": 50,
+      "height": 70
+    },
+    "dolls/baby/half": {
+      "width": 50,
+      "height": 70
+    },
+    "dolls/baby/threequarter": {
+      "width": 50,
+      "height": 70
+    },
+    "dolls/baby/worried": {
+      "width": 50,
+      "height": 70,
+      "edge": [21, 14, 9, 7, 5, 5, 3, 3, 6, 8, 11, 8, 8, 10]
+    },
+    "dolls/baby/crying": {
+      "width": 50,
+      "height": 70
+    },
+    "dolls/baby/dead": {
+      "width": 70,
+      "height": 45,
+      "middleX": 34.7,
+      "middleY": 22.1
+    },
+    "dolls/beggar/calm": {
+      "width": 68,
+      "height": 124
+    },
+    "dolls/beggar/quarter": {
+      "width": 68,
+      "height": 124
+    },
+    "dolls/beggar/half": {
+      "width": 68,
+      "height": 124
+    },
+    "dolls/beggar/threequarter": {
+      "width": 68,
+      "height": 124
+    },
+    "dolls/beggar/worried": {
+      "width": 68,
+      "height": 124,
+      "edge": [
+        24, 16, 12, 9, 8, 5, 3, 3, 3, 4, 9, 16, 12, 10, 9, 9, 11, 12, 12, 14, 15, 15, 15, 14, 14
+      ]
+    },
+    "dolls/beggar/crying": {
+      "width": 68,
+      "height": 124
+    },
+    "dolls/beggar/dead": {
+      "width": 124,
+      "height": 74,
+      "middleX": 61.8,
+      "middleY": 32
+    },
+    "dolls/influencer-1/calm": {
+      "width": 74,
+      "height": 125
+    },
+    "dolls/influencer-1/quarter": {
+      "width": 74,
+      "height": 125
+    },
+    "dolls/influencer-1/half": {
+      "width": 74,
+      "height": 125
+    },
+    "dolls/influencer-1/threequarter": {
+      "width": 74,
+      "height": 125
+    },
+    "dolls/influencer-1/worried": {
+      "width": 74,
+      "height": 125,
+      "edge": [
+        19, 17, 16, 13, 12, 11, 7, 5, 6, 7, 4, 4, 5, 5, 9, 17, 17, 17, 19, 19, 19, 19, 19, 17, 17
+      ]
+    },
+    "dolls/influencer-1/crying": {
+      "width": 74,
+      "height": 125
+    },
+    "dolls/influencer-1/dead": {
+      "width": 125,
+      "height": 62,
+      "middleX": 62.2,
+      "middleY": 31.3
+    },
+    "dolls/influencer-2/calm": {
+      "width": 88,
+      "height": 128
+    },
+    "dolls/influencer-2/quarter": {
+      "width": 88,
+      "height": 128
+    },
+    "dolls/influencer-2/half": {
+      "width": 88,
+      "height": 128
+    },
+    "dolls/influencer-2/threequarter": {
+      "width": 88,
+      "height": 128
+    },
+    "dolls/influencer-2/worried": {
+      "width": 88,
+      "height": 128,
+      "edge": [
+        36, 26, 22, 22, 21, 23, 21, 21, 23, 24, 22, 18, 16, 16, 17, 24, 24, 24, 25, 26, 27, 26, 26,
+        25, 24, 26
+      ]
+    },
+    "dolls/influencer-2/crying": {
+      "width": 88,
+      "height": 128
+    },
+    "dolls/influencer-2/dead": {
+      "width": 128,
+      "height": 61,
+      "middleX": 63.6,
+      "middleY": 27.4
+    },
+    "dolls/influencer-3/calm": {
       "width": 76,
-      "height": 141
+      "height": 129
+    },
+    "dolls/influencer-3/quarter": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/influencer-3/half": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/influencer-3/threequarter": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/influencer-3/worried": {
+      "width": 76,
+      "height": 129,
+      "edge": [
+        37, 23, 19, 17, 14, 14, 15, 15, 17, 19, 17, 14, 11, 11, 12, 20, 19, 19, 20, 22, 22, 23, 22,
+        21, 20, 20
+      ]
+    },
+    "dolls/influencer-3/crying": {
+      "width": 76,
+      "height": 129
+    },
+    "dolls/influencer-3/dead": {
+      "width": 129,
+      "height": 64,
+      "middleX": 64.5,
+      "middleY": 26.7
+    },
+    "dolls/you/calm": {
+      "width": 72,
+      "height": 130
     },
     "dolls/you/quarter": {
-      "width": 76,
-      "height": 141
+      "width": 72,
+      "height": 130
     },
     "dolls/you/half": {
-      "width": 76,
-      "height": 141
+      "width": 72,
+      "height": 130
     },
     "dolls/you/threequarter": {
-      "width": 76,
-      "height": 141
+      "width": 72,
+      "height": 130
     },
     "dolls/you/worried": {
-      "width": 76,
-      "height": 141,
-      "reach": 33.9
+      "width": 72,
+      "height": 130,
+      "edge": [
+        24, 16, 11, 8, 6, 5, 5, 5, 8, 9, 12, 15, 14, 10, 8, 8, 10, 13, 12, 12, 14, 16, 16, 17, 16,
+        16
+      ]
     },
     "dolls/you/crying": {
-      "width": 76,
-      "height": 141
+      "width": 72,
+      "height": 130
     },
     "dolls/you/dead": {
-      "width": 141,
-      "height": 83,
-      "middleX": 70.4,
-      "middleY": 36.1
+      "width": 130,
+      "height": 76,
+      "middleX": 64.8,
+      "middleY": 33.4
     },
     "dolls/dog/calm": {
-      "width": 74,
-      "height": 94
+      "width": 68,
+      "height": 87
     },
     "dolls/dog/worried": {
-      "width": 74,
-      "height": 94,
-      "reach": 32.4
+      "width": 68,
+      "height": 87,
+      "edge": [26, 19, 11, 8, 6, 4, 4, 5, 7, 21, 19, 18, 11, 10, 10, 11, 12, null]
     },
     "dolls/dog/crying": {
-      "width": 74,
-      "height": 94
+      "width": 68,
+      "height": 87
     },
     "dolls/dog/dead": {
-      "width": 94,
-      "height": 62,
-      "middleX": 46.7,
-      "middleY": 33.3
+      "width": 87,
+      "height": 57,
+      "middleX": 43.1,
+      "middleY": 30.8
     }
   }
 }

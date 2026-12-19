@@ -144,7 +144,7 @@ describe("the dolls on a track", () => {
   test("every thing has a whole and a broken picture, and the lever a left and a pulled one", () => {
     const things = ["things/car", "things/car-wreck", "things/bag", "things/bag-burst"];
     const levers = ["player/lever-left", "player/lever-pulled"];
-    for (const name of [...things, "tram/wreck", ...levers]) {
+    for (const name of [...things, ...levers]) {
       expect(sizes.sprites).toHaveProperty(name);
     }
   });

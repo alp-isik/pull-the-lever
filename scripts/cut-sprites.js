@@ -2,7 +2,8 @@
 // cuts each green-screen sheet into sprites, puts the standing pictures of each doll (calm, the
 // steps of its hands, worried and crying) on the same spot at one size, makes its dead picture just as
 // long, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated
-// felt grass of the ground, cuts the track parts (a straight piece, the turnout and the buffer stop),
+// felt grass of the ground, makes the night version of both by turning the light off, cuts the track
+// parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
@@ -10,13 +11,22 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import * as prettier from "prettier";
 import {
   HORIZON,
   STEP,
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../client/src/components/scene/geometry.js";
-import { CAR_PAINTS, LAND_PAINTS, LEVER_COLORS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
+import {
+  CAR_PAINTS,
+  CLOUD_PAINTS,
+  LAND_PAINTS,
+  LEVER_COLORS,
+  NIGHT_LAND,
+  SKIN_PAINTS,
+  TRAM_PAINTS,
+} from "./palette.js";
 import { helpers, readSheet } from "./sheet-tools.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
@@ -31,53 +41,68 @@ const SPRITE_QUALITY = 0.85;
 // same as SPRITE_QUALITY, also on a phone screen at 3x density, and is almost a quarter smaller.
 const DOLL_QUALITY = 0.65;
 
+// The edge of a sprite is its outline on one side: one x for each band of this many rows. With the
+// edges, the drive finds when the tram touches a doll or a thing (tram-pose.js).
+const EDGE_BAND = 5;
+
 // Each job: sheets that share one cut layout (the same sprites in the same places), the sprite
 // names in reading order (row by row, left to right) for each sheet (null: not used), and how many
 // scene units one sheet pixel is.
 // alignBase: the sprites share one box, lined up on their bases, so they can swap in place.
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
-// clearAbove: lines on the sheet, each from [x, y] to [x, y]: everything above a line goes. The
-// cut boxes stay as they were, so anchors in shares of the image size still fit.
 // lampBox: a box in sprite pixels that the 2 sprites swap, before both are mirrored.
+// margin: how many sheet pixels a sprite gets around its paint, when it is not 6.
 // paints: the paints of palette.js that the sheet gets.
 // levers: where each lever is on the sheet, and leverSize: how big it is (repaintLever in
 // paint-tools.js).
 // quality: the WebP quality, when it is not SPRITE_QUALITY.
 // middles: for the things that the tram hits, the sheet x of the middle of each thing (null: the
 // middle of its box), so a whole thing and its wreck line up although loose parts lie next to it.
-// The sprite then gets a middleX, and a reach: how far its left edge is from there.
+// The sprite then gets a middleX, and the edge of its left side (EDGE_BAND).
+// edgeSide: the side whose edge each sprite gets, such as the front of the tram.
 const PLAYER_LEVER_SIZE = {
   armWidth: 27,
   hub: 15,
   frame: { left: -92, right: 145, top: -88, bottom: 32 },
 };
+
+// The views of the tram. On the tracks it is clearly higher than a doll next to it.
+const TRAM_VIEWS_JOB = {
+  sheets: ["round12/tram-two-way"],
+  unitsPerPixel: 0.86,
+  margin: 3,
+  despillAll: true,
+  edgeSide: "right",
+};
+// The wreck of the tram. Its standing wagon is as high as a wagon of the driving tram.
+const WRECK_JOB = {
+  sheets: ["round12/wreck-final"],
+  unitsPerPixel: 0.3527,
+  despillAll: true,
+};
+
+// The 4 views and the wreck of the tram of one city. Every city has the same sheets in its own paint.
+function getTramJobs(city) {
+  const folder = `tram/${city}`;
+  const paints = TRAM_PAINTS[city];
+  return [
+    {
+      ...TRAM_VIEWS_JOB,
+      names: [[`${folder}/view-0`, `${folder}/view-15`, `${folder}/view-30`, `${folder}/view-45`]],
+      paints,
+    },
+    { ...WRECK_JOB, names: [[`${folder}/wreck`]], paints },
+  ];
+}
+
 const JOBS = [
+  ...Object.keys(TRAM_PAINTS).flatMap(getTramJobs),
   {
-    sheets: ["tram-angles"],
-    names: [["tram/view-0", "tram/view-15", "tram/view-30", "tram/view-45"]],
-    unitsPerPixel: 0.55,
+    // The dust of a crash.
+    sheets: ["round7/wreck"],
+    names: [[null, "effects/dust", null]],
+    unitsPerPixel: 0.36,
     despillAll: true,
-    paints: TRAM_PAINTS,
-    // The pantographs, above the roof's back edge: the scene has no overhead wire, so the tram
-    // runs without one, like a toy.
-    clearAbove: [
-      [
-        [238, 315],
-        [396, 315],
-      ],
-      [
-        [744, 309],
-        [902, 318],
-      ],
-      [
-        [1244, 295],
-        [1410, 323],
-      ],
-      [
-        [1746, 273],
-        [1890, 320],
-      ],
-    ],
   },
   {
     // The player at the railway lever: the arms down, two steps of the arm to the lever, and the
@@ -94,7 +119,7 @@ const JOBS = [
         "player/pull-4",
       ],
     ],
-    unitsPerPixel: 0.37,
+    unitsPerPixel: 0.34,
     alignBase: true,
     quality: DOLL_QUALITY,
     paints: SKIN_PAINTS,
@@ -149,7 +174,7 @@ const JOBS = [
     // pulled after the hit.
     sheets: ["round9/levers-alone"],
     names: [["player/lever-left", "player/lever-pulled", null]],
-    unitsPerPixel: 0.37,
+    unitsPerPixel: 0.34,
     alignBase: true,
     levers: [
       { pivot: [327, 527], grip: [407, 370], top: [420, 345] },
@@ -176,13 +201,6 @@ const JOBS = [
     paints: CAR_PAINTS,
     middles: [460, 1327, null, null, null, null, null],
   },
-  {
-    sheets: ["round7/wreck"],
-    names: [["tram/wreck", "effects/dust", "tram/wheel"]],
-    unitsPerPixel: 0.36,
-    despillAll: true,
-    paints: TRAM_PAINTS,
-  },
 ];
 
 // The pictures of a doll. It stands in all but the last: the hands go up from calm to worried (StandingDoll.jsx).
@@ -198,35 +216,33 @@ const DOLL_GROUPS = [
   {
     names: ["doll-1", "doll-2", "doll-3", "doll-4", "doll-5", "doll-6"],
     sheets: groupSheets("round9/plain"),
-    unitsPerPixel: 0.29,
+    unitsPerPixel: 0.267,
   },
   {
     names: ["villain", "worker", "selfie", "child", "pregnant"],
     sheets: groupSheets("round9/roles-1"),
-    unitsPerPixel: 0.285,
+    unitsPerPixel: 0.262,
   },
   {
     names: ["prisoner", "robber", "surgeon", "scientist", "old", "mother"],
     sheets: groupSheets("round9/roles-2"),
-    unitsPerPixel: 0.2825,
+    unitsPerPixel: 0.26,
   },
   {
     names: ["homeless", "ceo", "boss", "teenager", "dad"],
     sheets: groupSheets("round9/dolls-a"),
-    unitsPerPixel: 0.28,
+    unitsPerPixel: 0.2575,
   },
   {
     names: ["teacher", "nurse", "firefighter", "grandma", "baby", "beggar"],
     sheets: groupSheets("round9/dolls-b"),
-    unitsPerPixel: 0.2975,
-    // The baby is so low that the front of the tram still hangs over it on the bend. Any smaller,
-    // and the hit comes too early.
-    ownUnitsPerPixel: { baby: 0.31 },
+    unitsPerPixel: 0.2735,
+    ownUnitsPerPixel: { baby: 0.285 },
   },
   {
     names: ["influencer-1", "influencer-2", "influencer-3"],
     sheets: groupSheets("round11/influencers"),
-    unitsPerPixel: 0.265,
+    unitsPerPixel: 0.244,
   },
   {
     // The player without the lever, as tall as in the player frames.
@@ -241,70 +257,38 @@ const DOLL_GROUPS = [
       dead: "round8/you",
     },
     first: { half: 1, worried: 2, crying: 3, dead: 4 },
-    unitsPerPixel: 0.31,
+    unitsPerPixel: 0.285,
   },
   {
     // The dog has no hands to raise.
     names: ["dog"],
     sheets: { calm: "round7/dog", worried: "round7/dog", crying: "round7/dog", dead: "round7/dog" },
     first: { worried: 1, crying: 2, dead: 3 },
-    unitsPerPixel: 0.28,
+    unitsPerPixel: 0.2575,
   },
 ];
 
-// The panorama tiles: each day tile and the night tile painted over it, which lines up with it.
-// Only their far hills are used: the scene draws its own ground and tracks.
-const TILES = [1, 2, 3];
-// The blue things on the tiles, which must not get the green of the grass at night: the clouds, the
-// pond and the brook. Each is a shape around it, as corners in sheet pixels.
-const BLUE_PLACES = {
-  1: [getBox(590, 0, 790, 100), getBox(1595, 0, 1810, 105)],
-  2: [
-    getBox(490, 0, 655, 98),
-    getBox(1435, 22, 1610, 121),
-    [
-      [1186, 231],
-      [1214, 217],
-      [1280, 206],
-      [1336, 203],
-      [1405, 207],
-      [1415, 218],
-      [1455, 218],
-      [1460, 236],
-      [1511, 248],
-      [1461, 261],
-      [1392, 271],
-      [1336, 271],
-      [1267, 261],
-      [1243, 252],
-      [1243, 240],
-      [1222, 232],
-    ],
-  ],
-  3: [
-    getBox(455, 0, 630, 90),
-    getBox(1385, 0, 1570, 90),
-    [
-      [1212, 184],
-      [1270, 181],
-      [1272, 196],
-      [1290, 202],
-      [1312, 211],
-      [1270, 222],
-      [1240, 234],
-      [1262, 242],
-      [1330, 255],
-      [1400, 272],
-      [1330, 272],
-      [1200, 252],
-      [1136, 234],
-      [1150, 224],
-      [1200, 215],
-      [1244, 206],
-      [1240, 196],
-    ],
-  ],
-};
+// The panorama tiles. Only their far hills are used: the scene draws its own ground and tracks. The
+// night is the same tile with the light off, and the light stays on in the windows of the houses.
+// clouds, windows: boxes around them, in sheet pixels. skyHoles: places where the sky shows through a
+// thing, such as the sails of the mill.
+const TILES = [
+  {
+    clouds: [getBox(590, 0, 790, 100), getBox(1595, 0, 1810, 105)],
+    windows: [getBox(1255, 130, 1380, 185)],
+    skyHoles: [],
+  },
+  {
+    clouds: [getBox(490, 0, 655, 98), getBox(1435, 12, 1610, 121)],
+    windows: [getBox(744, 148, 796, 184)],
+    skyHoles: [getBox(675, 10, 865, 147), getBox(675, 147, 742, 190), getBox(798, 147, 865, 190)],
+  },
+  {
+    clouds: [getBox(455, 0, 630, 90), getBox(1385, 0, 1570, 90)],
+    windows: [getBox(620, 125, 785, 175)],
+    skyHoles: [],
+  },
+];
 // The felt grass of the ground: a clean patch of tile 1 (sheet pixels), and its size in scene
 // units (index.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
 // into each other.
@@ -342,12 +326,7 @@ const TRACK_PART_WIDTHS = {
 };
 
 function getBox(left, top, right, bottom) {
-  return [
-    [left, top],
-    [right, top],
-    [right, bottom],
-    [left, bottom],
-  ];
+  return { left, top, right, bottom };
 }
 
 // The sheets of a group that has one for every state.
@@ -368,11 +347,13 @@ async function cutSheets({
   urls,
   unitsPerPixel,
   pxPerUnit,
+  margin,
   alignBase,
   despillAll,
-  clearAbove,
   lampBox,
   middles,
+  edgeSide,
+  edgeBand,
   paints,
   levers,
   leverSize,
@@ -380,7 +361,7 @@ async function cutSheets({
   quality,
   helpers,
 }) {
-  const { load, resize, toWebp, keyGreen, findBoxes, cleanEdges, repaint, repaintLever } =
+  const { load, resize, toWebp, keyGreen, findBoxes, getEdge, cleanEdges, repaint, repaintLever } =
     new Function(`return (${helpers})()`)();
   const images = await Promise.all(urls.map(load));
   const keyed = images.map((image) => keyGreen(image, despillAll));
@@ -407,32 +388,16 @@ async function cutSheets({
       sprites[index] = mirrored;
     });
   }
-  // Only after the boxes are found below, so the boxes keep their size.
-  function clearAboveLines() {
-    for (const sheet of keyed) {
-      for (const [[x0, y0], [x1, y1]] of clearAbove) {
-        for (let x = x0; x <= x1; x++) {
-          const lineY = Math.round(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
-          for (let y = 0; y < lineY; y++) sheet.pixels[(y * width + x) * 4 + 3] = 0;
-        }
-      }
-      const context = sheet.canvas.getContext("2d");
-      const data = context.getImageData(0, 0, width, height);
-      data.data.set(sheet.pixels);
-      context.putImageData(data, 0, 0);
-    }
-  }
-
-  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin of 6 pixels.
+  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin around it.
   const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
   // paintX0 and paintX1 stay: a lined up box can reach into the next sprite on the sheet.
   const boxes = findBoxes(width, height, isSolid).map(({ x0, x1, y0, y1 }) => ({
-    x0: x0 - 6,
-    x1: x1 + 6,
-    paintX0: x0 - 6,
-    paintX1: x1 + 6,
-    y0: y0 - 6,
-    y1: y1 + 6,
+    x0: x0 - margin,
+    x1: x1 + margin,
+    paintX0: x0 - margin,
+    paintX1: x1 + margin,
+    y0: y0 - margin,
+    y1: y1 + margin,
   }));
 
   if (alignBase) {
@@ -461,10 +426,6 @@ async function cutSheets({
       box.y0 = top;
       box.y1 = bottom;
     }
-  }
-
-  if (clearAbove) {
-    clearAboveLines();
   }
 
   const scale = unitsPerPixel * pxPerUnit;
@@ -500,7 +461,10 @@ async function cutSheets({
         const { x0, x1 } = boxes[index];
         const middle = ((middles[index] ?? (x0 + x1) / 2) - x0) * scale;
         size.middleX = Math.round(middle * 10) / 10;
-        size.reach = Math.round((middle - 6 * scale) * 10) / 10;
+      }
+      const side = middles ? "left" : edgeSide;
+      if (side) {
+        size.edge = getEdge(small, side, edgeBand);
       }
       sprites.push({ base64: await toWebp(small, quality), size });
     }
@@ -516,10 +480,19 @@ async function cutSheets({
 // doll.
 // Returns for each doll its pictures by state, each as { base64, size }. A size has the width, the
 // height, and:
-// - reach (worried): how far the left hand or side is from the middle line.
+// - edge (worried): the outline of its left side (EDGE_BAND).
 // - middleX, middleY (dead): the middle of the lying body, without the blood.
-async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, paints, quality, helpers }) {
-  const { load, halve, toWebp, keyGreen, findBoxes, repaint } = new Function(
+async function cutDolls({
+  urls,
+  first,
+  unitsPerPixel,
+  pxPerUnit,
+  edgeBand,
+  paints,
+  quality,
+  helpers,
+}) {
+  const { load, halve, toWebp, keyGreen, findBoxes, getEdge, repaint } = new Function(
     `return (${helpers})()`,
   )();
   // The free edge around each sprite, in image pixels, and how much of a doll's length is
@@ -616,7 +589,7 @@ async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, paints, quality
     const top = height - MARGIN - finalLength;
     const pictures = placed.map(({ state, sheet, box, scale, reachLeft }) => {
       const canvas = draw(sheet, box, scale, width, height, halfWidth - reachLeft, top);
-      const more = state === "worried" ? { reach: round(reachLeft) } : {};
+      const more = state === "worried" ? { edge: getEdge(canvas, "left", edgeBand) } : {};
       return [state, { canvas, size: { width, height, ...more } }];
     });
     return Object.fromEntries(pictures);
@@ -660,38 +633,45 @@ async function cutDolls({ urls, first, unitsPerPixel, pxPerUnit, paints, quality
   return results;
 }
 
-// Runs in the browser. Cuts the far hills off the day and the night image of one panorama tile:
-// the rows above the horizon, which fade out from horizon[0] to horizon[1], with the plain sky
-// keyed out. Keeps them in window.panoramaTiles for finishPanorama.
-async function cutFarTile({ dayUrl, nightUrl, horizon, paints, bluePlaces, helpers }) {
-  const { load, repaint } = new Function(`return (${helpers})()`)();
-  const [day, night] = await Promise.all([dayUrl, nightUrl].map(load));
-  const width = day.width;
+// Runs in the browser. Cuts the far hills off a panorama tile: the rows above the horizon, which
+// fade out from horizon[0] to horizon[1], with the plain sky keyed out. Makes the night version from
+// it. Keeps both in window.panoramaTiles for finishPanorama.
+async function cutFarTile({
+  url,
+  horizon,
+  landPaints,
+  cloudPaints,
+  clouds,
+  windows,
+  skyHoles,
+  nightLand,
+  helpers,
+}) {
+  const { load, toOklch, ramp, isInBoxes, cleanEdges, repaint, turnLightOff } = new Function(
+    `return (${helpers})()`,
+  )();
+  const image = await load(url);
+  const width = image.width;
   const height = horizon[1];
-  const tile = {};
-  for (const [mode, image] of [
-    ["day", day],
-    ["night", night],
-  ]) {
-    const canvas = new OffscreenCanvas(width, height);
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
-    const data = context.getImageData(0, 0, width, height);
-    const pixels = data.data;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, width, height).data;
 
-    // The sky is one plain color (cream by day, dark blue by night). Flood fill from the top
-    // edge with pixels close to the corner color, with a soft edge.
-    const corner = [pixels[0], pixels[1], pixels[2]];
+  // The sky is one plain color: the middle value of each channel in the top row. Flood fill from the
+  // top edge and from the holes with pixels close to it, with a soft edge.
+  function clearSky() {
+    const skyColor = [0, 1, 2].map((channel) => {
+      const row = Array.from({ length: width }, (_, x) => pixels[x * 4 + channel]);
+      return row.sort((a, b) => a - b)[Math.floor(width / 2)];
+    });
     const distance = (i) =>
-      Math.hypot(
-        pixels[i * 4] - corner[0],
-        pixels[i * 4 + 1] - corner[1],
-        pixels[i * 4 + 2] - corner[2],
-      );
+      Math.hypot(...skyColor.map((value, channel) => pixels[i * 4 + channel] - value));
     const sky = new Uint8Array(width * height);
     const stack = [];
-    for (let x = 0; x < width; x++) {
-      stack.push(x);
+    for (let i = 0; i < width * height; i++) {
+      const isHole = isInBoxes(skyHoles, i % width, Math.floor(i / width)) && distance(i) < 20;
+      if (i < width || isHole) stack.push(i);
     }
     while (stack.length > 0) {
       const i = stack.pop();
@@ -704,66 +684,89 @@ async function cutFarTile({ dayUrl, nightUrl, horizon, paints, bluePlaces, helpe
       if (x < width - 1) stack.push(i + 1);
       stack.push(i - width, i + width);
     }
+    // The light edge of a cloud is as light as the sky, but more colorful.
+    const skyChroma = toOklch(skyColor).chroma;
+    const cloudEdge = [1.15 * skyChroma, 1.4 * skyChroma];
+    const alphas = new Uint8ClampedArray(width * height).fill(255);
     for (let i = 0; i < width * height; i++) {
-      let alpha = 1;
-      if (sky[i]) {
-        alpha = Math.min(1, Math.max(0, (distance(i) - 12) / 18));
+      if (isInBoxes(clouds, i % width, Math.floor(i / width))) {
+        alphas[i] = 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudEdge);
+      } else if (sky[i]) {
+        alphas[i] = 255 * ramp(distance(i), [18, 30]);
       }
-      const y = Math.floor(i / width);
-      const fade = 1 - Math.min(1, Math.max(0, (y - horizon[0]) / (horizon[1] - horizon[0])));
-      pixels[i * 4 + 3] = Math.round(255 * alpha * fade);
     }
-    context.putImageData(data, 0, 0);
-    repaint({ canvas, pixels, width, height }, paints[mode], bluePlaces);
-    tile[mode] = canvas;
+    alphas.forEach((alpha, i) => (pixels[i * 4 + 3] = alpha));
   }
+
+  // A picture of these pixels that fades out at the horizon.
+  function drawFaded(source) {
+    const faded = source.slice();
+    for (let y = horizon[0]; y < height; y++) {
+      const fade = 1 - (y - horizon[0]) / (horizon[1] - horizon[0]);
+      for (let x = 0; x < width; x++) faded[(y * width + x) * 4 + 3] *= fade;
+    }
+    const picture = new OffscreenCanvas(width, height);
+    picture.getContext("2d").putImageData(new ImageData(faded, width, height), 0, 0);
+    return picture;
+  }
+
+  clearSky();
+  const sheet = { canvas, pixels, width, height };
+  // Else a thin line of the old sky shows around the hills. Not on thin things such as the sails of
+  // the mill: they are all edge.
+  cleanEdges(sheet, skyHoles);
+  repaint(sheet, landPaints);
+  repaint(sheet, cloudPaints, clouds);
+  const day = drawFaded(pixels);
+  turnLightOff(sheet, nightLand, windows);
+  const tile = { day, night: drawFaded(pixels) };
   window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
 }
 
-// Runs in the browser. Makes the felt grass of the ground from a clean patch of a tile, for day
-// and night: a piece that repeats without a seam. The patch is blend pixels bigger than the piece
-// each way. Near its left and top edges, the piece blends into the pixels just past its right and
-// bottom edges, so where two pieces meet, the pixels run on. Returns WebP for each mode.
-async function makeGround({ dayUrl, nightUrl, ground, pxPerUnit, paints, quality, helpers }) {
-  const { load, resize, toWebp, repaint } = new Function(`return (${helpers})()`)();
-  const images = await Promise.all([dayUrl, nightUrl].map(load));
+// Runs in the browser. Makes the felt grass of the ground from a clean patch of a tile: a piece that
+// repeats without a seam. The patch is blend pixels bigger than the piece each way. Near its left and
+// top edges, the piece blends into the pixels just past its right and bottom edges, so where two
+// pieces meet, the pixels run on. The night piece is the day piece with the light off. Returns WebP
+// for each mode.
+async function makeGround({ url, ground, pxPerUnit, paints, nightLand, quality, helpers }) {
+  const { load, resize, toWebp, repaint, turnLightOff } = new Function(`return (${helpers})()`)();
   const { x, y, width, height, blend } = ground;
-  const results = {};
-  for (const [index, mode] of ["day", "night"].entries()) {
-    const patch = new OffscreenCanvas(width + blend, height + blend);
-    patch.getContext("2d").drawImage(images[index], -x, -y);
-    const source = patch.getContext("2d").getImageData(0, 0, patch.width, patch.height).data;
-    const piece = new OffscreenCanvas(width, height);
-    const context = piece.getContext("2d");
-    const data = context.createImageData(width, height);
-    const read = (px, py, channel) => source[(py * patch.width + px) * 4 + channel];
-    // A row of the piece: near the left edge it blends into the pixels past the right edge.
-    const readRow = (px, py, channel) => {
-      const share = Math.min(1, px / blend);
-      if (share === 1) {
-        return read(px, py, channel);
-      }
-      return read(px, py, channel) * share + read(px + width, py, channel) * (1 - share);
-    };
-    for (let py = 0; py < height; py++) {
-      const share = Math.min(1, py / blend);
-      for (let px = 0; px < width; px++) {
-        for (let channel = 0; channel < 3; channel++) {
-          let value = readRow(px, py, channel);
-          if (share < 1) {
-            value = value * share + readRow(px, py + height, channel) * (1 - share);
-          }
-          data.data[(py * width + px) * 4 + channel] = value;
-        }
-        data.data[(py * width + px) * 4 + 3] = 255;
-      }
+  const patch = new OffscreenCanvas(width + blend, height + blend);
+  patch.getContext("2d").drawImage(await load(url), -x, -y);
+  const source = patch.getContext("2d").getImageData(0, 0, patch.width, patch.height).data;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+  const data = context.createImageData(width, height);
+  const read = (px, py, channel) => source[(py * patch.width + px) * 4 + channel];
+  // A row of the piece: near the left edge it blends into the pixels past the right edge.
+  const readRow = (px, py, channel) => {
+    const share = Math.min(1, px / blend);
+    if (share === 1) {
+      return read(px, py, channel);
     }
-    context.putImageData(data, 0, 0);
-    repaint({ canvas: piece, pixels: data.data, width, height }, paints[mode]);
-    const small = resize(piece, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
-    results[mode] = await toWebp(small, quality);
+    return read(px, py, channel) * share + read(px + width, py, channel) * (1 - share);
+  };
+  for (let py = 0; py < height; py++) {
+    const share = Math.min(1, py / blend);
+    for (let px = 0; px < width; px++) {
+      for (let channel = 0; channel < 3; channel++) {
+        let value = readRow(px, py, channel);
+        if (share < 1) {
+          value = value * share + readRow(px, py + height, channel) * (1 - share);
+        }
+        data.data[(py * width + px) * 4 + channel] = value;
+      }
+      data.data[(py * width + px) * 4 + 3] = 255;
+    }
   }
-  return results;
+  context.putImageData(data, 0, 0);
+  const piece = { canvas, pixels: data.data, width, height };
+  const save = () =>
+    toWebp(resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit)), quality);
+  repaint(piece, paints);
+  const day = await save();
+  turnLightOff(piece, nightLand);
+  return { day, night: await save() };
 }
 
 // Runs in the browser. Cuts the track parts off the track sheet, each at its width in the scene
@@ -887,15 +890,16 @@ async function finishPanorama({ pxPerUnit, quality, helpers }) {
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
-  const sizes = { pxPerUnit: PX_PER_UNIT, sprites: {} };
+  const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, sprites: {} };
 
-  for (const tile of TILES) {
+  for (const [index, places] of TILES.entries()) {
     await page.evaluate(cutFarTile, {
-      dayUrl: readSheet(`round11/panorama-day-tile-${tile}`),
-      nightUrl: readSheet(`round11/panorama-night-tile-${tile}`),
+      ...places,
+      url: readSheet(`round11/panorama-day-tile-${index + 1}`),
       horizon: HORIZON,
-      paints: LAND_PAINTS,
-      bluePlaces: BLUE_PLACES[tile],
+      landPaints: LAND_PAINTS,
+      cloudPaints: CLOUD_PAINTS,
+      nightLand: NIGHT_LAND,
       helpers,
     });
   }
@@ -906,16 +910,16 @@ try {
   });
   tiles.forEach((modes, index) => {
     for (const [mode, base64] of Object.entries(modes)) {
-      saveImage(`hills/${mode}-${TILES[index]}`, base64);
+      saveImage(`hills/${mode}-${index + 1}`, base64);
     }
   });
 
   const ground = await page.evaluate(makeGround, {
-    dayUrl: readSheet("round3/panorama-day-tile-1"),
-    nightUrl: readSheet("round3/panorama-night-tile-1"),
+    url: readSheet("round3/panorama-day-tile-1"),
     ground: GROUND,
     pxPerUnit: PX_PER_UNIT,
     paints: LAND_PAINTS,
+    nightLand: NIGHT_LAND,
     quality: BACKDROP_QUALITY,
     helpers,
   });
@@ -942,11 +946,13 @@ try {
       urls: job.sheets.map(readSheet),
       unitsPerPixel: job.unitsPerPixel,
       pxPerUnit: PX_PER_UNIT,
+      margin: job.margin ?? 6,
       alignBase: Boolean(job.alignBase),
       despillAll: Boolean(job.despillAll),
-      clearAbove: job.clearAbove ?? null,
       lampBox: job.lampBox ?? null,
       middles: job.middles ?? null,
+      edgeSide: job.edgeSide ?? null,
+      edgeBand: EDGE_BAND,
       paints: job.paints ?? [],
       levers: job.levers ?? [],
       leverSize: job.leverSize ?? null,
@@ -980,6 +986,7 @@ try {
       first,
       unitsPerPixel: names.map((name) => ownUnitsPerPixel[name] ?? unitsPerPixel),
       pxPerUnit: PX_PER_UNIT,
+      edgeBand: EDGE_BAND,
       paints: SKIN_PAINTS,
       quality: DOLL_QUALITY,
       helpers,
@@ -992,7 +999,9 @@ try {
     });
   }
 
-  writeFileSync(path.join(OUT_FOLDER, "sizes.json"), `${JSON.stringify(sizes, null, 2)}\n`);
+  const sizesFile = path.join(OUT_FOLDER, "sizes.json");
+  const formatOptions = { ...(await prettier.resolveConfig(sizesFile)), parser: "json" };
+  writeFileSync(sizesFile, await prettier.format(JSON.stringify(sizes, null, 2), formatOptions));
   console.log(`Saved the images in ${OUT_FOLDER}.`);
 } finally {
   await browser.close();

@@ -8,7 +8,7 @@ const bigButton =
 
 export const primaryButton = `toy-main ${bigButton}`;
 
-export const secondaryButton = `toy-cream ${bigButton}`;
+export const secondaryButton = `toy-second ${bigButton}`;
 
 // Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
 export const largePrimaryButton = `${primaryButton} px-12 text-lg`;
@@ -20,17 +20,17 @@ const smallButton =
   "toy-small toy-press inline-flex items-center justify-center text-sm font-semibold";
 
 // A smaller version for actions inside a list, such as Cancel in a delete question.
-export const smallSecondaryButton = `toy-cream ${smallButton} h-[33px] px-4`;
+export const smallSecondaryButton = `toy-second ${smallButton} h-[33px] px-4`;
 
 // The red button that says yes to a delete, so it does not look like the other actions.
 export const smallDangerButton = `toy-danger ${smallButton} h-[33px] px-4`;
 
 // A button that shows only an icon from icons.jsx, such as Edit and Delete in a list row. Its word
 // goes in aria-label and title.
-export const iconButton = `toy-cream ${smallButton} h-[37px] w-10 shrink-0`;
+export const iconButton = `toy-second ${smallButton} h-[37px] w-10 shrink-0`;
 
 // A text button with the same height as iconButton, such as the Admin link in the header.
-export const headerButton = `toy-cream ${smallButton} h-[37px] px-4`;
+export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
 
 // The light and dark mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
@@ -59,7 +59,7 @@ export const tabTray = "toy-tray flex flex-wrap gap-0.5 p-0.5 sm:self-start";
 const tab =
   "flex min-h-7.5 grow items-center justify-center rounded-[13px] px-1.5 text-sm font-semibold whitespace-nowrap max-[360px]:text-xs sm:px-5 sm:text-base";
 
-export const selectedTab = `toy-small toy-cream ${tab}`;
+export const selectedTab = `toy-small toy-second ${tab}`;
 
 export const unselectedTab = `${tab} mb-[3px] cursor-pointer text-muted hover:text-ink`;
 

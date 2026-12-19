@@ -1,8 +1,8 @@
 // The tram: the 4 painted views on top of each other, and only the one that fits the direction
-// shows (drive.js changes their opacity on the way). Passengers look out of its windows: the same
+// shows (drive.js changes them on the way). Passengers look out of its windows: the same
 // dolls as on the tracks, cut to the shape of a window.
-import { Fragment, useId } from "react";
-import { getTramTransform } from "./drive.js";
+import { useId } from "react";
+import { getTramTransform, getViewStyle } from "./drive.js";
 import { GroundShadow } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
 import StandingDoll from "./StandingDoll.jsx";
@@ -66,12 +66,14 @@ function Passengers({ passengers, face, windows, clipId, ...group }) {
   );
 }
 
+// tram: the city whose colors it has (trams.js).
 // pose: where the tram stands when the scene shows (tram-pose.js).
 // isWaiting: the tram rocks a little ("trolley-wait" in index.css), after waitDelaySeconds.
 // passengers: the dolls in the tram, as items of a lineup (lineup.js). face: the face they show.
 // passengersBefore, faceBefore: those of the round before, who fade out when the tram drives on
 // (drive.js). The tram drives straight then, so they sit only in that view.
 export default function Tram({
+  tram,
   pose,
   isWaiting,
   waitDelaySeconds,
@@ -88,34 +90,36 @@ export default function Tram({
       style={{ animationDelay: `${waitDelaySeconds}s` }}
     >
       <g className="scene-tram-move" style={{ transform: getTramTransform(pose) }}>
-        <GroundShadow cy={-6} rx={118} ry={17} fill={shadowFill} />
         {TRAM_VIEWS.map((view, index) => {
           const layout = getViewLayout(view);
           const windows = getViewWindows(view);
-          const style = { opacity: pose.opacities[index] };
+          const style = getViewStyle(pose.views[index]);
           return (
-            <Fragment key={view.name}>
+            <g key={view.name} className="scene-tram-view" data-view={index} style={style}>
+              <GroundShadow
+                cy={-8}
+                rx={layout.imageWidth * 0.52}
+                ry={24}
+                transform={`rotate(${view.slope})`}
+                fill={shadowFill}
+              />
               <image
-                className="scene-sprite scene-tram-view"
-                data-view={index}
-                href={getSprite(view.name).href}
+                className="scene-sprite scene-tram-picture"
+                href={getSprite(`tram/${tram}/${view.name}`).href}
                 x={layout.imageX}
                 y={layout.imageY}
                 width={layout.imageWidth}
                 height={layout.imageHeight}
-                style={style}
               />
               {passengers.length > 0 && (
-                <g className="scene-tram-view" data-view={index} style={style}>
-                  <Passengers
-                    className="scene-dolls"
-                    data-side="bottom"
-                    passengers={passengers}
-                    face={face}
-                    windows={windows}
-                    clipId={`${clipId}-${index}`}
-                  />
-                </g>
+                <Passengers
+                  className="scene-dolls"
+                  data-side="bottom"
+                  passengers={passengers}
+                  face={face}
+                  windows={windows}
+                  clipId={`${clipId}-${index}`}
+                />
               )}
               {index === 0 && passengersBefore.length > 0 && (
                 <Passengers
@@ -126,7 +130,7 @@ export default function Tram({
                   clipId={`${clipId}-before`}
                 />
               )}
-            </Fragment>
+            </g>
           );
         })}
       </g>
