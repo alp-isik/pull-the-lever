@@ -141,8 +141,8 @@ test("keyboard votes and rare vote shares", async (t) => {
 
   await page.keyboard.press("Enter");
   await page.getByText("All your answers").click();
-  await t.test("the end screen shows the line about the first question", async () => {
-    assert.match(await body.innerText(), /The first question came back at the end/);
+  await t.test("the end screen shows the line about the first dilemma", async () => {
+    assert.match(await body.innerText(), /The first dilemma came back at the end/);
   });
   await t.test("the end screen shows the rare shares", async () => {
     assert.match(await body.innerText(), /Less than 1% agreed/);
@@ -151,4 +151,32 @@ test("keyboard votes and rare vote shares", async (t) => {
     assert.match(answers, /Leave it · more than 99%/);
     assert.match(answers, /Leave it · 100%/);
   });
+
+  // The server answers only when the test says so, so the button waits.
+  let answerSuggestion;
+  const isAnswered = new Promise((resolve) => {
+    answerSuggestion = resolve;
+  });
+  let suggestions = 0;
+  await page.route("**/api/suggestions", async (route) => {
+    suggestions += 1;
+    await isAnswered;
+    await route.fulfill({ status: 201, json: {} });
+  });
+  await page.goto(`${origin}/suggest`);
+  await page.getByLabel("Your idea").fill("My cat");
+  const send = page.locator("button[type=submit]");
+  await send.press("Enter");
+  await t.test(
+    "a button that waits for the server keeps the focus and takes no press",
+    async () => {
+      await page.getByRole("button", { name: "Sending…" }).waitFor();
+      assert.equal(await send.evaluate((button) => button === document.activeElement), true);
+      await page.keyboard.press("Enter");
+      answerSuggestion();
+      await page.getByRole("button", { name: "Send it" }).waitFor();
+      assert.equal(await send.evaluate((button) => button === document.activeElement), true);
+      assert.equal(suggestions, 1);
+    },
+  );
 });

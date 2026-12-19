@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   deleteDilemma,
   deleteReport,
@@ -9,6 +10,7 @@ import {
   getSuggestions,
   logoutAdmin,
 } from "../api.js";
+import ActionButton from "../components/ActionButton.jsx";
 import AdminTabs, { focusTab, TabPanel } from "../components/admin/AdminTabs.jsx";
 import DilemmaForm from "../components/admin/DilemmaForm.jsx";
 import DilemmaList from "../components/admin/DilemmaList.jsx";
@@ -40,16 +42,24 @@ export default function AdminPage() {
   // The ID of the dilemma the admin just added, for the success message.
   const [addedDilemmaId, setAddedDilemmaId] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  // The heading of the login form, or of the admin page. It takes the focus when one takes the
+  // place of the other, because the button with the focus is then gone.
+  // It is empty when the admin left the page during the call to the server.
+  const headingRef = useRef(null);
 
   usePageTitle("Admin");
 
   function showLoginForm() {
-    setIsAdmin(false);
-    setDilemmas(null);
-    setSuggestions(null);
-    setReports(null);
-    setActiveTab("dilemmas");
-    setAddedDilemmaId(null);
+    flushSync(() => {
+      setIsAdmin(false);
+      setDilemmas(null);
+      setSuggestions(null);
+      setReports(null);
+      setActiveTab("dilemmas");
+      setAddedDilemmaId(null);
+    });
+    headingRef.current?.focus();
   }
 
   // Show the error. If the session ended, show the login form again.
@@ -69,6 +79,7 @@ export default function AdminPage() {
         getReports(),
         getDilemmas(),
       ]);
+      setErrorMessage(null);
       setSuggestions(suggestionList);
       setReports(reportList);
       setDilemmas(dilemmaList);
@@ -78,7 +89,7 @@ export default function AdminPage() {
   }
 
   function checkSession() {
-    getAdminSession()
+    return getAdminSession()
       .then((session) => {
         setErrorMessage(null);
         setIsAdmin(session.isAdmin);
@@ -97,23 +108,30 @@ export default function AdminPage() {
   }, []);
 
   function handleLogin() {
-    setErrorMessage(null);
-    setIsAdmin(true);
+    flushSync(() => {
+      setErrorMessage(null);
+      setIsAdmin(true);
+    });
+    headingRef.current?.focus();
     loadAdminData();
   }
 
   async function handleLogout() {
     setErrorMessage(null);
+    setIsLoggingOut(true);
     try {
       await logoutAdmin();
       showLoginForm();
     } catch (error) {
       setErrorMessage(error.message);
+    } finally {
+      setIsLoggingOut(false);
     }
   }
 
   function handleSelectTab(tabKey) {
     setActiveTab(tabKey);
+    setErrorMessage(null);
     setAddedDilemmaId(null);
   }
 
@@ -133,6 +151,7 @@ export default function AdminPage() {
   }
 
   function handleEdited(editedDilemma) {
+    setErrorMessage(null);
     // Change the newest list, not the list from the time of the click, like handleAdded.
     setDilemmas((currentDilemmas) => {
       // The admin logged out while the save was on its way, so there is no list to change.
@@ -178,7 +197,7 @@ export default function AdminPage() {
   if (isAdmin === false) {
     return (
       <section className="flex flex-1 items-center justify-center py-6">
-        <LoginForm notice={errorMessage} onLogin={handleLogin} />
+        <LoginForm notice={errorMessage} headingRef={headingRef} onLogin={handleLogin} />
       </section>
     );
   }
@@ -193,7 +212,7 @@ export default function AdminPage() {
 
   if (isAdmin === null) {
     return (
-      <section className="flex flex-1 flex-col items-center justify-center gap-4 py-6">
+      <section className="pt-6">
         {canTryAgain ? (
           <LoadError message={errorMessage} onTryAgain={checkSession} />
         ) : (
@@ -206,14 +225,30 @@ export default function AdminPage() {
   return (
     <section className="flex flex-col gap-5 pt-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
-        <button type="button" className={secondaryButton} onClick={handleLogout}>
-          Log out
-        </button>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-4xl font-extrabold tracking-tight outline-none"
+        >
+          Admin
+        </h1>
+        <ActionButton
+          type="button"
+          className={secondaryButton}
+          isBusy={isLoggingOut}
+          label="Log out"
+          busyLabel="Logging out…"
+          onClick={handleLogout}
+        />
       </header>
 
-      {canTryAgain && <LoadError message={errorMessage} onTryAgain={checkSession} />}
-      {errorMessage && !canTryAgain && <Notice tone="error">{errorMessage}</Notice>}
+      {canTryAgain && <LoadError message={errorMessage} onTryAgain={loadAdminData} />}
+      {/* It stays in view: a delete can fail far down the list. */}
+      {errorMessage && !canTryAgain && (
+        <div className="sticky top-2 z-10">
+          <Notice tone="error">{errorMessage}</Notice>
+        </div>
+      )}
 
       {!isLoaded && !errorMessage && <p className="text-muted">Loading…</p>}
 

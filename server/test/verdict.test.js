@@ -274,11 +274,11 @@ describe("the verdict lines", () => {
     // The first question again
     [
       { classic: "leave", "classic-again": "pull" },
-      ["The first question came back at the end, and you changed your mind."],
+      ["The first dilemma came back at the end, and you changed your mind."],
     ],
     [
       { classic: "pull", "classic-again": "pull" },
-      ["The first question came back at the end, and your answer was the same."],
+      ["The first dilemma came back at the end, and your answer was the same."],
     ],
     [{ classic: "pull" }, []],
     [{ "classic-again": "pull" }, []],

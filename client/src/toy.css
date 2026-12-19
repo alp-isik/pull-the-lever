@@ -180,28 +180,38 @@
   }
 }
 
-/* A disabled part stays down until it can be pressed again. */
-.toy-press:is(:active, [data-pressed], :disabled) {
+/* A disabled part stays down until it can be pressed again. A button that waits for the server is
+   aria-disabled (ActionButton.jsx), so it keeps the focus. */
+.toy-press:is(:active, [data-pressed], :disabled, [aria-disabled="true"]) {
   translate: 0 var(--sink);
   transition-duration: 0s;
 }
 
 /* What sinks below the old lower side goes out of sight. A part with the focus ring keeps all of its
    shape, or the ring would be cut too, so it sinks half as far. */
-:is(.toy-button, .toy-board, .toy-slide).toy-press:is(:active, [data-pressed], :disabled) {
+:is(.toy-button, .toy-board, .toy-slide).toy-press:is(
+    :active,
+    [data-pressed],
+    :disabled,
+    [aria-disabled="true"]
+  ) {
   clip-path: inset(-2px -2px var(--sink) round 20px);
 }
 
-:is(.toy-button, .toy-board, .toy-slide).toy-press:focus-visible:is(:active, [data-pressed]) {
+:is(.toy-button, .toy-board, .toy-slide).toy-press:focus-visible:is(
+    :active,
+    [data-pressed],
+    [aria-disabled="true"]
+  ) {
   --sink: 2px;
   clip-path: none;
 }
 
-.toy-small.toy-press:is(:active, [data-pressed], :disabled) {
+.toy-small.toy-press:is(:active, [data-pressed], :disabled, [aria-disabled="true"]) {
   box-shadow: 0 1px 0 var(--edge);
 }
 
-.toy-press:disabled {
+.toy-press:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -366,7 +376,7 @@
     transition: none;
   }
 
-  .toy-press:hover:not(:active, [data-pressed], :disabled) {
+  .toy-press:hover:not(:active, [data-pressed], :disabled, [aria-disabled="true"]) {
     translate: none;
   }
 
@@ -390,7 +400,7 @@
     border-color: Highlight;
   }
 
-  .toy-press:disabled {
+  .toy-press:is(:disabled, [aria-disabled="true"]) {
     border-color: GrayText;
     color: GrayText;
     opacity: 1;

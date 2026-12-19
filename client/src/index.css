@@ -87,6 +87,12 @@ body {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
+
+  /* The ring follows the corners, so a plain link gets round ones, like every other part. */
+  a,
+  summary {
+    border-radius: 6px;
+  }
 }
 
 /* Only <main> scrolls (see Layout.jsx). The stable gutter keeps room for its scroll bar on every page,

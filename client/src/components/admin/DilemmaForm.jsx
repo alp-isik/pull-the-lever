@@ -6,9 +6,11 @@ import {
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
 } from "../../limits.js";
+import ActionButton from "../ActionButton.jsx";
 import FieldError from "../FieldError.jsx";
 import Notice from "../Notice.jsx";
-import { card, primaryButton, secondaryButton, textField } from "../styles.js";
+import { ChevronDownIcon } from "../icons.jsx";
+import { card, choiceArrow, primaryButton, secondaryButton, textField } from "../styles.js";
 import { isSessionEnded } from "./session.js";
 
 const peopleChoices = [];
@@ -90,18 +92,23 @@ function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
       </div>
       <label className="flex flex-col gap-1">
         <span className="text-sm">People to draw</span>
-        <select
-          name={`${answer}People`}
-          className={textField}
-          value={form[`${answer}People`]}
-          onChange={onChange}
-        >
-          {peopleChoices.map((count) => (
-            <option key={count} value={count}>
-              {count}
-            </option>
-          ))}
-        </select>
+        <span className="relative">
+          <select
+            name={`${answer}People`}
+            className={`${textField} appearance-none pr-12`}
+            value={form[`${answer}People`]}
+            onChange={onChange}
+          >
+            {peopleChoices.map((count) => (
+              <option key={count} value={count}>
+                {count}
+              </option>
+            ))}
+          </select>
+          <span className={choiceArrow}>
+            <ChevronDownIcon />
+          </span>
+        </span>
       </label>
     </fieldset>
   );
@@ -165,9 +172,6 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
     }
   }
 
-  const submitLabel = isEdit ? "Save changes" : "Add to the game";
-  const sendingLabel = isEdit ? "Saving…" : "Adding…";
-
   // noValidate: the form shows its own message next to each field, not the browser's bubble.
   return (
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
@@ -189,7 +193,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
           // An edit opens in the list, so the focus goes to its first field.
           autoFocus={isEdit}
           maxLength={MAX_DILEMMA_LENGTH}
-          placeholder="A trolley is heading toward five people. Pull the lever and it hits…"
+          placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
           aria-invalid={Boolean(fieldErrors.text)}
           aria-describedby={`${textCounterId} ${textErrorId}`}
           className={textField}
@@ -203,7 +207,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
         <TrackFields
           answer="doNothing"
           title="Leave it"
-          hint="The straight track: who the trolley hits if nobody acts."
+          hint="The main track: who the trolley hits if nobody acts."
           form={form}
           fieldErrors={fieldErrors}
           onChange={updateField}
@@ -226,9 +230,13 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
             Cancel
           </button>
         )}
-        <button type="submit" className={primaryButton} disabled={isSending}>
-          {isSending ? sendingLabel : submitLabel}
-        </button>
+        <ActionButton
+          type="submit"
+          className={primaryButton}
+          isBusy={isSending}
+          label={isEdit ? "Save changes" : "Add to the game"}
+          busyLabel={isEdit ? "Saving…" : "Adding…"}
+        />
       </div>
     </form>
   );

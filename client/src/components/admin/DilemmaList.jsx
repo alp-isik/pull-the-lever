@@ -67,7 +67,7 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
   if (dilemmas.length === 0) {
     return (
       <Notice isAnnounced={false}>
-        The game has no dilemmas yet. Write the first one in the last tab.
+        No dilemmas yet. Write the first one in the "Add a dilemma" tab.
       </Notice>
     );
   }

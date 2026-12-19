@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import ActionButton from "../ActionButton.jsx";
 import { TrashIcon } from "../icons.jsx";
 import { iconButton, rowQuestion, smallDangerButton, smallSecondaryButton } from "../styles.js";
 
@@ -13,8 +14,8 @@ function nearRowsInFocusOrder(row) {
 
 // Run after the delete, because other rows can change while it runs.
 // The focus goes to the last button of the nearest row that can take it: Delete, or Cancel if that
-// row asks too. A row is skipped if it left the page, if its own running delete disabled its
-// buttons, or if it is open for an edit: the Cancel of an edit form would drop the edit on Enter.
+// row asks too. A row is skipped if it left the page, if its own delete runs, which disables
+// its Cancel, or if it is open for an edit: the Cancel of an edit form would drop the edit on Enter.
 // With no such row, the focus goes to the tab of the list's panel.
 function findFocusAfterDelete(nearRows, panelTab) {
   for (const row of nearRows) {
@@ -97,21 +98,19 @@ export default function ConfirmDelete({ question, itemKind, onConfirm }) {
       <p id={questionId} className="text-right text-sm font-semibold text-balance">
         {question}
       </p>
-      <button
+      <ActionButton
         type="button"
         className={smallDangerButton}
-        disabled={isDeleting}
-        onClick={handleConfirm}
-      >
-        {isDeleting ? (
-          "Deleting…"
-        ) : (
+        isBusy={isDeleting}
+        label={
           // Under 390px wide, there is room for only "Delete" next to Cancel.
           <span>
             Delete<span className="max-[24.375rem]:sr-only"> {itemKind}</span>
           </span>
-        )}
-      </button>
+        }
+        busyLabel="Deleting…"
+        onClick={handleConfirm}
+      />
       {/* Cancel takes the focus, so a stray Enter does not delete. */}
       <button
         type="button"

@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, the same things look and work the same
+
+- The keyboard focus stays on a button while it sends, saves, deletes or logs out, and a second press does nothing. After a login and a logout, it goes to the heading of the new page.
+- "Try again" works the same on every page: it says "Trying again…", and it stays in its place when the server is still down.
+- When a delete fails far down the admin list, the error stays in view at the top. Before, it was out of sight.
+- A blank password gets the app's own message under the field, like every other field.
+- The loading texts, the errors and the empty notes start at the same place on every page.
+- One arrow icon for what opens: "All your answers" and the fields with a list of numbers. The focus ring of a link has round corners, like the rings of the buttons.
+- One word for one thing in the game: trolley, dilemma, main track and side track, and people who are split.
+
 ## 2026-12-19, players can report a problem
 
 - A small "Something broken?" link on the home page and on the end screen opens a page with one text box. It shows what goes with the text: the page before, the last dilemma, the window size, the browser, and day or night mode. It saves no name, no email and no IP address.

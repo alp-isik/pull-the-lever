@@ -245,7 +245,7 @@ function describeChangedMind(player) {
   if (!hasChangedMind(player)) {
     return null;
   }
-  return "The first question came back at the end, and you changed your mind.";
+  return "The first dilemma came back at the end, and you changed your mind.";
 }
 
 function describeThreeOrThree({ answers }) {
@@ -259,7 +259,7 @@ function describeSameAnswer({ answers }) {
   if (!answers.has(START_KEY) || answers.get(START_KEY) !== answers.get(END_KEY)) {
     return null;
   }
-  return "The first question came back at the end, and your answer was the same.";
+  return "The first dilemma came back at the end, and your answer was the same.";
 }
 
 // The most telling lines first. Only the first MAX_LINES that fit the player show.

@@ -30,5 +30,5 @@ export function handleErrors(error, req, res, next) {
   }
 
   console.error(error);
-  res.status(500).json({ error: "Something went wrong on the server." });
+  res.status(500).json({ error: "Something went wrong on the server. Try again in a moment." });
 }

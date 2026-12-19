@@ -174,8 +174,9 @@ export default function PlayPage() {
   usePageTitle(isFinished ? "Your results" : "Play");
 
   function loadDilemmas() {
-    getDilemmas()
+    return getDilemmas()
       .then((list) => {
+        setLoadError(null);
         setDilemmas(list);
         setCurrentIndex(findUnansweredIndex(list, 0));
       })
@@ -227,23 +228,22 @@ export default function PlayPage() {
     return () => clearTimeout(timer);
   }, [isArriving, previousRound]);
 
-  function tryAgain() {
-    setLoadError(null);
-    loadDilemmas();
-  }
-
   if (loadError) {
     return (
       <section className="pt-6">
-        <LoadError message={loadError} onTryAgain={tryAgain} />
+        <LoadError message={loadError} onTryAgain={loadDilemmas} />
       </section>
     );
   }
   if (!dilemmas) {
-    return <p className="text-muted">Loading the tracks…</p>;
+    return <p className="pt-6 text-muted">Loading the tracks…</p>;
   }
   if (dilemmas.length === 0) {
-    return <Notice>There are no dilemmas yet. Come back soon.</Notice>;
+    return (
+      <section className="flex flex-col items-start pt-6">
+        <Notice>No dilemmas yet. Come back soon.</Notice>
+      </section>
+    );
   }
   if (isFinished) {
     return <SummaryScreen focusOnLoad={hasMovedOn} />;

@@ -2,7 +2,7 @@
 import { getBrowserName } from "./browserName.js";
 import { readLastDilemma } from "./lastDilemma.js";
 
-const PAGE_FACTS = { home: "From the home page", results: "From the end screen" };
+const PAGE_FACTS = { home: "From the home page", results: "From the results page" };
 const THEME_FACTS = { light: "Day mode", dark: "Night mode" };
 
 // page: where the player came from, "home" or "results". undefined when they opened the report

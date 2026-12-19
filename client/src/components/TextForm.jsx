@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import ActionButton from "./ActionButton.jsx";
 import FieldError from "./FieldError.jsx";
 import Notice from "./Notice.jsx";
 import { card, primaryButton, textField } from "./styles.js";
@@ -90,9 +91,13 @@ export default function TextForm({
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {isSent && <Notice>{thanks}</Notice>}
 
-      <button type="submit" className={`${primaryButton} self-end`} disabled={isSending}>
-        {isSending ? "Sending…" : "Send it"}
-      </button>
+      <ActionButton
+        type="submit"
+        className={`${primaryButton} self-end`}
+        isBusy={isSending}
+        label="Send it"
+        busyLabel="Sending…"
+      />
     </form>
   );
 }

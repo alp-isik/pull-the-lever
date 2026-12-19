@@ -24,7 +24,7 @@ export default function ReportPage() {
 
       <TextForm
         label="The problem"
-        placeholder="I pulled the lever, and the tram…"
+        placeholder="I pulled the lever, and the trolley…"
         maxLength={MAX_REPORT_LENGTH}
         blankMessage="Write what went wrong first."
         thanks="Thanks! Your report is on its way."

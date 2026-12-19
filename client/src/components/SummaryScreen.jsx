@@ -4,11 +4,12 @@ import { getPlayerSummary } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
 import { formatPercent, formatSmallPercent } from "../percent.js";
 import { getVerdict } from "../verdict.js";
+import { ChevronDownIcon } from "./icons.jsx";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
 import ReportLink from "./ReportLink.jsx";
 import ShareVerdict from "./ShareVerdict.jsx";
-import { card, largePrimaryButton, largeSecondaryButton } from "./styles.js";
+import { card, largePrimaryButton, largeSecondaryButton, openingLine } from "./styles.js";
 
 const HOT_TAKES_TO_SHOW = 3;
 
@@ -71,8 +72,11 @@ export default function SummaryScreen({ focusOnLoad = false }) {
   const headingRef = useRef(null);
 
   function loadSummary() {
-    getPlayerSummary()
-      .then(setSummary)
+    return getPlayerSummary()
+      .then((playerSummary) => {
+        setErrorMessage(null);
+        setSummary(playerSummary);
+      })
       .catch((error) => setErrorMessage(error.message));
   }
 
@@ -83,11 +87,6 @@ export default function SummaryScreen({ focusOnLoad = false }) {
     loadSummaryOnMount();
   }, []);
 
-  function tryAgain() {
-    setErrorMessage(null);
-    loadSummary();
-  }
-
   useEffect(() => {
     if (summary && focusOnLoad) {
       headingRef.current.focus();
@@ -97,12 +96,12 @@ export default function SummaryScreen({ focusOnLoad = false }) {
   if (errorMessage) {
     return (
       <section className="pt-6">
-        <LoadError message={errorMessage} onTryAgain={tryAgain} />
+        <LoadError message={errorMessage} onTryAgain={loadSummary} />
       </section>
     );
   }
   if (!summary) {
-    return <p className="text-muted">Counting your votes…</p>;
+    return <p className="pt-6 text-muted">Counting your votes…</p>;
   }
 
   const hottestTakes = findHottestTakes(summary.picks);
@@ -133,11 +132,7 @@ export default function SummaryScreen({ focusOnLoad = false }) {
             label="Mainstream"
             hint={`${summary.mainstreamPercent}% or more agreed with you`}
           />
-          <StatTile
-            value={summary.counts.closeCall}
-            label="Close calls"
-            hint="Players were split"
-          />
+          <StatTile value={summary.counts.closeCall} label="Close calls" hint="People were split" />
           <StatTile
             value={summary.counts.hotTake}
             label="Hot takes"
@@ -169,8 +164,11 @@ export default function SummaryScreen({ focusOnLoad = false }) {
         </div>
       )}
 
-      <details className={card}>
-        <summary className="cursor-pointer font-semibold">All your answers</summary>
+      <details className={`group ${card}`}>
+        <summary className={openingLine}>
+          All your answers
+          <ChevronDownIcon />
+        </summary>
         <ul className="mt-4 divide-y-2 divide-line">
           {summary.picks.map((pick) => (
             <li

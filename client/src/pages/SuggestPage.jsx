@@ -5,7 +5,7 @@ import usePageTitle from "../usePageTitle.js";
 
 // Players send ideas in their own words. The admin reads them and may turn one into a dilemma.
 export default function SuggestPage() {
-  usePageTitle("Suggest");
+  usePageTitle("Suggest a dilemma");
 
   return (
     <section className="mx-auto flex max-w-xl flex-col gap-6 pt-6">
@@ -19,7 +19,7 @@ export default function SuggestPage() {
 
       <TextForm
         label="Your idea"
-        placeholder="A trolley is heading toward five people. Pull the lever and it hits…"
+        placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
         maxLength={MAX_SUGGESTION_LENGTH}
         blankMessage="Write your idea first."
         thanks="Thanks! Your idea is on its way."

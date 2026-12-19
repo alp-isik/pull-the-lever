@@ -36,7 +36,7 @@ A new or changed dilemma has its text (up to 200 characters) and who is on each 
 
 ```json
 {
-  "text": "A trolley is heading toward five people. Pull the lever and it hits one person instead.",
+  "text": "A trolley is heading for five people. Pull the lever, and it hits one person instead.",
   "doNothing": { "trackLabel": "5 people", "peopleOnTrack": 5 },
   "pullTheLever": { "trackLabel": "1 person", "peopleOnTrack": 1 }
 }
@@ -46,7 +46,7 @@ A report has its text (up to 300 characters) and facts that help to find the pro
 
 ```json
 {
-  "text": "I pulled the lever, and the tram stopped.",
+  "text": "I pulled the lever, and the trolley stopped.",
   "page": "results",
   "dilemmaId": 7,
   "windowSize": "390 x 844",

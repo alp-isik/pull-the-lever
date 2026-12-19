@@ -53,6 +53,14 @@ export const textField = "toy-field w-full px-4 py-3 text-base placeholder:text-
 // It is 40px wide with 6px next to it, so the field needs pr-14.
 export const inFieldButton = `${iconButton} absolute top-1.5 right-1.5`;
 
+// The arrow inside the right end of a select, in place of the browser's own. The field needs pr-12.
+export const choiceArrow = "pointer-events-none absolute inset-y-0 right-4 flex items-center";
+
+// The line of a <details> that opens it, with the same arrow. It turns when the part is open.
+// The <details> needs the class "group".
+export const openingLine =
+  "flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden group-open:[&>svg]:rotate-180";
+
 // A message under a form field that the user must fix.
 export const fieldError = "text-sm font-semibold text-danger-text";
 

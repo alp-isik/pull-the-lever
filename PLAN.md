@@ -24,7 +24,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - A lever that feels good (motion lines, a buzz on a phone), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
   4. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
 - **The passes before and after the deploy** (2026-12-19), in this order, after the sound:
-  1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed.
+  1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed. Done for all but the sound (2026-12-19): after the sound, check only that.
   2. The review of the code, the security and the interface, with the speed pass (see Next) and a real screen reader (NVDA) in it.
   3. The README and its pictures.
   4. The deploy, then one full game on the live site, on a computer and a phone.
@@ -65,7 +65,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - Next, if the click frame should drop under 17 ms on a slow phone: find out which images the GPU task draws again, and what the frame of about 70 ms 200 ms after a pull is (maybe the decode of the next tile).
 - **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
 - **An overhead tram wire:** consider it when the look is stable.
-- **Small items from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver); 4 submit buttons turn `disabled` while they send, so the keyboard focus drops (`TextForm.jsx`, `LoginForm.jsx`, `DilemmaForm.jsx`, `ConfirmDelete.jsx`: check each in a browser first).
+- **Small item from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver).
 - **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; one root `shared/` folder for `pagePaths.js` and the limits; renames (`services/results.js` to `votes.js`, one name for the end screen).
 - **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
   - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.

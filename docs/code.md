@@ -60,7 +60,7 @@ client/                    React app
   src/index.css            The colors of both modes, the font and the motion of the scene
   src/toy.css              The painted toy look: signs, buttons, fields, tabs and the theme switch
   src/pages/               One file for each page (Home, Play, Suggest, Report, Admin, Not found)
-  src/components/          Shared parts: layout, logo, question, option cards, end screen, text form, styles, line icons
+  src/components/          Shared parts: layout, logo, the button that waits for the server, question, option cards, end screen, text form, styles, line icons
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
