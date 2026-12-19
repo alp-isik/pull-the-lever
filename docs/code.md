@@ -24,6 +24,8 @@ Each of the 30 dolls has 7 pictures: calm, 3 steps of the hands on their way up 
 
 The far hills are a panorama of 3 tiles that join into one loop, in a day and a night version. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. It also cuts the pantograph off the tram, as the scene has no overhead wire. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
+The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture. The hills and the grass have their own night pictures.
+
 The app icon is the "leave" lever on a tile of the day felt, and in dark mode on the night felt. After a new cut, run `node scripts/make-app-icon.js`: it writes the tab icon and the header logo in both versions, and the iPhone Home Screen icon (day only), in `client/public/`. The header logo follows the app's theme, so it switches with the theme toggle. The tab icon follows the system setting.
 
 The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB.
@@ -32,7 +34,7 @@ The scene shows part of the stage through a window with soft edges, and the came
 
 The signs, the answer cards and the sun and moon of the theme switch are painted pictures in `client/src/assets/toy/`, cut by `scripts/cut-toy-parts.js` from the sheets in `art-source/raw/round10/`. CSS draws the rest: the buttons, the fields and the tabs. Both parts of the look are in `client/src/toy.css`, with a plain color under each picture for the moment before it loads. `client/src/components/styles.js` gives the parts their names. A page loads only the pictures it shows in the current mode: at most 17 KB for a whole game.
 
-The colors are at the top of `client/src/index.css`, for day and night. The main button has one color in both modes, `--color-button`, and its lower edge follows it.
+The colors are at the top of `client/src/index.css`, for day and night. The main button has one color in both modes, `--color-button`, and its lower edge follows it. The painted signs get their faces and rims from `SIGN_COLORS` in `scripts/palette.js`, and `toy.css` has the same colors for the moment before a picture loads: change both together.
 
 ## Project structure
 
@@ -77,6 +79,8 @@ server/                    Express API
 scripts/cut-sprites.js     Cuts the source art into the scene images (see "The scene images")
 scripts/cut-toy-parts.js   Cuts the source art into the signs and the theme switch
 scripts/sheet-tools.js     What both cut scripts use: read a sheet, remove the green, find the parts
+scripts/palette.js         The colors of the painted pictures
+scripts/paint-tools.js     Gives the parts of a sheet the colors of the palette
 scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-faces.js      The check of the dolls' faces (npm run test:faces)

@@ -38,6 +38,6 @@ A pick counts once its dilemma has at least 5 votes:
 
 The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
 
-The page around the scene is painted wood too. The rim of a part says what it is: dark wood (light at night) is a part you can press, light honey (dim at night) is a sign to read, and red is your pick.
+The page around the scene is painted wood too. The rim of a part says what it is: dark wood (light at night) is a part you can press, light honey (dim at night) is a sign to read, and blue is your pick. Red only means danger: a delete button or an error.
 
 How the pictures are made: [The code and the art](code.md).

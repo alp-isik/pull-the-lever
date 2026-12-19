@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, one blue palette for day and night
+
+- Blue is the one main color now: the main button, your pick, the station signs and the tram. Red only means danger, such as a delete button, an error or blood.
+- The grass is a calm green by day, not yellow-green. The night is the same world with the light off, not a blue-green one, and the faces keep their warm color.
+- The lever looks like a real railway lever: a black arm with white stripes, a grip of polished steel, and a lamp that turns from red to green. The car of your ex is yellow, so it does not look like a part of the blue tram.
+- The colors of all painted pictures are in one file, `scripts/palette.js`. The cut scripts paint the parts with them, so a new color needs no new paint.
+- The front page shows the whole tram on a wide screen. At 1280 x 800, the left edge cut off half of it.
+- The scene pictures are in folders by what they show, such as `dolls/robber/calm.webp`.
+
+![A result before and after, by day and by night](images/2026-12-19-blue-palette.webp)
+
 ## 2026-12-19, a short README that shows the game
 
 - The README starts with a moving picture of one vote: the lever goes over, the tram takes the turnout, and the result comes in. Below it are the rules in 3 points. The details moved to `docs/`: how the game works, the setup, the API, and the code with the art.

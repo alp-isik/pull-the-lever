@@ -11,6 +11,7 @@ Read the README, and `docs/` for the setup, the commands, the API and the projec
 - The text limits are in `server/src/validation.js` and are copied in `client/src/limits.js`. Change both together.
 - Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
 - Run `npm run format` and `npm run lint` before you commit.
+- Colors: blue is the one main color (button, pick, tram), and red only means danger (delete, error, blood). The colors of the pictures are in `scripts/palette.js`: change them there and run the cut scripts, never edit a WebP file. The page colors are in `index.css` and `toy.css`. Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.
 - After a change to the look, run `npm run readme:pictures`, look at the new pictures, and check that the README still says what they show.
 
 ## What makes a good question
