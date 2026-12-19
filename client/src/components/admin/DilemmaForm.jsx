@@ -172,7 +172,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
   return (
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-col gap-2">
-        <div className="flex justify-between gap-4">
+        <div className="flex items-baseline justify-between gap-4">
           <label htmlFor={textFieldId} className="font-semibold">
             The dilemma
           </label>

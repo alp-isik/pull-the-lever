@@ -1,6 +1,6 @@
 // The line icons of the app: a 24 by 24 grid, a round line of 2, no fill, drawn in the text color.
-// One icon per meaning: the sun and the moon switch the color mode, the pencil edits, the trash can
-// deletes, the open eye shows the password and the crossed eye hides it, the arrow goes on.
+// One icon per meaning: the pencil edits, the trash can deletes, the open eye shows the password and
+// the crossed eye hides it, the arrow goes on. The sun and the moon are painted (ThemeToggle.jsx).
 // Each icon is 20px. A button with only an icon needs its word as aria-label and title.
 
 function LineIcon({ children }) {
@@ -12,23 +12,6 @@ function LineIcon({ children }) {
     >
       {children}
     </svg>
-  );
-}
-
-export function SunIcon() {
-  return (
-    <LineIcon>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </LineIcon>
-  );
-}
-
-export function MoonIcon() {
-  return (
-    <LineIcon>
-      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-    </LineIcon>
   );
 }
 

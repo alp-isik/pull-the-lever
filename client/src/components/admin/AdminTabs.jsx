@@ -1,7 +1,7 @@
 // The tabs on the admin page, by the ARIA tabs pattern: only the selected tab is in the Tab order,
 // and the arrow keys, Home and End move to another tab.
 
-import { selectedTab, unselectedTab } from "../styles.js";
+import { selectedTab, tabTray, unselectedTab } from "../styles.js";
 
 function tabId(key) {
   return `admin-tab-${key}`;
@@ -49,12 +49,7 @@ export default function AdminTabs({ tabs, activeTab, onSelect }) {
   }
 
   return (
-    <div
-      role="tablist"
-      aria-label="Admin sections"
-      className="flex gap-0.5 border-b-2 border-line sm:gap-8"
-      onKeyDown={handleKeyDown}
-    >
+    <div role="tablist" aria-label="Admin sections" className={tabTray} onKeyDown={handleKeyDown}>
       {tabs.map((tab) => {
         const isSelected = tab.key === activeTab;
         return (

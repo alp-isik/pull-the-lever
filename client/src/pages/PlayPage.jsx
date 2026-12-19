@@ -352,7 +352,7 @@ export default function PlayPage() {
       <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
         <Question text={dilemma.text} ref={questionRef} />
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-6">
+        <div className="toy-answers grid grid-cols-2 gap-3 sm:gap-6">
           {SIDES.map((side) => {
             const option = findOptionOnSide(dilemma.options, side);
             return (

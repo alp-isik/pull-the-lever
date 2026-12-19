@@ -1,0 +1,454 @@
+/* The painted toy look of everything around the scene: buttons, signs, answer cards, fields, tabs and
+   the theme switch. styles.js gives these classes their names for the components.
+
+   A part is a piece of painted wood: a face, a rim around it and a thick lower edge. The color of the
+   rim says what it is: dark wood (light at night) is a part to press, light honey (dim at night) is a
+   sign to read, and red is the player's pick. The big signs and answer cards show the grain of the
+   wood, so they are painted pictures (scripts/cut-toy-parts.js). The buttons have smooth paint and
+   no grain, so CSS draws them. */
+
+/* ---------- What a part is made of ---------- */
+
+/* The main button has one color in both modes, --color-button (index.css), and no rim. The delete
+   button stays red, whatever color the main button has. */
+.toy-main,
+.toy-danger {
+  --face: var(--color-button);
+  --rim: var(--face);
+  --rim-width: 0px;
+  --edge: color-mix(in srgb, var(--face), black 38%);
+  --shine: rgb(255 255 255 / 0.35);
+  --recess: transparent;
+  color: var(--color-on-button);
+}
+
+.toy-danger {
+  --face: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.toy-cream {
+  --face: #fff0d6;
+  --rim: #b16522;
+  --rim-width: 2px;
+  --edge: #78401a;
+  --shine: rgb(255 255 255 / 0.7);
+  color: var(--color-ink);
+}
+
+/* --painting loads only when a part uses it, so a page gets only the pictures of its own parts in
+   the current mode. */
+.toy-answer {
+  --face: #fcf1de;
+  --rim: #b0712c;
+  --edge: #6b4014;
+  --painting: url("./assets/toy/answer-day.webp");
+}
+
+.toy-picked {
+  --face: #fcf1de;
+  --rim: #cd2632;
+  --edge: #7c141b;
+  --painting: url("./assets/toy/picked-day.webp");
+}
+
+.toy-sign {
+  --face: #fcf1de;
+  --rim: #e2a44b;
+  --edge: #a96112;
+  --painting: url("./assets/toy/sign-day.webp");
+}
+
+/* The wood of a tray that holds the part to press: the theme switch and the tabs. */
+.toy-tray,
+.toy-slide {
+  --rim: #b0712c;
+  --edge: #7d4a17;
+}
+
+:root[data-theme="dark"] {
+  .toy-cream {
+    --face: #1d4f55;
+    --rim: #fbe6c6;
+    --edge: #346a6d;
+    --shine: rgb(255 255 255 / 0.12);
+  }
+
+  .toy-answer {
+    --face: #13393d;
+    --rim: #7aa4a8;
+    --edge: #4d6e71;
+    --painting: url("./assets/toy/answer-night.webp");
+  }
+
+  .toy-picked {
+    --face: #13393d;
+    --rim: #d6303c;
+    --edge: #6d1219;
+    --painting: url("./assets/toy/picked-night.webp");
+  }
+
+  .toy-sign {
+    --face: #13393d;
+    --rim: #3e646a;
+    --edge: #29464a;
+    --painting: url("./assets/toy/sign-night.webp");
+  }
+
+  /* On a night sign, the red has too little contrast with the sign (WCAG needs 3:1). So the button
+     lies in a recess of 2px as dark as the page. */
+  .toy-sign :is(.toy-main, .toy-danger) {
+    --recess: var(--color-paper);
+  }
+
+  .toy-tray,
+  .toy-slide {
+    --rim: #7aa4a8;
+    --edge: #34666a;
+  }
+}
+
+/* ---------- Big parts ---------- */
+
+/* Shadows inside the box draw the rim and the lower edge of 6px. So the corners of the face are round
+   too: the radius minus the width of the rim. Each part's padding makes room for the edge. */
+.toy-button {
+  border-radius: 19px;
+  background: var(--face);
+  box-shadow:
+    inset 0 -6px 0 var(--edge),
+    inset 0 -6px 0 var(--rim-width) var(--rim),
+    inset 0 0 0 var(--rim-width) var(--rim),
+    inset 0 calc(var(--rim-width) + 3px) 3px -1px var(--shine),
+    0 0 0 2px var(--recess, transparent);
+}
+
+/* A painted part has a rim of 4px, and 1px of it is a border, because border-image needs one. The
+   browser cuts the picture in 9 parts and stretches them. The colors here show while the picture
+   loads, and they fill the thin lines between its parts at a screen scale such as 125%. */
+.toy-board {
+  border: 1px solid var(--rim);
+  border-bottom-color: var(--edge);
+  background:
+    linear-gradient(var(--face), var(--face)) padding-box,
+    var(--rim) border-box;
+  border-image: var(--painting) 56 56 68 56 fill / 22px 22px 27px 22px / 0 stretch;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 -5px 0 var(--edge),
+    inset 0 -5px 0 3px var(--rim),
+    inset 0 0 0 3px var(--rim);
+}
+
+/* An error: the same sign with its face painted soft red. The rim stays honey, as a red rim is the
+   player's pick. */
+.toy-board-error {
+  position: relative;
+  isolation: isolate;
+}
+
+.toy-board-error::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3.5px 3.5px 9px;
+  border-radius: 12.5px;
+  background: var(--color-accent-soft);
+}
+
+/* Both pictures an answer card needs after the vote load with the cards, at no size, so the card
+   does not go flat for a moment at the click. */
+.toy-answers {
+  background:
+    url("./assets/toy/picked-day.webp") 0 0 / 0 0 no-repeat,
+    url("./assets/toy/sign-day.webp") 0 0 / 0 0 no-repeat;
+}
+
+:root[data-theme="dark"] .toy-answers {
+  background-image: url("./assets/toy/picked-night.webp"), url("./assets/toy/sign-night.webp");
+}
+
+/* ---------- Small parts ---------- */
+
+/* The lower edge is a shadow under the part, and the margin keeps its room. */
+.toy-small {
+  margin-bottom: 3px;
+  border: 2px solid var(--rim);
+  border-radius: 14px;
+  background: var(--face);
+  box-shadow:
+    inset 0 2px 2px -1px var(--shine),
+    0 3px 0 var(--edge),
+    0 0 0 2px var(--recess, transparent),
+    0 3px 0 2px var(--recess, transparent);
+}
+
+/* ---------- The press ---------- */
+
+/* A part sinks while the mouse, a finger or a key is down on it (pressWithEnter.js sets
+   data-pressed for Enter). It goes down at once and comes up softly. */
+.toy-press {
+  --sink: 4px;
+  cursor: pointer;
+  transition: translate 90ms ease-out;
+}
+
+.toy-press.toy-small {
+  --sink: 2px;
+}
+
+@media (hover: hover) {
+  .toy-press:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* A disabled part stays down until it can be pressed again. */
+.toy-press:is(:active, [data-pressed], :disabled) {
+  translate: 0 var(--sink);
+  transition-duration: 0s;
+}
+
+/* What sinks below the old lower side goes out of sight. A part with the focus ring keeps all of its
+   shape, or the ring would be cut too, so it sinks half as far. */
+:is(.toy-button, .toy-board, .toy-slide).toy-press:is(:active, [data-pressed], :disabled) {
+  clip-path: inset(-2px -2px var(--sink) round 20px);
+}
+
+:is(.toy-button, .toy-board, .toy-slide).toy-press:focus-visible:is(:active, [data-pressed]) {
+  --sink: 2px;
+  clip-path: none;
+}
+
+.toy-small.toy-press:is(:active, [data-pressed], :disabled) {
+  box-shadow:
+    0 1px 0 var(--edge),
+    0 0 0 2px var(--recess, transparent),
+    0 1px 0 2px var(--recess, transparent);
+}
+
+.toy-press:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ---------- Trays: a hollow in a piece of wood ---------- */
+
+.toy-tray {
+  margin-bottom: 4px;
+  border: 3px solid var(--rim);
+  border-radius: 18px;
+  background: var(--color-groove);
+  box-shadow:
+    inset 0 3px 0 var(--color-hollow),
+    0 4px 0 var(--edge);
+}
+
+/* The theme switch is a wooden slide. The sun lies on the left by day, the moon on the right at
+   night. 68 by 40px: the button itself is the lower edge of 4px, the wood lies on it, and the track
+   lies in the wood, 3px lower than the top of the hollow.
+   No box-shadow here, only plain boxes. This part is in the first paint of every page, and a new
+   browser needs about 50ms more to draw its first shadow. */
+.toy-slide {
+  --track: #a9d3d3;
+  position: relative;
+  width: 68px;
+  height: 40px;
+  border-radius: 18px;
+  background: var(--edge);
+}
+
+:root[data-theme="dark"] .toy-slide {
+  --track: #0c3d47;
+}
+
+.toy-slide-wood {
+  position: absolute;
+  inset: 0 0 4px;
+  border: 3px solid var(--rim);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--track), black 28%);
+}
+
+.toy-slide-wood::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0 0;
+  border-radius: 15px;
+  background: var(--track);
+}
+
+/* A finger gets 44px up and down. */
+.toy-slide::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
+.toy-slide.toy-press {
+  --sink: 3px;
+}
+
+.toy-slide-knob {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  background: url("./assets/toy/sun.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 1.5px 0 rgb(40 20 0 / 0.45));
+}
+
+:root[data-theme="dark"] .toy-slide-knob {
+  right: 3px;
+  left: auto;
+  background-image: url("./assets/toy/moon.webp");
+}
+
+/* After a click, the new picture rolls in from the side where the old one was. */
+.toy-slide-rolls {
+  --from: 30px;
+  --turn: 120deg;
+  animation: toy-slide-roll 0.28s ease-out;
+}
+
+:root[data-theme="dark"] .toy-slide-rolls {
+  --from: -30px;
+  --turn: -60deg;
+}
+
+@keyframes toy-slide-roll {
+  from {
+    transform: translateX(var(--from)) rotate(var(--turn));
+  }
+}
+
+/* ---------- Fields ---------- */
+
+/* A field is a hollow in the sign: the shadow falls in from the top. */
+.toy-field {
+  border: 2px solid var(--color-field-border);
+  border-radius: 12px;
+  background: var(--color-field);
+  box-shadow: inset 0 3px 0 var(--color-hollow);
+}
+
+.toy-field[aria-invalid="true"] {
+  border-color: var(--color-accent-text);
+}
+
+/* ---------- The result bar of an answer card ---------- */
+
+/* A groove in the card with painted wood in it. It has its own room from the start, so nothing moves
+   at the vote. */
+.toy-groove {
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-groove);
+  box-shadow: inset 0 2px 0 var(--color-hollow);
+}
+
+.toy-bar {
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+/* ---------- The steps on the front page: station signs ---------- */
+
+/* A name plate on two posts. */
+.station-sign {
+  position: relative;
+  isolation: isolate;
+  width: 32px;
+  height: 32px;
+  color: #fff6e2;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.station-sign::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 8px;
+  border-radius: 5px;
+  background: var(--color-plate);
+  box-shadow:
+    inset 0 0 0 2px var(--color-plate),
+    inset 0 0 0 3px #fff6e2;
+}
+
+.station-sign::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 20px 6px 0;
+  border: solid var(--color-post);
+  border-width: 0 4px;
+}
+
+/* ---------- Settings of the person ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .toy-press {
+    transition: none;
+  }
+
+  .toy-press:hover:not(:active, [data-pressed], :disabled) {
+    translate: none;
+  }
+
+  .toy-slide-rolls {
+    animation: none;
+  }
+}
+
+/* High contrast mode (Windows): the system's own colors, so the pictures go and each part gets a
+   plain border. */
+@media (forced-colors: active) {
+  .toy-button,
+  .toy-board,
+  .toy-small {
+    border: 2px solid ButtonBorder;
+    border-image: none;
+    background: Canvas;
+  }
+
+  .toy-picked {
+    border-color: Highlight;
+  }
+
+  .toy-press:disabled {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .toy-board-error::before {
+    display: none;
+  }
+
+  .toy-groove {
+    border: 1px solid CanvasText;
+  }
+
+  /* The bar shows a number, so it keeps a color of its own. */
+  .toy-bar {
+    forced-color-adjust: none;
+    background: Highlight !important;
+  }
+
+  .station-sign {
+    border: 2px solid CanvasText;
+    color: CanvasText;
+    line-height: 28px;
+  }
+
+  .station-sign::before,
+  .station-sign::after {
+    display: none;
+  }
+}

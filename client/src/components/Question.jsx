@@ -44,7 +44,7 @@ export default function Question({ text, ref }) {
       className="flex h-[3lh] shrink-0 items-end justify-center text-center text-xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:h-[2lh] lg:text-4xl short-wide:h-[3lh] short-wide:text-xl"
     >
       {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
-      <h1 ref={ref} tabIndex={-1} className="text-balance wrap-break-word outline-none">
+      <h1 ref={ref} tabIndex={-1} className="min-w-0 text-balance wrap-break-word outline-none">
         {text}
       </h1>
     </div>

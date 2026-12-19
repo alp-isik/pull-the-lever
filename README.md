@@ -10,7 +10,9 @@ The scene is a painted wooden toy world, with a day and a night version. A doll 
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page.
 
-The game has a light and a dark mode. It follows the device setting, and a button in the top corner switches it.
+The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night.
+
+The page around the scene is painted wood too. The rim of a part says what it is: dark wood (light at night) is a part you can press, light honey (dim at night) is a sign to read, and red is your pick.
 
 ![The front page](docs/screenshots/home.webp)
 
@@ -110,7 +112,13 @@ The far hills are a panorama of 3 tiles that join into one loop, in a day and a 
 
 The app icon is the "leave" lever on a tile of the day felt, and in dark mode on the night felt. After a new cut, run `node scripts/make-app-icon.js`: it writes the tab icon and the header logo in both versions, and the iPhone Home Screen icon (day only), in `client/public/`. The header logo follows the app's theme, so it switches with the theme toggle. The tab icon follows the system setting.
 
-The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each. The limits: one tile up to 300 KB, and all images of the first dilemma up to 350 KB.
+The scene shows part of the stage through a window with soft edges, and the camera follows the tram. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB.
+
+## Toy parts
+
+The signs, the answer cards and the sun and moon of the theme switch are painted pictures in `client/src/assets/toy/`, cut by `scripts/cut-toy-parts.js` from the sheets in `art-source/raw/round10/`. CSS draws the rest: the buttons, the fields and the tabs. Both parts of the look are in `client/src/toy.css`, with a plain color under each picture for the moment before it loads. `client/src/components/styles.js` gives the parts their names. A page loads only the pictures it shows in the current mode: at most 17 KB for a whole game.
+
+The colors are at the top of `client/src/index.css`, for day and night. The main button has one color in both modes, `--color-button`, and its lower edge follows it.
 
 ## Project structure
 
@@ -125,10 +133,14 @@ client/                    React app
   src/verdict.js           The verdict title and lines on the end screen, from the player's answers
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
+  src/pressWithEnter.js    Makes a button sink with the Enter key too
+  src/index.css            The colors of both modes, the font and the motion of the scene
+  src/toy.css              The painted toy look: signs, buttons, fields, tabs and the theme switch
   src/pages/               One file for each page (Home, Play, Suggest, Admin, Not found)
   src/components/          Shared parts: layout, logo, question, option cards, end screen, styles, line icons
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive and timing
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
+  src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
@@ -149,6 +161,8 @@ server/                    Express API
   test/                    API tests, and tests of the client files without React
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/cut-sprites.js     Cuts the source art into the scene images (see below)
+scripts/cut-toy-parts.js   Cuts the source art into the signs and the theme switch
+scripts/sheet-tools.js     What both cut scripts use: read a sheet, remove the green, find the parts
 scripts/make-app-icon.js   Makes the app icon from the scene images
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/test-faces.js      The check of the dolls' faces (npm run test:faces)

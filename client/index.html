@@ -7,6 +7,18 @@
     <meta name="darkreader-lock" />
     <meta name="description" content="Pick a track. See how everyone else chose." />
     <title>Pull the Lever</title>
+    <!-- The page colors while the styles load, so a night page never starts white. The same as
+         the paper colors (color-paper) in src/index.css. -->
+    <style>
+      html {
+        background: #fbf4e4;
+      }
+      html[data-theme="dark"] {
+        background: #072429;
+      }
+    </style>
+    <!-- The browser's own bars. theme.js puts in the color of the page. -->
+    <meta name="theme-color" content="#fbf4e4" />
     <!-- Sets light or dark mode before the page draws. Not a module, so it runs right away. -->
     <script src="/theme.js"></script>
     <!-- The tab icon follows the system setting: the night tile in dark mode. iOS uses one

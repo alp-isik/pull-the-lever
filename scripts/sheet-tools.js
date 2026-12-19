@@ -1,0 +1,187 @@
+// The shared parts of the scripts that cut the painted sheets (cut-sprites.js, cut-toy-parts.js):
+// reading a sheet from art-source/raw/ (not in git), and the pixel helpers for the browser.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const RAW_FOLDER = "art-source/raw";
+
+export function readSheet(name) {
+  const bytes = readFileSync(path.join(RAW_FOLDER, `${name}.png`));
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
+// Runs in the browser: the shared helpers, as one function that returns them.
+export function pageHelpers() {
+  async function load(url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image;
+  }
+
+  // Halves the size in steps until it is less than twice this width: one big step blurs less well
+  // and can skip pixels.
+  function halve(canvas, width) {
+    let current = canvas;
+    while (current.width / 2 > width) {
+      const half = new OffscreenCanvas(
+        Math.round(current.width / 2),
+        Math.round(current.height / 2),
+      );
+      const context = half.getContext("2d");
+      context.imageSmoothingQuality = "high";
+      context.drawImage(current, 0, 0, half.width, half.height);
+      current = half;
+    }
+    return current;
+  }
+
+  function resize(canvas, width, height) {
+    const result = new OffscreenCanvas(width, height);
+    const context = result.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(halve(canvas, width), 0, 0, width, height);
+    return result;
+  }
+
+  async function toWebp(canvas, quality) {
+    const blob = await canvas.convertToBlob({ type: "image/webp", quality });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    for (let index = 0; index < bytes.length; index += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  // Keys out the green of a green-screen sheet. Returns the canvas and its pixels.
+  // minLead: how much green must beat red and blue in the background. A sheet with light green
+  // clothes needs more than the default, or the key eats holes in them.
+  function keyGreen(image, despillAll, minLead = 50) {
+    const width = image.width;
+    const height = image.height;
+    const canvas = new OffscreenCanvas(width, height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const data = context.getImageData(0, 0, width, height);
+    const pixels = data.data;
+    // How much green beats red and blue.
+    const greenLead = (i) => pixels[i * 4 + 1] - Math.max(pixels[i * 4], pixels[i * 4 + 2]);
+    const hasGreen = (i, lead) => pixels[i * 4 + 1] > 140 && greenLead(i) > lead;
+    // Flood fill from the border and from near-pure key pixels (holes, such as inside the
+    // pantograph), so dull green inside a sprite (scrubs, a striped shirt) stays.
+    const background = new Uint8Array(width * height);
+    const stack = [];
+    for (let x = 0; x < width; x++) {
+      stack.push(x, (height - 1) * width + x);
+    }
+    for (let y = 0; y < height; y++) {
+      stack.push(y * width, y * width + width - 1);
+    }
+    for (let i = 0; i < width * height; i++) {
+      if (pixels[i * 4 + 1] > 200 && greenLead(i) > 150) {
+        stack.push(i);
+      }
+    }
+    while (stack.length > 0) {
+      const i = stack.pop();
+      if (background[i] || !hasGreen(i, minLead)) {
+        continue;
+      }
+      background[i] = 1;
+      const x = i % width;
+      if (x > 0) stack.push(i - 1);
+      if (x < width - 1) stack.push(i + 1);
+      if (i >= width) stack.push(i - width);
+      if (i < width * (height - 1)) stack.push(i + width);
+    }
+    // The edge band, up to 3 px from the background, loses its green tint (despill).
+    const nearEdge = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!background[y * width + x]) {
+          continue;
+        }
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const xx = x + dx;
+            const yy = y + dy;
+            if (xx >= 0 && yy >= 0 && xx < width && yy < height) {
+              nearEdge[yy * width + xx] = 1;
+            }
+          }
+        }
+      }
+    }
+    for (let i = 0; i < width * height; i++) {
+      if (background[i] || (nearEdge[i] && hasGreen(i, 50))) {
+        const alpha = 1 - Math.min(1, Math.max(0, (greenLead(i) - 50) / 70));
+        pixels[i * 4 + 3] = Math.round(alpha * 255);
+      }
+      if (despillAll || nearEdge[i] || background[i]) {
+        const most = Math.max(pixels[i * 4], pixels[i * 4 + 2]);
+        if (pixels[i * 4 + 1] > most) {
+          pixels[i * 4 + 1] = most;
+        }
+      }
+    }
+    context.putImageData(data, 0, 0);
+    return { canvas, pixels, width, height };
+  }
+
+  // Runs of indexes from 0 to count - 1 where hasPaint is true, split by gaps of at least
+  // minGap indexes without paint. Each run is [first, last].
+  function findRuns(count, hasPaint, minGap) {
+    const runs = [];
+    let start = -1;
+    let gap = 0;
+    for (let index = 0; index <= count; index++) {
+      if (index < count && hasPaint(index)) {
+        if (start < 0) start = index;
+        gap = 0;
+      } else if (start >= 0 && (++gap >= minGap || index === count)) {
+        runs.push([start, index - gap]);
+        start = -1;
+        gap = 0;
+      }
+    }
+    return runs;
+  }
+
+  // The box of paint of each sprite on a sheet, in reading order. isSolid(x, y): the pixel has
+  // paint. Rows of sprites are split by 50 or more empty rows, and the sprites in a row by 20 or
+  // more empty columns.
+  function findBoxes(width, height, isSolid) {
+    const rowHasPaint = (y) => {
+      for (let x = 0; x < width; x += 2) {
+        if (isSolid(x, y)) return true;
+      }
+      return false;
+    };
+    const boxes = [];
+    for (const [rowTop, rowBottom] of findRuns(height, rowHasPaint, 50)) {
+      const columnHasPaint = (x) => {
+        for (let y = rowTop; y <= rowBottom; y += 2) {
+          if (isSolid(x, y)) return true;
+        }
+        return false;
+      };
+      for (const [x0, x1] of findRuns(width, columnHasPaint, 20)) {
+        let top = rowBottom;
+        let bottom = rowTop;
+        for (let y = rowTop; y <= rowBottom; y++) {
+          for (let x = x0; x <= x1; x += 2) {
+            if (isSolid(x, y)) {
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        }
+        boxes.push({ x0, x1, y0: top, y1: bottom });
+      }
+    }
+    return boxes;
+  }
+
+  return { load, halve, resize, toWebp, keyGreen, findBoxes };
+}

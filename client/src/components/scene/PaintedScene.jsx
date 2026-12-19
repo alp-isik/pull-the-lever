@@ -24,6 +24,7 @@ import {
 } from "./drive.js";
 import {
   CAMERA_WAIT_X,
+  EARLY_TRACK_START_X,
   getStraightTracks,
   getTrackY,
   SCENE_HEIGHT,
@@ -65,13 +66,14 @@ function TrackPart({ name, x, railsY }) {
 
 // The tracks of one tile: the straight tracks (one repeated image), the turnout, and after the
 // vote the buffer stop at the end of the track the tram did not take. endSide: the track the tram
-// took, or null before the vote. x, y: where the tile lies on the stage.
-function TileTracks({ x, y, endSide, patternId }) {
+// took, or null before the vote. x, y: where the tile lies on the stage. startX: where the main track
+// starts on it.
+function TileTracks({ x, y, endSide, startX, patternId }) {
   const piece = getSprite("track");
   const endedSide = { top: "bottom", bottom: "top" }[endSide];
   return (
     <g transform={`translate(${x} ${y})`}>
-      {getStraightTracks(endSide).map((track) => (
+      {getStraightTracks(endSide, startX).map((track) => (
         // The pattern starts at x 0 of the tile, so the sleepers of every track line up.
         <g key={`${track.y}-${track.from}`} transform={`translate(0 ${track.y - piece.railsY})`}>
           <rect
@@ -145,6 +147,18 @@ function Tile({ tile, place }) {
     <div
       className={`scene-tile scene-tile-${number + 1}`}
       style={{ left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
+    />
+  );
+}
+
+// In a round with no tile before it, a wide, low window still shows a small part of that place. This
+// tile's own picture lies there, mirrored, so the hills run on and no other picture loads. It goes
+// 2 units under the tile, or a thin line shows where they meet.
+function MirroredTile({ tile }) {
+  return (
+    <div
+      className={`scene-tile scene-tile-${tile + 1} -scale-x-100`}
+      style={{ left: `${((2 - TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
     />
   );
 }
@@ -245,7 +259,13 @@ export default function PaintedScene({
                     patternId={trackPatternId}
                   />
                 )}
-                <TileTracks x={0} y={0} endSide={pickedSide} patternId={trackPatternId} />
+                <TileTracks
+                  x={0}
+                  y={0}
+                  endSide={pickedSide}
+                  startX={isArriving ? 0 : EARLY_TRACK_START_X}
+                  patternId={trackPatternId}
+                />
                 {pickedSide && (
                   <TileTracks x={TILE_WIDTH} y={nextY} endSide={null} patternId={trackPatternId} />
                 )}
@@ -253,7 +273,7 @@ export default function PaintedScene({
             </div>
           </div>
 
-          {isArriving && <Tile tile={tile} place={-1} />}
+          {isArriving ? <Tile tile={tile} place={-1} /> : <MirroredTile tile={tile} />}
           <Tile tile={tile} place={0} />
           {/* The next tile loads only after the vote, while the tram drives. */}
           {pickedSide && <Tile tile={tile} place={1} />}
