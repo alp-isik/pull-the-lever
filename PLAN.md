@@ -25,6 +25,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - **The new clothes and the hand steps: done** (2026-12-18, see the devlog).
   3. **The page around the scene.**
      - **The color of the main button and of the rims: red for now, not final** (2026-12-18). Blue, or orange, only if other parts change with it, so the page keeps one look.
+     - At 1280 x 800, a common laptop size, the left edge of the scene cuts off half of the tram on the front page, and half of the player on the Play page after a pull (2026-12-19). At 1280 x 760 both fit.
      - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar? Count the results wait from the click, not from the server's answer, so a slow answer does not add to it.
      - Phones: at 390 x 844 there is free room above and below the scene, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
      - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
