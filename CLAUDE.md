@@ -1,6 +1,6 @@
 # Pull the Lever: project rules
 
-Read the README for the setup, commands and API.
+Read the README, and `docs/` for the setup, the commands, the API and the project structure.
 
 - Use plain JavaScript (ES modules), not TypeScript.
 - The client calls the API only through `client/src/api.js`.
@@ -11,6 +11,7 @@ Read the README for the setup, commands and API.
 - The text limits are in `server/src/validation.js` and are copied in `client/src/limits.js`. Change both together.
 - Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
 - Run `npm run format` and `npm run lint` before you commit.
+- After a change to the look, run `npm run readme:pictures`, look at the new pictures, and check that the README still says what they show.
 
 ## What makes a good question
 

@@ -22,7 +22,8 @@
     "test:faces": "node --test scripts/test-faces.js",
     "format": "prettier --write .",
     "lint": "eslint .",
-    "speed": "node scripts/measure-speed.js"
+    "speed": "node scripts/measure-speed.js",
+    "readme:pictures": "npm run build && node scripts/make-readme-pictures.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -2,6 +2,12 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, a short README that shows the game
+
+- The README starts with a moving picture of one vote: the lever goes over, the tram takes the turnout, and the result comes in. Below it are the rules in 3 points. The details moved to `docs/`: how the game works, the setup, the API, and the code with the art.
+- `npm run readme:pictures` takes all 4 pictures again, so they always show the last version. It plays the built game on its own database in memory, with the same demo votes each time. It stops the page's clock between two frames, so the animation is smooth.
+- The animation is a WebP: less than 1.5 MB and full color. A GIF was bigger at a smaller size, with 256 colors.
+
 ## 2026-12-18, the toy look around the scene
 
 - Every page is painted wood now, like the scene: the buttons, signs, answer cards, fields, tabs and messages, by day and by night. The night page is blue-green, like the night scene.

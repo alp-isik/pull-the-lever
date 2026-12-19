@@ -1,0 +1,96 @@
+# Setup, commands and security
+
+Back to the [README](../README.md).
+
+## Get started
+
+You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 22.22 and 24.
+
+1. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env`. Fill in `ADMIN_PASSWORD` (at least 12 characters) and `JWT_SECRET` (at least 32 characters). The server does not start with shorter values. The other settings are optional:
+   - `NODE_ENV`: set it to `production` on the live server. See [Production](#production).
+   - `PORT`: the API port. The default is 3000.
+   - `DATABASE_FILE`: where the SQLite file goes, from the `server` folder. The default is `data/game.db`.
+   - `TRUST_PROXY`: set it to 1 behind a hosting proxy. See [Security](#security).
+
+3. Add the starter dilemmas to the database:
+
+   ```bash
+   npm run seed
+   ```
+
+4. Start the server and the client:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open http://localhost:5173.
+
+## The admin page
+
+Players see no link to the admin page. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header of the other pages. The page has three tabs:
+
+- **Dilemmas:** every dilemma in play order. Edit one in its own row: the text and both tracks change, and its votes stay. An edit is for fixes: a starter dilemma with a new track label or another number of people loses its credit and its line on the end screen. Or delete one from the game. This also deletes its votes.
+- **Suggestions:** the players' ideas, oldest first. Delete one when you are done with it.
+- **Add a dilemma:** write the text, then say who is on the "Leave it" track and on the "Pull it" track.
+
+A delete asks first, on its own row.
+
+## Commands
+
+Run these from the project root.
+
+| Command                   | What it does                                                                                                                                                                                                                                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`             | Starts the API on port 3000 and the client on port 5173.                                                                                                                                                                                                                                                                           |
+| `npm run seed`            | Adds the starter dilemmas, but only if the database is empty.                                                                                                                                                                                                                                                                      |
+| `npm run seed:votes`      | Adds demo votes, so the results look like a busy game. Each split lies near a published survey result where one exists, else near an estimate. Run it again for new numbers. `npm run seed:votes -- --remove` removes them. Not in production.                                                                                     |
+| `npm test`                | Runs the API tests on separate test databases, never yours.                                                                                                                                                                                                                                                                        |
+| `npm run test:vote`       | Checks keyboard focus, rare vote shares (“<1%”, “>99%”) and the note when the first question comes back. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                                                                                          |
+| `npm run test:cards`      | Checks the Play page: a vote never changes the size of the answer cards on phones or of the scene on any screen, with and without a credit, and every starter track label fits. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                                                                   |
+| `npm run test:faces`      | Checks the dolls' faces: calm, worried when you point at their answer (mouse, keyboard, finger), and crying or shocked after the hit, with no jump between them. The hands go up and down in steps, one doll after the other. It needs Google Chrome. Run `npm run build` first. It uses a database in memory.                     |
+| `npm run test:hit`        | Checks the hit on both tracks, with 1 and 5 dolls, on 5 screen sizes and for every role, thing, the player on the track and the derailed tram: the tram touches each one, the flight ends on its own dead doll, and all of it stays in the scene. It needs Google Chrome. Run `npm run build` first. It uses a database in memory. |
+| `npm run build`           | Builds the client into `client/dist`.                                                                                                                                                                                                                                                                                              |
+| `npm start`               | Starts the server. It also serves `client/dist` if it exists.                                                                                                                                                                                                                                                                      |
+| `npm run format`          | Formats every file with Prettier.                                                                                                                                                                                                                                                                                                  |
+| `npm run lint`            | Checks the code for likely bugs with ESLint.                                                                                                                                                                                                                                                                                       |
+| `npm run speed`           | Measures the speed of the Play page on a slow phone: load, download sizes (also images) and the frames of 3 votes and of the derailed tram. It needs Google Chrome. Run `npm run build` first.                                                                                                                                     |
+| `npm run readme:pictures` | Builds the game and takes every picture of the README again, with demo votes in a database in memory. It needs Google Chrome and [ffmpeg](https://ffmpeg.org). Run it after a change to the look.                                                                                                                                  |
+
+On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
+
+## Production
+
+To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
+
+## A new database
+
+The server creates missing tables at start-up, but it does not add new columns to tables that already exist. So after a change to a model in `server/src/models/`, an old database file does not work: the server starts, but the game shows “Something went wrong on the server” and the log says `no such column`. `npm run seed` does not change a database that has dilemmas.
+
+To get a new database with the newest starter dilemmas:
+
+1. Stop the server.
+2. Rename `server/data/game.db`, for example to `game-old.db`. It keeps the old votes, suggestions and your own dilemmas, and the game does not use it.
+3. Run `npm run seed`, and start the server again.
+
+## Security
+
+Players do not log in. Each browser gets a random player ID in a cookie, and votes are saved under that ID. Only the admin logs in, with a password from `.env`.
+
+- The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
+- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.
+- Text from players and the admin loses control and text-direction characters before it is saved. React shows all text as text, never as HTML.
+- The font comes from the game's own server, so no visitor data goes to Google Fonts.
+- Rate limits count requests per IP address:
+  - Admin login: 5 failed attempts per 15 minutes.
+  - Suggestions: 10 per hour.
+  - Votes: 60 per minute. A real player needs a few seconds for each dilemma, so only a script that fakes new players hits it.
+- The limits are kept in memory, so they reset when the server restarts.
+- Behind a hosting proxy, every request seems to come from the proxy's IP address. Then one person can use up a limit for everyone. Set `TRUST_PROXY=1` in `.env` when you deploy, so the limits see each player's real IP address.
+- The server sends security headers with [helmet](https://helmetjs.github.io/), for example a Content Security Policy.

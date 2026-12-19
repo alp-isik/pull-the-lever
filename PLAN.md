@@ -4,7 +4,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
-- **Finish the look, then the README, once** (2026-12-18). The steps that change a picture come first, in this order. No new README pictures before step 4.
+- **Finish the look** (2026-12-18). The steps that change a picture come first, in this order.
   1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
      - **Replace the question "Three people ran across on red"** (`red-or-green`, 2026-12-19). It is not solid: the picture does not show who ran and who waited (they are plain dolls, with no traffic light), and it is less fun than the others. The new one must show its point in the dolls alone. Picked (2026-12-19): "Three influencers film a video on the main track. One worker is fixing the side track." (3 influencers / 1 worker). It keeps the idea of blame, and the raised phones show it, but it needs a new doll. Check that it is not too close to the teenager on his phone. The key is also in `verdict.js`, `fake-vote-targets.json` and 2 tests.
      - After "Leave it" on the question with passengers, they vanish from the windows at once on "Next dilemma". A short fade would fix it. They are also small to see.
@@ -29,9 +29,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
      - Phones: at 390 x 844 there is free room above and below the scene, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
      - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
      - A lever that feels good (motion lines, a buzz on a phone), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
-  4. **The README, with one command.** A script (`npm run readme:pictures`) starts the built game with a fresh database in memory and fixed, realistic votes, and takes every picture. So a later change costs one run, and no picture depends on the dev database.
-     - The first screen has about 200 words before the first picture, and no picture shows the tram move. Proposal: a GIF of one vote at the top (the lever moves, the tram takes the turnout, then the result), the rules as 3 bullets, and a short list of what is interesting in the code.
-  5. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
+  4. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
 - **Database migrations** after the first deploy, at the first model change (decided 2026-12-18). Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: umzug, the small library that runs migration scripts in order and records in a table which ones ran (sequelize-cli runs it inside).
   - Why umzug alone and not sequelize-cli: `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug uses the app's own Sequelize connection and ES files with one small script. ChoreLog can use the same setup later.
 

@@ -6,7 +6,7 @@ import { createFiveOrOneDilemma } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the
 // limits here start at zero and no other test uses them up. Each limit is used by one test only.
-// The limits come from the Security section of the README.
+// The limits come from the Security section of docs/setup.md.
 
 let dilemma;
 
