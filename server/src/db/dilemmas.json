@@ -62,15 +62,15 @@
     }
   },
   {
-    "key": "red-or-green",
-    "text": "Three people ran across on red. Two people waited for green, and now they cross the side track.",
+    "key": "homeless-or-ceo",
+    "text": "A homeless man is on the main track. A rich CEO is on the side track.",
     "doNothing": {
-      "trackLabel": "3 ran on red",
-      "peopleOnTrack": 3
+      "trackLabel": "1 homeless man",
+      "peopleOnTrack": 1
     },
     "pullTheLever": {
-      "trackLabel": "2 waited",
-      "peopleOnTrack": 2
+      "trackLabel": "1 rich CEO",
+      "peopleOnTrack": 1
     },
     "credit": "Based on the Moral Machine, 2018"
   },
@@ -86,19 +86,6 @@
       "peopleOnTrack": 1
     },
     "credit": "Based on Judith Jarvis Thomson, 1976"
-  },
-  {
-    "key": "homeless-or-ceo",
-    "text": "A homeless man is on the main track. A rich CEO is on the side track.",
-    "doNothing": {
-      "trackLabel": "1 homeless man",
-      "peopleOnTrack": 1
-    },
-    "pullTheLever": {
-      "trackLabel": "1 rich CEO",
-      "peopleOnTrack": 1
-    },
-    "credit": "Based on the Moral Machine, 2018"
   },
   {
     "key": "helpers-or-scientist",
@@ -122,6 +109,18 @@
     "pullTheLever": {
       "trackLabel": "5 strangers",
       "peopleOnTrack": 5
+    }
+  },
+  {
+    "key": "influencers-or-worker",
+    "text": "Three influencers film a video on the main track. One worker is fixing the side track.",
+    "doNothing": {
+      "trackLabel": "3 influencers",
+      "peopleOnTrack": 3
+    },
+    "pullTheLever": {
+      "trackLabel": "1 worker",
+      "peopleOnTrack": 1
     }
   },
   {

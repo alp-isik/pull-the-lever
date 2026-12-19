@@ -19,10 +19,10 @@ const END_KEY = "classic-again";
 // The dog is not here: it is not a person.
 const BIGGER_GROUP_ANSWERS = {
   classic: PULL,
-  "red-or-green": PULL,
   "workers-or-teenager": PULL,
   "helpers-or-scientist": PULL,
   "family-or-strangers": LEAVE,
+  "influencers-or-worker": PULL,
   "nobody-knows": PULL,
   "one-begs": PULL,
   "strangers-or-mom": PULL,

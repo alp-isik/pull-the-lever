@@ -25,18 +25,13 @@
     "source": "estimate"
   },
   {
-    "key": "red-or-green",
-    "pullTheLeverPercent": 24,
+    "key": "homeless-or-ceo",
+    "pullTheLeverPercent": 57,
     "source": "estimate"
   },
   {
     "key": "workers-or-teenager",
     "pullTheLeverPercent": 58,
-    "source": "estimate"
-  },
-  {
-    "key": "homeless-or-ceo",
-    "pullTheLeverPercent": 57,
     "source": "estimate"
   },
   {
@@ -47,6 +42,11 @@
   {
     "key": "family-or-strangers",
     "pullTheLeverPercent": 30,
+    "source": "estimate"
+  },
+  {
+    "key": "influencers-or-worker",
+    "pullTheLeverPercent": 36,
     "source": "estimate"
   },
   {

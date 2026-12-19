@@ -107,7 +107,7 @@ describe("the verdict lines", () => {
       {
         classic: "leave",
         derail: "leave",
-        "red-or-green": "leave",
+        "influencers-or-worker": "leave",
         "nobody-knows": "leave",
         "one-begs": "leave",
       },
@@ -128,7 +128,7 @@ describe("the verdict lines", () => {
       {
         "family-or-strangers": "leave",
         derail: "pull",
-        "red-or-green": "pull",
+        "influencers-or-worker": "pull",
         "nobody-knows": "pull",
         "one-begs": "pull",
       },
@@ -138,7 +138,7 @@ describe("the verdict lines", () => {
       {
         "family-or-strangers": "leave",
         derail: "pull",
-        "red-or-green": "pull",
+        "influencers-or-worker": "pull",
         "nobody-knows": "pull",
       },
       [],
