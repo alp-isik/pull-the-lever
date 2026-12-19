@@ -5,7 +5,8 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 ## Now
 
 - **Finish the look** (2026-12-18). The steps that change a picture come first, in this order.
-  - The main color: blue looks wrong (2026-12-19). Next: a mockup of black and white with the lever's stripes as the theme, in the toy look, before any more README pictures.
+  - **The main color: white and black** (2026-12-19), in the toy look, instead of blue. Black parts with white text on a near-white page, and white parts with black text on a near-black night page. Real white, not cream: cream next to black looks wrong. The buttons, signs, answer cards, the switch, the app icon and the logo all follow it. Before any more README pictures.
+  - **The tram gets real liveries** (2026-12-19), no black one. A livery is the paint scheme of a tram company. Our tram has the classic layout already: one color on the roof and the lower body, a light band around the windows. Proposed: Istanbul (red and white), Oslo (light blue and white), Lisbon (yellow and white), Melbourne (green and cream). To check: the green on the grass by day and night, and the yellow car of the ex next to a yellow tram. Open: which tram a player gets.
   1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
      - The passengers in the windows of the tram are small to see.
      - With 5 babies or dogs the first one flies off up to 0.04 seconds early.
@@ -65,7 +66,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
   - Pick a set on the home page (2026-12-18): "The classics", or the questions that players sent in and the admin approved. It comes after the new questions. Each dilemma then needs a set in the database and the admin form, the progress ("Dilemma 1 of 8") and the verdict count per set, and a set with few questions does not show.
   - The tram takes both tracks and hits everyone (2026-12-18), like the old "multi-track drifting" meme. Maybe as a secret: pull the lever at the last moment, while the tram is on the switch. Open: does it count as a vote? It needs its own drive, with the tram sideways.
   - Derail the tram (2026-12-18), as one question and not as a third answer: "Pull the lever and the trolley derails. The five live, the driver dies." So the votes keep two answers. After the crash, the wreck stays behind and a new tram drives in at the next switch, so the long track goes on.
-  - Tram skins (2026-12-19): a few looks for the tram, such as red, yellow or the blue of now, made from the one painted tram by the recolor step of the cut script. Open: does the player pick one, get one after a full game, or does each visit get a random one?
   - Party mode: friends join a room with a code, each on their own phone. All vote live on the same dilemma, with a timer (for example 30 seconds), and the majority pulls the lever. Needs live sync between the phones (WebSockets). Open: what happens on a tie.
   - Zoom out: show the real number of people on a track, for example 100, with smaller people when there are many. It waits (see Decisions).
 
