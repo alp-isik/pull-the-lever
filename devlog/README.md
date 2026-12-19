@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-19, the influencers, and a scene without cut-off parts
+
+- A new question: three influencers film a video on the main track, and one worker is fixing the side track. It replaces the one about the people who ran on red, because its picture did not show who ran and who waited.
+- After a vote, the scene shows the whole player, the whole tram and the buffer stop, also at 1440 x 900 and 1920 x 1080. The scene is wider for it, and almost as big as before. On a phone there is no room for all of it, so the camera stops past the player.
+- The top edge no longer cuts through a cloud: a window without room for the clouds shows none.
+- The gravel under the turnout ends in one clean line with the straight track. Two thin lines are gone: between two parts of the hills, and between the turnout and the track.
+- Passengers who lived fade out when the tram drives on.
+
+![After a pull at 1440 x 900, before and after, and the influencers](images/2026-12-19-whole-scene.webp)
+
 ## 2026-12-19, the player reaches for the lever
 
 - The player stands next to the lever with the arms down. On "Pull it", the hand reaches out, takes the grip and pulls the lever over, in 7 painted frames. On "Leave it", nothing moves. The tram does not wait longer than before.
