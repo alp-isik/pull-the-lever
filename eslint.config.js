@@ -5,7 +5,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 // ESLint finds likely bugs, such as unused variables and wrong use of React hooks.
 // Prettier does the formatting, so no style rules here.
 export default [
-  { ignores: ["**/dist/", "**/node_modules/"] },
+  // art-source/ holds the source art, and git ignores it.
+  { ignores: ["**/dist/", "**/node_modules/", "art-source/"] },
 
   js.configs.recommended,
 

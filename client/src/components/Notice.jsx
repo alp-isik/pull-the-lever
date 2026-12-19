@@ -1,13 +1,9 @@
 import { useEffect, useRef } from "react";
 import { announce } from "../announce.js";
+import { errorBox, messageBox } from "./styles.js";
 
-const toneClasses = {
-  error: "border-accent bg-accent-soft",
-  success: "border-ink bg-card",
-  info: "border-line bg-card",
-};
-
-// A short message box: an error, a success or a plain note.
+// A short message on a small sign: an error, or a plain note, also that something worked.
+// tone: "error" paints the sign soft red. "info" is the plain one.
 // The box itself is not a live region: screen readers often skip a live region that comes onto
 // the page with its text. announce() reads the text out through the live regions in Layout.jsx.
 // isAnnounced: false for a note that is part of the page, such as an empty list, not news.
@@ -30,7 +26,7 @@ export default function Notice({ tone = "info", isAnnounced = true, children }) 
   });
 
   return (
-    <div ref={boxRef} className={`rounded-xl border-2 px-4 py-3 text-sm ${toneClasses[tone]}`}>
+    <div ref={boxRef} className={tone === "error" ? errorBox : messageBox}>
       {children}
     </div>
   );

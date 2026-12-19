@@ -2,6 +2,18 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-18, the toy look around the scene
+
+- Every page is painted wood now, like the scene: the buttons, signs, answer cards, fields, tabs and messages, by day and by night. The night page is blue-green, like the night scene.
+- The rim says what a part is: dark wood is a part to press, light honey is a sign to read, and red is your pick.
+- A button sinks on a press, with the mouse, a finger or a key. The theme switch is a wooden slide: the sun rolls to the moon.
+- The page has its own color from the first moment, so a night page never starts white.
+- On the first question, the track and the hills fade out at the left edge like the grass. On a wide, low window they ended there with a hard cut.
+- The delete question on the admin page fits on a phone. With text at 200%, no page scrolls sideways.
+- A page loads at most 17 KB of new pictures. The numbers are in `PLAN.md`.
+
+![The result page before and after, by day and by night](images/2026-12-18-toy-look.webp)
+
 ## 2026-12-18, new clothes and hands in steps
 
 - All 28 people on the tracks have new clothes: a knitted sweater, jeans with a belt, a cardigan, trousers and real shoes with soles. The held things, the hats and the glasses are painted again too. The player and the dog stay as they were.

@@ -63,7 +63,7 @@ export default function SuggestPage() {
       {/* noValidate: the form shows its own message under the field, not the browser's bubble. */}
       <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
         <div className="flex flex-col gap-2">
-          <div className="flex justify-between gap-4">
+          <div className="flex items-baseline justify-between gap-4">
             <label htmlFor={textFieldId} className="font-semibold">
               Your idea
             </label>
@@ -89,7 +89,7 @@ export default function SuggestPage() {
         </div>
 
         {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
-        {isSent && <Notice tone="success">Thanks! Your idea is on its way.</Notice>}
+        {isSent && <Notice>Thanks! Your idea is on its way.</Notice>}
 
         <button type="submit" className={`${primaryButton} self-end`} disabled={isSending}>
           {isSending ? "Sending…" : "Send it"}

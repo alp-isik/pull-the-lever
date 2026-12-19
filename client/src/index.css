@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./toy.css" layer(components);
 
 /* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
    its parts closer, and on a short wide screen it puts the scene next to the choices. */
@@ -10,20 +11,38 @@
   /* main.jsx loads the font files from @fontsource-variable/bricolage-grotesque, so no request goes
      to another site. */
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #f7f4ee;
-  --color-card: #fffdf9;
-  --color-ink: #1c1a17;
-  --color-muted: #6b665e;
-  --color-line: #d9d3c7;
-  --color-accent: #d7263d;
-  --color-accent-soft: #fbdde1;
+  /* The size of the page titles. The limit only counts for very large text on a small phone, where
+     a long word would run out of the page. */
+  --text-4xl: min(2.25rem, 18vw);
+  /* index.html has the two paper colors too, for the moment before this file is in. */
+  --color-paper: #fbf4e4;
+  --color-ink: #2b1f16;
+  --color-muted: #695747;
+  --color-line: #dcc6a2;
+  --color-accent: #c9232f;
+  --color-accent-soft: #fde3dc;
   /* The accent color for text. In dark mode the fill red is too dark for small text (WCAG needs
      4.5:1), so text gets a lighter red there. */
-  --color-accent-text: #d7263d;
-  /* The edge of a text field. It needs 3:1 against the card (WCAG), so it is darker than --color-line. */
-  --color-field-border: #8c857a;
+  --color-accent-text: #bb1f2b;
   /* Text on the accent color. White stays readable on the red in both modes. */
   --color-on-accent: #ffffff;
+  /* The main button, in both modes (toy.css makes its lower edge from it), and its text. It needs
+     3:1 against both paper colors, and 4.5:1 against its text (WCAG). */
+  --color-button: #d0222c;
+  --color-on-button: #ffffff;
+  /* The keyboard focus ring. */
+  --color-ring: #1c5560;
+  /* A text field: its edge needs 3:1 against the sign it is in (WCAG). */
+  --color-field: #fffdf8;
+  --color-field-border: #8f7250;
+  /* A groove in a wooden part, and the shadow inside every hollow. */
+  --color-groove: #e4cfa9;
+  --color-hollow: rgb(60 35 10 / 0.2);
+  /* The result bar of the answer the player did not pick. */
+  --color-wood: #8f6238;
+  /* The station signs of the steps: the name plate and its posts. */
+  --color-plate: #1c5560;
+  --color-post: #8f6238;
 }
 
 /* public/theme.js sets <html data-theme="light"> or "dark" before the page draws.
@@ -35,20 +54,35 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #1a1815;
-  --color-card: #24211d;
-  --color-ink: #f2ede4;
-  --color-muted: #a39d92;
-  --color-line: #3d3832;
-  --color-accent: #d7263d;
-  --color-accent-soft: #3d1a1f;
-  --color-accent-text: #ef5f71;
-  --color-field-border: #7a746a;
+  --color-paper: #072429;
+  --color-ink: #f8eed8;
+  --color-muted: #a8c0ba;
+  --color-line: #2c5a60;
+  --color-accent: #d02c38;
+  --color-accent-soft: #4a2229;
+  --color-accent-text: #ff8d88;
+  --color-ring: #ffd98a;
+  --color-field: #0a2b31;
+  --color-field-border: #6f9b98;
+  --color-groove: #072429;
+  --color-hollow: rgb(0 0 0 / 0.35);
+  --color-wood: #7ba6a1;
+  --color-plate: #1f6672;
+  --color-post: #7c8f8a;
 }
 
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* One focus ring for everything that takes the keyboard focus. In the base layer, so a class can
+   take it away, as on a heading that only the page itself gives the focus. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Only <main> scrolls (see Layout.jsx). The stable gutter keeps room for its scroll bar on every page,
@@ -82,7 +116,8 @@ main {
    dolls' flight to the blood in front of the lower track), but no more than the images have pixels
    for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window is as
    wide and as tall as the room lets it be, up to 2000 by 724 units. The scene runs on past both
-   sides and the bottom, so they fade out instead of ending in a hard cut. */
+   sides and the bottom, so they fade out instead of ending in a hard cut. At the sides the fade
+   starts and ends slowly, or the dark rails would still look cut off on the light page. */
 .scene-fit {
   position: absolute;
   inset: 0;
@@ -99,7 +134,19 @@ main {
   width: min(100cqw, 2000 * var(--unit));
   height: min(100cqh, 724 * var(--unit));
   mask-image:
-    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.16) 1%,
+      rgb(0 0 0 / 0.5) 2%,
+      rgb(0 0 0 / 0.84) 3%,
+      #000 4%,
+      #000 96%,
+      rgb(0 0 0 / 0.84) 97%,
+      rgb(0 0 0 / 0.5) 98%,
+      rgb(0 0 0 / 0.16) 99%,
+      transparent
+    ),
     linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
 }

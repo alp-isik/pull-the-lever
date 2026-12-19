@@ -45,10 +45,13 @@ export default function Layout() {
       <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4 short:py-2">
         <Link
           to={pagePaths.home}
-          className="flex items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
+          className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
         >
-          <AppLogo className="size-8" />
-          Pull the Lever
+          <AppLogo className="size-8 shrink-0" />
+          {/* On the smallest phones, there is no room for the name next to the Admin link. */}
+          <span className={showAdminLink ? "truncate max-[22.5rem]:sr-only" : "truncate"}>
+            Pull the Lever
+          </span>
         </Link>
         <div className="flex items-center gap-3">
           {showAdminLink && (

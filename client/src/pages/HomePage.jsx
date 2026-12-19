@@ -51,9 +51,7 @@ export default function HomePage() {
       <ol className="grid w-full gap-4 pt-6 text-left sm:grid-cols-3">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink font-bold">
-              {index + 1}
-            </span>
+            <span className="station-sign shrink-0 font-bold">{index + 1}</span>
             <span>
               <span className="block font-semibold">{step.title}</span>
               <span className="text-sm text-muted">{step.text}</span>

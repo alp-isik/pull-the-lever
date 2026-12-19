@@ -195,8 +195,8 @@ export default function AdminPage() {
   }
 
   return (
-    <section className="flex flex-col gap-6 pt-6">
-      <header className="flex items-center justify-between gap-4">
+    <section className="flex flex-col gap-5 pt-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
         <button type="button" className={secondaryButton} onClick={handleLogout}>
           Log out
@@ -209,7 +209,7 @@ export default function AdminPage() {
       {!isLoaded && !errorMessage && <p className="text-muted">Loading…</p>}
 
       {isLoaded && (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3.5">
           <AdminTabs
             tabs={[
               { key: "dilemmas", label: `Dilemmas (${dilemmas.length})` },
@@ -222,9 +222,7 @@ export default function AdminPage() {
 
           <TabPanel tabKey="dilemmas" activeTab={activeTab}>
             {addedNumber > 0 && (
-              <Notice tone="success">
-                Added. It is dilemma {addedNumber}, the last one in the list.
-              </Notice>
+              <Notice>Added. It is dilemma {addedNumber}, the last one in the list.</Notice>
             )}
             <p className="text-sm text-muted">In play order. Players get them from the top.</p>
             <DilemmaList

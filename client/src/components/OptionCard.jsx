@@ -3,17 +3,18 @@
 // time: before and after the vote, and for every dilemma.
 import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../percent.js";
 
-// The keyboard focus stays on the card after the vote, so every card has the focus outline.
+// The rim of the card says what it is (toy.css): a part to press, the pick, or only a sign to read.
+// The padding makes room for the painted rim, the result bar and the lower edge.
 function getCardClass(isPicked, isLocked) {
   const baseClass =
-    "group relative flex w-full items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-2.5 py-3 text-left max-[24.375rem]:gap-1 max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:py-2 short-wide:gap-1.5 short-wide:px-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "toy-board relative flex w-full items-center gap-1.5 overflow-hidden px-2.5 pt-[9.5px] pb-[20.5px] text-left max-[24.375rem]:gap-1 max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:pt-[6.5px] short:pb-[15.5px] short-wide:gap-1.5 short-wide:px-2.5";
   if (isPicked) {
-    return `${baseClass} border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]`;
+    return `${baseClass} toy-picked`;
   }
   if (isLocked) {
-    return `${baseClass} border-line bg-card/60 text-muted`;
+    return `${baseClass} toy-sign text-muted`;
   }
-  return `${baseClass} cursor-pointer border-ink bg-card motion-safe:hover:-translate-y-1 hover:shadow-[4px_4px_0_var(--color-ink)]`;
+  return `${baseClass} toy-answer toy-press`;
 }
 
 // The short text for a share that is not a whole percent, or null.
@@ -86,12 +87,12 @@ export default function OptionCard({
         alt=""
         className="size-7 shrink-0 object-contain max-[24.375rem]:hidden sm:size-12 short-wide:size-7"
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
           it would wrap to a second row on a phone. min-h-5 keeps room for the pill from the start. */}
         <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
           {isPicked ? (
-            // 20px tall: 8 + 10 × (1 − π/4) = 10 (px-2.5). See the pill note in styles.js.
+            // The round ends make the text look close to the sides, so the padding is 2px wider.
             <span className="rounded-full bg-accent px-2.5 py-0.5 whitespace-nowrap text-on-accent">
               Your pick
             </span>
@@ -125,11 +126,12 @@ export default function OptionCard({
         )}
       </span>
 
-      {/* The result bar runs along the bottom edge of the card, so it takes no room. */}
+      {/* The result bar lies in a groove along the bottom of the card. The card keeps room for it from
+        the start. */}
       {result && (
-        <span className="absolute inset-x-0 bottom-0 h-1.5 bg-line">
+        <span className="toy-groove absolute inset-x-2.5 bottom-3 h-2 sm:inset-x-5 short:bottom-2.5 short:h-1.5 short-wide:inset-x-2.5">
           <span
-            className={`bar-grow block h-full ${isPicked ? "bg-accent" : "bg-muted"}`}
+            className={`toy-bar bar-grow block h-full ${isPicked ? "bg-accent" : "bg-wood"}`}
             style={{ width: `${result.percent}%` }}
           />
         </span>

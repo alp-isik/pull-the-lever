@@ -64,7 +64,7 @@ export default function LoginForm({ notice, onLogin }) {
             autoComplete="current-password"
             aria-invalid={loginError?.status === 401}
             aria-describedby={errorId}
-            className={`${textField} pr-12`}
+            className={`${textField} pr-14`}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />

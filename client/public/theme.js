@@ -30,4 +30,7 @@ function findStartTheme() {
   return "light";
 }
 
-document.documentElement.dataset.theme = findStartTheme();
+const root = document.documentElement;
+root.dataset.theme = findStartTheme();
+// The page color of this mode, from the styles in index.html.
+document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).backgroundColor;

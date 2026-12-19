@@ -31,20 +31,23 @@ export const TURNOUT = { left: 10 * SLEEPER_STEP, right: 21 * SLEEPER_STEP };
 // The track the tram did not take ends here, at a buffer stop. Before the vote it runs on out of
 // sight, so the buffer stop can wait until the tram has picked its track.
 export const TRACK_END_X = 33 * SLEEPER_STEP;
+// In a round with no tile before it, the window shows a little more than this tile: 60 units on a
+// wide, low screen. There the main track starts this much earlier.
+export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
 // The far layer fades out from the first row to the second, above the main track, and the
 // ground layer fades in under it (index.css copies these rows).
 export const HORIZON = [240, 272];
 
 // The tracks of one tile, each as its rails' middle line from x to x, without the turnout.
 // endSide: the track the tram took, which runs on to the next tile, or null before the vote, when
-// both run on out of sight.
-export function getStraightTracks(endSide) {
+// both run on out of sight. startX: where the main track starts.
+export function getStraightTracks(endSide, startX = 0) {
   const ends = {
     top: endSide === "top" ? TILE_WIDTH : TRACK_END_X,
     bottom: endSide === "bottom" ? TILE_WIDTH : TRACK_END_X,
   };
   return [
-    { y: MAIN_Y, from: 0, to: TURNOUT.left },
+    { y: MAIN_Y, from: startX, to: TURNOUT.left },
     { y: MAIN_Y, from: TURNOUT.right, to: ends.top },
     { y: LOWER_Y, from: TURNOUT.right, to: ends.bottom },
   ];
