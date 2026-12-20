@@ -66,11 +66,26 @@ Run these from the project root.
 | `npm run speed`           | Measures the speed of the Play page on a slow phone: load, download sizes (also images) and the frames of 3 votes and of the derailed tram. It needs Google Chrome. Run `npm run build` first.                                                                                                                                                                                                                       |
 | `npm run readme:pictures` | Builds the game and takes every picture of the README again, with demo votes in a database in memory. It needs Google Chrome and [ffmpeg](https://ffmpeg.org). Run it after a change to the look.                                                                                                                                                                                                                    |
 
-On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`).
+On GitHub, every push that changes more than docs runs a security audit of the packages, the lint, the Prettier check, the tests and the build (`.github/workflows/test.yml`). A second job plays the built game in Chrome: `test:vote` and `test:pages`.
 
 ## Production
 
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
+
+### With Docker
+
+The `Dockerfile` builds the client and starts the server. To try it on your computer, with the settings from `.env`:
+
+```
+docker build -t pull-the-lever .
+docker run --env-file .env -e TRUST_PROXY=0 -p 3000:3000 -v lever-data:/app/server/data pull-the-lever
+```
+
+The volume holds the whole folder `/app/server/data`, not only `game.db`: see [The files of the database](#the-files-of-the-database). Without a volume, a new container starts with no votes.
+
+A new database has no dilemmas. Fill it once, while the container runs: `docker exec <container> node src/db/seed.js`.
+
+On [Railway](https://docs.railway.com/guides/volumes), put the volume on `/app/server/data` and set `RAILWAY_RUN_UID=0`. Why: Railway gives its volumes to the root user, and this image runs as the user `node`, who then cannot write to it.
 
 ### The first deploy
 

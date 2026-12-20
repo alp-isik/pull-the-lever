@@ -8,14 +8,14 @@ The game goes live. In this order:
 
 1. **Listen and play:** one full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
 2. **The deploy** on Railway (Hobby). `npm start` serves the built client already.
-   - Missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. It must copy `shared/` too, or the server does not start.
-   - Settings: `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT`, `DATABASE_FILE`, `ADMIN_PASSWORD`, `JWT_SECRET`. The volume holds the whole folder of the database, because `game.db-wal` lies next to it. Then one `npm run seed`.
+   - The `Dockerfile` is there and tested on a computer: [docs/setup.md](docs/setup.md#with-docker).
+   - Settings: `TRUST_PROXY=1`, `ADMIN_PASSWORD`, `JWT_SECRET`, `RAILWAY_RUN_UID=0`, and a volume on `/app/server/data`. Then seed once.
    - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
 3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
 ## Next
 
-- **MySQL instead of SQLite**, on the shared database server. Only the dialect of Sequelize changes, with no raw SQL. It needs a MySQL service in the CI, new tests for votes at the same moment, and another base image (`node:24-alpine`; with sqlite3 it is `node:22-trixie-slim`, because sqlite3 needs glibc 2.38). `sqlite3`, the `tar` and `node-gyp` overrides and `setFastWrites` go. Speed is no reason for it: see [Speed](docs/speed.md).
+- **MySQL instead of SQLite?** Not decided. SQLite stays for now. MySQL would be on the shared database server. Only the dialect of Sequelize changes, with no raw SQL. It needs a MySQL service in the CI, new tests for votes at the same moment, and another base image (`node:24-alpine`; with sqlite3 it is `node:22-trixie-slim`, because sqlite3 needs glibc 2.38). `sqlite3`, the `tar` and `node-gyp` overrides and `setFastWrites` go. Speed is no reason for it: see [Speed](docs/speed.md).
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.

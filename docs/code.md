@@ -72,6 +72,7 @@ A new version of a sound needs only a file with the next number, such as `hit-4.
 ## Project structure
 
 ```
+Dockerfile                 The game for a hosting service (see setup.md)
 client/                    React app
   front-page-plugin.js     Draws the front page at the build (src/drawFrontPage.jsx), so it shows before the app
   public/theme.js          Sets the light or dark mode before the page draws

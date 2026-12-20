@@ -23,3 +23,12 @@ const server = app.listen(config.port, (error) => {
 // request over one of them. With the 5 seconds of Node.js, the server can close one at the moment that
 // a vote arrives on it, and the vote is lost. So the server waits longer than the proxy.
 server.keepAliveTimeout = 65_000;
+
+// A host sends this signal before it stops the server, for example for a new version. The server takes
+// no new requests, answers the open ones, and closes the database.
+process.on("SIGTERM", () => {
+  server.close(async () => {
+    await sequelize.close();
+    process.exit(0);
+  });
+});

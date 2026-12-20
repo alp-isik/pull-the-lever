@@ -29,6 +29,7 @@ One short entry per work session, newest first, with a picture when the look cha
 
 - The front page shows its title after 0.7 seconds on a slow phone line, not 2.4: the build draws it, and the app takes it over.
 - GitHub also plays the game in Chrome on each push: the votes, and the pages around them.
+- A `Dockerfile` for the host. The server answers the open requests before it stops, so a new version of the game cuts off no vote.
 - A button on the page “What we save” deletes your answers, also in the middle of a game.
 - A grandma sounds like a woman: every grown woman speaks higher than every man. Before, the young men were the highest.
 - The empty space between the scene and the buttons is gone: on the front page, "Play" stands right under the scene, and the scene is as big there as in the game.
