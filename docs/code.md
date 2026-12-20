@@ -20,13 +20,13 @@ things/         the car, the bag of money and its notes
 effects/        the blood and the dust
 ```
 
-Each of the 33 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in the script) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/scene.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
+Each of the 33 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/scene.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
 The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/art/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again.
 
-The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `TILES` in the script knows where they are, and also where the clouds are. New tiles need new places there. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
+The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `TILES` in `sheet-map.js` knows where they are, and also where the clouds are. New tiles need new places there. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
 
 The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
 
@@ -107,6 +107,7 @@ scripts/art/               Makes the pictures of the game from the source art
   cut-sprites.js           Cuts the source art into the scene images (see "The scene images")
   cut-toy-parts.js         Cuts the source art into the signs and the theme switch
   make-app-icon.js         Makes the app icon from the scene images
+  sheet-map.js             What lies where on the sheets, and how big each picture gets
   palette.js               The colors of the painted pictures
   sheet-tools.js           What both cut scripts use: read a sheet, remove the green, find the parts
   paint-tools.js           Gives the parts of a sheet the colors of the palette
