@@ -325,6 +325,23 @@ describe("POST /api/suggestions", () => {
     await newPlayer().post("/api/suggestions").send({ text: "\u202E\u0000\u2066" }).expect(400);
   });
 
+  test.each([
+    ["zero-width spaces", "\u200B\u200B"],
+    ["a byte order mark and a soft hyphen", "\uFEFF\u00AD"],
+    ["blank letters of Hangul and braille", "\u3164\u2800"],
+  ])("rejects a suggestion of only characters that nobody can see: %s", async (name, text) => {
+    await newPlayer().post("/api/suggestions").send({ text }).expect(400);
+  });
+
+  test("keeps an emoji that is joined from others", async () => {
+    const text = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    await newPlayer().post("/api/suggestions").send({ text }).expect(201);
+
+    const admin = await loginAsAdmin(app);
+    const suggestions = await admin.get("/api/admin/suggestions").expect(200);
+    expect(suggestions.body[0].text).toBe(text);
+  });
+
   test("rejects a suggestion that is too long", async () => {
     await newPlayer()
       .post("/api/suggestions")
@@ -640,6 +657,27 @@ describe("GET /api/players/me/summary", () => {
     expect(summary.body.picks).toMatchObject([
       { agreePercent: 0, agreeVotes: 1, totalVotes: 301, category: "hotTake" },
     ]);
+  });
+});
+
+describe("the shares of a dilemma", () => {
+  test("add up to 100, also when both end on a half", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    // With the player's vote, 199 of 200 do nothing (99.5%) and 1 of 200 pulls (0.5%).
+    await Vote.bulkCreate(
+      Array.from({ length: 199 }, (unused, index) => ({
+        playerId: `other-player-${index}`,
+        dilemmaId: firstDilemma.id,
+        optionId: index === 0 ? pullTheLever.id : doNothing.id,
+      })),
+    );
+    const player = newPlayer();
+
+    const vote = await sendVote(player, firstDilemma, doNothing).expect(200);
+    expect(vote.body.options.map(({ percent }) => percent)).toEqual([99, 1]);
+
+    const summary = await player.get("/api/players/me/summary").expect(200);
+    expect(summary.body.picks[0].agreePercent).toBe(99);
   });
 });
 

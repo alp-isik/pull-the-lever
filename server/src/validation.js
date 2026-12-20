@@ -21,6 +21,9 @@ const LINE_BREAKS_AND_TABS = /[\t\n\v\f\r]/g;
 // Other control characters, and the characters that flip the direction of the text around them
 // (U+202A to U+202E, U+2066 to U+2069). They could hide or reorder text on the admin page.
 const HIDDEN_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
+// A character that a person can see: no space, no control or format character, and none of the few
+// letters that are blank. Emojis use some of the others inside, so those stay in the text.
+const VISIBLE_CHARACTER = /[^\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u;
 
 // Turn a route parameter or body value into a positive whole number, or null.
 // Accept only a number, such as 3, or a string of digits, such as "3".
@@ -45,14 +48,14 @@ function cleanText(text) {
 }
 
 // Turn a body value into clean text, or null.
-// null when it is not a string, is empty once cleaned, or is longer than maxLength once cleaned.
+// null when it is not a string, or when the clean text shows nothing or is longer than maxLength.
 export function parseText(value, maxLength) {
   if (typeof value !== "string") {
     return null;
   }
 
   const text = cleanText(value);
-  if (text.length === 0 || text.length > maxLength) {
+  if (!VISIBLE_CHARACTER.test(text) || text.length > maxLength) {
     return null;
   }
   return text;

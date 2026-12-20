@@ -10,9 +10,11 @@ const THING_RULES = [
 
 // The first rule that matches the label wins, and its dolls repeat to fill the track. "you" only
 // matches the whole label, so "Your child" is a child and "1 + your trial" gets plain dolls.
-// "pregnant" comes before "mother", so "Mother-to-be" is the pregnant doll.
+// "pregnant" comes before "mother", so "Mother-to-be" is the pregnant doll. The dog comes first, so
+// "Your family dog" is a dog. A person with a dog is not.
 const DOLL_RULES = [
-  { dolls: ["villain"], pattern: /\b(man who tied|captor|enemy)\b/i },
+  { dolls: ["dog"], pattern: /^(?!.*\b(and|with)\b).*\bdogs?\s*$/i },
+  { dolls: ["villain"], pattern: /\b(man who tied|captors?|enemy|enemies)\b/i },
   { dolls: ["selfie"], pattern: /\bselfie/i },
   { dolls: ["influencer-1", "influencer-2", "influencer-3"], pattern: /\binfluencers?\b/i },
   { dolls: ["worker"], pattern: /\bworkers?\b/i },
@@ -30,13 +32,12 @@ const DOLL_RULES = [
   { dolls: ["homeless"], pattern: /\bhomeless\b/i },
   { dolls: ["ceo"], pattern: /\bceos?\b/i },
   { dolls: ["boss"], pattern: /\bboss(es)?\b/i },
-  { dolls: ["pregnant"], pattern: /\b(pregnant|mother-to-be)\b/i },
+  { dolls: ["pregnant"], pattern: /\b(pregnant|mothers?-to-be)\b/i },
   { dolls: ["grandma"], pattern: /\bgrand(ma|mother)s?\b/i },
   { dolls: ["old"], pattern: /\b(aged (8|9)\d|old (lady|ladies|woman|women))\b/i },
   { dolls: ["mother", "child", "dad", "child", "child"], pattern: /\bfamily\b/i },
-  { dolls: ["mother"], pattern: /\b(mother|mom)\b/i },
-  { dolls: ["dad"], pattern: /\b(father|dad)\b/i },
-  { dolls: ["dog"], pattern: /\bdogs?\s*$/i },
+  { dolls: ["mother"], pattern: /\b(mothers?|moms?)\b/i },
+  { dolls: ["dad"], pattern: /\b(fathers?|dads?)\b/i },
   { dolls: ["beggar"], pattern: /\bbegs?\b/i },
   { dolls: ["you"], pattern: /^\s*you\s*$/i },
 ];

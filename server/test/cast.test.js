@@ -72,6 +72,12 @@ describe("the dolls on a track", () => {
     ["2 dogs", 2, ["dog", "dog"]],
     ["5 helpers", 5, ["teacher", "nurse", "firefighter", "teacher", "nurse"]],
     ["A family", 2, ["mother", "child"]],
+    ["2 moms", 2, ["mother", "mother"]],
+    ["2 fathers", 2, ["dad", "dad"]],
+    ["2 enemies", 2, ["villain", "villain"]],
+    ["Your family dog", 1, ["dog"]],
+    ["Your mom's dog", 1, ["dog"]],
+    ["A child and a dog", 1, ["child"]],
   ])("%s gets its own doll", (label, people, dolls) => {
     expect(getCast("top", label, people)).toEqual(dolls);
   });
