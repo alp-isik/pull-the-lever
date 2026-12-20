@@ -59,8 +59,11 @@ export function preloadTram(tram) {
   preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
 }
 
-// Waits until every sprite that the scene on the page asks for now has loaded. One that fails counts
-// too: the game goes on without it.
+// On a very slow line, the game does not wait longer than this for pictures.
+const PICTURES_LIMIT_MS = 10000;
+
+// Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does
+// not answer in time counts too: the game goes on without it.
 export function waitForSprites() {
   const images = [...document.querySelectorAll(".scene-stage image[href]")];
   const hrefs = new Set(images.map((image) => image.href.baseVal));
@@ -69,7 +72,8 @@ export function waitForSprites() {
     picture.src = href;
     return picture.decode().catch(() => {});
   });
-  return Promise.all(loadings);
+  const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
+  return Promise.race([Promise.all(loadings), limit]);
 }
 
 // How far two points of an edge are from each other, up and down.

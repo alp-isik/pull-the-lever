@@ -576,8 +576,9 @@ async function watchScene(page) {
   });
 }
 
-// The dolls keep their calm picture and the tram waits, also when the pictures never come.
-for (const way of ["continue", "abort"]) {
+// The dolls keep their calm picture and the tram waits, until the pictures come ("continue"), fail
+// ("abort") or do not answer in time ("no answer").
+for (const way of ["continue", "abort", "no answer"]) {
   test(`a point and a vote before the hidden pictures are there, then: ${way}`, async () => {
     let letGo;
     const page = await startPlayPage({
@@ -597,8 +598,11 @@ for (const way of ["continue", "abort"]) {
     const next = page.getByRole("button", { name: /Next dilemma|See your/ });
     assert.equal(await next.count(), 0);
 
-    await letGo(way);
-    await page.waitForFunction(() => window.changes > 0);
+    if (way !== "no answer") {
+      await letGo(way);
+    }
+    // Longer than PICTURES_LIMIT_MS in sprites.js.
+    await page.waitForFunction(() => window.changes > 0, undefined, { timeout: 15000 });
     await waitForHands(page);
     assert.equal((await getFaces(page)).top, "worried");
     await next.waitFor();

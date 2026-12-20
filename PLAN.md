@@ -67,7 +67,7 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
     - **The front page drawn at the build**, without the scene, with its styles and `theme.js` inside: the title after 0.9 s, not 2.4. It costs a build step that draws the page, a page of its own on the server, and a hash in the Content Security Policy. The button there ("Continue (12 of 21)") changes when the app is there. Measured on a copy.
     - Fewer queries for each vote. Only with many players at once.
     - The script 10 KB smaller, with the best Brotli, made once at the build: about 0.06 s. The railway tracks 11 KB smaller at WebP quality 0.65: about 0.15 s, but the grain of the sleepers gets softer, so it stays as it is.
-  - The hidden pictures come after the ones that show: all of them are there after 5.8 s over HTTP/2, and after 10.6 s over HTTP/1. Only a vote before that waits, with the tram. A higher priority on the visible ones, with all of them at once, changed nothing in the test.
+  - The hidden pictures come after the ones that show: all of them are there after 5.8 s over HTTP/2, and after 10.6 s over HTTP/1. Only a vote before that waits, with the tram, for 10 s at most. A higher priority on the visible ones, with all of them at once, changed nothing in the test.
   - Trap: a box-shadow on a part of the first paint, such as the theme switch, cost about 50 ms in a new browser, so that part has none.
 - **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
 - **An overhead tram wire:** consider it when the look is stable.
