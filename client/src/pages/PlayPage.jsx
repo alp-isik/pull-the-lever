@@ -277,7 +277,7 @@ export default function PlayPage() {
     );
   }
   if (isFinished) {
-    return <SummaryScreen />;
+    return <SummaryScreen onStartOver={startOver} />;
   }
 
   const dilemma = dilemmas[currentIndex];
@@ -289,10 +289,6 @@ export default function PlayPage() {
   // no heading yet: it takes the focus itself when its numbers have loaded.
   // round: the round the tram drives on from, or null.
   function moveTo(list, index, newMessage, round = null) {
-    // The game is over: the next one gets another tram, if a derail did not change it just now.
-    if (index === list.length && getTram() === tram) {
-      changeTram();
-    }
     flushSync(() => {
       setTram(getTram());
       setPreviousRound(round);
@@ -308,6 +304,14 @@ export default function PlayPage() {
     const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
     arrivalTime.current = performance.now() + arrivalMs;
     showPageTop();
+  }
+
+  // A new game from the end screen, with another tram. The server has none of the player's answers now.
+  function startOver() {
+    changeTram();
+    setTile(0);
+    const openDilemmas = dilemmas.map((item) => ({ ...item, pickedOptionId: null }));
+    moveTo(openDilemmas, 0, null);
   }
 
   async function pickOption(optionId) {

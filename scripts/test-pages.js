@@ -14,10 +14,11 @@ process.env.NODE_ENV = "test";
 process.env.ADMIN_PASSWORD = ADMIN_PASSWORD;
 process.env.JWT_SECRET = "test-jwt-secret-of-32-characters";
 const { default: app } = await import("../server/src/app.js");
-const { sequelize } = await import("../server/src/models/index.js");
+const { sequelize, Vote } = await import("../server/src/models/index.js");
 const { createDilemma } = await import("../server/src/services/dilemmas.js");
 
 const PHONE = { width: 390, height: 844 };
+const SMALL_PHONE = { width: 320, height: 568 };
 const LAPTOP = { width: 1280, height: 800 };
 
 let server;
@@ -171,6 +172,109 @@ test("without cookies, the end screen says why there is no verdict", async () =>
   await card(/See your results/).press("Enter");
   await waitForFocus("No verdict this time.");
   assert.match(await page.locator("main").innerText(), /Allow cookies for this site/);
+  // Nothing of this player is on the server, so there is nothing to ask.
+  await playAgain().click();
+  await waitForFocus("First question?");
+});
+
+// Votes on every dilemma without the page, and opens the end screen.
+async function openEndScreen(viewport) {
+  await openPage("/", viewport);
+  const dilemmas = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  for (const { id, options } of dilemmas) {
+    const data = { optionId: options[0].id };
+    await page.request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
+  }
+  await page.goto(`${origin}/play`);
+  await playAgain().waitFor();
+}
+
+// Exact, or it also finds "Delete and play again".
+const playAgain = () => page.getByRole("button", { name: "Play again", exact: true });
+const getFocusedText = () => page.evaluate(() => document.activeElement.textContent);
+
+test("Play again asks first, deletes the answers and starts with another trolley", async () => {
+  await openEndScreen();
+  const getTram = () => page.evaluate(() => localStorage.getItem("tram"));
+  const oldTram = await getTram();
+
+  await playAgain().press("Enter");
+  assert.equal(await getFocusedText(), "Cancel");
+  await page.keyboard.press("Escape");
+  assert.equal(await getFocusedText(), "Play again");
+  assert.equal(await Vote.count(), 2);
+
+  await page.keyboard.press("Enter");
+  let deletes = 0;
+  page.on("request", (request) => {
+    deletes += request.method() === "DELETE" ? 1 : 0;
+  });
+  const letGo = await holdAnswers("**/api/players/me");
+  await card("Delete and play again").dblclick();
+  await card("Deleting…").waitFor();
+  letGo();
+  await waitForFocus("First question?");
+  assert.equal(deletes, 1);
+  assert.equal(await Vote.count(), 0);
+  assert.deepEqual(await page.context().cookies(), []);
+  assert.notEqual(await getTram(), oldTram);
+  const lastDilemma = await page.evaluate(() => sessionStorage.getItem("lastDilemma"));
+  assert.equal(JSON.parse(lastDilemma).number, 1);
+
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).waitFor();
+  assert.match(await page.locator("main").innerText(), /You are the first to answer this one/);
+  assert.equal(await Vote.count(), 1);
+});
+
+test("a Play again that fails keeps the answers, and works at the next try", async () => {
+  await openEndScreen();
+  await page.route("**/api/players/me", (route) => route.abort());
+  await playAgain().click();
+  await card("Delete and play again").click();
+  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  assert.equal(await getFocusedText(), "Delete and play again");
+  assert.equal(await Vote.count(), 2);
+
+  await page.unroute("**/api/players/me");
+  await card("Delete and play again").click();
+  await waitForFocus("First question?");
+  assert.equal(await Vote.count(), 0);
+});
+
+test("a double click on Play again deletes nothing, and its question moves nothing", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    await openEndScreen(viewport);
+    const report = page.getByRole("link", { name: "Something broken?" });
+    await playAgain().scrollIntoViewIfNeeded();
+    const before = await report.boundingBox();
+    await playAgain().dblclick();
+    await page.waitForTimeout(300);
+    assert.equal(await Vote.count(), 2, `${viewport.width}px`);
+    if (await playAgain().isVisible()) {
+      await playAgain().click();
+    }
+    await card("Delete and play again").waitFor();
+    assert.deepEqual(await report.boundingBox(), before, `${viewport.width}px`);
+    if (viewport !== SMALL_PHONE) {
+      await page.context().close();
+    }
+  }
+});
+
+test("a player who leaves while Play again deletes stays on the other page", async () => {
+  await openEndScreen();
+  const letGo = await holdAnswers("**/api/players/me");
+  await playAgain().click();
+  await card("Delete and play again").click();
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await waitForFocus("Would you pull the lever?");
+  await page.getByRole("link", { name: "Suggest a dilemma" }).focus();
+  const deleted = page.waitForResponse("**/api/players/me");
+  letGo();
+  await deleted;
+  await page.waitForTimeout(200);
+  assert.equal(await getFocusedText(), "Suggest a dilemma");
 });
 
 test("a form takes no typing while it sends", async () => {

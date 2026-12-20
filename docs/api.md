@@ -9,6 +9,7 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`. T
 | GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                   |
 | POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                    |
 | GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.   |
+| DELETE | `/players/me`            | Deletes every vote of this player, and the player's cookie.                |
 | POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.         |
 | POST   | `/reports`               | Reports a problem: a text and some facts. See the body below.              |
 | POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                 |
@@ -28,7 +29,7 @@ Each dilemma also has a `key` and a `credit`. The `key` is the fixed name of a s
 
 The first vote gives the browser a cookie with a random player ID. Before it, the dilemmas have no picks and the summary is empty.
 
-A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
+A player can vote only once on each dilemma. A second vote keeps the first answer. After a `DELETE` on `/players/me`, the player can vote again. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
 
 A page path that the game does not have gets the Not found page with HTTP status 404.
 

@@ -58,7 +58,12 @@ export const rowActions =
   "flex max-w-full items-end justify-end gap-2 self-end sm:shrink-0 sm:self-start";
 
 // A delete question with its two buttons, in the place of the Delete button. It wraps on a phone.
-export const rowQuestion = "flex min-w-0 flex-wrap items-center justify-end gap-2";
+export const rowQuestion = "flex min-w-0 flex-wrap items-center justify-end gap-2 text-right";
+
+// The same question on the end screen, over its big buttons. On a phone the two buttons come under the
+// text, so the second tap of a double tap on "Play again" does not hit the red one.
+export const endQuestion =
+  "flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-4 text-center";
 
 export const textField = "toy-field w-full px-4 py-3 text-base placeholder:text-muted";
 

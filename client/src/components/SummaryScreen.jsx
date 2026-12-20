@@ -5,6 +5,7 @@ import { pagePaths } from "../pagePaths.js";
 import { passFocusToHeading } from "../pageStart.js";
 import { formatPercent, formatSmallPercent } from "../percent.js";
 import { getVerdict } from "../verdict.js";
+import EndButtons from "./EndButtons.jsx";
 import { ChevronDownIcon } from "./icons.jsx";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
@@ -65,7 +66,8 @@ function VerdictLines({ lines }) {
 }
 
 // The end screen: what the player's own answers say, and how often they agreed with everyone else.
-export default function SummaryScreen() {
+// onStartOver() starts a new game, when the server has none of the player's answers.
+export default function SummaryScreen({ onStartOver }) {
   const [summary, setSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -117,9 +119,15 @@ export default function SummaryScreen() {
           Your votes count, but the game does not know which ones are yours. Your browser blocks its
           cookie. Allow cookies for this site and play again to get your verdict.
         </p>
-        <Link to={pagePaths.home} className={largePrimaryButton}>
-          Back to the start
-        </Link>
+        {/* Nothing to delete, so it does not ask first. */}
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className={largePrimaryButton} onClick={onStartOver}>
+            Play again
+          </button>
+          <Link to={pagePaths.home} className={largeSecondaryButton}>
+            Back to the start
+          </Link>
+        </div>
       </section>
     );
   }
@@ -206,16 +214,9 @@ export default function SummaryScreen() {
       </details>
 
       {/* Same as on the front page: the main action on the left, Suggest on the right, and the
-          small report link at the bottom. */}
+          small links at the bottom. */}
       <div className="flex flex-col items-center gap-4">
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link to={pagePaths.home} className={largePrimaryButton}>
-            Back to the start
-          </Link>
-          <Link to={pagePaths.suggest} className={largeSecondaryButton}>
-            Suggest a dilemma
-          </Link>
-        </div>
+        <EndButtons onStartOver={onStartOver} />
         <ReportLink from="results" />
       </div>
     </section>

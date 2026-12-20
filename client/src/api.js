@@ -48,6 +48,11 @@ export function getPlayerSummary() {
   return request("/players/me/summary");
 }
 
+// Deletes every answer of this player, and the cookie with the player's ID.
+export function deletePlayer() {
+  return request("/players/me", { method: "DELETE" });
+}
+
 export function sendSuggestion(text) {
   return sendJson("POST", "/suggestions", { text });
 }

@@ -130,6 +130,10 @@ export async function castVote(playerId, dilemmaId, optionId) {
   };
 }
 
+export async function deleteVotesOfPlayer(playerId) {
+  await Vote.destroy({ where: { playerId } });
+}
+
 export async function getPlayerSummary(playerId) {
   const playerVotes = await Vote.findAll({
     where: { playerId },

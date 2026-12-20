@@ -689,6 +689,50 @@ describe("GET /api/players/me/summary", () => {
   });
 });
 
+describe("DELETE /api/players/me", () => {
+  test("deletes this player's votes and no others, and the player can vote again", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    const other = newPlayer();
+    await sendVote(other, firstDilemma, doNothing).expect(200);
+    const player = newPlayer();
+    await sendVote(player, firstDilemma, doNothing).expect(200);
+    await sendVote(player, secondDilemma, secondDilemma.Options[0]).expect(200);
+
+    const deleted = await player.delete("/api/players/me").expect(204);
+
+    expect(deleted.headers["set-cookie"][0]).toMatch(/^playerId=;.*Expires=Thu, 01 Jan 1970/);
+    expect(await Vote.count()).toBe(1);
+    const list = await player.get("/api/dilemmas").expect(200);
+    expect(list.body.map((dilemma) => dilemma.pickedOptionId)).toEqual([null, null]);
+    expect((await player.get("/api/players/me/summary").expect(200)).body.answered).toBe(0);
+
+    // One vote for each player, also after the delete.
+    const vote = await sendVote(player, firstDilemma, pullTheLever).expect(200);
+    expect(vote.body).toMatchObject({ pickedOptionId: pullTheLever.id, totalVotes: 2 });
+    const summary = await other.get("/api/players/me/summary").expect(200);
+    expect(summary.body.answered).toBe(1);
+  });
+
+  test("works without votes, and a second time", async () => {
+    await sendVote(newPlayer(), firstDilemma, firstDilemma.Options[0]).expect(200);
+    const visitor = newPlayer();
+
+    await visitor.delete("/api/players/me").expect(204);
+    await visitor.delete("/api/players/me").expect(204);
+
+    expect(await Vote.count()).toBe(1);
+  });
+
+  test("another site can not do it", async () => {
+    const player = newPlayer();
+    await sendVote(player, firstDilemma, firstDilemma.Options[0]).expect(200);
+
+    await player.delete("/api/players/me").set("Sec-Fetch-Site", "cross-site").expect(403);
+
+    expect(await Vote.count()).toBe(1);
+  });
+});
+
 describe("the shares of a dilemma", () => {
   test("add up to 100, also when both end on a half", async () => {
     const [doNothing, pullTheLever] = firstDilemma.Options;

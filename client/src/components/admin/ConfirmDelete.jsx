@@ -1,8 +1,8 @@
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import ActionButton from "../ActionButton.jsx";
+import DeleteQuestion from "../DeleteQuestion.jsx";
 import { TrashIcon } from "../icons.jsx";
-import { iconButton, rowQuestion, smallDangerButton, smallSecondaryButton } from "../styles.js";
+import { iconButton } from "../styles.js";
 
 // The rows that can take the focus after this row's delete: first the rows after it, nearest first,
 // then the rows before it, nearest first. Read them before the delete, while the row is in the list.
@@ -37,7 +37,6 @@ export default function ConfirmDelete({ question, itemKind, number, onConfirm })
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteButton = useRef(null);
-  const questionId = useId();
 
   // Draw the Delete button again now, so it can take the focus back.
   function showDeleteButtonWithFocus() {
@@ -66,14 +65,6 @@ export default function ConfirmDelete({ question, itemKind, number, onConfirm })
     showDeleteButtonWithFocus();
   }
 
-  function handleKeyDown(event) {
-    // A running delete cannot be stopped, so Escape must not look like it did.
-    if (event.key !== "Escape" || isDeleting) {
-      return;
-    }
-    showDeleteButtonWithFocus();
-  }
-
   if (!isAsking) {
     return (
       <button
@@ -90,38 +81,17 @@ export default function ConfirmDelete({ question, itemKind, number, onConfirm })
   }
 
   return (
-    <div
-      role="group"
-      aria-labelledby={questionId}
-      className={rowQuestion}
-      onKeyDown={handleKeyDown}
-    >
-      <p id={questionId} className="text-right text-sm font-semibold text-balance">
-        {question}
-      </p>
-      <ActionButton
-        type="button"
-        className={smallDangerButton}
-        isBusy={isDeleting}
-        label={
-          // Under 390px wide, there is room for only "Delete" next to Cancel.
-          <span>
-            Delete<span className="max-[24.375rem]:sr-only"> {itemKind}</span>
-          </span>
-        }
-        busyLabel="Deleting…"
-        onClick={handleConfirm}
-      />
-      {/* Cancel takes the focus, so a stray Enter does not delete. */}
-      <button
-        type="button"
-        autoFocus
-        className={smallSecondaryButton}
-        disabled={isDeleting}
-        onClick={showDeleteButtonWithFocus}
-      >
-        Cancel
-      </button>
-    </div>
+    <DeleteQuestion
+      question={question}
+      confirmLabel={
+        // Under 390px wide, there is room for only "Delete" next to Cancel.
+        <span>
+          Delete<span className="max-[24.375rem]:sr-only"> {itemKind}</span>
+        </span>
+      }
+      isDeleting={isDeleting}
+      onConfirm={handleConfirm}
+      onCancel={showDeleteButtonWithFocus}
+    />
   );
 }
