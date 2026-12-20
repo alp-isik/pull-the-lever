@@ -1,6 +1,6 @@
-// The name of the player's browser in a problem report (client/src/browserName.js).
+// The name of the player's browser in a problem report (client/src/components/report/browserName.js).
 import { expect, test } from "vitest";
-import { getBrowserName } from "../../client/src/browserName.js";
+import { getBrowserName } from "../../client/src/components/report/browserName.js";
 
 const WEBKIT = "AppleWebKit/537.36 (KHTML, like Gecko)";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15";

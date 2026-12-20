@@ -1,16 +1,16 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router";
-import { getPlayerSummary } from "../api.js";
-import { pagePaths } from "../../../shared/pagePaths.js";
-import { passFocusToHeading } from "../pageStart.js";
-import { formatPercent, formatSmallPercent } from "../percent.js";
-import { getVerdict } from "../verdict.js";
+import { getPlayerSummary } from "../../api.js";
+import { pagePaths } from "../../../../shared/pagePaths.js";
+import { passFocusToHeading } from "../../pageStart.js";
+import { formatPercent, formatSmallPercent } from "./percent.js";
+import { getVerdict } from "./verdict.js";
 import EndButtons from "./EndButtons.jsx";
-import { ChevronDownIcon } from "./icons.jsx";
-import LoadError from "./LoadError.jsx";
-import Notice from "./Notice.jsx";
-import PrivacyLink from "./PrivacyLink.jsx";
-import ReportLink from "./ReportLink.jsx";
+import { ChevronDownIcon } from "../icons.jsx";
+import LoadError from "../LoadError.jsx";
+import Notice from "../Notice.jsx";
+import PrivacyLink from "../PrivacyLink.jsx";
+import ReportLink from "../ReportLink.jsx";
 import ShareVerdict from "./ShareVerdict.jsx";
 import {
   card,
@@ -18,7 +18,7 @@ import {
   largeSecondaryButton,
   openingLine,
   quietLinks,
-} from "./styles.js";
+} from "../styles.js";
 
 const HOT_TAKES_TO_SHOW = 3;
 

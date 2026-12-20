@@ -11,7 +11,7 @@ const HOT_TAKE_PERCENT = 40;
 
 // A whole percent. A small share of many votes rounds to 0, and a large one to 100, so the results
 // carry the number of votes too: the client then writes "less than 1%" or "more than 99%"
-// (client/src/percent.js).
+// (client/src/components/play/percent.js).
 // The bigger of the two shares is what the smaller one leaves of 100. If both were rounded, 0.5% and
 // 99.5% would add up to 101%.
 function toPercent(part, total) {

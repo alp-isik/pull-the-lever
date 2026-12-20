@@ -1,7 +1,7 @@
 // The personal verdict on the end screen, and the note after the last starter dilemma
-// (client/src/verdict.js).
+// (client/src/components/play/verdict.js).
 import { describe, expect, test } from "vitest";
-import { compareWithStart, getVerdict } from "../../client/src/verdict.js";
+import { compareWithStart, getVerdict } from "../../client/src/components/play/verdict.js";
 import starterDilemmas from "../src/db/dilemmas.json" with { type: "json" };
 
 const POSITIONS = { leave: 0, pull: 1 };

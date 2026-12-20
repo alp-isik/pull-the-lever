@@ -57,7 +57,7 @@ export function sendSuggestion(text) {
   return sendJson("POST", "/suggestions", { text });
 }
 
-// facts: from collectReportFacts in reportFacts.js.
+// facts: from collectReportFacts in components/report/reportFacts.js.
 export function sendReport(text, { page, dilemmaId, windowSize, browser, theme }) {
   return sendJson("POST", "/reports", { text, page, dilemmaId, windowSize, browser, theme });
 }

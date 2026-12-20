@@ -18,7 +18,7 @@ import LoginForm from "../components/admin/LoginForm.jsx";
 import MessageList from "../components/admin/MessageList.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
 import { passFocusToHeading } from "../pageStart.js";
-import { describeReportFacts } from "../reportFacts.js";
+import { describeReportFacts } from "../components/report/reportFacts.js";
 import usePageTitle from "../usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";

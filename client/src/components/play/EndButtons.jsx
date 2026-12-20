@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router";
-import { deletePlayer } from "../api.js";
-import { pagePaths } from "../../../shared/pagePaths.js";
-import DeleteQuestion from "./DeleteQuestion.jsx";
-import Notice from "./Notice.jsx";
-import { endQuestion, largePrimaryButton, largeSecondaryButton } from "./styles.js";
+import { deletePlayer } from "../../api.js";
+import { pagePaths } from "../../../../shared/pagePaths.js";
+import DeleteQuestion from "../DeleteQuestion.jsx";
+import Notice from "../Notice.jsx";
+import { endQuestion, largePrimaryButton, largeSecondaryButton } from "../styles.js";
 
 // The big buttons at the bottom of the end screen. "Play again" asks first, because it deletes the
 // player's answers: one person has one vote on each dilemma, so a new game needs the old ones gone.

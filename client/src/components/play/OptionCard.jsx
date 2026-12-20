@@ -1,7 +1,7 @@
 // One of the two answers. Before the vote it is a button.
 // After the vote it shows the share of players who picked it. The card has the same size all the
 // time: before and after the vote, and for every dilemma.
-import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "../percent.js";
+import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "./percent.js";
 
 // The rim of the card says what it is (toy.css): a part to press, the pick, or only a sign to read.
 // The padding makes room for the painted rim, the result bar and the lower edge.

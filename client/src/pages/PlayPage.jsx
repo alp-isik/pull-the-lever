@@ -5,21 +5,21 @@ import { announce } from "../announce.js";
 import { ArrowRightIcon } from "../components/icons.jsx";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
-import OptionCard from "../components/OptionCard.jsx";
-import Question from "../components/Question.jsx";
-import SummaryScreen from "../components/SummaryScreen.jsx";
+import OptionCard from "../components/play/OptionCard.jsx";
+import Question from "../components/play/Question.jsx";
+import SummaryScreen from "../components/play/SummaryScreen.jsx";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
 import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
 import { primaryButton, sceneBox } from "../components/styles.js";
-import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
-import { saveLastDilemma } from "../lastDilemma.js";
+import { formatPercentAtStart, formatSmallPercent } from "../components/play/percent.js";
+import { saveLastDilemma } from "../components/report/lastDilemma.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { passFocusToHeading, showPageTop } from "../pageStart.js";
 import usePageTitle from "../usePageTitle.js";
-import { compareWithStart } from "../verdict.js";
+import { compareWithStart } from "../components/play/verdict.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
 // The top track is the main one: it goes straight on, where the tram goes if nobody acts.

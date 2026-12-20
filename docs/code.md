@@ -61,11 +61,6 @@ client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
   public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/make-app-icon.js)
   src/api.js               Every call to the API
-  src/percent.js           Vote shares on the cards and the results page
-  src/verdict.js           The verdict title and lines on the end screen, from the player's answers
-  src/reportFacts.js       What a problem report adds to the player's text
-  src/browserName.js       A short name for the player's browser, for a report
-  src/lastDilemma.js       Keeps the last dilemma the player saw, for a report
   src/pageStart.js         Where the keyboard focus and the scroll go when another page shows
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
@@ -74,12 +69,14 @@ client/                    React app
   src/index.css            The colors of both modes, the font and the motion of the scene
   src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
   src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
-  src/components/          Shared parts: layout, logo, the message for a page that broke, the button that waits for the server, question, option cards, end screen, the question before a delete, text form, styles, line icons
+  src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, text form, styles, line icons
+  src/components/play/     The Play page and its end screen: the question, the answer cards, the vote shares as text (percent.js), the end screen and its verdict (verdict.js)
+  src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
+  src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)
-  src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
 server/                    Express API
   src/app.js               Routes and middleware
   src/server.js            Starts the server
