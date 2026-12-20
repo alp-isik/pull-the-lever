@@ -1,7 +1,7 @@
 // Asks for what the Play page needs first while the app itself still loads: the list of dilemmas, and
 // the hills of the first scene. The app takes the list in src/api.js, and finds the hills in the
-// browser's cache. This is a file for the same reason as theme.js, and it runs after it, because the
-// night has its own hills.
+// browser's cache. It is the only call to the API outside src/api.js. This is a file for the same reason
+// as theme.js, and it runs after it, because the night has its own hills.
 
 const EARLY_LIMIT_MS = 10000;
 
