@@ -8,6 +8,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - The script that places the toys stops on a city that could not be real, such as a house in the water or a bridge that ends in the air. Water always ends in rocks, a beach or a quay, never in a straight cut.
 - Trees of the city fill the ends of every row, so no tile ends in bare grass.
 - Where a bridge stands, a river runs along the whole city, and the bridge spans a bay that flows into it. The trolley that waits at the start never hides a landmark.
+- A wide screen shows the whole city behind the tracks, from the hills down, not only a thin strip of it.
 - The questions fit the people tied to the tracks: nobody is fixing a track or filming any more, and "You" has a foot stuck in the rail.
 - The speed check now loads the first dilemma with each trolley, by day and by night, as each city has its own backdrop.
 - The backdrop changes with the trolley. On the front page it blends in while no trolley is in sight, and after a derail the next trolley drives from the old land into its own.

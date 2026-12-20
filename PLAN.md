@@ -16,7 +16,6 @@ The game goes live. In this order:
 ## Next
 
 - **Flowers in the grass:** a few small flowers and plants in the grass around the tracks, so the ground is not bare. Only a little, never in the way of the dolls or the tracks.
-- **The wide Play page** shows more of the city behind the tracks.
 - **A countryside tram:** the green hills come back as the land of a fifth tram.
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.

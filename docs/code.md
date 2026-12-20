@@ -58,7 +58,7 @@ Water always ends in a shore: rocks, a beach or a quay, cut from `shore-ends`. W
 To add a city:
 
 1. **Paint the toys** in sheets on a flat magenta background, each toy alone, in the style of the others, and cut each sheet into one PNG per toy in `art-source/raw/cities/<sheet>/<number>.png`.
-2. **Add its rows** to `CITIES` in `scripts/art/cities.js`, with its name from `trams.js`. A wide screen shows only the rows from about 165 down, and the waiting tram hides x 298 to 642 below its roof, so the landmarks of the near and middle rows stand between x 642 and 1500, where a phone shows them too. Mark each landmark with `landmark` in `TOY_FACTS`. A bridge needs the height of its road (`deck`).
+2. **Add its rows** to `CITIES` in `scripts/art/cities.js`, with its name from `trams.js`. A wide but low window shows only the rows from about 150 down, and the waiting tram hides x 298 to 642 below its roof, so the landmarks of the near and middle rows stand between x 642 and 1500, where a phone shows them too. Mark each landmark with `landmark` in `TOY_FACTS`. A bridge needs the height of its road (`deck`).
 3. **Run** `node scripts/art/cut-sprites.js`, and look at each tile in the game, by day and by night, zoomed in. `npm run test:backdrops` checks that the new tiles join with all others.
 
 The outer edges of every tile are those of the hills, so after a derail the next tram drives from the land of the old one into its own without a seam. On the front page the new backdrop blends in while no tram is in sight.

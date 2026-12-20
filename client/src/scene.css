@@ -107,6 +107,15 @@
   }
 }
 
+/* Such a wide window also shows the city behind the tracks: rows 100 to 640 instead of 150 to 640,
+   with a little smaller toys. Only when it is high enough, or the toys get too small. */
+@container (width >= 50rem) and (aspect-ratio >= 3.4) and (height >= 22rem) {
+  .scene-window {
+    --unit: min(100cqw / 1790, 100cqh / 540, var(--unit-limit));
+    --stage-top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 370 * var(--unit)), 0px);
+  }
+}
+
 /* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
 @media (resolution >= 1.5dppx) {
   .scene-box {
@@ -115,8 +124,8 @@
 }
 
 /* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
-   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 640 stay
-   in the middle, as long as the stage still covers the window. */
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 (or 100) to
+   640 stay in the middle, as long as the stage still covers the window. */
 .scene-stage {
   position: absolute;
   left: 50%;
