@@ -277,15 +277,18 @@ export function addMeasures() {
   }
 
   // The flower clumps in the grass that a part of the scene that shows lies on now: a picture with
-  // paint over the clump, or a straight track. A picture that has not loaded counts by its box.
+  // paint over the clump, or a straight track. A picture without its href yet counts by its box. One
+  // with a href must be decoded first, or it draws nothing.
   // Each as "the flower under the part", such as "poppies under view-0-B1x2.webp".
   function getCoveredFlowers() {
-    const parts = [...stage.querySelectorAll("image, .scene-near rect")].filter(isShown);
+    const parts = [...stage.querySelectorAll("image, .scene-near rect")]
+      .filter(isShown)
+      .map((part) => ({ part, partBox: part.getBoundingClientRect() }));
     const covered = [];
     for (const flower of stage.querySelectorAll(".scene-flower")) {
       const box = flower.getBoundingClientRect();
-      for (const part of parts) {
-        if (!areOverlapping(box, part.getBoundingClientRect())) {
+      for (const { part, partBox } of parts) {
+        if (!areOverlapping(box, partBox)) {
           continue;
         }
         const href = part.getAttribute("href");

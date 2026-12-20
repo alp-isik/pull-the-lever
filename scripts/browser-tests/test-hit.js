@@ -717,7 +717,7 @@ const GRASS_ROUNDS = [
 
 // Starts a drive with a click, and returns the flowers that a part of the scene lies on in any frame
 // of it. Then the drive stays as it ended, so the next one starts from there.
-async function findCoveredFlowersInDrive(page, button) {
+async function driveAndFindCoveredFlowers(page, button) {
   await button.click();
   await page.waitForFunction(() =>
     document
@@ -730,6 +730,12 @@ async function findCoveredFlowersInDrive(page, button) {
   // The next dilemma has a new stage.
   await page.evaluate(addMeasures);
   await page.evaluate(() => window.scene.pause());
+  // A picture draws nothing until it is decoded, such as a dead doll that starts to load at the vote.
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.querySelectorAll(".scene-stage image[href]")].map((image) => image.decode()),
+    ),
+  );
   const covered = await page.evaluate(
     (frameMs) => window.scene.findCoveredFlowersInDrive(frameMs),
     FRAME_MS,
@@ -753,11 +759,11 @@ test("no flower in the grass is ever under the tram, a doll, a thing or the play
     const covered = await page.evaluate(() => window.scene.getCoveredFlowers());
     for (let tile = 0; tile < 3; tile++) {
       const answer = page.getByRole("button", { name: ANSWERS[round.side] });
-      covered.push(...(await findCoveredFlowersInDrive(page, answer)));
+      covered.push(...(await driveAndFindCoveredFlowers(page, answer)));
       if (tile < 2) {
         // The drive on to the next tile, also with the next tram after a derail.
         const next = page.getByRole("button", { name: /Next dilemma/ });
-        covered.push(...(await findCoveredFlowersInDrive(page, next)));
+        covered.push(...(await driveAndFindCoveredFlowers(page, next)));
         await waitForPictures(page);
       }
     }
