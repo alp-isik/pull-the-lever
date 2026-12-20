@@ -92,6 +92,10 @@ export const LAND_PAINTS = [
   },
 ];
 
+// The average color of the felt grass of the ground by day, as red, green and blue: the grass of the
+// hills after the land paints, so the ground runs on into them.
+export const GROUND_COLOR = [133, 175, 65];
+
 // The clouds: the painted wood is light gray, so they go with the white page and with the black one.
 export const CLOUD_PAINTS = [
   { hues: [20, 40, 110, 130], light: [0.5, 0.6], from: "#fbc973", to: "#dfe1e3", keepHue: 0 },

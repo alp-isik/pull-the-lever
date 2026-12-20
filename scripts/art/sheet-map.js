@@ -320,10 +320,29 @@ export const HILLS = [
 // first column from the edge (sheet pixels), and then it blends into the city's own land up to the second.
 export const BACKDROP_EDGE = [30, 80];
 
-// The felt grass of the ground: a clean patch of tile 1 (sheet pixels), and its size in scene
-// units (scene.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
-// into each other.
-export const GROUND = { x: 20, y: 370, width: 543, height: 170, blend: 60 };
+// The felt grass of the ground, from the swatch grass/soft-tufts. width, height: the size of the
+// repeated piece in scene units (scene.css: .scene-ground). swatchPxPerUnit: the swatch pixels in a unit.
+// pieces: where the 3 pieces of the swatch start (swatch pixels): the felt of the first, the tufts of all 3
+// on it. Each piece is cut blend pixels bigger, so its edges can blend into each other. tufts: how
+// strong the tufts are, grain: the share of the finest grain that stays (it makes the file big).
+// pxPerUnit: the pixels in a unit of the finished picture, sharper than the backdrop, because the eye is
+// close to the ground. quality: of the WebP.
+export const GROUND = {
+  source: "grass/soft-tufts",
+  width: 543,
+  height: 170,
+  swatchPxPerUnit: 2,
+  pieces: [
+    [0, 0],
+    [960, 260],
+    [480, 120],
+  ],
+  blend: 120,
+  tufts: 1.6,
+  grain: 0.5,
+  pxPerUnit: 1.5,
+  quality: 0.4,
+};
 
 // The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
 // its number on the sheet flowers-sheet.png. They all get one scale, so each clump is smaller than the

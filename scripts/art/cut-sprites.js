@@ -12,9 +12,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import * as prettier from "prettier";
-import { LAND_PAINTS, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
+import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
-  BACKDROP_QUALITY,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
@@ -341,49 +340,133 @@ async function cutDolls({
   return results;
 }
 
-// Runs in the browser. Makes the felt grass of the ground from a clean patch of a tile: a piece that
-// repeats without a seam. The patch is blend pixels bigger than the piece each way. Near its left and
-// top edges, the piece blends into the pixels just past its right and bottom edges, so where two
-// pieces meet, the pixels run on. The night piece is the day piece with the light off. Returns WebP
+// Runs in the browser. Makes the felt grass of the ground from the grass swatch: a piece that repeats
+// without a seam, with the felt of the first piece of the swatch and the tufts of all of them, at the
+// felt's color. The night piece is the day piece with the light off. ground: see GROUND. Returns WebP
 // for each mode.
-async function makeGround({ url, ground, pxPerUnit, paints, nightLand, quality, helpers }) {
-  const { load, resize, toWebp, repaint, turnLightOff } = new Function(`return (${helpers})()`)();
-  const { x, y, width, height, blend } = ground;
-  const patch = new OffscreenCanvas(width + blend, height + blend);
-  patch.getContext("2d").drawImage(await load(url), -x, -y);
-  const source = patch.getContext("2d").getImageData(0, 0, patch.width, patch.height).data;
-  const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
-  const data = context.createImageData(width, height);
-  const read = (px, py, channel) => source[(py * patch.width + px) * 4 + channel];
-  // A row of the piece: near the left edge it blends into the pixels past the right edge.
-  const readRow = (px, py, channel) => {
-    const share = Math.min(1, px / blend);
-    if (share === 1) {
-      return read(px, py, channel);
-    }
-    return read(px, py, channel) * share + read(px + width, py, channel) * (1 - share);
-  };
-  for (let py = 0; py < height; py++) {
-    const share = Math.min(1, py / blend);
-    for (let px = 0; px < width; px++) {
-      for (let channel = 0; channel < 3; channel++) {
-        let value = readRow(px, py, channel);
-        if (share < 1) {
-          value = value * share + readRow(px, py + height, channel) * (1 - share);
-        }
-        data.data[(py * width + px) * 4 + channel] = value;
+async function makeGround({ url, ground, color, nightLand, helpers }) {
+  const { load, resize, toWebp, turnLightOff } = new Function(`return (${helpers})()`)();
+  const { pieces, swatchPxPerUnit, blend, tufts, grain, pxPerUnit, quality } = ground;
+  const width = ground.width * swatchPxPerUnit;
+  const height = ground.height * swatchPxPerUnit;
+  const swatch = await load(url);
+
+  // A piece of the swatch as red, green and blue values. The patch is blend pixels bigger than the
+  // piece each way. Near its left and top edges, the piece blends into the pixels just past its right
+  // and bottom edges, so where two pieces meet, the pixels run on.
+  function cutPiece([x, y]) {
+    const patch = new OffscreenCanvas(width + blend, height + blend);
+    patch.getContext("2d").drawImage(swatch, -x, -y);
+    const source = patch.getContext("2d").getImageData(0, 0, patch.width, patch.height).data;
+    const read = (px, py, channel) => source[(py * patch.width + px) * 4 + channel];
+    // A row of the piece: near the left edge it blends into the pixels past the right edge.
+    const readRow = (px, py, channel) => {
+      const share = Math.min(1, px / blend);
+      if (share === 1) {
+        return read(px, py, channel);
       }
-      data.data[(py * width + px) * 4 + 3] = 255;
+      return read(px, py, channel) * share + read(px + width, py, channel) * (1 - share);
+    };
+    const piece = new Float32Array(width * height * 3);
+    for (let py = 0; py < height; py++) {
+      const share = Math.min(1, py / blend);
+      for (let px = 0; px < width; px++) {
+        for (let channel = 0; channel < 3; channel++) {
+          let value = readRow(px, py, channel);
+          if (share < 1) {
+            value = value * share + readRow(px, py + height, channel) * (1 - share);
+          }
+          piece[(py * width + px) * 3 + channel] = value;
+        }
+      }
     }
+    return piece;
   }
-  context.putImageData(data, 0, 0);
-  const piece = { canvas, pixels: data.data, width, height };
-  const save = () =>
-    toWebp(resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit)), quality);
-  repaint(piece, paints);
+
+  // The average of each value and its neighbors up to radius away, first across, then down. It wraps
+  // around the edges, as the piece repeats.
+  function blur(values, radius) {
+    const size = 2 * radius + 1;
+    const across = new Float32Array(values.length);
+    for (let py = 0; py < height; py++) {
+      const at = (px) => values[py * width + ((px + width) % width)];
+      let sum = 0;
+      for (let step = -radius; step <= radius; step++) sum += at(step);
+      for (let px = 0; px < width; px++) {
+        across[py * width + px] = sum / size;
+        sum += at(px + radius + 1) - at(px - radius);
+      }
+    }
+    const result = new Float32Array(values.length);
+    for (let px = 0; px < width; px++) {
+      const at = (py) => across[((py + height) % height) * width + px];
+      let sum = 0;
+      for (let step = -radius; step <= radius; step++) sum += at(step);
+      for (let py = 0; py < height; py++) {
+        result[py * width + px] = sum / size;
+        sum += at(py + radius + 1) - at(py - radius);
+      }
+    }
+    return result;
+  }
+  const blurTimes = (values, radius, times) =>
+    Array.from({ length: times }).reduce((result) => blur(result, radius), values);
+
+  // The detail of a piece's light, as a share of its average light: the tufts in full, and the finest
+  // grain at its share. Three blurs in a row come close to a soft one.
+  function getDetail(piece) {
+    const light = Float32Array.from(
+      { length: width * height },
+      (_, at) => piece[at * 3] * 0.3 + piece[at * 3 + 1] * 0.59 + piece[at * 3 + 2] * 0.11,
+    );
+    const average = light.reduce((sum, value) => sum + value, 0) / light.length;
+    const soft = blurTimes(light, 1, 2);
+    const smooth = blurTimes(light, 10, 3);
+    return light.map((value, at) => (grain * (value - soft[at]) + soft[at] - smooth[at]) / average);
+  }
+
+  const cut = pieces.map(cutPiece);
+  const details = cut.map(getDetail);
+  const felt = cut[0].map((value, at) => {
+    const pixel = Math.floor(at / 3);
+    return value * (1 + tufts * details.reduce((sum, detail) => sum + detail[pixel], 0));
+  });
+  // Each channel goes to the felt's color on average.
+  const averages = [0, 1, 2].map(
+    (channel) =>
+      felt.reduce((sum, value, at) => (at % 3 === channel ? sum + value : sum), 0) /
+      (width * height),
+  );
+  const canvas = new OffscreenCanvas(width, height);
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    for (let channel = 0; channel < 3; channel++) {
+      pixels[pixel * 4 + channel] =
+        (felt[pixel * 3 + channel] * color[channel]) / averages[channel];
+    }
+    pixels[pixel * 4 + 3] = 255;
+  }
+  canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
+
+  // Makes it smaller as 3 by 3 pieces, and keeps the middle one, so the edges still meet.
+  async function save() {
+    const [smallWidth, smallHeight] = [ground.width, ground.height].map((size) =>
+      Math.round(size * pxPerUnit),
+    );
+    const tiled = new OffscreenCanvas(width * 3, height * 3);
+    for (let column = 0; column < 3; column++) {
+      for (let row = 0; row < 3; row++) {
+        tiled.getContext("2d").drawImage(canvas, column * width, row * height);
+      }
+    }
+    const small = new OffscreenCanvas(smallWidth, smallHeight);
+    small
+      .getContext("2d")
+      .drawImage(resize(tiled, smallWidth * 3, smallHeight * 3), -smallWidth, -smallHeight);
+    return toWebp(small, quality);
+  }
   const day = await save();
-  turnLightOff(piece, nightLand);
+  turnLightOff({ canvas, pixels, width, height }, nightLand);
   return { day, night: await save() };
 }
 
@@ -467,12 +550,10 @@ try {
   sizes.backdrops = await cutBackdrops(page, saveImage);
 
   const ground = await page.evaluate(makeGround, {
-    url: readSheet("round3/panorama-day-tile-1"),
+    url: readSheet(GROUND.source),
     ground: GROUND,
-    pxPerUnit: PX_PER_UNIT,
-    paints: LAND_PAINTS,
+    color: GROUND_COLOR,
     nightLand: NIGHT_LAND,
-    quality: BACKDROP_QUALITY,
     helpers,
   });
   for (const [mode, base64] of Object.entries(ground)) {
