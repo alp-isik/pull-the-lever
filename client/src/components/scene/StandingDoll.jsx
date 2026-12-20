@@ -3,11 +3,11 @@
 // looks, and scene.css shows the pictures on the way there one by one.
 import { StandingSprite } from "./Sprite.jsx";
 import { hasSprite, HIDDEN } from "./sprites.js";
-import { getReliefSeconds } from "./voices.js";
+import { getReliefSeconds, NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
 
 const PICTURES = ["calm", "quarter", "half", "threequarter", "worried", "crying"];
-// At the hit, each step of the hands shows this long, and each doll starts this much after the one
-// before it. scene.css has the same times for the steps before the vote.
+// Each step of the hands shows this long, and each doll starts this much after the one before it: before
+// the vote in scene.css, which gets these times from getHandsStyle, and at the hit in animateHandsUp.
 const STEP_MS = 60;
 const NEXT_DOLL_MS = 35;
 
@@ -18,15 +18,19 @@ function getPictures(name) {
 
 // For the class scene-hands in scene.css. voice: of the doll (voices.js). index: its place in its
 // row, from 0.
+// --hands-time, --hands-delay: how long the hands need from calm to worried, and when they start.
 // --relief-picture: the number of the picture with a small open mouth, for as long as the doll
 // breathes out. The dog has only its worried one.
+// --relief, --relief-delay: how long its "phew" is heard, and when it starts after the hands.
 export function getHandsStyle(voice, index) {
   const pictures = getPictures(voice.name);
   return {
     "--pictures": pictures.length,
-    "--index": index,
+    "--hands-time": `${(pictures.length - 2) * STEP_MS}ms`,
+    "--hands-delay": `${index * NEXT_DOLL_MS}ms`,
     "--relief-picture": pictures.indexOf(pictures.includes("half") ? "half" : "worried"),
     "--relief": `${getReliefSeconds(voice).toFixed(2)}s`,
+    "--relief-delay": `${RELIEF_WAIT_MS + index * NEXT_VOICE_MS}ms`,
   };
 }
 

@@ -254,10 +254,10 @@
 }
 
 /* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --shown is the
-   number of the one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it says which: calm (0), worried (the
-   last but one) or crying (the last). On the way between calm and worried, the hands show each step
-   for 60 ms, and each doll starts 35 ms after the one before it. The number is whole, so a doll that
-   turns back goes on from the step it is at. */
+   number of the one that shows: --picture, or --breath while the doll breathes out. data-face on a
+   group around it says which: calm (0), worried (the last but one) or crying (the last). On the way
+   between calm and worried, the hands show each step for a moment, one doll after the other. The
+   number is whole, so a doll that turns back goes on from the step it is at. */
 @property --picture {
   syntax: "<integer>";
   inherits: true;
@@ -273,7 +273,7 @@
 .scene-hands {
   --picture: 0;
   --shown: max(var(--picture), var(--breath));
-  transition: --picture calc((var(--pictures) - 2) * 60ms) linear calc(var(--index) * 35ms);
+  transition: --picture var(--hands-time) linear var(--hands-delay);
 }
 
 [data-face="worried"] .scene-hands {
@@ -285,10 +285,9 @@
 }
 
 /* The mouth stays open for as long as the "phew" is heard (voices.js), and closes with the last step of
-   the hands. The voice starts 50 ms after the hands, and each person 15 ms after the one before
-   (sceneSounds.js). */
+   the hands. */
 [data-face="relieved"] .scene-hands {
-  animation: scene-breathe-out calc(var(--relief) + 50ms + var(--index) * 15ms) step-end;
+  animation: scene-breathe-out calc(var(--relief) + var(--relief-delay)) step-end;
 }
 
 @keyframes scene-breathe-out {

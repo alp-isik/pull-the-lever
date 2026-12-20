@@ -12,6 +12,7 @@ import {
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "./timing.js";
+import { NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
 
 // ---------- The people ----------
 
@@ -20,13 +21,8 @@ import {
 // The next fright comes at least this long after the last one, so a fast mouse over both answers does
 // not make a row of sounds.
 const FEAR_GAP_MS = 200;
-// Relief waits a moment: a mouse on its way to the other answer is not away yet, and a finger that
-// taps goes up just before the click.
-const RELIEF_WAIT_MS = 50;
 // A voice that still speaks when the next one starts goes softly into it.
 const VOICE_FADE_SECONDS = 0.12;
-// In a row, each person starts this much after the one before. More than this sounds like a stutter.
-const NEXT_VOICE_SECONDS = 0.015;
 // Nobody says a thing twice in the same way: the pitch changes by chance, at most this much.
 const PITCH_CHANGE = 0.015;
 
@@ -46,7 +42,7 @@ function playTogether(voices, mood) {
       who: name,
       loudness,
       speed: pitch * (1 + PITCH_CHANGE * (2 * Math.random() - 1)),
-      delay: index * NEXT_VOICE_SECONDS,
+      delay: (index * NEXT_VOICE_MS) / 1000,
     }),
   );
   return (seconds) => fadeOuts.forEach((fadeOut) => fadeOut(seconds));
