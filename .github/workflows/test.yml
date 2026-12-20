@@ -2,7 +2,7 @@
 # push and pull request, so a broken change shows up on GitHub at once. The tests use their own
 # settings and a database in memory (vitest.config.js), so no secrets are needed.
 # It runs on the oldest Node.js the app supports (engines in package.json) and on the newest.
-# A push that changes only docs does not run it. The Actions tab has a button to run it by hand.
+# A second job plays the game in Chrome. A push that changes only docs does not run them. The Actions tab has a button to run it by hand.
 name: Test
 
 on:
@@ -38,3 +38,18 @@ jobs:
       - run: npx prettier --check .
       - run: npm test
       - run: npm run build
+
+  # Plays the built game in the Chrome of the runner: the votes, and the pages around them.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:vote
+      - run: npm run test:pages
