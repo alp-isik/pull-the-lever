@@ -35,6 +35,7 @@ import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
 import { animateSwing, TileTracks, TrackPattern } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
+import TramButton, { useTramChange } from "./TramButton.jsx";
 import { getTramPose } from "./tram-pose.js";
 import Wreck from "./Wreck.jsx";
 
@@ -92,17 +93,20 @@ function getRoundEnd({ stakes, pickedSide }) {
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
 // tram: the city whose colors the tram has (trams.js).
+// onTramChange: for the front page, where a click on the tram brings the next one. It gets the new city.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 export default function PaintedScene({
   pickedSide = null,
   stakes,
   tram,
+  onTramChange = null,
   atRiskSide = null,
   tile = 0,
   arrivingFrom = null,
 }) {
   const stageRef = useRef(null);
+  const { leavingTram, changeTram } = useTramChange(stageRef, onTramChange);
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
@@ -187,7 +191,7 @@ export default function PaintedScene({
   const viewBox = `${STAGE.left} 0 ${STAGE.width} ${SCENE_HEIGHT}`;
 
   return (
-    <div className="scene-fit" aria-hidden="true">
+    <div className="scene-fit">
       <div
         className="scene-window"
         style={{ "--scene-moonlight": `url(#${baseId}-moonlight)`, ...CAMERA_RESTS }}
@@ -197,6 +201,7 @@ export default function PaintedScene({
         <div
           ref={stageRef}
           className="scene-stage"
+          aria-hidden="true"
           style={{ transform: getCameraTransform(CAMERA_WAIT_X) }}
         >
           <div className="scene-near">
@@ -275,17 +280,24 @@ export default function PaintedScene({
                   shadowFill={shadowFill}
                 />
                 {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
-                <Tram
-                  tram={tram}
-                  pose={WAITING_POSE}
-                  isWaiting={!pickedSide}
-                  waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
-                  passengers={hasPassengers ? lineups.bottom.items : []}
-                  face={getFace("bottom")}
-                  passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
-                  faceBefore={roundBefore?.face}
-                  shadowFill={shadowFill}
-                />
+                {leavingTram && (
+                  <g className="scene-tram-leaving">
+                    <Tram tram={leavingTram} pose={WAITING_POSE} shadowFill={shadowFill} />
+                  </g>
+                )}
+                <g className="scene-tram">
+                  <Tram
+                    tram={tram}
+                    pose={WAITING_POSE}
+                    isWaiting={!pickedSide}
+                    waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
+                    passengers={hasPassengers ? lineups.bottom.items : []}
+                    face={getFace("bottom")}
+                    passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
+                    faceBefore={roundBefore?.face}
+                    shadowFill={shadowFill}
+                  />
+                </g>
               </g>
 
               {isArriving && (
@@ -327,6 +339,7 @@ export default function PaintedScene({
             </svg>
           </div>
         </div>
+        {onTramChange && <TramButton onPress={changeTram} />}
       </div>
     </div>
   );

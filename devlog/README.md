@@ -2,6 +2,12 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, click the trolley for another city
+
+- On the front page, a click on the trolley sends it off to the right, and the trolley of the next city rolls in from the left. The game then uses that one, also a game you continue. It works with a tap and with the keyboard too.
+- The front page stays as light as before: the next trolley loads when you get near it.
+- `npm run test:tram` checks it.
+
 ## 2026-12-20, the lever turns the track
 
 - When you pull the lever, a piece of the track swings from the main track to the side track before the trolley moves. Before that, the side track has a gap. So you see what the lever does, also on a phone.

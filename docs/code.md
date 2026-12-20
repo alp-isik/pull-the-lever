@@ -44,7 +44,7 @@ The sheets keep the colors they were painted in, and the script gives the parts 
 
 The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `TILES` in `sheet-map.js` knows where they are, and also where the clouds are. New tiles need new places there. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
 
-The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
+The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. On the front page `TramButton.jsx` changes it to the next city of the list. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
 
 The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/art/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
 
@@ -140,6 +140,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-tied.js             The people tied up on the tracks, and how they wriggle (npm run test:tied)
+  test-tram-change.js      A click on the tram of the front page (npm run test:tram)
   test-turnout.js          The track that swings with the lever (npm run test:turnout)
   test-sounds.js           The sounds (npm run test:sounds)
   watch-sounds.js          How test-sounds.js notes each sound, in the page

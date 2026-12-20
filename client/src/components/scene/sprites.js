@@ -61,6 +61,16 @@ export function preloadTram(tram) {
   preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
 }
 
+// Loads the view of a tram that shows while it waits. Returns false when that fails.
+export function loadTram(tram) {
+  const picture = new Image();
+  picture.src = getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href;
+  return picture.decode().then(
+    () => true,
+    () => false,
+  );
+}
+
 // On a very slow line, the game does not wait longer than this for pictures.
 const PICTURES_LIMIT_MS = 10000;
 

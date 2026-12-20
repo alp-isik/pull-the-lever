@@ -1,6 +1,7 @@
 // Which tram drives in a game. Each new game gets a random one, not the one of the game before, and
 // keeps it for all its questions. After a derail another one takes over. The browser saves the tram,
-// so a reload does not change it, and the front page shows the tram of the game.
+// so a reload does not change it, and the front page shows the tram of the game. There a click on it
+// brings the next city of the list (TramButton.jsx).
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { readSaved, save } from "../../browser/storage.js";
 
@@ -30,7 +31,21 @@ export function getTram() {
 // Picks another tram: after a derail, and for the next game. Returns it.
 export function changeTram() {
   const others = TRAMS.filter((tram) => tram !== currentTram);
-  currentTram = others[Math.floor(Math.random() * others.length)];
+  return keepTram(others[Math.floor(Math.random() * others.length)]);
+}
+
+// The city after the one of now in the list, and the first one again after the last.
+export function getNextTram() {
+  return TRAMS[(TRAMS.indexOf(getTram()) + 1) % TRAMS.length];
+}
+
+// Changes to it. Returns it.
+export function takeNextTram() {
+  return keepTram(getNextTram());
+}
+
+function keepTram(tram) {
+  currentTram = tram;
   save(STORAGE_KEY, currentTram);
   return currentTram;
 }

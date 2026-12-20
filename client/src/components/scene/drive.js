@@ -45,6 +45,13 @@ const FADE_OUT_MS = 250;
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
 const DERAIL_TURN = 12;
+// A change of the tram on the front page, about a second in all: how far the old one drives off, and from
+// how far the new one comes, in scene units.
+const LEAVE_DISTANCE = 340;
+const LEAVE_MS = 520;
+const COME_DISTANCE = 1150;
+const COME_DELAY_MS = 150;
+const COME_MS = 850;
 
 // turn: how far the whole tram turns in the air, in degrees.
 export function getTramTransform({ x, y, turn = 0 }) {
@@ -274,6 +281,30 @@ export function startArrival(root, roundBefore) {
     animations.forEach((animation) => animation.finish());
   }
   return animations;
+}
+
+// On the front page, the tram drives off and the next one takes its place (TramButton.jsx). The old one
+// fades out before it reaches the people on the track, because nobody picked a track there. The new one
+// comes from out of sight, close behind it. Returns the animations.
+export function startTramChange(root) {
+  return [
+    root.querySelector(".scene-tram-leaving").animate(
+      [
+        { transform: "none", opacity: 1, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+        { opacity: 1, offset: 0.6 },
+        { transform: `translateX(${LEAVE_DISTANCE}px)`, opacity: 0 },
+      ],
+      { duration: LEAVE_MS, fill: "both" },
+    ),
+    root
+      .querySelector(".scene-tram")
+      .animate([{ transform: `translateX(${-COME_DISTANCE}px)` }, { transform: "none" }], {
+        delay: COME_DELAY_MS,
+        duration: COME_MS,
+        easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
+        fill: "both",
+      }),
+  ];
 }
 
 // How long the drive on from the round before takes, in seconds: the tram rocks in its wait, and

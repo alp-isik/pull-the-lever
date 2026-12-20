@@ -68,6 +68,7 @@
 
 .scene-window {
   --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
+  --stage-top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 395 * var(--unit)), 0px);
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
@@ -119,7 +120,7 @@
 .scene-stage {
   position: absolute;
   left: 50%;
-  top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 395 * var(--unit)), 0px);
+  top: var(--stage-top);
   width: calc(6516 * var(--unit));
   height: calc(724 * var(--unit));
 }
@@ -456,6 +457,39 @@
 @keyframes tram-wait {
   50% {
     transform: translateX(14px);
+  }
+}
+
+/* The button over the waiting tram of the front page (TramButton.jsx). It starts past the soft edge of the
+   window, so its focus ring shows whole, and is big enough for a finger. */
+.scene-tram-button {
+  position: absolute;
+  top: calc(var(--stage-top) + var(--tram-top) * var(--unit));
+  left: max(6%, 50% + var(--tram-left) * var(--unit));
+  right: calc(50% - var(--tram-right) * var(--unit));
+  height: calc(var(--tram-height) * var(--unit));
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* The tram hops a little under the mouse, so it looks like something to press. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene-window:has(.scene-tram-button:hover) .scene-tram .scene-tram-move {
+    animation: scene-tram-hop 0.5s ease-out;
+  }
+}
+
+@keyframes scene-tram-hop {
+  30% {
+    translate: 0 -7px;
+  }
+  60% {
+    translate: 0 0;
+  }
+  78% {
+    translate: 0 -3px;
   }
 }
 

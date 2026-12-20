@@ -59,6 +59,17 @@ describe("the tram of a game", () => {
     expect((await loadPage()).getTram()).toBe(last);
   });
 
+  test("the next one goes through the list and around, and stays after a reload", async () => {
+    stubStorage({ tram: "oslo" });
+    const { getNextTram, getTram, takeNextTram } = await loadPage();
+    for (const city of ["lisbon", "melbourne", "istanbul", "oslo"]) {
+      expect(getNextTram()).toBe(city);
+      expect(takeNextTram()).toBe(city);
+      expect(getTram()).toBe(city);
+      expect((await loadPage()).getTram()).toBe(city);
+    }
+  });
+
   test("a saved name that is no tram gives a new one", async () => {
     stubStorage({ tram: "atlantis" });
     const { getTram } = await loadPage();
