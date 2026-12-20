@@ -73,7 +73,7 @@ async function loadShortSounds() {
 // and the music at once, stays under the limit of 1, where sound starts to crack.
 const MAX_GAIN = 0.75;
 
-// Both are null until the first click (see wakeUp).
+// Both are null until just after the first click (see wakeUp).
 let context = null;
 let master = null;
 
@@ -91,6 +91,10 @@ function fadeTo(gain, value, seconds) {
 // loudness: 1 is as loud as the file. speed: 1 is as in the file, and a faster sound is also higher and
 // shorter. delay: how many seconds from now it starts.
 function playFile(file, { loudness = 1, speed = 1, delay = 0, fadeInSeconds = 0 } = {}) {
+  // On a slow phone the lever can be due before the sound has started.
+  if (isWaking) {
+    startContext();
+  }
   if (!canPlay()) {
     return () => {};
   }
@@ -241,17 +245,40 @@ export function switchSound() {
 
 // ---------- The first click ----------
 
+let isWaking = false;
+
+// A slow phone needs about 30 ms to make an AudioContext, and the page waits for it. So the first click,
+// often the first vote, gets its frame first: the browser draws between these two steps. An iPhone lets
+// only a click start the sound, and counts both steps as a part of the click.
+function wakeUpAfterFrame() {
+  if (!isWaking) {
+    isWaking = true;
+    requestAnimationFrame(() => setTimeout(startContext));
+  }
+}
+
+function startContext() {
+  // A sound that could not wait was faster (see playFile).
+  if (context) {
+    return;
+  }
+  context = new AudioContext({ sampleRate: SAMPLE_RATE });
+  master = new GainNode(context, { gain: getMasterGain() });
+  master.connect(context.destination);
+  context.resume();
+  playMusic();
+}
+
 // A browser lets a page make sound only after a click, a tap or a key. An AudioContext that starts
-// before it stays silent, with a warning in the console. So it starts here, at the first of them.
+// before it stays silent, with a warning in the console. So it starts at the first of them.
 function wakeUp() {
   // Some keys do not count for the browser, such as Escape. An old browser has no Web Audio.
   if (volume === 0 || navigator.userActivation?.isActive === false || !window.AudioContext) {
     return;
   }
   if (!context) {
-    context = new AudioContext({ sampleRate: SAMPLE_RATE });
-    master = new GainNode(context, { gain: getMasterGain() });
-    master.connect(context.destination);
+    wakeUpAfterFrame();
+    return;
   }
   // A phone can pause the sound, for example for a call.
   context.resume();
@@ -269,17 +296,17 @@ function pauseInHiddenTab() {
   }
 }
 
-// Everything that sinks at a press (toy.css) clicks, but not a part that takes no press now.
+// Everything that sinks at a press (toy.css) clicks, but not a part that takes no press now. The very
+// first tap is silent: the sound starts only after it.
 function clickOnPress(event) {
-  if (event.target.closest('.toy-press:not([aria-disabled="true"])')) {
+  if (context && event.target.closest('.toy-press:not([aria-disabled="true"])')) {
     playSound("click");
   }
 }
 
 // main.jsx calls this once. With the sound off, no file loads.
 export function startSounds() {
-  // The press comes before the click, so the context is ready when the click makes a sound. A finger
-  // counts for the browser only when it goes up, also after it moved the slider.
+  // A finger counts for the browser only when it goes up, also after it moved the slider.
   for (const type of ["mousedown", "pointerup", "keydown", "click"]) {
     document.addEventListener(type, wakeUp);
   }

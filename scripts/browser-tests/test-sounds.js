@@ -218,7 +218,8 @@ test("no sound and no warning before the first click, then the music from the Pl
   assert.deepEqual(page.messages, []);
   await page.getByRole("link", { name: "Play", exact: true }).press("Enter");
   await waitForSound(page, MUSIC);
-  assert.deepEqual(await getKinds(page), ["click", MUSIC]);
+  // The very first press makes no click: the sound starts after it.
+  assert.deepEqual(await getKinds(page), [MUSIC]);
   await waitForMusicLevel(page);
   // Another page: the music fades out.
   await page.getByRole("link", { name: "Pull the Lever" }).click();
@@ -528,6 +529,24 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   await checkVoicesAndHands(page, 5);
   await closePage(page);
 });
+
+// The sound starts only after this tap. On a slow phone the lever is due before that.
+for (const slowdown of [1, 6]) {
+  test(`the very first tap is a pull, processor ${slowdown}x slower: the lever, the bell, the rails and the hits`, async () => {
+    const page = await openPage(PHONE);
+    await page.waitForFunction((music) => window.loaded.includes(music), MUSIC);
+    const devTools = await page.context().newCDPSession(page);
+    await devTools.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
+    await getAnswer(page, "bottom").tap();
+    await getNextButton(page).waitFor();
+    // The button comes with the first hit.
+    await page.waitForTimeout(1000);
+    const kinds = (await getKinds(page)).filter((kind) => kind !== MUSIC);
+    assert.deepEqual(kinds, ["lever", "bell", "rails-loop", ...Array(5).fill("hit")]);
+    assert.equal(await page.evaluate(() => window.audio.state), "running");
+    await closePage(page);
+  });
+}
 
 test("the loudest moment stays under the limit: a fast answer over five voices", async () => {
   const page = await openLoudPage({ top: { label: "5 teenagers", people: 5 } });
