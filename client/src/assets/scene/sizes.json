@@ -1,6 +1,96 @@
 {
   "pxPerUnit": 0.9,
   "edgeBand": 2,
+  "backdrops": {
+    "hills": [
+      {
+        "clouds": [
+          {
+            "left": 590,
+            "width": 200,
+            "height": 100
+          },
+          {
+            "left": 1595,
+            "width": 215,
+            "height": 105
+          }
+        ]
+      },
+      {
+        "clouds": [
+          {
+            "left": 490,
+            "width": 165,
+            "height": 98
+          },
+          {
+            "left": 1435,
+            "width": 175,
+            "height": 121
+          }
+        ]
+      },
+      {
+        "clouds": [
+          {
+            "left": 455,
+            "width": 175,
+            "height": 90
+          },
+          {
+            "left": 1385,
+            "width": 185,
+            "height": 90
+          }
+        ]
+      }
+    ],
+    "oslo": [
+      {
+        "clouds": [
+          {
+            "left": 607,
+            "width": 168,
+            "height": 95
+          },
+          {
+            "left": 1634,
+            "width": 188,
+            "height": 102
+          }
+        ]
+      },
+      {
+        "clouds": [
+          {
+            "left": 500,
+            "width": 150,
+            "height": 95
+          },
+          {
+            "left": 1446,
+            "width": 160,
+            "height": 118
+          }
+        ]
+      },
+      {
+        "clouds": [
+          {
+            "left": 469,
+            "width": 157,
+            "height": 87
+          },
+          {
+            "left": 1396,
+            "width": 164,
+            "height": 86
+          }
+        ]
+      }
+    ]
+  },
   "sprites": {
     "tracks/straight": {
       "width": 163,

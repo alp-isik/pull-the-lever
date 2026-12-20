@@ -1,14 +1,18 @@
 // The tram of the front page is a button: the tram drives off to the right, and the tram of the next city
-// comes in from the left and stops in its place (drive.js: startTramChange). It is the tram of the game
-// from then on (trams.js). With reduced motion it changes at once. A press while it drives does nothing.
+// comes in from the left and stops in its place, and its backdrop comes with it (drive.js:
+// startTramChange). It is the tram of the game from then on (trams.js). With reduced motion it changes at
+// once. A press while it drives does nothing.
 import { useLayoutEffect, useRef, useState } from "react";
 import { announce } from "../../browser/announce.js";
 import { startTramChange } from "./drive.js";
 import { CAMERA_WAIT_X } from "./geometry.js";
-import { loadTram } from "./sprites.js";
+import { loadBackdrop, loadTram } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
 import { getTramPose, getViewLayout, TRAM_VIEWS } from "./tram-pose.js";
 import { getNextTram, getTram, takeNextTram } from "./trams.js";
+
+// The front page shows this panorama tile.
+const FRONT_PAGE_TILE = 0;
 
 const CITY_NAMES = {
   istanbul: "Istanbul",
@@ -16,6 +20,13 @@ const CITY_NAMES = {
   lisbon: "Lisbon",
   melbourne: "Melbourne",
 };
+
+// Loads all that the next tram brings. Returns false when a part of it fails.
+async function loadNextTram() {
+  const tram = getNextTram();
+  const loaded = await Promise.all([loadTram(tram), loadBackdrop(tram, FRONT_PAGE_TILE)]);
+  return loaded.every(Boolean);
+}
 
 // stageRef: the stage of the scene. onTramChange: gets the name of the new city.
 // leavingTram: the city of the tram that drives off, or null.
@@ -43,8 +54,8 @@ export function useTramChange(stageRef, onTramChange) {
       return;
     }
     isBusy.current = true;
-    const hasLoaded = await loadTram(getNextTram());
-    // Without its picture nothing would drive in, so the old tram stays. The page can also be gone.
+    const hasLoaded = await loadNextTram();
+    // Without its pictures nothing would drive in, so the old tram stays. The page can also be gone.
     if (!hasLoaded || !stageRef.current) {
       isBusy.current = false;
       return;
@@ -80,7 +91,6 @@ function getPlace() {
 // The button over the painted tram. The next tram loads when the player comes near the button, so the
 // page itself loads nothing more.
 export default function TramButton({ onPress }) {
-  const loadNext = () => loadTram(getNextTram());
   return (
     <button
       type="button"
@@ -88,9 +98,9 @@ export default function TramButton({ onPress }) {
       className="scene-tram-button"
       style={getPlace()}
       onClick={onPress}
-      onPointerEnter={loadNext}
-      onPointerDown={loadNext}
-      onFocus={loadNext}
+      onPointerEnter={loadNextTram}
+      onPointerDown={loadNextTram}
+      onFocus={loadNextTram}
     />
   );
 }

@@ -285,9 +285,18 @@ export function startArrival(root, roundBefore) {
 
 // On the front page, the tram drives off and the next one takes its place (TramButton.jsx). The old one
 // fades out before it reaches the people on the track, because nobody picked a track there. The new one
-// comes from out of sight, close behind it. Returns the animations.
+// comes from out of sight, close behind it. When it has another backdrop, the two blend in the same time.
+// Returns the animations.
 export function startTramChange(root) {
+  const comeTiming = { delay: COME_DELAY_MS, duration: COME_MS, fill: "both" };
+  const oldBackdrop = root.querySelector(".scene-backdrop-leaving");
+  const blend = (element, opacity) =>
+    element.animate({ opacity }, { ...comeTiming, easing: "ease-in-out" });
+  const blends = oldBackdrop
+    ? [blend(oldBackdrop, [1, 0]), blend(oldBackdrop.nextElementSibling, [0, 1])]
+    : [];
   return [
+    ...blends,
     root.querySelector(".scene-tram-leaving").animate(
       [
         { transform: "none", opacity: 1, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
@@ -299,10 +308,8 @@ export function startTramChange(root) {
     root
       .querySelector(".scene-tram")
       .animate([{ transform: `translateX(${-COME_DISTANCE}px)` }, { transform: "none" }], {
-        delay: COME_DELAY_MS,
-        duration: COME_MS,
+        ...comeTiming,
         easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
-        fill: "both",
       }),
   ];
 }

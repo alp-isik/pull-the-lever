@@ -186,20 +186,30 @@ test("an answer that is not from our server shows the error, not a white page", 
   assert.match(await page.locator("main").innerText(), /Could not reach the server/);
 });
 
-// The system's color mode, the saved one, and the hills that belong to them.
-for (const { system, saved, hills } of [
-  { system: "light", saved: null, hills: "day-1" },
-  { system: "dark", saved: null, hills: "night-1" },
-  { system: "light", saved: "dark", hills: "night-1" },
+// The system's color mode, the saved one, the saved tram, and the backdrop that belongs to them. A player
+// without a saved tram gets a random one.
+for (const { system, saved, tram, backdrop } of [
+  { system: "light", saved: null, tram: "lisbon", backdrop: "hills/day-1" },
+  { system: "dark", saved: null, tram: "lisbon", backdrop: "hills/night-1" },
+  { system: "light", saved: "dark", tram: "lisbon", backdrop: "hills/night-1" },
+  { system: "light", saved: null, tram: "oslo", backdrop: "oslo/day-1" },
+  { system: "dark", saved: null, tram: "oslo", backdrop: "oslo/night-1" },
+  { system: "light", saved: null, tram: null, backdrop: "[a-z]+/day-1" },
 ]) {
-  test(`a ${system} system, saved mode ${saved ?? "none"}: the dilemmas and ${hills} load once, before the app`, async () => {
+  test(`a ${system} system, saved mode ${saved ?? "none"}, ${tram ?? "no"} tram: the dilemmas and ${backdrop} load once, before the app`, async () => {
     await openPage("/");
     const context = await browser.newContext({ colorScheme: system });
-    await context.addInitScript((theme) => {
-      if (theme) {
-        localStorage.setItem("theme", theme);
-      }
-    }, saved);
+    await context.addInitScript(
+      ([theme, tram]) => {
+        if (theme) {
+          localStorage.setItem("theme", theme);
+        }
+        if (tram) {
+          localStorage.setItem("tram", tram);
+        }
+      },
+      [saved, tram],
+    );
     const player = await context.newPage();
     const messages = [];
     const urls = [];
@@ -208,16 +218,16 @@ for (const { system, saved, hills } of [
     // The app waits until both requests are out.
     await player.route("**/assets/index-*.js", async (route) => {
       await player.waitForFunction(() => globalThis.earlyDilemmas);
-      assert.equal(urls.filter((url) => /api\/dilemmas|hills/.test(url)).length, 2);
+      assert.equal(urls.filter((url) => /api\/dilemmas|backdrops/.test(url)).length, 2);
       await route.continue();
     });
     await player.goto(`${origin}/play`);
     await player.getByText("First question?").waitFor();
     await player.waitForLoadState("networkidle");
     assert.equal(urls.filter((url) => url.endsWith("/api/dilemmas")).length, 1);
-    const loadedHills = urls.filter((url) => url.includes("/hills/"));
-    assert.equal(loadedHills.length, 1);
-    assert.ok(loadedHills[0].includes(`/${hills}-`));
+    const loadedBackdrops = urls.filter((url) => url.includes("/backdrops/"));
+    assert.equal(loadedBackdrops.length, 1);
+    assert.match(loadedBackdrops[0], new RegExp(`/backdrops/${backdrop}-`));
     assert.deepEqual(messages, []);
     await context.close();
   });

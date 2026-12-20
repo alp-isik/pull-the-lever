@@ -1,7 +1,8 @@
 // Asks for what the Play page needs first while the app itself still loads: the list of dilemmas, and
-// the hills of the first scene. The app takes the list in src/api.js, and finds the hills in the
-// browser's cache. It is the only call to the API outside src/api.js. This is a file for the same reason
-// as theme.js, and it runs after it, because the night has its own hills.
+// the backdrop of the first scene: the city of the tram, or the hills. The app takes the list in
+// src/api.js, and finds the picture in the browser's cache. It is the only call to the API outside
+// src/api.js. This is a file for the same reason as theme.js, and it runs after it, because the night has
+// its own pictures.
 
 const EARLY_LIMIT_MS = 10000;
 
@@ -15,16 +16,34 @@ async function askForDilemmas() {
   }
 }
 
-// The build gives the pictures other names, so index.html has their addresses.
-function loadFirstHills() {
+// The tram of the game, as in src/components/scene/trams.js. A player without one gets a random one here,
+// and the app takes it over.
+function getTram(trams) {
+  const randomTram = trams[Math.floor(Math.random() * trams.length)];
+  try {
+    const savedTram = localStorage.getItem("tram");
+    if (trams.includes(savedTram)) {
+      return savedTram;
+    }
+    localStorage.setItem("tram", randomTram);
+  } catch {
+    // The browser blocks the storage: then the app picks its own tram.
+  }
+  return randomTram;
+}
+
+// backdrop-links-plugin.js puts the addresses in the page.
+function loadFirstBackdrop() {
   const { theme } = document.documentElement.dataset;
+  const links = [...document.querySelectorAll(`link[rel="backdrop"][data-theme="${theme}"]`)];
+  const tram = getTram(links.map((link) => link.dataset.tram));
   const picture = new Image();
   picture.fetchPriority = "high";
-  picture.src = document.querySelector(`link[rel="hills"][data-theme="${theme}"]`).href;
+  picture.src = links.find((link) => link.dataset.tram === tram).href;
 }
 
 // The same path as in shared/pagePaths.js, which only the app can import.
 if (/^\/play\/?$/i.test(window.location.pathname)) {
   globalThis.earlyDilemmas = askForDilemmas();
-  loadFirstHills();
+  loadFirstBackdrop();
 }

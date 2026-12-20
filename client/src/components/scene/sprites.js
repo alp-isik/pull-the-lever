@@ -1,6 +1,7 @@
 // The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
 import { createContext } from "react";
 import { preload } from "react-dom";
+import { getBackdrop, getTilePicture } from "./backdrops.js";
 import { SWING_FRAMES } from "./geometry.js";
 import sizes from "../../assets/scene/sizes.json";
 
@@ -13,6 +14,11 @@ const urls = import.meta.glob("../../assets/scene/**/*.webp", {
 
 // Image pixels per scene unit.
 export const PX_PER_UNIT = sizes.pxPerUnit;
+
+// name: the folder and the file in assets/scene/, such as "backdrops/oslo/day-1".
+export function getPictureUrl(name) {
+  return urls[`../../assets/scene/${name}.webp`];
+}
 
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
 // so it would decode its image only when it shows, and that frame would be slow.
@@ -43,7 +49,7 @@ function preloadSprites(names) {
 
 // Starts to load the images that show in every dilemma while the Play page waits for its data: the
 // waiting tram (a city of trams.js), the tracks, the player at the lever, and the levers on the
-// answer cards. The panorama tile depends on the dilemma, so it loads with the scene.
+// answer cards. The backdrop loads with the scene, and its first tile in public/early.js.
 export function preloadScene(tram) {
   preloadSprites([
     `tram/${tram}/view-0`,
@@ -61,31 +67,42 @@ export function preloadTram(tram) {
   preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
 }
 
-// Loads the view of a tram that shows while it waits. Returns false when that fails.
-export function loadTram(tram) {
+// Loads a picture, so it shows at once when the scene uses it. Returns false when that fails.
+function loadPicture(url) {
   const picture = new Image();
-  picture.src = getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href;
+  picture.src = url;
   return picture.decode().then(
     () => true,
     () => false,
   );
 }
 
+// Loads the view of a tram that shows while it waits. Returns false when that fails.
+export function loadTram(tram) {
+  return loadPicture(getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href);
+}
+
+// Loads what lies behind a tram, in the current mode. tile: from 0. Returns false when that fails.
+export function loadBackdrop(tram, tile) {
+  const { theme } = document.documentElement.dataset;
+  return loadPicture(getPictureUrl(getTilePicture(getBackdrop(tram), tile, theme)));
+}
+
 // On a very slow line, the game does not wait longer than this for pictures.
 const PICTURES_LIMIT_MS = 10000;
+
+// Waits for pictures, but not longer than that.
+export function waitForPictures(loadings) {
+  const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
+  return Promise.race([Promise.all(loadings), limit]);
+}
 
 // Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does
 // not answer in time counts too: the game goes on without it.
 export function waitForSprites() {
   const images = [...document.querySelectorAll(".scene-stage image[href]")];
   const hrefs = new Set(images.map((image) => image.href.baseVal));
-  const loadings = [...hrefs].map((href) => {
-    const picture = new Image();
-    picture.src = href;
-    return picture.decode().catch(() => {});
-  });
-  const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
-  return Promise.race([Promise.all(loadings), limit]);
+  return waitForPictures([...hrefs].map(loadPicture));
 }
 
 // How far two points of an edge are from each other, up and down.
@@ -116,7 +133,7 @@ export function getDollFolder(name, isTied) {
 export function getSprite(name) {
   const { width, height, railsY, middleX, middleY } = sizes.sprites[name];
   return {
-    href: urls[`../../assets/scene/${name}.webp`],
+    href: getPictureUrl(name),
     width: width / PX_PER_UNIT,
     height: height / PX_PER_UNIT,
     railsY: railsY / PX_PER_UNIT,

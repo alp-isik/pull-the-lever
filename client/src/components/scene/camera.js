@@ -18,7 +18,7 @@ import {
 const CAMERA_FOLLOW = [930, 1530];
 // On the drive on after a pull, the camera steps down in this part of the drive (shares of its
 // time), and the dolls left on the upper track of the last tile fade out in this part of the
-// step, before they would stand on the far hills.
+// step, before they would stand on the backdrop.
 const STEP_PART = [0.2, 1];
 const FADE_PART = [0.05, 0.35];
 // The camera moves to the crash from this many seconds before the tram lands until this many after.

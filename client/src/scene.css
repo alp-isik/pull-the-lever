@@ -125,9 +125,9 @@
   height: calc(724 * var(--unit));
 }
 
-/* The ground with the tracks lies under the far hills. It fades in below the hills, in the rows
-   where the hills fade out (geometry.js: HORIZON, 240 to 272), so a track that moves up with a
-   step down goes behind the hills. */
+/* The ground with the tracks lies under the backdrop. It fades in below the land there, in the
+   rows where that fades out (geometry.js: HORIZON, 240 to 272), so a track that moves up with a step
+   down goes behind it. */
 .scene-near {
   position: absolute;
   inset: 0;
@@ -158,18 +158,37 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
+/* What lies behind the tracks (Backdrop.jsx). While one city blends into another on the front page, the
+   light of both layers adds up, so the land never gets see-through. */
+.scene-backdrops {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-backdrop-leaving,
+.scene-backdrop-leaving + .scene-backdrop {
+  mix-blend-mode: plus-lighter;
+}
+
 /* A window without room for all rows would cut through the 2 clouds of each tile at its top edge. So
-   there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile.
-   --hide-clouds is 0 or far more than a box is high. --cloud-1, --cloud-2: the left edge of a box
-   and its height.
-   Each tile goes 2 units under the next one, or a thin line shows where they meet. */
+   there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile
+   (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
+   Each tile goes 2 units under the next one, or a thin line shows where they meet.
+   --day, --night: the pictures. Only the tiles on the stage load, in the current mode: the browser
+   fetches a background image only when a rule that applies uses it. */
 .scene-tile {
   --hide-clouds: max(0px, (716 * var(--unit) - 100cqh) * 1000);
-  --cloud-width: calc(200 * var(--unit));
   position: absolute;
   top: 0;
   width: calc(100% / 3 + 2 * var(--unit));
   height: calc(272 * var(--unit));
+  background-image: var(--day);
   background-size: 100% 100%;
   mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
   mask-position:
@@ -177,49 +196,17 @@
     calc(var(--cloud-2-left) * var(--unit)) 0,
     0 0;
   mask-size:
-    var(--cloud-width) min(var(--hide-clouds), var(--cloud-1-height) * var(--unit)),
-    var(--cloud-width) min(var(--hide-clouds), var(--cloud-2-height) * var(--unit)),
+    calc(var(--cloud-1-width) * var(--unit))
+      min(var(--hide-clouds), var(--cloud-1-height) * var(--unit)),
+    calc(var(--cloud-2-width) * var(--unit))
+      min(var(--hide-clouds), var(--cloud-2-height) * var(--unit)),
     100% 100%;
   mask-repeat: no-repeat;
   mask-composite: exclude;
 }
 
-/* Only the tiles on the stage load, in the current mode: the browser fetches a background image
-   only when a rule that applies uses it. */
-.scene-tile-1 {
-  --cloud-1-left: 595;
-  --cloud-1-height: 100;
-  --cloud-2-left: 1600;
-  --cloud-2-height: 105;
-  background-image: url("./assets/scene/hills/day-1.webp");
-}
-
-.scene-tile-2 {
-  --cloud-1-left: 478;
-  --cloud-1-height: 94;
-  --cloud-2-left: 1430;
-  --cloud-2-height: 119;
-  background-image: url("./assets/scene/hills/day-2.webp");
-}
-
-.scene-tile-3 {
-  --cloud-1-left: 440;
-  --cloud-1-height: 87;
-  --cloud-2-left: 1380;
-  --cloud-2-height: 89;
-  background-image: url("./assets/scene/hills/day-3.webp");
-}
-
-:root[data-theme="dark"] .scene-tile-1 {
-  background-image: url("./assets/scene/hills/night-1.webp");
-}
-
-:root[data-theme="dark"] .scene-tile-2 {
-  background-image: url("./assets/scene/hills/night-2.webp");
-}
-
-:root[data-theme="dark"] .scene-tile-3 {
-  background-image: url("./assets/scene/hills/night-3.webp");
+:root[data-theme="dark"] .scene-tile {
+  background-image: var(--night);
 }
 
 /* A soft band where the ground will be, while the images load. */

@@ -6,7 +6,7 @@
 // The tracks are a staircase: the tram never backs up. After a pull, the lower track runs on as
 // the main track of the next tile, one step lower, so each pull takes the scene one step down.
 // The track the tram did not take ends at a buffer stop.
-// The ground layer moves down with these steps. The far layer (the hills) does not: it stays far
+// The ground layer moves down with these steps. The far layer (the backdrop) does not: it stays far
 // away, and the ground slides under it (scene.css).
 // Plain JavaScript without React, so scripts/art/cut-sprites.js can import it.
 

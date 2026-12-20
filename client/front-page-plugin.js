@@ -10,7 +10,7 @@ const EMPTY_ROOT = '<div id="root"></div>';
 const THEME_SCRIPT = '<script src="/theme.js"></script>';
 const STYLES_LINK = /<link rel="stylesheet"[^>]* href="\/(assets\/[^"]+)">/;
 // early.js and the addresses that it reads are only for the Play page.
-const PLAY_PAGE_PARTS = /<link rel="hills"[^>]*>|<script src="\/early\.js"><\/script>/g;
+const PLAY_PAGE_PARTS = /<link rel="backdrop"[^>]*>|<script src="\/early\.js"><\/script>/g;
 
 // Loads the components through Vite, because Node cannot read JSX and picture imports.
 async function drawFrontPage(clientFolder) {

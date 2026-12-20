@@ -285,27 +285,107 @@ export const DOLL_GROUPS = [
   },
 ];
 
-// The panorama tiles. Only their far hills are used: the scene draws its own ground and tracks. The
+// The backdrops: what lies behind the tracks, as 3 panorama tiles that join into one loop. "hills" is for
+// every tram without a city of its own here. Another name is a city of trams.js, and its tram drives in
+// front of it. Only the land above the tracks is used: the scene draws its own ground and tracks. The
 // night is the same tile with the light off, and the light stays on in the windows of the houses.
-// clouds, windows: boxes around them, in sheet pixels. skyHoles: places where the sky shows through a
-// thing, such as the sails of the mill.
-export const TILES = [
-  {
-    clouds: [getBox(590, 0, 790, 100), getBox(1595, 0, 1810, 105)],
-    windows: [getBox(1255, 130, 1380, 185)],
-    skyHoles: [],
-  },
-  {
-    clouds: [getBox(490, 0, 655, 98), getBox(1435, 12, 1610, 121)],
-    windows: [getBox(744, 148, 796, 184)],
-    skyHoles: [getBox(675, 10, 865, 147), getBox(675, 147, 742, 190), getBox(798, 147, 865, 190)],
-  },
-  {
-    clouds: [getBox(455, 0, 630, 90), getBox(1385, 0, 1570, 90)],
-    windows: [getBox(620, 125, 785, 175)],
-    skyHoles: [],
-  },
-];
+// The outer edges of a city's tiles come from the hills (BACKDROP_EDGE), so any two tiles join.
+// clouds, windows: boxes around them, in sheet pixels. A tile has 2 clouds, each alone in the sky.
+// skyHoles: places where the sky shows through a thing, such as the sails of the mill.
+// whites: boxes around white things that were painted too cream, for WHITE_PAINTS.
+// cloudEdge: where a cloud begins, as a share of how colorful the sky is. A sky with more grain near its
+// clouds needs a higher one than the usual 1.15 to 1.4, or specks of it stay.
+export const BACKDROPS = {
+  hills: [
+    {
+      sheet: "round11/panorama-day-tile-1",
+      clouds: [getBox(590, 0, 790, 100), getBox(1595, 0, 1810, 105)],
+      windows: [getBox(1255, 130, 1380, 185)],
+      skyHoles: [],
+    },
+    {
+      sheet: "round11/panorama-day-tile-2",
+      clouds: [getBox(490, 0, 655, 98), getBox(1435, 12, 1610, 121)],
+      windows: [getBox(744, 148, 796, 184)],
+      skyHoles: [getBox(675, 10, 865, 147), getBox(675, 147, 742, 190), getBox(798, 147, 865, 190)],
+    },
+    {
+      sheet: "round11/panorama-day-tile-3",
+      clouds: [getBox(455, 0, 630, 90), getBox(1385, 0, 1570, 90)],
+      windows: [getBox(620, 125, 785, 175)],
+      skyHoles: [],
+    },
+  ],
+  oslo: [
+    // The Opera House and the City Hall.
+    {
+      sheet: "round15/oslo-1",
+      clouds: [getBox(607, 0, 775, 95), getBox(1634, 0, 1822, 102)],
+      cloudEdge: [1.25, 1.45],
+      windows: [
+        getBox(1263, 183, 1298, 232),
+        getBox(1312, 199, 1361, 230),
+        getBox(1376, 164, 1410, 232),
+      ],
+      whites: [getBox(674, 160, 1064, 250)],
+      skyHoles: [],
+    },
+    // The ski jump of Holmenkollen and the wooden houses of Damstredet. The light walls of the white house
+    // would glow too, so there each window has its own box.
+    {
+      sheet: "round15/oslo-2",
+      clouds: [getBox(500, 0, 650, 95), getBox(1446, 0, 1606, 118)],
+      cloudEdge: [1.5, 1.8],
+      windows: [
+        getBox(751, 168, 788, 178),
+        getBox(1200, 207, 1241, 221),
+        getBox(1279, 201, 1316, 215),
+        getBox(1355, 208, 1368, 221),
+        getBox(1384, 208, 1397, 221),
+        getBox(1436, 201, 1474, 215),
+        getBox(1510, 207, 1550, 221),
+      ],
+      whites: [getBox(744, 158, 1078, 256), getBox(1342, 200, 1412, 242)],
+      skyHoles: [],
+    },
+    // The Dyna lighthouse in the fjord and the buildings of Barcode.
+    {
+      sheet: "round15/oslo-3",
+      clouds: [getBox(469, 0, 626, 87), getBox(1396, 0, 1560, 86)],
+      cloudEdge: [1.3, 1.4],
+      windows: [
+        getBox(749, 203, 759, 215),
+        getBox(770, 203, 781, 215),
+        getBox(806, 189, 820, 201),
+        ...getWindowGrid({ left: 1184.5, top: 176, stepX: 7.6, stepY: 11.9, columns: 3, rows: 4 }),
+        getBox(1215, 180, 1250, 238),
+        getBox(1255, 162, 1285, 238),
+        ...getWindowGrid({ left: 1295, top: 182, stepX: 9, stepY: 11.9, columns: 3, rows: 4 }),
+        getBox(1331, 160, 1361, 238),
+        ...getWindowGrid({ left: 1372, top: 186, stepX: 8.4, stepY: 11.8, columns: 3, rows: 3 }),
+        getBox(1405, 164, 1436, 238),
+        getBox(1442, 173, 1476, 238),
+      ],
+      whites: [getBox(734, 165, 832, 228), getBox(940, 170, 1004, 224)],
+      skyHoles: [],
+    },
+  ],
+};
+
+// The outer edges of a city's tile are those of the hills tile with the same number: all of it up to the
+// first column from the edge (sheet pixels), and then it blends into the city's own land up to the second.
+export const BACKDROP_EDGE = [30, 80];
+
+// The boxes of the windows of a tall building with light walls: equal windows in rows and columns.
+function getWindowGrid({ left, top, stepX, stepY, columns, rows }) {
+  const [width, height] = [5.5, 7.5];
+  return Array.from({ length: columns * rows }, (_, index) => {
+    const x = left + (index % columns) * stepX;
+    const y = top + Math.floor(index / columns) * stepY;
+    return getBox(x, y, x + width, y + height);
+  });
+}
+
 // The felt grass of the ground: a clean patch of tile 1 (sheet pixels), and its size in scene
 // units (scene.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
 // into each other.

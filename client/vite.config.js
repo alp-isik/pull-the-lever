@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import backdropLinks from "./backdrop-links-plugin.js";
 import frontPage from "./front-page-plugin.js";
 
 // The scene images and the sounds keep their folders in the build, so "dolls/robber/calm.webp" still
@@ -11,7 +12,7 @@ function getAssetFileName({ originalFileNames }) {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), frontPage()],
+  plugins: [react(), tailwindcss(), backdropLinks(), frontPage()],
   // Every image and sound stays its own file, also a small one, so browsers cache it and the script stays
   // small. By default Vite puts files under 4 KB into the script.
   build: {

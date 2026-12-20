@@ -1,6 +1,6 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
-// worried, crying and the steps of its hands) on the same spot at one size, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated
+// worried, crying and the steps of its hands) on the same spot at one size, cuts the far land (the hills, or a city) off each panorama tile and keys out its plain sky, makes the repeated
 // felt grass of the ground, makes the night version of both by turning the light off, cuts the track
 // parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
@@ -12,9 +12,18 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import * as prettier from "prettier";
 import { HORIZON } from "../../client/src/components/scene/geometry.js";
-import { CLOUD_PAINTS, LAND_PAINTS, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
+  CLOUD_PAINTS,
+  LAND_PAINTS,
+  LEVER_COLORS,
+  NIGHT_LAND,
+  SKIN_PAINTS,
+  WHITE_PAINTS,
+} from "./palette.js";
+import {
+  BACKDROP_EDGE,
   BACKDROP_QUALITY,
+  BACKDROPS,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
@@ -22,7 +31,6 @@ import {
   JOBS,
   PX_PER_UNIT,
   SPRITE_QUALITY,
-  TILES,
   SWING,
   SWING_PARTS,
   TRACK_PARTS,
@@ -339,16 +347,23 @@ async function cutDolls({
   return results;
 }
 
-// Runs in the browser. Cuts the far hills off a panorama tile: the rows above the horizon, which
-// fade out from horizon[0] to horizon[1], with the plain sky keyed out. Makes the night version from
-// it. Keeps both in window.panoramaTiles for finishPanorama.
+// Runs in the browser. Cuts the far land off a panorama tile: the rows above the horizon, which
+// fade out from horizon[0] to horizon[1], with the plain sky keyed out. A city's tile first gets the
+// outer edges of a hills tile (edgeUrl), up to the columns of edge. unpainted: boxes that do not get the
+// paint of the land. Makes the night version from it. Returns both, for finishPanorama.
 async function cutFarTile({
   url,
+  edgeUrl,
+  edge,
   horizon,
   landPaints,
   cloudPaints,
   clouds,
+  cloudEdge = [1.15, 1.4],
   windows,
+  unpainted,
+  whites = [],
+  whitePaints,
   skyHoles,
   nightLand,
   helpers,
@@ -363,6 +378,15 @@ async function cutFarTile({
   const context = canvas.getContext("2d");
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, width, height).data;
+  if (edgeUrl) {
+    context.drawImage(await load(edgeUrl), 0, 0);
+    const edgePixels = context.getImageData(0, 0, width, height).data;
+    for (let i = 0; i < pixels.length; i++) {
+      const x = Math.floor(i / 4) % width;
+      const share = ramp(Math.min(x, width - 1 - x), edge);
+      pixels[i] = edgePixels[i] + (pixels[i] - edgePixels[i]) * share;
+    }
+  }
 
   // The sky is one plain color: the middle value of each channel in the top row. Flood fill from the
   // top edge and from the holes with pixels close to it, with a soft edge.
@@ -392,11 +416,11 @@ async function cutFarTile({
     }
     // The light edge of a cloud is as light as the sky, but more colorful.
     const skyChroma = toOklch(skyColor).chroma;
-    const cloudEdge = [1.15 * skyChroma, 1.4 * skyChroma];
+    const cloudChromas = cloudEdge.map((share) => share * skyChroma);
     const alphas = new Uint8ClampedArray(width * height).fill(255);
     for (let i = 0; i < width * height; i++) {
       if (isInBoxes(clouds, i % width, Math.floor(i / width))) {
-        alphas[i] = 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudEdge);
+        alphas[i] = 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudChromas);
       } else if (sky[i]) {
         alphas[i] = 255 * ramp(distance(i), [18, 30]);
       }
@@ -421,12 +445,12 @@ async function cutFarTile({
   // Else a thin line of the old sky shows around the hills. Not on thin things such as the sails of
   // the mill: they are all edge.
   cleanEdges(sheet, skyHoles);
-  repaint(sheet, landPaints);
+  repaint(sheet, landPaints, null, unpainted);
   repaint(sheet, cloudPaints, clouds);
+  repaint(sheet, whitePaints, whites, unpainted);
   const day = drawFaded(pixels);
   turnLightOff(sheet, nightLand, windows);
-  const tile = { day, night: drawFaded(pixels) };
-  window.panoramaTiles = [...(window.panoramaTiles ?? []), tile];
+  return { day, night: drawFaded(pixels) };
 }
 
 // Runs in the browser. Makes the felt grass of the ground from a clean patch of a tile: a piece that
@@ -522,12 +546,11 @@ async function cutTrackParts({ url, parts, widths, unitsPerPixel, pxPerUnit, qua
 // little lighter on one side. Near each seam, every row moves toward the colors both tiles have
 // there, so the seam does not show. The last tile meets the first, so the track can loop. Then
 // each tile shrinks to PX_PER_UNIT and returns as WebP, in the order they were painted.
-async function finishPanorama({ pxPerUnit, quality, helpers }) {
+async function finishPanorama(tiles, { pxPerUnit, quality, helpers }) {
   const { resize, toWebp } = new Function(`return (${helpers})()`)();
   // How many columns at an edge give its color, and how far in from the seam the change fades.
   const EDGE_COLUMNS = 24;
   const BLEND_WIDTH = 260;
-  const tiles = window.panoramaTiles;
   const results = tiles.map(() => ({}));
   for (const mode of ["day", "night"]) {
     const canvases = tiles.map((tile) => tile[mode]);
@@ -596,29 +619,46 @@ async function finishPanorama({ pxPerUnit, quality, helpers }) {
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
-  const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, sprites: {} };
+  const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
 
-  for (const [index, places] of TILES.entries()) {
-    await page.evaluate(cutFarTile, {
-      ...places,
-      url: readSheet(`round11/panorama-day-tile-${index + 1}`),
-      horizon: HORIZON,
-      landPaints: LAND_PAINTS,
-      cloudPaints: CLOUD_PAINTS,
-      nightLand: NIGHT_LAND,
+  for (const [name, places] of Object.entries(BACKDROPS)) {
+    const isCity = name !== "hills";
+    const tiles = await page.evaluateHandle(() => []);
+    for (const [index, place] of places.entries()) {
+      const tile = await page.evaluateHandle(cutFarTile, {
+        ...place,
+        url: readSheet(place.sheet),
+        edgeUrl: isCity ? readSheet(BACKDROPS.hills[index].sheet) : null,
+        edge: BACKDROP_EDGE,
+        // The yellow windows of a city are so close to the grass that they would turn green.
+        unpainted: isCity ? place.windows : [],
+        horizon: HORIZON,
+        landPaints: LAND_PAINTS,
+        cloudPaints: CLOUD_PAINTS,
+        whitePaints: WHITE_PAINTS,
+        nightLand: NIGHT_LAND,
+        helpers,
+      });
+      await tiles.evaluate((list, tile) => list.push(tile), tile);
+    }
+    const results = await tiles.evaluate(finishPanorama, {
+      pxPerUnit: PX_PER_UNIT,
+      quality: BACKDROP_QUALITY,
       helpers,
     });
+    results.forEach((modes, index) => {
+      for (const [mode, base64] of Object.entries(modes)) {
+        saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
+      }
+    });
+    sizes.backdrops[name] = places.map(({ clouds }) => ({
+      clouds: clouds.map(({ left, right, bottom }) => ({
+        left,
+        width: right - left,
+        height: bottom,
+      })),
+    }));
   }
-  const tiles = await page.evaluate(finishPanorama, {
-    pxPerUnit: PX_PER_UNIT,
-    quality: BACKDROP_QUALITY,
-    helpers,
-  });
-  tiles.forEach((modes, index) => {
-    for (const [mode, base64] of Object.entries(modes)) {
-      saveImage(`hills/${mode}-${index + 1}`, base64);
-    }
-  });
 
   const ground = await page.evaluate(makeGround, {
     url: readSheet("round3/panorama-day-tile-1"),

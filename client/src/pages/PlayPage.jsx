@@ -23,14 +23,16 @@ import {
   findOptionResult,
   getVoteErrorMessage,
 } from "../components/play/voteTexts.js";
+import { TILE_COUNT } from "../components/scene/backdrops.js";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
-import { TILE_COUNT } from "../components/scene/Hills.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   getSprite,
+  loadBackdrop,
   MayLoadHidden,
   preloadScene,
   preloadTram,
+  waitForPictures,
 } from "../components/scene/sprites.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
 import { sceneBox } from "../components/styles.js";
@@ -95,6 +97,11 @@ export default function PlayPage() {
   // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
   const arrivalTime = useRef(0);
   const hitTime = useRef(0);
+  // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
+  // waits for it now, so a second click on "Next dilemma" does nothing.
+  const nextBackdrop = useRef(null);
+  const isMovingOn = useRef(false);
+  const isPageOpen = useRef(false);
   const questionRef = useRef(null);
   const nextButtonRef = useRef(null);
 
@@ -126,6 +133,13 @@ export default function PlayPage() {
       passFocusToHeading();
     }
   }, [isLoaded]);
+
+  useEffect(() => {
+    isPageOpen.current = true;
+    return () => {
+      isPageOpen.current = false;
+    };
+  }, []);
 
   // The music plays on this page and its end screen.
   useEffect(() => {
@@ -205,6 +219,7 @@ export default function PlayPage() {
   const dilemma = dilemmas[currentIndex];
   const nextIndex = findUnansweredIndex(dilemmas, currentIndex + 1);
   const isLastDilemma = nextIndex === dilemmas.length;
+  const nextTile = (tile + 1) % TILE_COUNT;
 
   // Show the dilemma at index in list, or the end screen when index is past the end.
   // flushSync draws the new dilemma at once, so its question can take the focus. The end screen has
@@ -229,8 +244,11 @@ export default function PlayPage() {
   }
 
   // A new game from the end screen, with another tram. The server has none of the player's answers now.
-  function startOver() {
-    changeTram();
+  async function startOver() {
+    await waitForPictures([loadBackdrop(changeTram(), 0)]);
+    if (!isPageOpen.current) {
+      return;
+    }
     setTile(0);
     const openDilemmas = dilemmas.map((item) => ({ ...item, pickedOptionId: null }));
     moveTo(openDilemmas, 0, null);
@@ -272,7 +290,11 @@ export default function PlayPage() {
       setResults({ ...voteResults, isEarlierVote, delaySeconds });
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
-        preloadTram(changeTram());
+        const nextTram = changeTram();
+        if (!isLastDilemma) {
+          preloadTram(nextTram);
+          nextBackdrop.current = loadBackdrop(nextTram, nextTile);
+        }
       }
     } catch (error) {
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
@@ -287,8 +309,18 @@ export default function PlayPage() {
     }
   }
 
-  function goToNextDilemma() {
-    setTile((current) => (current + 1) % TILE_COUNT);
+  async function goToNextDilemma() {
+    if (isMovingOn.current) {
+      return;
+    }
+    isMovingOn.current = true;
+    await waitForPictures([nextBackdrop.current]);
+    isMovingOn.current = false;
+    nextBackdrop.current = null;
+    if (!isPageOpen.current) {
+      return;
+    }
+    setTile(nextTile);
     const round = {
       stakes: getStakes(dilemma.options),
       pickedSide: getSide(dilemma.options, pickedOptionId),

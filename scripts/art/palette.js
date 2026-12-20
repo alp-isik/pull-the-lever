@@ -95,6 +95,18 @@ export const CLOUD_PAINTS = [
   { hues: [20, 40, 110, 130], light: [0.5, 0.6], from: "#fbc973", to: "#dfe1e3", keepHue: 0 },
 ];
 
+// White walls and sails of a city that were painted cream, such as the marble of the Opera House.
+export const WHITE_PAINTS = [
+  {
+    hues: [30, 45, 100, 115],
+    colorful: [0, 0.001],
+    pale: [0.06, 0.1],
+    light: [0.6, 0.7],
+    from: "#efe3d3",
+    to: "#f0efec",
+  },
+];
+
 // The land at night is the land by day with the light off: the same hues, this much darker. The trams,
 // the dolls and the tracks stay a bit lighter (moonlight.js), so they stand out.
 // - colorful: how colorful it stays for its new lightness.

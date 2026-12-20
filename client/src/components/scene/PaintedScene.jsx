@@ -1,9 +1,9 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
 // turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
 // (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
-// with the tracks, the far hills (panorama tiles, CSS backgrounds, so only the current mode's
+// with the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the current mode's
 // pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
-// and the far hills stay. Who or what is on each track comes from its label (lineup.js). Before the
+// and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
 // vote the dolls are calm. When the player points at an option, its dolls get worried and wriggle
 // in their ropes (wriggle.js), and they stay worried after the vote until the tram hits them. After
 // the vote the tram drives over the picked track (drive.js): on a pull, the player throws the lever
@@ -17,6 +17,7 @@
 // After a crash the wreck stays and the next tram comes.
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import Backdrop from "./Backdrop.jsx";
 import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./camera.js";
 import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive.js";
 import {
@@ -27,7 +28,6 @@ import {
   STEP,
   TILE_WIDTH,
 } from "./geometry.js";
-import Hills from "./Hills.jsx";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
@@ -92,7 +92,7 @@ function getRoundEnd({ stakes, pickedSide }) {
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
-// tram: the city whose colors the tram has (trams.js).
+// tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: for the front page, where a click on the tram brings the next one. It gets the new city.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
@@ -241,7 +241,13 @@ export default function PaintedScene({
             </div>
           </div>
 
-          <Hills tile={tile} hasTileBefore={isArriving} hasNextTile={pickedSide !== null} />
+          <Backdrop
+            tram={tram}
+            leavingTram={leavingTram}
+            tile={tile}
+            tramBefore={arrivingFrom?.tram ?? null}
+            hasNextTile={pickedSide !== null}
+          />
 
           <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
             <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">

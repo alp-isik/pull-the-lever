@@ -155,9 +155,9 @@ export function paintHelpers() {
   }
 
   // Paints every part of a sheet that has the color of one of the paints. boxes: only inside these
-  // boxes, each as { left, top, right, bottom }, or null for the whole sheet.
-  function repaint(sheet, paints, boxes = null) {
-    const isInside = (x, y) => boxes === null || isInBoxes(boxes, x, y);
+  // boxes, each as { left, top, right, bottom }, or null for the whole sheet. skip: not inside these.
+  function repaint(sheet, paints, boxes = null, skip = []) {
+    const isInside = (x, y) => (boxes === null || isInBoxes(boxes, x, y)) && !isInBoxes(skip, x, y);
     paintPixels(sheet, (color, x, y) =>
       isInside(x, y) ? paints.map((paint) => ({ paint, share: getPaintShare(color, paint) })) : [],
     );
