@@ -50,3 +50,17 @@ test("an error from our server keeps its message and its status", async () => {
   const error = await getDilemmas().catch((reason) => reason);
   expect(error).toMatchObject({ message: "Wait a minute.", status: 429 });
 });
+
+// What public/early.js leaves for the app: the list, or null when its request failed.
+test("the first call takes the early list, and the next one asks the server", async () => {
+  await startServer((req, res) => res.end('["from the server"]'));
+  globalThis.earlyDilemmas = Promise.resolve(["early"]);
+  expect(await getDilemmas()).toEqual(["early"]);
+  expect(await getDilemmas()).toEqual(["from the server"]);
+});
+
+test("an early request that failed: the app asks again", async () => {
+  await startServer((req, res) => res.end('["from the server"]'));
+  globalThis.earlyDilemmas = Promise.resolve(null);
+  expect(await getDilemmas()).toEqual(["from the server"]);
+});

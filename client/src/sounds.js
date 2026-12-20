@@ -56,17 +56,9 @@ function loadSound(file) {
   return loadings[file];
 }
 
-function waitForPage() {
-  if (document.readyState === "complete") {
-    return;
-  }
-  return new Promise((resolve) => window.addEventListener("load", resolve));
-}
-
-// Every file but the music. After the page itself and one at a time, so they never get in the way of
-// the pictures.
+// Every file but the music. One at a time and with a low priority, so they are hardly in the way of
+// the pictures. They do not wait for the pictures: the first pull needs its sounds, also on a slow line.
 async function loadShortSounds() {
-  await waitForPage();
   for (const file of Object.keys(files)) {
     if (file !== MUSIC) {
       await loadSound(file);

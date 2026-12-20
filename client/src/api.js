@@ -36,8 +36,11 @@ function sendJson(method, path, body) {
   return request(path, { method, body: JSON.stringify(body) });
 }
 
-export function getDilemmas() {
-  return request("/dilemmas");
+// The first call on the Play page takes the list that public/early.js asked for, when it came.
+export async function getDilemmas() {
+  const early = globalThis.earlyDilemmas;
+  globalThis.earlyDilemmas = null;
+  return (await early) ?? request("/dilemmas");
 }
 
 export function sendVote(dilemmaId, optionId) {

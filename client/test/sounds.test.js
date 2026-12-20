@@ -24,7 +24,7 @@ async function loadPage() {
 beforeEach(() => {
   vi.unstubAllGlobals();
   vi.stubGlobal("window", {});
-  vi.stubGlobal("document", { readyState: "complete" });
+  vi.stubGlobal("document", {});
   stubStorage();
 });
 

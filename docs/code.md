@@ -47,7 +47,7 @@ The tram has one painted sheet, and the script paints it once for each city (`TR
 
 The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/art/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
 
-The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
+The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. A visit that starts on the Play page always starts with the first tile, so `client/public/early.js` asks for it before the app is there. A player whose game is finished then loads this one picture for nothing. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
 
 ## The toy parts
 
@@ -59,7 +59,7 @@ The colors are at the top of `client/src/index.css`, as pairs for day and night:
 
 The browser has its own sound tools, the Web Audio API, so the game needs no library. `client/src/sounds.js` holds all of it, and `client/src/components/scene/sceneSounds.js` says when the scene makes which sound.
 
-1. **Load:** the page fetches each MP3 from `client/src/assets/sounds/` and decodes it once into a buffer: the sound itself, as a long list of numbers. A file that does not load is asked for again the next time that the game needs it.
+1. **Load:** the page fetches each MP3 from `client/src/assets/sounds/`, one after the other, and decodes it once into a buffer: the sound itself, as a long list of numbers. A file that does not load is asked for again the next time that the game needs it.
 2. **Play:** each play makes a new source that reads the buffer. The source goes through a gain (its own volume) to the master gain (the volume of everything), and from there to the speakers. A fade moves the number of a gain softly.
 3. **The volume:** a phone has only the sound button, because it has its own volume keys. The slider and the sound button move only the master gain, so they count for everything at once. The gain is the square of the slider, because the ear hears half the gain as only a bit softer. At 100 it is `MAX_GAIN`, the loudest that the game gets.
 4. **Blocked at first:** a browser gives a page no sound before the first click, tap or key. So the `AudioContext`, which runs all of this, starts in that moment (`wakeUp`).
@@ -74,6 +74,7 @@ A new version of a sound needs only a file with the next number, such as `hit-4.
 ```
 client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
+  public/early.js          Asks for the dilemmas and the first hills of the Play page while the app still loads
   public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
   src/api.js               Every call to the API
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
