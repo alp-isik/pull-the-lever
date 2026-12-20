@@ -109,7 +109,7 @@ scripts/art/               Makes the pictures of the game from the source art
   make-app-icon.js         Makes the app icon from the scene images
   sheet-map.js             What lies where on the sheets, and how big each picture gets
   palette.js               The colors of the painted pictures
-  sheet-tools.js           What both cut scripts use: read a sheet, remove the green, find the parts
+  sheet-tools.js           What these scripts share: read a sheet, remove the green, find the parts, save
   paint-tools.js           Gives the parts of a sheet the colors of the palette
 scripts/browser-tests/     Check the built game in Chrome, with a database in memory
   test-vote.js             A game with only the keyboard, and rare vote shares (npm run test:vote)

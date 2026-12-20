@@ -1,5 +1,6 @@
-// The shared parts of the scripts that cut the painted sheets (cut-sprites.js, cut-toy-parts.js):
-// reading a sheet from art-source/raw/ (not in git), and the pixel helpers for the browser.
+// The shared parts of the scripts that make the pictures (cut-sprites.js, cut-toy-parts.js,
+// make-app-icon.js): reading a sheet from art-source/raw/ (not in git), and the pixel helpers for the
+// browser.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { paintHelpers } from "./paint-tools.js";
@@ -45,8 +46,9 @@ function pageHelpers() {
     return result;
   }
 
-  async function toWebp(canvas, quality) {
-    const blob = await canvas.convertToBlob({ type: "image/webp", quality });
+  // The file of a canvas in base64. options: the type of the file and its quality.
+  async function toBase64(canvas, options) {
+    const blob = await canvas.convertToBlob(options);
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let binary = "";
     for (let index = 0; index < bytes.length; index += 0x8000) {
@@ -54,6 +56,9 @@ function pageHelpers() {
     }
     return btoa(binary);
   }
+
+  const toWebp = (canvas, quality) => toBase64(canvas, { type: "image/webp", quality });
+  const toPng = (canvas) => toBase64(canvas, { type: "image/png" });
 
   // Keys out the green of a green-screen sheet. Returns the canvas and its pixels.
   // minLead: how much green must beat red and blue in the background. A sheet with light green
@@ -201,7 +206,7 @@ function pageHelpers() {
     return edge;
   }
 
-  return { load, halve, resize, toWebp, keyGreen, findBoxes, getEdge };
+  return { load, halve, resize, toWebp, toPng, keyGreen, findBoxes, getEdge };
 }
 
 // Both sets of helpers as one piece of code, to pass to the browser.

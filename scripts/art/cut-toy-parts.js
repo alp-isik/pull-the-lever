@@ -32,7 +32,9 @@ async function cutToyParts({
   quality,
   helpers,
 }) {
-  const { load, resize, toWebp, keyGreen, findBoxes } = new Function(`return (${helpers})()`)();
+  const { load, resize, toWebp, keyGreen, findBoxes, limit, readHex } = new Function(
+    `return (${helpers})()`,
+  )();
   const pictures = {};
 
   // How many pixels go off around each part: they still have some green in them.
@@ -76,12 +78,10 @@ async function cutToyParts({
     return copy;
   }
 
-  const limit = (value) => Math.min(1, Math.max(0, value));
   const getLight = ([red, green, blue]) => 0.3 * red + 0.59 * green + 0.11 * blue;
   const mix = (from, to, share) =>
     from.map((value, channel) => value * (1 - share) + to[channel] * share);
   const shade = (color, factor) => color.map((value) => value * factor);
-  const readHex = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
 
   // Keeps left pixels from the left end and right from the right end. The join lies in the plain
   // middle, and blends over blend pixels.

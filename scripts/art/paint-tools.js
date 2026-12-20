@@ -42,9 +42,8 @@ export function paintHelpers() {
     });
   }
 
-  function readHex(hex) {
-    return toOklch([1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)));
-  }
+  // "#rrggbb" as [red, green, blue], each from 0 to 255.
+  const readHex = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
 
   // The difference between two hues, from -180 to 180 degrees.
   const getTurn = (hue, from) => ((((hue - from + 180) % 360) + 360) % 360) - 180;
@@ -70,7 +69,7 @@ export function paintHelpers() {
   // The color after a full coat of paint: as much lighter, darker and more colorful than "to" as it
   // was next to "from".
   function getPainted({ light, chroma, hue }, { from, to, keepHue = 0 }) {
-    const [source, target] = [readHexOnce(from), readHexOnce(to)];
+    const [source, target] = [getHexColor(from), getHexColor(to)];
     return fromOklch({
       light: Math.min(1, (target.light * light) / source.light),
       chroma: source.chroma === 0 ? target.chroma : (target.chroma * chroma) / source.chroma,
@@ -79,8 +78,8 @@ export function paintHelpers() {
   }
 
   const hexColors = new Map();
-  function readHexOnce(hex) {
-    if (!hexColors.has(hex)) hexColors.set(hex, readHex(hex));
+  function getHexColor(hex) {
+    if (!hexColors.has(hex)) hexColors.set(hex, toOklch(readHex(hex)));
     return hexColors.get(hex);
   }
 
@@ -220,5 +219,15 @@ export function paintHelpers() {
     });
   }
 
-  return { toOklch, ramp, isInBoxes, cleanEdges, repaint, repaintLever, turnLightOff };
+  return {
+    limit,
+    readHex,
+    toOklch,
+    ramp,
+    isInBoxes,
+    cleanEdges,
+    repaint,
+    repaintLever,
+    turnLightOff,
+  };
 }

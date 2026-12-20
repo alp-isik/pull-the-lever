@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { helpers } from "./sheet-tools.js";
 
 const LEVER_FILE = "client/src/assets/scene/lever/leave.webp";
 const OUT_FOLDER = "client/public";
@@ -21,10 +22,9 @@ const ICONS = [
 ];
 
 // Runs in the browser. Returns each icon as PNG in base64.
-async function drawIcons({ leverUrl, icons }) {
-  const lever = new Image();
-  lever.src = leverUrl;
-  await lever.decode();
+async function drawIcons({ leverUrl, icons, helpers }) {
+  const { load, halve, toPng } = new Function(`return (${helpers})()`)();
+  const lever = await load(leverUrl);
 
   // The painted part of the lever sprite: the box of its pixels that are not see-through.
   const leverCanvas = new OffscreenCanvas(lever.width, lever.height);
@@ -59,16 +59,6 @@ async function drawIcons({ leverUrl, icons }) {
   const results = [];
   for (const { name, size, leverShare, background } of icons) {
     const leverSize = size * leverShare;
-    // Halve the size in steps, then the last step to the exact size: one big step blurs less well.
-    let current = master;
-    while (current.width / 2 > leverSize) {
-      const halfSize = Math.round(current.width / 2);
-      const half = new OffscreenCanvas(halfSize, halfSize);
-      const halfContext = half.getContext("2d");
-      halfContext.imageSmoothingQuality = "high";
-      halfContext.drawImage(current, 0, 0, halfSize, halfSize);
-      current = half;
-    }
     const icon = new OffscreenCanvas(size, size);
     const iconContext = icon.getContext("2d");
     if (background) {
@@ -77,14 +67,8 @@ async function drawIcons({ leverUrl, icons }) {
     }
     const margin = (size - leverSize) / 2;
     iconContext.imageSmoothingQuality = "high";
-    iconContext.drawImage(current, margin, margin, leverSize, leverSize);
-    const blob = await icon.convertToBlob({ type: "image/png" });
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let binary = "";
-    for (let index = 0; index < bytes.length; index += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-    }
-    results.push({ name, base64: btoa(binary) });
+    iconContext.drawImage(halve(master, leverSize), margin, margin, leverSize, leverSize);
+    results.push({ name, base64: await toPng(icon) });
   }
   return results;
 }
@@ -96,6 +80,7 @@ try {
   const results = await page.evaluate(drawIcons, {
     leverUrl: `data:image/webp;base64,${lever}`,
     icons: ICONS,
+    helpers,
   });
   for (const { name, base64 } of results) {
     writeFileSync(path.join(OUT_FOLDER, name), Buffer.from(base64, "base64"));
