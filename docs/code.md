@@ -75,7 +75,7 @@ A new version of a sound needs only a file with the next number, such as `hit-4.
 client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
   public/early.js          Asks for the dilemmas and the first hills of the Play page while the app still loads
-  public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
+  public/icon.png and more The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
   src/api.js               Every call to the API
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
   src/index.css            The colors of both modes, the font, and the small motions of the pages

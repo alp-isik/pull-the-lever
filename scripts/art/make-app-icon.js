@@ -1,5 +1,5 @@
 // Makes the app icon from the scene images: the "leave" lever.
-// Writes PNG files in client/public/: the tab icon and the header logo, both see-through, so the
+// Writes files in client/public/: the tab icon and the header logo, both see-through, so the
 // lever stands on the color behind it by day and by night, and the Home Screen icon for iPhone.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run after scripts/art/cut-sprites.js: node scripts/art/make-app-icon.js
@@ -12,18 +12,21 @@ const LEVER_FILE = "client/src/assets/scene/lever/leave.webp";
 const OUT_FOLDER = "client/public";
 
 // leverShare: the painted lever fills this share of the icon's width.
+// The logo is a WebP, a fifth of the size of a PNG: every page loads it. The other two are PNG files,
+// which each browser and phone takes as an icon.
+const LOGO_QUALITY = 0.9;
 const ICONS = [
   { name: "icon.png", size: 48, leverShare: 1 },
-  // The header shows the logo at up to 48 CSS px, so 144 px is sharp at 3x density.
-  { name: "logo.png", size: 144, leverShare: 1 },
+  // A page shows the logo at up to 48 CSS px, so 144 px is sharp at 3x density.
+  { name: "logo.webp", size: 144, leverShare: 1 },
   // A full square in the page color of the day: iOS paints see-through pixels black, and it
   // rounds the corners itself.
   { name: "apple-touch-icon.png", size: 180, leverShare: 0.82, background: "#f6f6f6" },
 ];
 
-// Runs in the browser. Returns each icon as PNG in base64.
-async function drawIcons({ leverUrl, icons, helpers }) {
-  const { load, halve, toPng } = new Function(`return (${helpers})()`)();
+// Runs in the browser. Returns each icon as a file in base64.
+async function drawIcons({ leverUrl, icons, logoQuality, helpers }) {
+  const { load, halve, toPng, toWebp } = new Function(`return (${helpers})()`)();
   const lever = await load(leverUrl);
 
   // The painted part of the lever sprite: the box of its pixels that are not see-through.
@@ -68,7 +71,8 @@ async function drawIcons({ leverUrl, icons, helpers }) {
     const margin = (size - leverSize) / 2;
     iconContext.imageSmoothingQuality = "high";
     iconContext.drawImage(halve(master, leverSize), margin, margin, leverSize, leverSize);
-    results.push({ name, base64: await toPng(icon) });
+    const isWebp = name.endsWith(".webp");
+    results.push({ name, base64: await (isWebp ? toWebp(icon, logoQuality) : toPng(icon)) });
   }
   return results;
 }
@@ -80,6 +84,7 @@ try {
   const results = await page.evaluate(drawIcons, {
     leverUrl: `data:image/webp;base64,${lever}`,
     icons: ICONS,
+    logoQuality: LOGO_QUALITY,
     helpers,
   });
   for (const { name, base64 } of results) {
