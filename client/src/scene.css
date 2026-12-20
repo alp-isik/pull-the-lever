@@ -290,9 +290,9 @@
 }
 
 /* The mouth stays open for as long as the "phew" is heard (voices.js). An untied doll closes it with the
-   last step of the hands. */
+   last step of the hands. The sound needs about 50 ms to start, so the mouth waits for that too. */
 [data-face="relieved"] .scene-steps {
-  animation: scene-breathe-out calc(var(--relief) + var(--relief-delay)) step-end;
+  animation: scene-breathe-out calc(var(--relief) + var(--relief-delay) + 50ms) step-end;
 }
 
 @keyframes scene-breathe-out {

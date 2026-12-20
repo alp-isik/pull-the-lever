@@ -171,6 +171,10 @@ function assertAt(sound, ms) {
 // off, and when it hits each doll, in milliseconds from the first frame of the motion.
 async function vote(page, side) {
   await getAnswer(page, side).click();
+  // The tram waits until the last pictures are there.
+  await page.waitForFunction(() =>
+    document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
+  );
   const motion = await page.evaluate(async (side) => {
     const animations = document.getAnimations();
     const tram = animations.find(({ effect }) => effect.target.matches(".scene-tram-move"));
