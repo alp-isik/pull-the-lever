@@ -384,6 +384,7 @@ test("sharing opens the share menu of the device, and a closed menu is not an er
   });
   // The button looks for the menu when it is drawn, so leave the end screen and come back.
   await page.getByRole("link", { name: "What we save" }).click();
+  await waitForFocus("What we save");
   await page.goBack();
   const share = card("Share my verdict");
   await share.click();
