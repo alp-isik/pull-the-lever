@@ -1,29 +1,11 @@
 import { useEffect, useEffectEvent, useState } from "react";
+import { readSaved, save } from "../browser/storage.js";
 import { themeSlide } from "./styles.js";
 
 // public/theme.js sets the start mode on <html data-theme="..."> before the page draws.
 // This button switches it and saves the choice under the same "theme" key. Until then, the mode
 // follows the system setting, also when that changes while the page is open. It is a wooden slide: the
 // painted sun lies on the left by day, the moon on the right at night.
-
-// null when the player made no choice yet, or when the browser blocks site data.
-function readSavedTheme() {
-  try {
-    return localStorage.getItem("theme");
-  } catch {
-    return null;
-  }
-}
-
-function saveTheme(theme) {
-  // localStorage can throw, for example when the browser blocks site data.
-  // Then the mode still changes, but only until the page reloads.
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    // Nothing to do.
-  }
-}
 
 // The browser's own bars take the color of the page (public/theme.js sets it at the start).
 function matchBrowserBars() {
@@ -52,12 +34,12 @@ export default function ThemeToggle() {
   }
 
   function switchTheme() {
-    saveTheme(nextTheme);
+    save("theme", nextTheme);
     showTheme(nextTheme);
   }
 
   const followSystem = useEffectEvent((isDark) => {
-    if (readSavedTheme() === null) {
+    if (readSaved("theme") === null) {
       showTheme(isDark ? "dark" : "light");
     }
   });

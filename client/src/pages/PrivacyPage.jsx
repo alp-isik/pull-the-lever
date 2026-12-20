@@ -3,7 +3,7 @@ import usePageTitle from "../browser/usePageTitle.js";
 
 // Each text here says what the code does. Change it when the code saves something else: the cookie
 // (server/src/playerCookie.js), the tables (server/src/models/), the log (console calls in server/src/),
-// and the browser's own storage (localStorage and sessionStorage in client/).
+// and the browser's own storage (client/src/browser/storage.js).
 const parts = [
   {
     title: "Your answers",

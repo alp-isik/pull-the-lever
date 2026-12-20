@@ -5,6 +5,7 @@
 // The way of a sound, from the file to the speakers:
 //   MP3 file -> buffer (the sound itself, loaded once) -> source (one play of it)
 //   -> gain (its volume) -> master (the volume of everything) -> speakers
+import { readSaved, save } from "./browser/storage.js";
 
 // ---------- The files ----------
 
@@ -191,15 +192,6 @@ const MAX_VOLUME = 100;
 let lastVolume = readSavedVolume();
 let volume = isSavedAsOff() ? 0 : lastVolume;
 
-function readSaved(key) {
-  // localStorage can throw, for example when the browser blocks site data.
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 function isSavedAsOff() {
   return readSaved("sound") === "off";
 }
@@ -245,13 +237,8 @@ export function rememberVolume() {
 
 // Runs when the slider rests, so also after each press of an arrow key.
 export function saveVolume() {
-  // Without site data, the volume stays only until the page reloads.
-  try {
-    localStorage.setItem("sound", volume > 0 ? "on" : "off");
-    localStorage.setItem("volume", volume > 0 ? volume : lastVolume);
-  } catch {
-    // Nothing to do.
-  }
+  save("sound", volume > 0 ? "on" : "off");
+  save("volume", volume > 0 ? volume : lastVolume);
 }
 
 export function switchSound() {
