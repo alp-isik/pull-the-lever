@@ -15,7 +15,6 @@ The game goes live. In this order:
 
 ## Next
 
-- **MySQL instead of SQLite?** Not decided. SQLite stays for now. MySQL would be on the shared database server. Only the dialect of Sequelize changes, with no raw SQL. It needs a MySQL service in the CI, new tests for votes at the same moment, and another base image (`node:24-alpine`; with sqlite3 it is `node:22-trixie-slim`, because sqlite3 needs glibc 2.38). `sqlite3`, the `tar` and `node-gyp` overrides and `setFastWrites` go. Speed is no reason for it: see [Speed](docs/speed.md).
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
@@ -36,6 +35,7 @@ The game goes live. In this order:
 The ones that shape the most. All of them, with the reasons: [docs/decisions.md](docs/decisions.md).
 
 - **A vote is a plain insert, and a unique key blocks the second one.** Why: with transactions, votes at the same moment locked each other on SQLite.
+- **SQLite, not MySQL.** Why: one small app on one server. It saves over 1,000 votes a second, and there is no second server to run and pay for. MySQL only if more than one server must share the votes.
 - **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. “Play again” deletes both. Why: a game needs no names.
 - **The doll comes from the label of the track,** so a new question needs no extra field.
 - **Day and night are one design,** mirrored. Colors are only in the scene.
