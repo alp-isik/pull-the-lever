@@ -325,8 +325,8 @@ export const BACKDROP_EDGE = [30, 80];
 // pieces: where the 3 pieces of the swatch start (swatch pixels): the felt of the first, the tufts of all 3
 // on it. Each piece is cut blend pixels bigger, so its edges can blend into each other. tufts: how
 // strong the tufts are, grain: the share of the finest grain that stays (it makes the file big).
-// pxPerUnit: the pixels in a unit of the finished picture, sharper than the backdrop, because the eye is
-// close to the ground. quality: of the WebP.
+// pxPerUnit: the pixels in a unit of the finished picture. quality: of the WebP. A lower quality smears
+// the grain into blotches, and a sharper picture at a quality that keeps the grain is too big.
 export const GROUND = {
   source: "grass/soft-tufts",
   width: 543,
@@ -340,8 +340,8 @@ export const GROUND = {
   blend: 120,
   tufts: 1.6,
   grain: 0.5,
-  pxPerUnit: 1.5,
-  quality: 0.4,
+  pxPerUnit: 1,
+  quality: 0.75,
 };
 
 // The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
