@@ -278,7 +278,8 @@
 }
 
 /* The sound button with its volume slider, which lies under it, over the page. It shows while the
-   mouse or the focus is on one of them, and while somebody drags it. The padding joins the two, so
+   mouse or the keyboard focus is on one of them, and while somebody drags it, until Escape
+   (SoundControl.jsx). Where nothing can hover, such as on a phone, there is none. The padding joins the two, so
    the mouse does not lose them on its way. */
 .toy-volume {
   position: relative;
@@ -292,20 +293,25 @@
   left: 50%;
   padding-top: 8px;
   translate: -50% -4px;
-  visibility: hidden;
+  /* Not seen, but still there for the Tab key and a screen reader. */
   opacity: 0;
+  pointer-events: none;
   transition:
     opacity 120ms ease-out,
-    translate 120ms ease-out,
-    visibility 120ms;
+    translate 120ms ease-out;
 }
 
-.toy-volume:is(:hover, :focus-within, :active) .toy-volume-out {
+/* A click gives the button a focus that does not show, so the slider closes when the mouse leaves. */
+.toy-volume:not([data-closed]):is(:hover, :active, :has(:focus-visible)) .toy-volume-out {
   translate: -50% 0;
-  visibility: visible;
   opacity: 1;
-  /* At once, so the Tab key finds the slider. */
-  transition-duration: 120ms, 120ms, 0s;
+  pointer-events: auto;
+}
+
+@media (any-hover: none) {
+  .toy-volume-out {
+    display: none;
+  }
 }
 
 /* A tray with a round piece to slide. The wood is darker up to the piece. */

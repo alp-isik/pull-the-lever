@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { getVolume, saveVolume, setVolume, switchSound } from "../sounds.js";
+import { getVolume, rememberVolume, saveVolume, setVolume, switchSound } from "../sounds.js";
 import { SpeakerIcon, SpeakerOffIcon } from "./icons.jsx";
 import { soundButton, volumeSlider } from "./styles.js";
 
 // The sound button in the header, next to the theme switch, and the volume slider that comes out
-// under it while the mouse or the focus is there (toy.css). At 0 the sound is off. The icon shows how
-// it is now, and the name of the button says what a press does, as on the theme switch.
+// under it while the mouse or the keyboard focus is there (toy.css). Escape closes it. A device where
+// nothing can hover, such as a phone, has no slider: it has its own volume keys. At 0 the sound is off.
+// The icon shows how it is now, and the name of the button says what a press does, as on the theme
+// switch.
 export default function SoundControl() {
   const [volume, setShownVolume] = useState(getVolume);
+  // Escape closed the slider. It stays closed until the mouse or the focus leaves, or until the mouse
+  // comes: after a click, a key such as Escape makes the focus show.
+  const [isClosed, setIsClosed] = useState(false);
+  const controlRef = useRef(null);
   const sliderRef = useRef(null);
 
   // The browser's own "change" event comes when the player lets go of the slider. React calls
@@ -17,6 +23,23 @@ export default function SoundControl() {
     slider.addEventListener("change", saveVolume);
     return () => slider.removeEventListener("change", saveVolume);
   }, []);
+
+  // On the document, because under the mouse the focus can be anywhere.
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === "Escape" && controlRef.current.matches(":hover, :has(:focus-visible)")) {
+        setIsClosed(true);
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
+  function handleBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsClosed(false);
+    }
+  }
 
   function handleSlide(event) {
     setVolume(Number(event.target.value));
@@ -30,7 +53,14 @@ export default function SoundControl() {
 
   // No title: it would cover the slider.
   return (
-    <div className="toy-volume">
+    <div
+      ref={controlRef}
+      className="toy-volume"
+      data-closed={isClosed || undefined}
+      onPointerEnter={() => setIsClosed(false)}
+      onPointerLeave={() => setIsClosed(false)}
+      onBlur={handleBlur}
+    >
       <button
         type="button"
         className={soundButton}
@@ -49,6 +79,8 @@ export default function SoundControl() {
           max="100"
           step="5"
           value={volume}
+          onFocus={rememberVolume}
+          onPointerDown={rememberVolume}
           onChange={handleSlide}
           aria-label="Volume"
           aria-valuetext={`${volume}%`}

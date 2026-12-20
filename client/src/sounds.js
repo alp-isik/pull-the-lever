@@ -32,8 +32,8 @@ const LOOP_SECONDS = { "rails-loop": 3.2, [MUSIC]: 64.6154 };
 // The sample rate of the buffers and of the output. With the same one, a sound plays as it is.
 const SAMPLE_RATE = 44100;
 
-// The loaded sounds by the name of their file. A file that fails has none, and the game plays on
-// without it.
+// The loaded sounds by the name of their file, and the files that load now or did. A file that fails is
+// in neither: the game plays on without it, and loads it again the next time that it needs it.
 const buffers = {};
 const loadings = {};
 
@@ -45,7 +45,7 @@ async function fetchSound(file) {
     const unpacker = new OfflineAudioContext(1, 1, SAMPLE_RATE);
     buffers[file] = await unpacker.decodeAudioData(bytes);
   } catch {
-    // Nothing to do.
+    delete loadings[file];
   }
 }
 
@@ -98,8 +98,12 @@ function fadeTo(gain, value, seconds) {
 // loudness: 1 is as loud as the file. speed: 1 is as in the file, and a faster sound is also higher and
 // shorter. delay: how many seconds from now it starts.
 function playFile(file, { loudness = 1, speed = 1, delay = 0, fadeInSeconds = 0 } = {}) {
+  if (!canPlay()) {
+    return () => {};
+  }
   const buffer = buffers[file];
-  if (!buffer || !canPlay()) {
+  if (!buffer) {
+    loadSound(file);
     return () => {};
   }
   // A source plays only once, so each play gets a new one. The buffer stays the same.
@@ -155,13 +159,13 @@ let isMusicWanted = false;
 let fadeOutMusic = null;
 
 async function playMusic() {
-  if (volume === 0 || !isMusicWanted) {
+  if (volume === 0 || !isMusicWanted || fadeOutMusic) {
     return;
   }
   await loadShortSounds();
   await loadSound(MUSIC);
   // The player can leave the page while it loads, and another call can be faster.
-  if (isMusicWanted && canPlay() && !fadeOutMusic) {
+  if (isMusicWanted && canPlay() && !fadeOutMusic && buffers[MUSIC]) {
     fadeOutMusic = playLoop(MUSIC, MUSIC_FADE_IN);
   }
 }
@@ -182,7 +186,8 @@ export function stopMusic() {
 const VOLUME_FADE = 0.2;
 const MAX_VOLUME = 100;
 
-// From 0 to 100, like the slider. 0 is off. lastVolume is the last one above 0, to go back to.
+// From 0 to 100, like the slider. 0 is off. lastVolume is the one to go back to: from before the sound
+// went off with the button, or from before the slide down to 0.
 let lastVolume = readSavedVolume();
 let volume = isSavedAsOff() ? 0 : lastVolume;
 
@@ -231,22 +236,26 @@ export function setVolume(newVolume) {
   }
 }
 
-// Runs when the slider rests. A slide down to 0 keeps the volume from before it, for the next time
-// the sound goes on.
-export function saveVolume() {
+// Runs before a slide, and before the button turns the sound off.
+export function rememberVolume() {
   if (volume > 0) {
     lastVolume = volume;
   }
+}
+
+// Runs when the slider rests, so also after each press of an arrow key.
+export function saveVolume() {
   // Without site data, the volume stays only until the page reloads.
   try {
     localStorage.setItem("sound", volume > 0 ? "on" : "off");
-    localStorage.setItem("volume", lastVolume);
+    localStorage.setItem("volume", volume > 0 ? volume : lastVolume);
   } catch {
     // Nothing to do.
   }
 }
 
 export function switchSound() {
+  rememberVolume();
   setVolume(volume > 0 ? 0 : lastVolume);
   saveVolume();
 }
@@ -264,10 +273,11 @@ function wakeUp() {
     context = new AudioContext({ sampleRate: SAMPLE_RATE });
     master = new GainNode(context, { gain: getMasterGain() });
     master.connect(context.destination);
-    playMusic();
   }
   // A phone can pause the sound, for example for a call.
   context.resume();
+  // It can be silent still, when its file did not load the last time.
+  playMusic();
 }
 
 function pauseInHiddenTab() {

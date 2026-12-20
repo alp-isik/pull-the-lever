@@ -77,12 +77,13 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 - **The world is a realistic miniature** (2026-12-19): a toy, but like a high-quality scale model, with real weight and real construction, and everything touches the ground. Check each new picture and its shadow against this.
 - **The sound** (2026-12-20):
   - All of it is our own and soft. No limiter: the volumes are low enough, so the loudest moment stays 2 dB under the limit. A browser's limiter also makes soft sounds louder.
-  - The top of the volume slider is this level, so the game never gets louder. The slider comes out under the speaker button, over the page, so it moves nothing in the header.
+  - The top of the volume slider is this level, so the game never gets louder. The slider comes out under the speaker button, over the page, so it moves nothing in the header. A phone has none, because it has its own volume keys.
   - The music plays on the Play page and its end screen only. Why: the other pages are for reading and writing, and on the front page the first click is often "Play", so nobody would hear it there before.
   - The bell rings only after a vote, not when the tram drives on to the next dilemma. Why: twice for each dilemma gets annoying.
-  - In a row of people, only the first hit is loud. At most one row of people is heard at a time, with 0.3 seconds between two frights.
+  - In a row of people, only the first hit is loud. At most one row of people is heard at a time, with 0.2 seconds between two frights.
   - Each doll has its own voice (`voices.js`), and people together are heard as single voices at once, not as one recording of a crowd.
-  - A sound is over with its motion, or at most about 0.1 seconds later. So a fright is a quick gasp: the hands go up in 0.24 seconds.
+  - One touch is one fright ("oh!") and one release is one "phew": each is one unbroken sound that starts with the hands and speaks to its end. Why not as short as the hands: a "phew" of 0.25 seconds is not clear. The sound of a thing is over with its motion, or at most about 0.1 seconds later.
+  - The voices of a row start almost at once, not one by one as the hands do. Why: steps of 35 ms sound like a stutter.
 - **The page is white and black** (2026-12-19): black parts with white text on a near-white page. Real white, not cream: cream next to black looks dirty. The buttons, signs, cards and the switch follow it, and the logo is the lever of the game on the page color, with no tile (three drawn black and white logos lost: the lever is the game), so the colors of the scene are the only ones on the page.
 - **Day and night are one design** (2026-12-19): the night is the mirror of the day. What is black by day is white at night, with the same meaning, rim, edge, size and about the same contrast. No part has a hue in one mode that it does not have in the other. The colors of the page are pairs in `index.css`.
   - The scene at night is the same world with the light off. The night pictures of the hills and the grass come from the day pictures (`turnLightOff` in `scripts/paint-tools.js`), and the sprites get the same darker look in the browser, so no hue can drift. Only the windows of the houses keep their light.

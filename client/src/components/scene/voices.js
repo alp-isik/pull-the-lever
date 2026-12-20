@@ -38,8 +38,8 @@ const VOICES = {
   selfie: { file: "woman", pitch: 1.11 },
   "influencer-1": { file: "woman", pitch: 1.15 },
 
-  old: { file: "old", pitch: 0.94 },
-  grandma: { file: "old", pitch: 1.04 },
+  old: { file: "old", pitch: 0.97 },
+  grandma: { file: "old", pitch: 1.06 },
 
   child: { file: "child", pitch: 1 },
   baby: { file: "baby", pitch: 1 },

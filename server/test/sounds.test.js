@@ -150,6 +150,20 @@ describe("the volume", () => {
     expect(getVolume()).toBe(100);
   });
 
+  test("down to 0 step by step, saved at each step, as with the arrow keys", async () => {
+    stubStorage({ volume: "60" });
+    const { getVolume, rememberVolume, setVolume, saveVolume, switchSound } = await loadPage();
+    rememberVolume();
+    for (const step of [40, 20, 5, 0]) {
+      setVolume(step);
+      saveVolume();
+    }
+    switchSound();
+    expect(getVolume()).toBe(60);
+    switchSound();
+    expect((await loadPage()).getVolume()).toBe(0);
+  });
+
   test.each(["500", "-3", "0", "", "loud", "Infinity"])("a saved %j gives 100", async (volume) => {
     stubStorage({ volume });
     expect((await loadPage()).getVolume()).toBe(100);

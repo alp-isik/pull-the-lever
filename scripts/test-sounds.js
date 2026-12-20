@@ -23,12 +23,17 @@ const MUSIC = "calm-waltz-loop";
 const SHORT_SOUND_COUNT = 49;
 // How far a sound may be from its moment in the motion: three frames at 60 fps.
 const MAX_LATE_MS = 50;
-// How long a sound may be heard after its motion is over, with the same three frames.
+// How long a sound of a thing may be heard after its motion is over, with the same three frames.
 const MAX_OVER_MS = 100 + MAX_LATE_MS;
 // The shortest time between two voices of fear.
-const FEAR_GAP_MS = 300;
-// The voices of 5 people start with their hands, one after the other, in this time.
-const ROW_MS = 160;
+const FEAR_GAP_MS = 200;
+// The voices of 5 people start in this time, each one a bit after the one before.
+const NEXT_VOICE_MS = 15;
+const ROW_MS = 70;
+// A voice goes softly into the next one in this time.
+const VOICE_FADE_MS = 120;
+// A voice may have no deeper dip than this between its start and its end, in dB. A pause is deeper.
+const MAX_DIP = 6;
 // A level under this is silence.
 const SILENCE = 0.0001;
 const MUSIC_LEVEL = 0.005;
@@ -67,6 +72,7 @@ after(async () => {
 function watchSounds() {
   window.started = [];
   window.loaded = [];
+  window.loadedBuffers = [];
   const names = new WeakMap();
   const readBytes = Response.prototype.arrayBuffer;
   Response.prototype.arrayBuffer = async function () {
@@ -80,6 +86,7 @@ function watchSounds() {
     const buffer = await decode.call(this, bytes);
     names.set(buffer, name);
     window.loaded.push(name);
+    window.loadedBuffers.push({ name, buffer });
     return buffer;
   };
   const start = AudioBufferSourceNode.prototype.start;
@@ -340,40 +347,38 @@ test("five workers: five voices at once, each with its own pitch", async () => {
   await closePage(page);
 });
 
-// Points at "Leave it" and away. Each voice starts with the hands of its doll, and is over with them.
+// Points at "Leave it" and away. The voices start with the first hands, and speak to their end.
 async function checkVoicesAndHands(page, people) {
-  const readHands = () =>
+  const readHandsStart = () =>
     page.evaluate(async () => {
       const hands = document
         .getAnimations()
         .filter(({ effect }) =>
           effect.target.matches('.scene-round [data-side="top"] .scene-hands'),
-        )
-        .sort((a, b) => a.effect.target.dataset.index - b.effect.target.dataset.index);
+        );
       await Promise.all(hands.map(({ ready }) => ready));
-      return hands.map(({ startTime, effect }) => ({
-        start: startTime + effect.getTiming().delay,
-        end: startTime + effect.getComputedTiming().endTime,
-      }));
+      return Math.min(
+        ...hands.map(({ startTime, effect }) => startTime + effect.getTiming().delay),
+      );
     });
-  const checkVoices = async (mood, waitMs) => {
-    const hands = await readHands();
-    await page.waitForTimeout(700);
+  const checkVoices = async (mood, waitMs, [shortest, longest]) => {
+    const start = await readHandsStart();
+    await page.waitForTimeout(1100);
     const voices = await getSounds(page);
-    assert.equal(hands.length, people);
     assert.deepEqual(voices.map(getMood), Array(people).fill(mood));
-    voices.forEach((voice, index) => {
-      assertAt(voice, hands[index].start + waitMs);
-      assertOver(voice, hands[index].end);
-    });
+    for (const [index, voice] of voices.entries()) {
+      assertAt(voice, start + waitMs + index * NEXT_VOICE_MS);
+      const seconds = (voice.end - voice.at) / 1000;
+      assert.ok(seconds > shortest && seconds < longest, `${voice.name} takes ${seconds} s`);
+    }
     await forgetSounds(page);
   };
   await forgetSounds(page);
   await getAnswer(page, "top").hover();
-  await checkVoices("scared", 0);
+  await checkVoices("scared", 0, [0.25, 0.65]);
   await page.mouse.move(5, 5);
   // Relief waits 50 ms, so a mouse on its way to the other answer does not start it.
-  await checkVoices("relieved", 50);
+  await checkVoices("relieved", 50, [0.45, 0.95]);
 }
 
 // Five people, people with slow and with fast voices, and labels that fill the row with one doll.
@@ -384,12 +389,64 @@ for (const top of [
   { label: "3 babies", people: 3 },
   { label: "1 teenager", people: 1 },
 ]) {
-  test(`${top.label}: each voice starts with the hands of its doll, and is over with them`, async () => {
+  test(`${top.label}: one fright with the hands, and one relief`, async () => {
     const page = await openLoudPage({ top });
     await checkVoicesAndHands(page, top.people);
     await closePage(page);
   });
 }
+
+test("each voice is one unbroken sound: no pause and no second start in it", async () => {
+  const page = await openPage({ path: "/" });
+  await page.waitForFunction((count) => window.loaded.length === count, SHORT_SOUND_COUNT);
+  const dips = await page.evaluate(() => {
+    // How loud each 10 ms is in dB, from the 40 ms around it.
+    const getLevels = (buffer) => {
+      const samples = buffer.getChannelData(0);
+      const step = buffer.sampleRate / 100;
+      const levels = [];
+      for (let middle = 0; middle < samples.length; middle += step) {
+        const part = samples.slice(Math.max(0, middle - 2 * step), middle + 2 * step);
+        levels.push(10 * Math.log10(part.reduce((sum, value) => sum + value ** 2, 1e-9)));
+      }
+      return levels;
+    };
+    return window.loadedBuffers
+      .filter(({ name }) => /-(scared|relieved)-/.test(name))
+      .map(({ name, buffer }) => {
+        const levels = getLevels(buffer);
+        const depths = levels.map(
+          (level, index) =>
+            Math.min(Math.max(...levels.slice(0, index + 1)), Math.max(...levels.slice(index))) -
+            level,
+        );
+        return { name, dip: Math.max(...depths) };
+      });
+  });
+  assert.equal(dips.length, 39);
+  assert.deepEqual(
+    dips.filter(({ dip }) => dip > MAX_DIP),
+    [],
+  );
+  await closePage(page);
+});
+
+test("away in the middle of a fright: it goes softly into the relief, and back into a fright", async () => {
+  const page = await openLoudPage({ top: { label: "Your grandma", people: 1 } });
+  await getAnswer(page, "top").hover();
+  await page.waitForTimeout(200);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(250);
+  await getAnswer(page, "top").hover();
+  await page.waitForTimeout(700);
+  const voices = await getSounds(page);
+  assert.deepEqual(voices.map(getMood), ["scared", "relieved", "scared"]);
+  for (const index of [0, 1]) {
+    const overlap = voices[index].end - voices[index + 1].at;
+    assert.ok(Math.abs(overlap - VOICE_FADE_MS) < 20, `they overlap ${overlap} ms`);
+  }
+  await closePage(page);
+});
 
 test("a fast mouse over both answers makes only a few sounds", async () => {
   const page = await openLoudPage();
@@ -414,7 +471,7 @@ test("a fast mouse over both answers makes only a few sounds", async () => {
   assert.ok(last.every((sound) => getMood(sound) === "relieved"));
   // One row of people at a time: the one before it fades out when the next one starts.
   for (const { at, end } of sounds.slice(0, -5)) {
-    assert.ok(end <= Math.max(at, last[0].at) + 60);
+    assert.ok(end <= Math.max(at, last[0].at) + VOICE_FADE_MS + 10);
   }
   await closePage(page);
 });
@@ -592,6 +649,17 @@ test("the sound button: all off at once, saved for the next visit, and on again"
   await closePage(page);
 });
 
+// The slider is always there for a screen reader. Waits until it also shows, or no longer.
+async function waitForSlider(page, isShown) {
+  await page.waitForFunction(
+    (opacity) => {
+      const slider = document.querySelector('input[aria-label="Volume"]');
+      return getComputedStyle(slider.parentElement).opacity === opacity;
+    },
+    String(Number(isShown)),
+  );
+}
+
 function getSlider(page) {
   return page.getByRole("slider", { name: "Volume" });
 }
@@ -631,10 +699,14 @@ test("the volume with the keyboard, and after a reload", async () => {
   const page = await openLoudPage();
   const turnOff = page.getByRole("button", { name: "Turn the sound off" });
   const turnOn = page.getByRole("button", { name: "Turn the sound on" });
-  assert.equal(await getSlider(page).count(), 0, "the slider shows before anybody asks for it");
+  await waitForSlider(page, false);
+  // A screen reader finds it before it shows.
+  assert.equal(await getSlider(page).count(), 1);
   await turnOff.focus();
+  await waitForSlider(page, true);
   await page.keyboard.press("Tab");
   assert.ok(await getSlider(page).evaluate((slider) => slider === document.activeElement));
+  await waitForSlider(page, true);
   for (let press = 0; press < 10; press++) {
     await page.keyboard.press("ArrowLeft");
   }
@@ -660,6 +732,58 @@ test("the volume with the keyboard, and after a reload", async () => {
   await closePage(page);
 });
 
+test("down to 0 with the arrow keys: the sound comes back as loud as before the slide", async () => {
+  const page = await openLoudPage({
+    prepare: (context) => context.addInitScript(() => localStorage.setItem("volume", "60")),
+  });
+  await getSlider(page).focus();
+  for (let press = 0; press < 12; press++) {
+    await page.keyboard.press("ArrowLeft");
+  }
+  assert.equal(await getSlider(page).inputValue(), "0");
+  await page.getByRole("button", { name: "Turn the sound on" }).press("Enter");
+  assert.equal(await getSlider(page).inputValue(), "60");
+  await closePage(page);
+});
+
+test("Escape closes the slider, until the mouse or the focus leaves", async () => {
+  const page = await openLoudPage();
+  const button = page.getByRole("button", { name: "Turn the sound off" });
+  // Escape without the slider does nothing for later.
+  await page.keyboard.press("Escape");
+  await button.hover();
+  await waitForSlider(page, true);
+  await page.keyboard.press("Escape");
+  await waitForSlider(page, false);
+  await page.mouse.move(5, 400);
+  await button.hover();
+  await waitForSlider(page, true);
+  // After a click, a press of Escape somewhere else does not keep the slider closed.
+  await button.click();
+  await page.getByRole("button", { name: "Turn the sound on" }).click();
+  await page.mouse.move(5, 400);
+  await waitForSlider(page, false);
+  await page.keyboard.press("Escape");
+  await button.hover();
+  await waitForSlider(page, true);
+  await page.mouse.click(5, 400);
+  await waitForSlider(page, false);
+
+  await button.focus();
+  await page.keyboard.press("Tab");
+  await waitForSlider(page, true);
+  await page.keyboard.press("Escape");
+  await waitForSlider(page, false);
+  // From the slider back to its button, the focus is still in the control.
+  await page.keyboard.press("Shift+Tab");
+  await page.waitForTimeout(200);
+  await waitForSlider(page, false);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await waitForSlider(page, true);
+  await closePage(page);
+});
+
 test("the mouse: the slider stays open during a drag, and moves nothing in the header", async () => {
   const page = await openLoudPage();
   const turnOff = page.getByRole("button", { name: "Turn the sound off" });
@@ -672,7 +796,7 @@ test("the mouse: the slider stays open during a drag, and moves nothing in the h
     );
   const headerBefore = await getHeader();
   await turnOff.hover();
-  await getSlider(page).waitFor();
+  await waitForSlider(page, true);
   assert.deepEqual(await getHeader(), headerBefore);
 
   // Step by step, as a hand does it: the way from the button must not close it.
@@ -681,7 +805,7 @@ test("the mouse: the slider stays open during a drag, and moves nothing in the h
   await page.mouse.move(right.x, right.y, { steps: 15 });
   await page.mouse.down();
   await page.mouse.move(right.x - 20, right.y + 200, { steps: 5 });
-  assert.equal(await getSlider(page).count(), 1);
+  await waitForSlider(page, true);
   await page.mouse.move(left.x - 40, left.y + 200, { steps: 10 });
   assert.equal(await getSlider(page).inputValue(), "0");
   await page.mouse.up();
@@ -691,34 +815,20 @@ test("the mouse: the slider stays open during a drag, and moves nothing in the h
   await page.getByRole("button", { name: "Turn the sound on" }).click();
   assert.equal(await getSlider(page).inputValue(), "100");
   await waitForGain(page, MAX_GAIN);
-  await page.mouse.click(5, 400);
-  await getSlider(page).waitFor({ state: "hidden" });
+  // After a click on the button, the mouse that leaves is enough to close it.
+  await page.mouse.move(5, 400);
+  await waitForSlider(page, false);
   await closePage(page);
 });
 
-test("a finger: a tap on the button shows the slider, and a slide sets the volume", async () => {
+test("a phone has its own volume keys: a tap on the button only turns the sound off and on", async () => {
   const page = await openLoudPage({ ...PHONE, viewport: { width: 320, height: 568 } });
+  assert.ok(await page.evaluate(() => matchMedia("(any-hover: none)").matches));
   await page.getByRole("button", { name: "Turn the sound off" }).tap();
-  await getSlider(page).waitFor();
   await waitForGain(page, 0);
-  const slider = await getSlider(page).boundingBox();
-  assert.ok(slider.x >= 0 && slider.x + slider.width <= 320);
-  const theme = await page.getByRole("button", { name: /Switch to/ }).boundingBox();
-  assert.ok(slider.y >= theme.y + theme.height);
-
-  const devTools = await page.context().newCDPSession(page);
-  const from = await getSliderPoint(page, 0);
-  const to = await getSliderPoint(page, 0.5);
-  const send = (type, touchPoints) =>
-    devTools.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await send("touchStart", [from]);
-  for (let step = 1; step <= 5; step++) {
-    await send("touchMove", [{ x: from.x + ((to.x - from.x) * step) / 5, y: from.y }]);
-  }
-  await send("touchEnd", []);
-  assert.equal(await getSlider(page).inputValue(), "50");
-  await waitForGain(page, MAX_GAIN / 4);
-  await page.getByRole("button", { name: "Turn the sound off" }).waitFor();
+  assert.equal(await getSlider(page).count(), 0);
+  await page.getByRole("button", { name: "Turn the sound on" }).tap();
+  await waitForGain(page, MAX_GAIN);
   await closePage(page);
 });
 
@@ -766,6 +876,25 @@ for (const [name, prepare] of Object.entries(LACKS)) {
     await page.context().close();
   });
 }
+
+test("sounds that did not load come back when the connection does", async () => {
+  let isDown = true;
+  const page = await openPage({
+    prepare: (context) =>
+      context.route("**/*.mp3", (route) => (isDown ? route.abort() : route.continue())),
+  });
+  await page.mouse.click(5, 400);
+  await getAnswer(page, "top").hover();
+  await page.waitForTimeout(600);
+  assert.deepEqual(await getSounds(page), []);
+  isDown = false;
+  // The music asks again at the next press, and it waits for every short sound.
+  await page.mouse.click(5, 400);
+  await waitForSound(page, MUSIC);
+  await getAnswer(page, "top").hover();
+  await waitForSound(page, "man-scared");
+  await page.context().close();
+});
 
 test("the browser may keep a sound file for a year", async () => {
   const page = await openPage({ path: "/" });

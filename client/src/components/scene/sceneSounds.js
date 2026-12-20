@@ -4,7 +4,6 @@
 import { playLoop, playSound } from "../../sounds.js";
 import { getArrivalSeconds, isDerailed } from "./drive.js";
 import { getLineup } from "./lineup.js";
-import { NEXT_DOLL_MS } from "./StandingDoll.jsx";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDriveSeconds,
@@ -16,13 +15,18 @@ import {
 
 // ---------- The people ----------
 
-// The next fear comes at least this long after the last one, and relief waits until the fear is over,
-// so a fast mouse over both answers does not make a row of sounds. Only the last one that waits plays.
-const FEAR_GAP_MS = 300;
+// One touch gives one fright and one release gives one "phew", each as one unbroken sound. Only the
+// start of a voice belongs to the hands: it speaks to its end, also when the hands are there before.
+// The next fright comes at least this long after the last one, so a fast mouse over both answers does
+// not make a row of sounds.
+const FEAR_GAP_MS = 200;
 // Relief waits a moment: a mouse on its way to the other answer is not away yet, and a finger that
 // taps goes up just before the click.
 const RELIEF_WAIT_MS = 50;
-const VOICE_FADE_SECONDS = 0.05;
+// A voice that still speaks when the next one starts goes softly into it.
+const VOICE_FADE_SECONDS = 0.12;
+// In a row, each person starts this much after the one before. More than this sounds like a stutter.
+const NEXT_VOICE_SECONDS = 0.015;
 // Nobody says a thing twice in the same way: the pitch changes by chance, at most this much.
 const PITCH_CHANGE = 0.015;
 
@@ -32,7 +36,7 @@ let fadeOutVoices = () => {};
 // Who was heard in fear and is not relieved yet, as { side, voices }, or null.
 let scared = null;
 
-// Everybody on a track speaks at once, each with the own voice and together with the own hands.
+// Everybody on a track speaks at once, each with the own voice.
 // The more people, the softer each of them, so a row is not louder than one person.
 // mood: "scared" or "relieved". Returns a function that fades them all out.
 function playTogether(voices, mood) {
@@ -42,27 +46,15 @@ function playTogether(voices, mood) {
       who: name,
       loudness,
       speed: pitch * (1 + PITCH_CHANGE * (2 * Math.random() - 1)),
-      delay: (index * NEXT_DOLL_MS) / 1000,
+      delay: index * NEXT_VOICE_SECONDS,
     }),
   );
   return (seconds) => fadeOuts.forEach((fadeOut) => fadeOut(seconds));
 }
 
-// At most one row of people is heard at a time: the voices before it fade out.
-function playVoices(voices, mood, waitMs, nextScared) {
-  const gapLeft = lastFearTime + FEAR_GAP_MS - performance.now();
-  clearTimeout(waitingVoices);
-  waitingVoices = setTimeout(
-    () => {
-      fadeOutVoices(VOICE_FADE_SECONDS);
-      fadeOutVoices = playTogether(voices, mood);
-      scared = nextScared;
-      if (mood === "scared") {
-        lastFearTime = performance.now();
-      }
-    },
-    Math.max(waitMs, gapLeft),
-  );
+function playVoices(voices, mood) {
+  fadeOutVoices(VOICE_FADE_SECONDS);
+  fadeOutVoices = playTogether(voices, mood);
 }
 
 // The hands on this side go up. voices: see getVoices in voices.js, empty for a thing.
@@ -75,15 +67,27 @@ export function scarePeople(side, voices) {
     clearTimeout(waitingVoices);
     return;
   }
-  playVoices(voices, "scared", 0, { side, voices });
+  clearTimeout(waitingVoices);
+  waitingVoices = setTimeout(
+    () => {
+      playVoices(voices, "scared");
+      lastFearTime = performance.now();
+      scared = { side, voices };
+    },
+    lastFearTime + FEAR_GAP_MS - performance.now(),
+  );
 }
 
 // The hands go down.
 export function relievePeople() {
   clearTimeout(waitingVoices);
-  if (scared) {
-    playVoices(scared.voices, "relieved", RELIEF_WAIT_MS, null);
+  if (!scared) {
+    return;
   }
+  waitingVoices = setTimeout(() => {
+    playVoices(scared.voices, "relieved");
+    scared = null;
+  }, RELIEF_WAIT_MS);
 }
 
 // After an answer nobody is relieved.
