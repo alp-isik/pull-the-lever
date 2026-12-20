@@ -167,16 +167,9 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
-/* A flower clump in the grass (Flowers.jsx). --day, --night: its pictures. Only the current mode
-   loads, as with the backdrop tiles. */
+/* A flower clump in the grass (Flowers.jsx). Its pictures load as those of the backdrop tiles. */
 .scene-flower {
   position: absolute;
-  background-image: var(--day);
-  background-size: 100% 100%;
-}
-
-:root[data-theme="dark"] .scene-flower {
-  background-image: var(--night);
 }
 
 /* What lies behind the tracks (Backdrop.jsx). While one city blends into another on the front page, the
@@ -222,8 +215,6 @@
   top: 0;
   width: calc(100% / 3 + 2 * var(--unit));
   height: calc(272 * var(--unit));
-  background-image: var(--day);
-  background-size: 100% 100%;
   mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
   mask-position:
     calc(var(--cloud-1-left) * var(--unit)) 0,
@@ -239,7 +230,14 @@
   mask-composite: exclude;
 }
 
-:root[data-theme="dark"] .scene-tile {
+/* The backdrop tiles and the flowers. */
+.scene-tile,
+.scene-flower {
+  background-image: var(--day);
+  background-size: 100% 100%;
+}
+
+:root[data-theme="dark"] :is(.scene-tile, .scene-flower) {
   background-image: var(--night);
 }
 
