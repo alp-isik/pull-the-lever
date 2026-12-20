@@ -36,7 +36,11 @@ function findHottestTakes(picks) {
     .slice(0, HOT_TAKES_TO_SHOW);
 }
 
-function describeUnsortedPicks(count, minVotes) {
+function describeUnsortedPicks({ counts, answered, minVotesForResult: minVotes }) {
+  const count = counts.notEnoughData;
+  if (count === answered) {
+    return `You are one of the first players, so it is too early to compare your picks. Each dilemma needs ${minVotes} votes for that. Come back later to see where they land.`;
+  }
   if (count === 1) {
     return `1 of your picks has fewer than ${minVotes} votes, so it is not sorted yet. Come back later to see where it lands.`;
   }
@@ -141,6 +145,9 @@ export default function SummaryScreen({ onStartOver }) {
 
   const hottestTakes = findHottestTakes(summary.picks);
   const verdict = getVerdict(summary.picks);
+  // Only dilemmas with at least 5 votes (minVotesForResult) count in the three numbers. Without any, such
+  // as for the first players, the numbers would be 0, 0 and 0, so they do not show.
+  const hasSortedPicks = summary.counts.notEnoughData < summary.answered;
   const decisions = `You made ${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}.`;
 
   return (
@@ -156,30 +163,32 @@ export default function SummaryScreen({ onStartOver }) {
         {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
       </header>
 
-      <div className="flex flex-col gap-4">
-        <p className="text-lg text-muted">
-          {verdict.title && `${decisions} `}Here is how your picks compare with everyone else's.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatTile
-            value={summary.counts.mainstream}
-            label="Mainstream"
-            hint={`${summary.mainstreamPercent}% or more agreed with you`}
-          />
-          <StatTile value={summary.counts.closeCall} label="Close calls" hint="People were split" />
-          <StatTile
-            value={summary.counts.hotTake}
-            label="Hot takes"
-            hint={`${summary.hotTakePercent}% or fewer agreed with you`}
-          />
+      {hasSortedPicks && (
+        <div className="flex flex-col gap-4">
+          <p className="text-lg text-muted">
+            {verdict.title && `${decisions} `}Here is how your picks compare with everyone else's.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <StatTile
+              value={summary.counts.mainstream}
+              label="Mainstream"
+              hint={`${summary.mainstreamPercent}% or more agreed with you`}
+            />
+            <StatTile
+              value={summary.counts.closeCall}
+              label="Close calls"
+              hint="People were split"
+            />
+            <StatTile
+              value={summary.counts.hotTake}
+              label="Hot takes"
+              hint={`${summary.hotTakePercent}% or fewer agreed with you`}
+            />
+          </div>
         </div>
-      </div>
-
-      {summary.counts.notEnoughData > 0 && (
-        <Notice>
-          {describeUnsortedPicks(summary.counts.notEnoughData, summary.minVotesForResult)}
-        </Notice>
       )}
+
+      {summary.counts.notEnoughData > 0 && <Notice>{describeUnsortedPicks(summary)}</Notice>}
 
       <ShareVerdict title={verdict.title} counts={summary.counts} />
 

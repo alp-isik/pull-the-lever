@@ -38,6 +38,8 @@ A pick counts once its dilemma has at least 5 votes:
 - **Close call:** between 41% and 59% agreed.
 - **Hot take:** 40% or fewer agreed.
 
+While none of the player's dilemmas has 5 votes, the end screen leaves these three numbers out, and says that the player is one of the first.
+
 The links at the bottom of the front page say who made the game, where its code is, and which game inspired it.
 
 ## What the game saves

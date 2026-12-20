@@ -277,6 +277,26 @@ test("Play again asks first, deletes the answers and starts with another trolley
   assert.equal(await Vote.count(), 1);
 });
 
+test("the three numbers show only when a dilemma has 5 votes", async () => {
+  await openEndScreen();
+  const main = page.locator("main");
+  assert.match(await main.innerText(), /You are one of the first players/);
+  assert.equal(await main.getByText("Mainstream", { exact: true }).count(), 0);
+
+  const [{ dilemmaId, optionId }] = await Vote.findAll({ raw: true });
+  const addVotes = (players) =>
+    Vote.bulkCreate(players.map((playerId) => ({ playerId, dilemmaId, optionId })));
+  await addVotes(["other-1", "other-2", "other-3"]);
+  await page.reload();
+  await playAgain().waitFor();
+  assert.equal(await main.getByText("Mainstream", { exact: true }).count(), 0, "with 4 votes");
+
+  await addVotes(["other-4"]);
+  await page.reload();
+  await main.getByText("Mainstream", { exact: true }).waitFor();
+  assert.match(await main.innerText(), /1 of your picks has fewer than 5 votes/);
+});
+
 test("What we save opens from the front page and from the end screen", async () => {
   await openEndScreen();
   await page.getByRole("link", { name: "What we save" }).click();
