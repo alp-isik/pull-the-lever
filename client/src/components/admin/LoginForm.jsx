@@ -7,7 +7,7 @@ import { EyeIcon, EyeOffIcon } from "../icons.jsx";
 import Notice from "../Notice.jsx";
 import { card, inFieldButton, primaryButton, textField } from "../styles.js";
 
-// A wrong password gets 401. After 5 wrong ones the server sends 429, with the wait time in its message.
+// A wrong password gets 401. After 20 wrong ones the server sends 429, with the wait time in its message.
 function loginErrorMessage(error) {
   if (error.status === 401) {
     return "Wrong password. Check it and try again.";

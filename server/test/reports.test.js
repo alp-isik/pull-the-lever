@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
-import { sequelize } from "../src/models/index.js";
+import { Report, sequelize } from "../src/models/index.js";
 import { reportLimit } from "../src/middleware/rateLimits.js";
 import { loginAsAdmin } from "./helpers.js";
 
@@ -54,6 +54,7 @@ describe("POST /api/reports", () => {
 
   test.each([
     ["other values", { page: "admin", dilemmaId: 0, windowSize: "big", browser: "", theme: "red" }],
+    ["an ID too big for the database", { ...noFacts, dilemmaId: 2147483648 }],
     ["other types", { page: ["home"], dilemmaId: {}, windowSize: 390, browser: 142, theme: true }],
     ["null", noFacts],
     [
@@ -139,6 +140,15 @@ describe("the reports of the admin", () => {
     const admin = await loginAsAdmin(app);
     await admin.delete(`/api/admin/reports/${first.body.id}`).expect(204);
     expect((await readReports()).map((report) => report.text)).toEqual(["Second"]);
+  });
+
+  test("lists 500 at most, the oldest ones", async () => {
+    await Report.bulkCreate(
+      Array.from({ length: 501 }, (_, index) => ({ text: `Report ${index}` })),
+    );
+    const reports = await readReports();
+    expect(reports).toHaveLength(500);
+    expect(reports[0].text).toBe("Report 0");
   });
 
   test("gives 404 for a report that does not exist, and 400 for a wrong ID", async () => {

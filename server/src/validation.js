@@ -8,6 +8,8 @@ export const MAX_SUGGESTION_LENGTH = 300;
 export const MAX_REPORT_LENGTH = 300;
 // The name of a browser in a report, such as "Chrome 142 on Windows". Only the server has this limit.
 export const MAX_BROWSER_LENGTH = 60;
+// How many suggestions or reports the admin page gets at once. Only the server has this limit.
+export const MAX_LISTED = 500;
 
 // The pages with a link to the report page: the home page and the end screen.
 const REPORT_PAGES = ["home", "results"];
@@ -16,6 +18,8 @@ const THEMES = ["light", "dark"];
 const WINDOW_SIZE = /^[0-9]{1,5} x [0-9]{1,5}$/;
 
 const DIGITS_ONLY = /^[0-9]+$/;
+// The biggest number that fits an ID column (INTEGER) in every database.
+const MAX_ID = 2 ** 31 - 1;
 // The text shows on one line, so a line break or a tab becomes a space.
 const LINE_BREAKS_AND_TABS = /[\t\n\v\f\r]/g;
 // Other control characters, and the characters that flip the direction of the text around them
@@ -36,7 +40,7 @@ export function parseId(value) {
     id = Number(value);
   }
 
-  if (Number.isSafeInteger(id) && id > 0) {
+  if (Number.isInteger(id) && id > 0 && id <= MAX_ID) {
     return id;
   }
   return null;

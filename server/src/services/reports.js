@@ -1,13 +1,15 @@
 import { Report } from "../models/index.js";
+import { MAX_LISTED } from "../validation.js";
 
 // text: clean text from parseText in validation.js. facts: from parseReportFacts there.
 export async function createReport(text, facts) {
   return Report.create({ text, ...facts });
 }
 
-// Oldest first, so the admin reads them in the order they came in.
-export async function findAllReports() {
-  return Report.findAll({ order: [["id", "ASC"]] });
+// Oldest first, so the admin reads them in the order they came in. At most MAX_LISTED: after a delete
+// and a reload, the next ones show.
+export async function findOldestReports() {
+  return Report.findAll({ order: [["id", "ASC"]], limit: MAX_LISTED });
 }
 
 export function toReportJson(report) {

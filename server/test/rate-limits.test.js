@@ -1,11 +1,13 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
-import { sequelize } from "../src/models/index.js";
-import { createFiveOrOneDilemma } from "./helpers.js";
+import { sequelize, Vote } from "../src/models/index.js";
+import { apiLimit, voteLimit } from "../src/middleware/rateLimits.js";
+import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the
-// limits here start at zero and no other test uses them up. Each limit is used by one test only.
+// limits here start at zero and no other test uses them up. The test of all requests is the last one,
+// because it uses up the limit of this file.
 // The limits come from the Security section of docs/setup.md.
 
 let dilemma;
@@ -15,34 +17,60 @@ beforeAll(async () => {
   dilemma = await createFiveOrOneDilemma();
 });
 
+// request(app) sends no cookie, so each vote comes from a new player.
+function sendVote(option) {
+  return request(app).post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
+}
+
 describe("rate limits", () => {
   test("blocks votes after 60 in a minute, even from new players", async () => {
     const [doNothing] = dilemma.Options;
-    // request(app) sends no cookie, so each vote comes from a new player.
     for (let vote = 0; vote < 60; vote++) {
-      await request(app)
-        .post(`/api/dilemmas/${dilemma.id}/votes`)
-        .send({ optionId: doNothing.id })
-        .expect(200);
+      await sendVote(doNothing).expect(200);
     }
 
-    const response = await request(app)
-      .post(`/api/dilemmas/${dilemma.id}/votes`)
-      .send({ optionId: doNothing.id })
-      .expect(429);
+    const response = await sendVote(doNothing).expect(429);
     expect(response.body.error).toMatch(/voted very fast/);
   });
 
-  test("blocks admin login after 5 failed attempts, even with the right password", async () => {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      await request(app).post("/api/admin/login").send({ password: "wrong" }).expect(401);
+  test("blocks votes after 300 in an hour, also when they come slowly", async () => {
+    const [doNothing] = dilemma.Options;
+    let saved = await Vote.count();
+    for (; saved < 300; saved++) {
+      // As if a minute went by between the votes.
+      await voteLimit.resetKey("127.0.0.1");
+      await sendVote(doNothing).expect(200);
     }
 
-    const response = await request(app)
-      .post("/api/admin/login")
-      .send({ password: process.env.ADMIN_PASSWORD })
-      .expect(429);
-    expect(response.body.error).toMatch(/Too many failed logins/);
+    await voteLimit.resetKey("127.0.0.1");
+    const response = await sendVote(doNothing).expect(429);
+    expect(response.body.error).toMatch(/Too many votes/);
+  });
+
+  test("blocks password guessing, but not the admin's own browser on the same address", async () => {
+    function tryPassword(client, password) {
+      return client.post("/api/admin/login").send({ password });
+    }
+    const admin = await loginAsAdmin(app);
+    await admin.post("/api/admin/logout").send({}).expect(200);
+
+    for (let attempt = 0; attempt < 19; attempt++) {
+      await tryPassword(request(app), "wrong").expect(401);
+    }
+    // A few mistakes of somebody else do not stop a browser that the server does not know.
+    await tryPassword(request(app), process.env.ADMIN_PASSWORD).expect(200);
+    await tryPassword(request(app), "wrong").expect(401);
+
+    // Now it is guessing. The right password does not work either, or a script would find it.
+    const blocked = await tryPassword(request(app), process.env.ADMIN_PASSWORD).expect(429);
+    expect(blocked.body.error).toMatch(/Too many failed logins/);
+    await tryPassword(admin, process.env.ADMIN_PASSWORD).expect(200);
+
+    // The known browser has the same limit.
+    for (let attempt = 0; attempt < 20; attempt++) {
+      await tryPassword(admin, "wrong").expect(401);
+    }
+    await tryPassword(admin, process.env.ADMIN_PASSWORD).expect(429);
   });
 
   test("blocks a player after 10 suggestions in an hour", async () => {
@@ -63,5 +91,15 @@ describe("rate limits", () => {
 
     const response = await request(app).post("/api/reports").send(report).expect(429);
     expect(response.body.error).toMatch(/a lot of reports/);
+  });
+
+  test("blocks an address after 600 requests in a minute", async () => {
+    await apiLimit.resetKey("127.0.0.1");
+    for (let count = 0; count < 600; count++) {
+      await request(app).get("/api/admin/session").expect(200);
+    }
+
+    const response = await request(app).get("/api/admin/session").expect(429);
+    expect(response.body.error).toMatch(/Too many requests/);
   });
 });

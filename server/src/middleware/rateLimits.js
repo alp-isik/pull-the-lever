@@ -1,16 +1,28 @@
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { ONE_HOUR } from "../cookies.js";
+import { getKnownBrowserId } from "./admin.js";
 
 const ONE_MINUTE = ONE_HOUR / 60;
 const FIFTEEN_MINUTES = ONE_HOUR / 4;
 
 // Limits count requests per IP address. Over the limit, the client gets status 429.
 
-// Stop password guessing. Only failed logins count, so the real admin is not locked out.
+// Stop a script that sends request after request. A whole game is about 50 requests, so many players
+// can share one address.
+export const apiLimit = rateLimit({
+  windowMs: ONE_MINUTE,
+  limit: 600,
+  message: { error: "Too many requests from your network. Wait a minute and try again." },
+});
+
+// Stop password guessing: 20 wrong passwords per address, and then also the right one has to wait, or
+// a script could go on guessing until one works. A browser that logged in before has its own count,
+// so wrong passwords from somebody else on the same address do not lock the admin out.
 export const adminLoginLimit = rateLimit({
   windowMs: FIFTEEN_MINUTES,
-  limit: 5,
+  limit: 20,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => getKnownBrowserId(req) ?? ipKeyGenerator(req.ip),
   message: { error: "Too many failed logins. Wait 15 minutes and try again." },
 });
 
@@ -34,4 +46,11 @@ export const voteLimit = rateLimit({
   windowMs: ONE_MINUTE,
   limit: 60,
   message: { error: "You voted very fast. Wait a minute and try again." },
+});
+
+// And nobody votes for hours: 300 are 14 whole games from one address.
+export const hourlyVoteLimit = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: 300,
+  message: { error: "Too many votes from your network. Wait an hour and try again." },
 });

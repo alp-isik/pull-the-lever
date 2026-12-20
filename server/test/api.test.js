@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import { Dilemma, Option, sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
+import { getSigningKey } from "../src/middleware/admin.js";
 import { adminLoginLimit, suggestionLimit, voteLimit } from "../src/middleware/rateLimits.js";
 import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
@@ -45,9 +46,9 @@ function sendVote(player, dilemma, option) {
   return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
 }
 
-// An admin cookie with a token signed with the test secret, like the server's own tokens.
+// An admin cookie with a token signed like the server's own tokens.
 function adminCookie(payload, options) {
-  const token = jwt.sign(payload, process.env.JWT_SECRET, options);
+  const token = jwt.sign(payload, getSigningKey(), options);
   return `adminToken=${token}`;
 }
 
@@ -695,6 +696,27 @@ describe("classifyPick", () => {
 test("unknown API paths return JSON 404", async () => {
   const response = await request(app).get("/api/nope").expect(404);
   expect(response.body.error).toBeTruthy();
+});
+
+test("no browser or proxy may keep an answer of the API", async () => {
+  const response = await newPlayer().get("/api/dilemmas").expect(200);
+  expect(response.headers["cache-control"]).toBe("no-store");
+});
+
+describe("a change that comes from another site", () => {
+  function sendFrom(site) {
+    const post = request(app).post("/api/suggestions").send({ text: "My cat" });
+    return site ? post.set("Sec-Fetch-Site", site) : post;
+  }
+
+  test.each(["cross-site", "same-site", "none"])("is refused: %s", async (site) => {
+    await sendFrom(site).expect(403);
+  });
+
+  test("but the game's own page, and a browser that does not say it, can send", async () => {
+    await sendFrom("same-origin").expect(201);
+    await sendFrom(null).expect(201);
+  });
 });
 
 // The JSON parser's own messages are for developers, such as "Expected property name or '}' in

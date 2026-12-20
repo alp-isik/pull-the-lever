@@ -15,8 +15,12 @@ import {
   toDilemmaJson,
   updateDilemma,
 } from "../services/dilemmas.js";
-import { deleteReport, findAllReports, toReportJson } from "../services/reports.js";
-import { deleteSuggestion, findAllSuggestions, toSuggestionJson } from "../services/suggestions.js";
+import { deleteReport, findOldestReports, toReportJson } from "../services/reports.js";
+import {
+  deleteSuggestion,
+  findOldestSuggestions,
+  toSuggestionJson,
+} from "../services/suggestions.js";
 import {
   endAdminSession,
   isAdminRequest,
@@ -36,6 +40,7 @@ router.get("/session", (req, res) => {
 // POST /api/admin/login  { password }
 router.post("/login", adminLoginLimit, (req, res) => {
   if (!isCorrectAdminPassword(req.body?.password)) {
+    console.warn(`Wrong admin password from ${req.ip}.`);
     throw httpError(401, "Wrong password.");
   }
 
@@ -110,7 +115,7 @@ router.delete("/dilemmas/:id", requireAdmin, async (req, res) => {
 
 // GET /api/admin/suggestions
 router.get("/suggestions", requireAdmin, async (req, res) => {
-  const suggestions = await findAllSuggestions();
+  const suggestions = await findOldestSuggestions();
   res.json(suggestions.map(toSuggestionJson));
 });
 
@@ -130,7 +135,7 @@ router.delete("/suggestions/:id", requireAdmin, async (req, res) => {
 
 // GET /api/admin/reports
 router.get("/reports", requireAdmin, async (req, res) => {
-  const reports = await findAllReports();
+  const reports = await findOldestReports();
   res.json(reports.map(toReportJson));
 });
 

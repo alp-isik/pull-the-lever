@@ -53,6 +53,14 @@ export function checkRequiredSettings() {
       );
     }
   }
+
+  // Without it, every player has the address of the hosting proxy, and all of them share one limit.
+  if (process.env.NODE_ENV === "production" && !process.env.TRUST_PROXY) {
+    throw new Error(
+      "Missing setting: TRUST_PROXY. Set it to the number of proxies in front of the server, " +
+        "or to 0 when there is none. See docs/setup.md.",
+    );
+  }
 }
 
 export default config;

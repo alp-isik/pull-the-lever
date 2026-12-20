@@ -7,6 +7,7 @@ import helmet from "helmet";
 import config from "./config.js";
 import { handleErrors, httpError } from "./errors.js";
 import { identifyPlayer } from "./middleware/player.js";
+import { apiLimit } from "./middleware/rateLimits.js";
 import dilemmasRouter from "./routes/dilemmas.js";
 import playersRouter from "./routes/players.js";
 import suggestionsRouter from "./routes/suggestions.js";
@@ -55,6 +56,35 @@ app.use(compression());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
+// One line in the log after each start: the address that the server sees for the first player.
+// docs/setup.md says how to check TRUST_PROXY with it.
+let isAddressLogged = false;
+function logFirstAddress(req, res, next) {
+  if (config.isProduction && !isAddressLogged) {
+    isAddressLogged = true;
+    const forwardedFor = req.get("X-Forwarded-For") ?? "none";
+    console.log(`First player: address ${req.ip}, X-Forwarded-For: ${forwardedFor}`);
+  }
+  next();
+}
+
+// The browser says where a request comes from. Another site must not change anything here.
+// Browsers leave this header out over plain http, and other programs do not send it.
+function refuseOtherSites(req, res, next) {
+  const site = req.get("Sec-Fetch-Site");
+  if (req.method !== "GET" && site !== undefined && site !== "same-origin") {
+    throw httpError(403, "This request came from another site.");
+  }
+  next();
+}
+
+// The answers are about one player or the admin, and change all the time.
+function forbidStoring(req, res, next) {
+  res.set("Cache-Control", "no-store");
+  next();
+}
+
+app.use("/api", logFirstAddress, apiLimit, refuseOtherSites, forbidStoring);
 // Only these two need to know the player. A page sends other requests at the same moment, and if those
 // answers had a player ID too, the last one would win and the votes under the first one would be lost.
 app.use("/api/dilemmas", identifyPlayer, dilemmasRouter);

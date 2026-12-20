@@ -16,7 +16,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on Node.js 
    - `NODE_ENV`: set it to `production` on the live server. See [Production](#production).
    - `PORT`: the API port. The default is 3000.
    - `DATABASE_FILE`: where the SQLite file goes, from the `server` folder. The default is `data/game.db`.
-   - `TRUST_PROXY`: set it to 1 behind a hosting proxy. See [Security](#security).
+   - `TRUST_PROXY`: how many proxies stand in front of the server. Not needed for local work, but the live server does not start without it. See [The first deploy](#the-first-deploy).
 
 3. Add the starter dilemmas to the database:
 
@@ -71,6 +71,19 @@ On GitHub, every push that changes more than docs runs a security audit of the p
 
 To run it in production: run `npm run build`, then `npm start`, with `NODE_ENV=production`. Then one server on one port serves both the API and the game. It compresses its answers, and browsers keep the built files in `assets/` for a year (their names change with each build).
 
+### The first deploy
+
+The limits count per IP address, so the server must see the address of each player. A hosting service puts one or more proxies in front of the server, and each proxy adds the address it got the request from at the end of the header `X-Forwarded-For`. `TRUST_PROXY` says how many of them to trust. With `NODE_ENV=production`, the server does not start without it. Set it to 1 first: one proxy is the usual number. Without any proxy, set it to 0.
+
+Then check it once, because a wrong number is not visible in the game:
+
+1. Start the server again, and open the game on a phone with the Wi-Fi off.
+2. Open the log of the server. The line `First player: address ..., X-Forwarded-For: ...` shows the address that the server sees for the first player after a start.
+3. Look up the address of the phone, for example with a search for "what is my IP". It must be the address in the log line.
+4. If it is not, find the address of the phone in the `X-Forwarded-For` list of the same line, and count from the end: the last one is 1, the one before it is 2. Set `TRUST_PROXY` to that number, and check again.
+
+If the number is too low, all players share one limit. If it is too high, a player can make up a new address for each request, and the limits stop nobody.
+
 ## A new database
 
 The server creates missing tables at start-up, but it does not add new columns to tables that already exist. So after a change to a model in `server/src/models/`, an old database file does not work: the server starts, but the game shows “Something went wrong on the server” and the log says `no such column`. `npm run seed` does not change a database that has dilemmas.
@@ -86,14 +99,17 @@ To get a new database with the newest starter dilemmas:
 Players do not log in. Each browser gets a random player ID in a cookie, and votes are saved under that ID. Only the admin logs in, with a password from `.env`.
 
 - The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
-- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.
+- The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A new admin password or a new JWT secret ends every session. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.
 - Text from players and the admin loses control and text-direction characters before it is saved. React shows all text as text, never as HTML.
 - The font comes from the game's own server, so no visitor data goes to Google Fonts.
 - Rate limits count requests per IP address:
-  - Admin login: 5 failed attempts per 15 minutes.
+  - Admin login: 20 failed attempts per 15 minutes. Over that, also the right password has to wait. Else a script could go on guessing until one works. A browser that logged in as admin before has a count of its own (a signed cookie that stays for a year), so wrong passwords from somebody else on the same address do not lock the admin out. A wrong password goes in the server's log, with the IP address.
   - Suggestions: 10 per hour.
   - Problem reports: 10 per hour.
-  - Votes: 60 per minute. A real player needs a few seconds for each dilemma, so only a script that fakes new players hits it.
+  - Votes: 60 per minute, and 300 per hour. A real player needs a few seconds for each dilemma, so only a script that fakes new players hits the first one. 300 votes are 14 whole games from one address in an hour.
+  - Every request to the API: 600 per minute.
 - The limits are kept in memory, so they reset when the server restarts.
-- Behind a hosting proxy, every request seems to come from the proxy's IP address. Then one person can use up a limit for everyone. Set `TRUST_PROXY=1` in `.env` when you deploy, so the limits see each player's real IP address.
+- Behind a hosting proxy, every request seems to come from the proxy's IP address. Then one person can use up a limit for everyone. `TRUST_PROXY` prevents that: see [The first deploy](#the-first-deploy).
+- Another website cannot send changes to the API: the server refuses them by the browser's `Sec-Fetch-Site` header.
+- Browsers and proxies do not store the answers of the API (`no-store`).
 - The server sends security headers with [helmet](https://helmetjs.github.io/), for example a Content Security Policy.
