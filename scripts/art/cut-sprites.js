@@ -1,8 +1,8 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
 // scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
-// makes the repeated felt grass of the ground, makes the night version of the dolls and the ground by
-// turning the light off, cuts the track
+// makes the repeated felt grass of the ground and the flower clumps in it, makes the night version of
+// the dolls, the ground and the flowers by turning the light off, cuts the track
 // parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json. What lies where on the sheets is in sheet-map.js.
@@ -18,6 +18,8 @@ import {
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
+  FLOWER_UNITS_PER_PIXEL,
+  FLOWERS,
   GROUND,
   JOBS,
   PX_PER_UNIT,
@@ -385,6 +387,35 @@ async function makeGround({ url, ground, pxPerUnit, paints, nightLand, quality, 
   return { day, night: await save() };
 }
 
+// Runs in the browser. Makes a flower clump from its PNG, which has a clear background already: cut to
+// its paint, so its base is the bottom edge, at its size in the scene. The night picture is the day one
+// with the light off, like the grass it stands on. Returns WebP for each mode, and the size.
+async function makeFlower({ url, unitsPerPixel, pxPerUnit, nightLand, quality, helpers }) {
+  const { load, resize, toWebp, turnLightOff } = new Function(`return (${helpers})()`)();
+  const image = await load(url);
+  const whole = new OffscreenCanvas(image.width, image.height);
+  whole.getContext("2d").drawImage(image, 0, 0);
+  const { data } = whole.getContext("2d").getImageData(0, 0, image.width, image.height);
+  let [left, top, right, bottom] = [image.width, image.height, 0, 0];
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      if (data[(y * image.width + x) * 4 + 3] > 10) {
+        [left, top] = [Math.min(left, x), Math.min(top, y)];
+        [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+      }
+    }
+  }
+  const cut = new OffscreenCanvas(right - left, bottom - top);
+  cut.getContext("2d").drawImage(whole, -left, -top);
+  const scale = unitsPerPixel * pxPerUnit;
+  const small = resize(cut, Math.round(cut.width * scale), Math.round(cut.height * scale));
+  const { width, height } = small;
+  const day = await toWebp(small, quality);
+  const { data: pixels } = small.getContext("2d").getImageData(0, 0, width, height);
+  turnLightOff({ canvas: small, pixels, width, height }, nightLand);
+  return { day, night: await toWebp(small, quality), size: { width, height } };
+}
+
 // Runs in the browser. Cuts the track parts off the track sheet, each at its width in the scene
 // (or the sheet's own scale), with how far below its top edge its rails' middle line is.
 async function cutTrackParts({ url, parts, widths, unitsPerPixel, pxPerUnit, quality, helpers }) {
@@ -446,6 +477,21 @@ try {
   });
   for (const [mode, base64] of Object.entries(ground)) {
     saveImage(`ground/${mode}`, base64);
+  }
+
+  for (const { file, name } of FLOWERS) {
+    const { day, night, size } = await page.evaluate(makeFlower, {
+      url: readSheet(file),
+      unitsPerPixel: FLOWER_UNITS_PER_PIXEL,
+      pxPerUnit: PX_PER_UNIT,
+      nightLand: NIGHT_LAND,
+      quality: SPRITE_QUALITY,
+      helpers,
+    });
+    for (const [mode, base64] of Object.entries({ day, night })) {
+      saveImage(`flowers/${name}/${mode}`, base64);
+      sizes.sprites[`flowers/${name}/${mode}`] = size;
+    }
   }
 
   const { ground: turnoutGround, rails } = await page.evaluate(paintSwing, {

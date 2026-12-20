@@ -1,5 +1,6 @@
-// The measuring functions of test-hit.js: where the dolls, the things and the tram are in the scene, and
-// how the body in a picture lies. They run in the page, as window.scene. All sizes are scene units.
+// The measuring functions of test-hit.js: where the dolls, the things and the tram are in the scene, how
+// the body in a picture lies, and what lies on the flowers in the grass. They run in the page, as
+// window.scene. All sizes are scene units.
 
 // Adds the measuring functions to the page. Runs in the page.
 export function addMeasures() {
@@ -256,6 +257,47 @@ export function addMeasures() {
     return { width: right, height: bottom };
   }
 
+  function areOverlapping(a, b) {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  }
+
+  // True when the picture has paint in the box on the screen, as it shows now.
+  function hasPaintIn(image, box) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(box.width);
+    canvas.height = Math.ceil(box.height);
+    const context = canvas.getContext("2d");
+    context.setTransform(
+      new DOMMatrix().translate(-box.left, -box.top).multiply(image.getScreenCTM()),
+    );
+    const { x, y, width, height } = getSize(image);
+    context.drawImage(image, x, y, width, height);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return data.some((value, at) => at % 4 === 3 && value > 64);
+  }
+
+  // The flower clumps in the grass that a part of the scene that shows lies on now: a picture with
+  // paint over the clump, or a straight track. A picture that has not loaded counts by its box.
+  // Each as "the flower under the part", such as "poppies under view-0-B1x2.webp".
+  function getCoveredFlowers() {
+    const parts = [...stage.querySelectorAll("image, .scene-near rect")].filter(isShown);
+    const covered = [];
+    for (const flower of stage.querySelectorAll(".scene-flower")) {
+      const box = flower.getBoundingClientRect();
+      for (const part of parts) {
+        if (!areOverlapping(box, part.getBoundingClientRect())) {
+          continue;
+        }
+        const href = part.getAttribute("href");
+        if (href && !hasPaintIn(part, box)) {
+          continue;
+        }
+        covered.push(`${flower.dataset.flower} under ${href?.split("/").at(-1) ?? part.tagName}`);
+      }
+    }
+    return covered;
+  }
+
   // The rows of the straight part of a track: the highest rows are the main track, the next ones
   // the lower track, and after a pull the lower track of the next dilemma comes below them.
   function getTrackRows(side) {
@@ -276,6 +318,31 @@ export function addMeasures() {
     getFirstSpot,
     getWindowSize,
     getTrackRows,
+    getCoveredFlowers,
+    // The flowers that a part of the scene lies on in any frame of the drive, one frame each frameMs.
+    findCoveredFlowersInDrive(frameMs) {
+      const ends = window.scene.drive.map(
+        (animation) => animation.effect.getComputedTiming().endTime,
+      );
+      const end = Math.max(...ends.filter(Number.isFinite));
+      const covered = new Set();
+      for (let ms = 0; ms <= end + frameMs; ms += frameMs) {
+        window.scene.showTime(ms);
+        getCoveredFlowers().forEach((flower) => covered.add(flower));
+      }
+      return [...covered];
+    },
+    // Puts each motion of the drive that ends at its end for good, so the next pause gets only the
+    // motions that start after it.
+    endDrive() {
+      for (const animation of window.scene.drive) {
+        if (Number.isFinite(animation.effect.getComputedTiming().endTime)) {
+          animation.finish();
+          animation.commitStyles();
+          animation.cancel();
+        }
+      }
+    },
     // Stops the drive, so showTime can move it.
     pause() {
       window.scene.drive = document.getAnimations().filter((animation) => {

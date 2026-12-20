@@ -1,9 +1,9 @@
 // Check the hit of the built game in Chrome: the tram touches each doll when it flies off, the
 // flight ends exactly on its own dead doll, and all of it stays inside the scene. The same for a car
 // and a bag of money, for the player on the track, and for the tram that derails, after which
-// a tram of another city comes. After the drive, the scene's edge never cuts through the player. It
-// pauses the drive and moves it by hand, so it measures the same frames each time. It uses a database
-// in memory.
+// a tram of another city comes. After the drive, the scene's edge never cuts through the player. No
+// flower in the grass is ever under a part of the scene, in any kind of round. It pauses the drive
+// and moves it by hand, so it measures the same frames each time. It uses a database in memory.
 // How it measures in the page: hit-measures.js. All sizes are scene units: one unit is 1/724 of the
 // stage's height.
 import assert from "node:assert/strict";
@@ -17,6 +17,7 @@ import {
   stopGame,
   toTrack,
   updateDilemma,
+  voteLimit,
   waitForPictures,
 } from "../start-game.js";
 import { addMeasures } from "./hit-measures.js";
@@ -81,12 +82,13 @@ const FRAME_MS = 25;
 let browser;
 let origin;
 let firstDilemma;
+let secondDilemma;
 
 before(async () => {
   ({ browser, origin } = await startGame());
   const track = toTrack(FIVE_PEOPLE);
   firstDilemma = await createDilemma("First?", track, track);
-  await createDilemma("Second?", track, track);
+  secondDilemma = await createDilemma("Second?", track, track);
 });
 
 after(stopGame);
@@ -696,3 +698,70 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     await calmPage.context().close();
   });
 }
+
+// The rounds that put something on every place of the grass that can get something: each kind of
+// thing on both tracks, the player on the track, and the passengers of a tram that derails.
+const FIVE_PASSENGERS = { label: "5 passengers", people: 5 };
+const GRASS_ROUNDS = [
+  { side: "top", ...FIVE_PEOPLE },
+  { side: "bottom", ...FIVE_PEOPLE },
+  { side: "bottom", label: "You", people: 1 },
+  { side: "top", ...FIVE_PEOPLE, others: { label: "You", people: 1 } },
+  { side: "top", label: "Your ex's car", people: 1 },
+  { side: "bottom", label: "Your ex's car", people: 1 },
+  { side: "top", label: "Bag of money", people: 1 },
+  { side: "bottom", label: "Bag of money", people: 1 },
+  { side: "bottom", ...FIVE_PASSENGERS },
+  { side: "top", ...FIVE_PEOPLE, others: FIVE_PASSENGERS },
+];
+
+// Starts a drive with a click, and returns the flowers that a part of the scene lies on in any frame
+// of it. Then the drive stays as it ended, so the next one starts from there.
+async function findCoveredFlowersInDrive(page, button) {
+  await button.click();
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .some(
+        ({ effect, playState }) =>
+          playState === "running" && effect.target.matches(".scene-tram-move"),
+      ),
+  );
+  // The next dilemma has a new stage.
+  await page.evaluate(addMeasures);
+  await page.evaluate(() => window.scene.pause());
+  const covered = await page.evaluate(
+    (frameMs) => window.scene.findCoveredFlowersInDrive(frameMs),
+    FRAME_MS,
+  );
+  await page.evaluate(() => window.scene.endDrive());
+  return covered;
+}
+
+// The last test, because it adds a third dilemma. Each tile has its own flowers (geometry.js:
+// FLOWER_SPOTS), so the round is the same on 3 dilemmas, one for each tile.
+test("no flower in the grass is ever under the tram, a doll, a thing or the player", async () => {
+  const thirdDilemma = await createDilemma("Third?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
+  for (const round of GRASS_ROUNDS) {
+    const tracks = { [round.side]: round, [OTHER_SIDE[round.side]]: round.others ?? FIVE_PEOPLE };
+    for (const { id, text } of [secondDilemma, thirdDilemma]) {
+      await updateDilemma(id, text, toTrack(tracks.top), toTrack(tracks.bottom));
+    }
+    // 3 votes for each round, faster than a player.
+    await voteLimit.resetKey("127.0.0.1");
+    const page = await openPlayPage(round);
+    const covered = await page.evaluate(() => window.scene.getCoveredFlowers());
+    for (let tile = 0; tile < 3; tile++) {
+      const answer = page.getByRole("button", { name: ANSWERS[round.side] });
+      covered.push(...(await findCoveredFlowersInDrive(page, answer)));
+      if (tile < 2) {
+        // The drive on to the next tile, also with the next tram after a derail.
+        const next = page.getByRole("button", { name: /Next dilemma/ });
+        covered.push(...(await findCoveredFlowersInDrive(page, next)));
+        await waitForPictures(page);
+      }
+    }
+    await page.context().close();
+    assert.deepEqual(covered, [], `${round.side}: ${round.label}`);
+  }
+});
