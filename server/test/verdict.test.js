@@ -309,6 +309,49 @@ describe("the verdict lines", () => {
     ]);
   });
 
+  test("a player who never pulled gets lines about doing nothing", () => {
+    expect(getVerdict(answerAll("leave")).lines).toEqual([
+      "21 dilemmas, and the lever never moved.",
+      'Your mom shouted "Pull it!". You still did nothing.',
+      "With you on the side track, doing nothing was suddenly a very good plan.",
+      "Your grandma was on the main track. You stood next to the lever and watched.",
+      "Nothing happened to your dog, a million dollars, your ex's car and your boss. You cannot take the credit.",
+    ]);
+  });
+
+  test("a player who never pulled gets only lines about dilemmas they answered", () => {
+    const habit = "5 dilemmas, and the lever never moved.";
+    const others = Object.fromEntries(
+      ["derail", "nobody-knows", "one-begs", "homeless-or-ceo"].map((key) => [key, "leave"]),
+    );
+    for (const [key, line] of [
+      ["strangers-or-mom", "Your mom is fine, and you did not lift a finger."],
+      ["strangers-or-dog", "Nothing happened to your dog. You cannot take the credit."],
+      [
+        "three-or-three",
+        "Three strangers or three strangers: the one time that nobody can blame you.",
+      ],
+    ]) {
+      expect(getVerdict(toPicks({ ...others, [key]: "leave" })).lines).toEqual([habit, line]);
+    }
+  });
+
+  // "You chose your dog" is for a player who also pulled, and the lines about doing nothing are for
+  // one who never did. This tries every run of 5 or more dilemmas in the game.
+  test("the same answer to everything never gets a line that is not true for it", () => {
+    for (let count = 5; count <= ALL_KEYS.length; count += 1) {
+      for (let start = 0; start + count <= ALL_KEYS.length; start += 1) {
+        const keys = ALL_KEYS.slice(start, start + count);
+        const getLines = (answer) =>
+          getVerdict(toPicks(Object.fromEntries(keys.map((key) => [key, answer])))).lines.join(" ");
+        expect(getLines("leave")).not.toMatch(/You (chose|saved|kept|gave|pull)|changed your mind/);
+        expect(getLines("pull")).not.toMatch(
+          /You chose your (mom|dog|boss|ex)|refused|nothing|never|not when|changed your mind/,
+        );
+      }
+    }
+  });
+
   test("a changed mind comes before the pull at three or three", () => {
     const answers = { classic: "pull", "classic-again": "leave", "three-or-three": "pull" };
     expect(getVerdict(toPicks(answers)).lines[0]).toMatch(/changed your mind/);

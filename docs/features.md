@@ -28,7 +28,7 @@ The share counts your own vote too. At the end you get your verdict: a title and
 
 ## Results
 
-The end screen starts with a verdict from the player's own answers (`client/src/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. With no title, the screen says how many decisions the player made. Without any answer it says why: the browser blocks the cookie that the answers are saved under. “Play again” then starts at once, because there is nothing to delete.
+The end screen starts with a verdict from the player's own answers (`client/src/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. A player who never pulled gets lines of their own, about doing nothing, because “You chose your dog” is not true for somebody who did not act. With no title, the screen says how many decisions the player made. Without any answer it says why: the browser blocks the cookie that the answers are saved under. “Play again” then starts at once, because there is nothing to delete.
 
 The results include your own vote. The API rounds each share to a whole percent, and the two always add up to 100. If a share rounds to zero but has votes, the card shows “<1%” and the text says “less than 1%”. If a share rounds to 100 while another option has votes, the card shows “>99%” and the text says “more than 99%”.
 

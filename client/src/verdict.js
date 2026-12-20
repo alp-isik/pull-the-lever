@@ -262,7 +262,59 @@ function describeSameAnswer({ answers }) {
   return "The first dilemma came back at the end, and your answer was the same.";
 }
 
-// The most telling lines first. Only the first MAX_LINES that fit the player show.
+// The lines of a player who never pulled. They say what happened without the player, because "You chose
+// your dog" is not true for somebody who did nothing in every dilemma.
+
+function describeMomIgnored({ answers }) {
+  if (answers.has("mom-shouts")) {
+    return 'Your mom shouted "Pull it!". You still did nothing.';
+  }
+  if (answers.has("strangers-or-mom")) {
+    return "Your mom is fine, and you did not lift a finger.";
+  }
+  return null;
+}
+
+function describeYourselfSpared({ answers }) {
+  if (!answers.has("you-on-the-track")) {
+    return null;
+  }
+  return "With you on the side track, doing nothing was suddenly a very good plan.";
+}
+
+function describeGrandmaLeft({ answers }) {
+  if (!answers.has("grandma-or-baby")) {
+    return null;
+  }
+  return "Your grandma was on the main track. You stood next to the lever and watched.";
+}
+
+function describeThingsSpared({ answers }) {
+  const spared = THINGS_AGAINST_STRANGERS.filter(({ key }) => answers.has(key));
+  if (spared.length === 0) {
+    return null;
+  }
+  return `Nothing happened to ${joinNames(spared)}. You cannot take the credit.`;
+}
+
+function describeThreeOrThreeLeft({ answers }) {
+  if (!answers.has("three-or-three")) {
+    return null;
+  }
+  return "Three strangers or three strangers: the one time that nobody can blame you.";
+}
+
+// In both lists the most telling lines come first. Only the first MAX_LINES that fit the player show.
+const NEVER_PULLED_LINES = [
+  describeHabit,
+  describeMomIgnored,
+  describeYourselfSpared,
+  describeGrandmaLeft,
+  describeThingsSpared,
+  describeThreeOrThreeLeft,
+  describeSameAnswer,
+];
+
 const LINES = [
   describeHabit,
   describeBiggerGroup,
@@ -284,9 +336,11 @@ export function getVerdict(picks) {
   );
   const player = { picks, answers };
   const rule = TITLES.find(({ fits }) => fits(player));
+  const lines = hasNeverPulled(player) ? NEVER_PULLED_LINES : LINES;
   return {
     title: rule ? rule.title : null,
-    lines: LINES.map((describe) => describe(player))
+    lines: lines
+      .map((describe) => describe(player))
       .filter((line) => line !== null)
       .slice(0, MAX_LINES),
   };
