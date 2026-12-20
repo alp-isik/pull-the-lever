@@ -1,0 +1,256 @@
+// Works out where each toy of a city stands, and refuses a city that could not be real: a house in the
+// water, a boat on land, water that stops in a straight cut, a bridge that does not meet the land, a toy on
+// the wrong ground or in the wrong climate, a mirrored clock, the same toy twice side by side, two toys in
+// one spot, or a near thing that hides what is behind it.
+import { readFileSync } from "node:fs";
+
+const TILE_WIDTH = 2172;
+// The edges of a tile belong to the land that joins the next tile.
+const FREE_EDGE = 36;
+// How many units of a toy a nearer one may cover at the bottom, when both are near.
+const MAX_COVERED = 6;
+// How far apart the end of a bridge and the land may be, and how much higher or lower, in scene units.
+const JOIN = 4;
+// The same toy may stand twice in a row only this far apart, or it looks copied.
+const COPY_GAP = 40;
+// The pieces that close a strip of water at its left and right end, by the kind of shore. land: where the
+// land of the left piece ends, as a share of its width from its outer side; the right piece is its mirror.
+// top: the share at its top that is left out, such as bushes that would stand in the grass of the city.
+const SHORE_ENDS = {
+  rocks: { names: ["shore-ends/1", "shore-ends/2"], land: 0.67, top: 0.2 },
+  beach: { names: ["shore-ends/3", "shore-ends/4"], land: 0.55, top: 0 },
+  quay: { names: ["shore-ends/5", "shore-ends/6"], land: 0.76, top: 0 },
+};
+// A shore end shows its land and this share more, so the edge of the picture cuts no rock or step.
+const END_WATER = 0.08;
+// The grass at the outer side and at the top of a shore end fades into the land over these shares of the
+// picture, so it shows no edge of its own.
+const END_GRASS_FADES = { outer: 0.12, top: 0.3 };
+// How much of a shore end lies over its water, as a share of the part that shows.
+const END_OVER_WATER = 0.45;
+// Ground that is not land or water: the kinds that only carry what stands on them.
+const GROUND_KINDS = new Set(["water", "shore", "sand"]);
+
+// The size of a PNG file stands at fixed places in its first bytes.
+function readPngSize(name) {
+  const bytes = readFileSync(`art-source/raw/cities/${name}.png`);
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+// A toy as a box in scene units. crop: the part of the picture, as shares [left, right, top, bottom].
+function getBox(name, kind, { left, base, height, far = 0, white = false, crop, flip = false }) {
+  const [cropLeft, cropRight, cropTop, cropBottom] = [...(crop ?? [0, 1]), 0, 1].slice(0, 4);
+  const size = readPngSize(name);
+  const fullHeight = height / (cropBottom - cropTop);
+  const width = Math.round((size.width * fullHeight * (cropRight - cropLeft)) / size.height);
+  return {
+    name,
+    kind,
+    left,
+    right: left + width,
+    top: base - height,
+    base,
+    far,
+    white,
+    crop: [cropLeft, cropRight, cropTop, cropBottom],
+    flip,
+  };
+}
+
+// The toys of a row. A row with right instead of left ends there. A far row starts again with its first toy
+// until it is full.
+function placeRow({ kind, left, right: end, base, gap = 0, far = 0, white = false, toys }) {
+  const boxes = [];
+  let x = left ?? 0;
+  for (let index = 0; far > 0 || index < toys.length; index++) {
+    const [name, height, { before = 0, ...options } = {}] = toys[index % toys.length];
+    x += before;
+    const box = getBox(name, kind, { white, ...options, left: x, base, height, far });
+    if (far > 0 && box.right > TILE_WIDTH - FREE_EDGE) break;
+    boxes.push(box);
+    x = box.right + gap;
+  }
+  if (end === undefined) return boxes;
+  const shift = end - boxes.at(-1).right;
+  return boxes.map((box) => ({ ...box, left: box.left + shift, right: box.right + shift }));
+}
+
+// The rocks, the beach or the quay that close a strip of water at both ends. Each end is as high as the
+// water, or endHeight, and lies partly over it. There its own painted water is cleared (clearWater), so the
+// strip's water shows with no seam: the strip starts lower, below a bank. fades: how far its grass fades
+// into the land at its top and outer side, as a share of the toy.
+function placeShoreEnds(water, { ends, base, endHeight }) {
+  const height = endHeight ?? water[0].base - water[0].top;
+  const { names, land, top } = SHORE_ENDS[ends];
+  const shown = land + END_WATER;
+  const crops = [
+    [0, shown, top, 1],
+    [1 - shown, 1, top, 1],
+  ];
+  return names.map((name, side) => {
+    const box = getBox(name, "shore", { left: 0, base, height, crop: crops[side] });
+    const width = box.right - box.left;
+    const left =
+      side === 0
+        ? water[0].left - Math.round(width * (1 - END_OVER_WATER))
+        : water.at(-1).right - Math.round(width * END_OVER_WATER);
+    const [outer, inner] = side === 0 ? ["left", "right"] : ["right", "left"];
+    const fades = { top: END_GRASS_FADES.top, [outer]: END_GRASS_FADES.outer / shown };
+    const clearWater = { side: inner, share: END_OVER_WATER };
+    return { ...box, left, right: left + width, fades, clearWater };
+  });
+}
+
+// A strip of sand gets round ends where it meets the land, as a beach does.
+function roundSandEnds(sand) {
+  return sand.map((toy, index) => {
+    if (index === 0) return { ...toy, round: "left" };
+    if (index === sand.length - 1) return { ...toy, round: "right" };
+    return toy;
+  });
+}
+
+// A bridge spans its water from shore to shore, and its deck lies on the ground line of the land at both
+// ends. deck: where the top of the road is at its ends, as a share of its height from the top.
+function placeBridge({ toys: [[name, , { deck }]] }, water, ground) {
+  const size = readPngSize(name);
+  const width = water.right - water.left;
+  const height = Math.round((size.height * width) / size.width);
+  const base = Math.round(ground + (1 - deck) * height);
+  return {
+    ...getBox(name, "bridge", { left: water.left, base, height }),
+    right: water.right,
+    deck,
+  };
+}
+
+const isBeside = (a, b) => a.right <= b.left || b.right <= a.left;
+
+// The land of a row, or its water without the shores at its ends, from its first toy to its last.
+function getSpan(row) {
+  const toys = row.filter(({ kind }) => kind !== "shore");
+  return { left: toys[0].left, right: toys.at(-1).right };
+}
+
+function findMistakes(rows, { facts, plants }) {
+  const mistakes = [];
+  const say = (toy, text) => mistakes.push(`${toy.name} at ${toy.left}: ${text}`);
+  const all = rows.flat();
+  const waterRows = rows.filter(([toy]) => toy.kind === "water");
+  const waters = waterRows.map((row) => ({
+    ...getSpan(row),
+    shore: row[0].shore,
+    base: row[0].base,
+  }));
+  const nearLand = all.filter(({ kind, far }) => kind === "land" && far === 0);
+  // A strip of sand is one beach, also where its pieces meet.
+  const sands = rows
+    .filter(([toy]) => toy.kind === "sand")
+    .map((row) => ({ ...getSpan(row), top: row[0].top, base: row[0].base }));
+  const isIn = (toy, water) => toy.left >= water.left && toy.right <= water.right;
+
+  function checkGround(toy) {
+    const water = waters.find((water) => !isBeside(toy, water));
+    if (toy.kind === "land") {
+      if (water && toy.base > water.shore) say(toy, "stands in the water");
+      return;
+    }
+    if (!water) {
+      say(toy, `a ${toy.kind} without water`);
+    } else if (toy.kind === "bridge") {
+      const deckLine = toy.top + toy.deck * (toy.base - toy.top);
+      const meetsLand = (edge, side) =>
+        nearLand.some(
+          (land) => Math.abs(land[side] - edge) <= JOIN && Math.abs(land.base - deckLine) <= JOIN,
+        );
+      if (!meetsLand(toy.left, "right")) say(toy, "the left end of the deck meets no land");
+      if (!meetsLand(toy.right, "left")) say(toy, "the right end of the deck meets no land");
+      if (toy.base > water.base || toy.base < water.shore)
+        say(toy, "its feet are not in the water");
+    } else if (!isIn(toy, water)) {
+      say(toy, `a ${toy.kind} that is partly on land`);
+    } else if (toy.kind === "boat" && toy.top < water.shore) {
+      say(toy, "a boat in front of the houses");
+    }
+  }
+
+  // Each strip of water ends in a shore on both sides, not in a straight cut.
+  for (const water of waterRows) {
+    const { left, right } = getSpan(water);
+    const ends = all.filter(({ kind }) => kind === "shore");
+    const hasEnd = (edge) => ends.some((end) => end.left < edge && end.right > edge);
+    if (!hasEnd(left) || !hasEnd(right)) say(water[0], "water that ends in a straight cut");
+  }
+  // A strip of sand keeps its whole picture at both ends, where its round ends are drawn, and lies
+  // along its water: each end is on a shore end of that water.
+  const shoreEnds = all.filter(({ kind }) => kind === "shore");
+  const isOnShoreEnd = (edge) => shoreEnds.some((end) => end.left <= edge && end.right >= edge);
+  for (const sand of rows.filter(([toy]) => toy.kind === "sand")) {
+    if (sand[0].crop[0] > 0 || sand.at(-1).crop[1] < 1)
+      say(sand[0], "sand that ends in a straight cut");
+    const { left, right } = getSpan(sand);
+    if (!isOnShoreEnd(left) || !isOnShoreEnd(right))
+      say(sand[0], "sand that does not end at the shores of its water");
+  }
+
+  for (const toy of all) {
+    const fact = facts[toy.name] ?? {};
+    if (fact.ground === "sand") {
+      const isOnSand = sands.some(
+        (sand) =>
+          toy.left >= sand.left - JOIN &&
+          toy.right <= sand.right + JOIN &&
+          toy.base >= sand.top &&
+          toy.base <= sand.base,
+      );
+      if (!isOnSand) say(toy, "needs sand under it");
+    }
+    if (fact.noFlip && toy.flip) say(toy, "mirrored, but it has letters, a clock or a known shape");
+    if (toy.name.startsWith("nature/") && !plants.includes(toy.name)) {
+      say(toy, "a plant that does not grow in this city");
+    }
+  }
+
+  rows.forEach((row, index) => {
+    row.forEach((toy, place) => {
+      if (toy.left < FREE_EDGE || toy.right > TILE_WIDTH - FREE_EDGE) say(toy, "over the edge");
+      if (GROUND_KINDS.has(toy.kind)) return;
+      checkGround(toy);
+      const next = row[place + 1];
+      if (next?.left < toy.right) say(toy, "overlaps its neighbor");
+      if (next?.name === toy.name && next.left - toy.right < COPY_GAP) {
+        say(next, "the same toy twice side by side");
+      }
+      for (const nearer of rows.slice(index + 1).flat()) {
+        // A thing on an islet stands on its rock.
+        const isOnIslet = toy.kind === "islet" && nearer.kind === "islet";
+        if (GROUND_KINDS.has(nearer.kind) || isOnIslet || isBeside(toy, nearer)) continue;
+        if (nearer.base < toy.base) say(nearer, `stands behind ${toy.name}, but is drawn over it`);
+        if (toy.far === 0 && toy.base - nearer.top > MAX_COVERED) say(nearer, `hides ${toy.name}`);
+      }
+    });
+  });
+  return mistakes;
+}
+
+// The toys of a tile in drawing order. ground: the line on which the near houses stand, where the deck of a
+// bridge lies. facts: what each toy needs (its ground, if it may be mirrored). plants: the nature toys that
+// grow in this city.
+export function layOutTile(rows, { ground, facts, plants }) {
+  const placed = rows.map((row) =>
+    row.kind === "bridge" ? [] : placeRow(row).map((toy) => ({ ...toy, shore: row.shore })),
+  );
+  rows.forEach((row, index) => {
+    if (row.ends) {
+      placed[index] = [...placed[index], ...placeShoreEnds(placed[index], row)];
+    }
+    if (row.kind === "sand") placed[index] = roundSandEnds(placed[index]);
+    if (row.kind === "bridge") {
+      const water = placed.find(([toy]) => toy?.kind === "water" && toy.left === row.left);
+      placed[index] = [placeBridge(row, getSpan(water), ground)];
+    }
+  });
+  const mistakes = findMistakes(placed, { facts, plants });
+  if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
+  return placed.flat();
+}

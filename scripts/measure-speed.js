@@ -5,6 +5,7 @@
 // passengers, where a pull derails the tram: the scene with the most parts.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database, on a port that no other program uses.
+// The image limits (docs/code.md) hold for every tram, so the images are measured for each.
 // Run: npm run speed
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
@@ -13,8 +14,15 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { TRAMS } from "../client/src/components/scene/trams.js";
 
 const CPU_SLOWDOWN = 4;
+const PHONE = {
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 3,
+  isMobile: true,
+  hasTouch: true,
+};
 const VOTES = 3;
 // The time for one frame at 60 fps. A slower frame is under 60 fps. On a faster screen (120 Hz), a
 // frame of 9 ms or more misses a refresh already, so the count is a floor.
@@ -147,6 +155,22 @@ async function measureLoad(page, baseUrl) {
   });
 }
 
+// The images of a cold load of the Play page with each tram, by day and by night: each game gets a
+// random tram, and each tram brings the backdrop of its own city.
+async function measureImagesOfEachTram(browser, baseUrl) {
+  const results = {};
+  for (const colorScheme of ["light", "dark"]) {
+    for (const tram of TRAMS) {
+      const context = await browser.newContext({ ...PHONE, colorScheme });
+      await context.addInitScript((city) => localStorage.setItem("tram", city), tram);
+      const { imageKb } = await measureLoad(await context.newPage(), baseUrl);
+      results[`${tram} ${colorScheme === "light" ? "day" : "night"}`] = imageKb;
+      await context.close();
+    }
+  }
+  return results;
+}
+
 // Answers every dilemma before the one with passengers without the page, and opens the page there.
 async function goToDerail(page, baseUrl) {
   const response = await page.request.get(baseUrl + "/api/dilemmas");
@@ -240,12 +264,11 @@ async function main() {
     const baseUrl = `http://localhost:${port}`;
     server = await startServer(path.join(tempFolder, "speed.db"), port);
     browser = await chromium.launch({ channel: "chrome" });
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 3,
-      isMobile: true,
-      hasTouch: true,
-    });
+    console.log(
+      "Images of the first dilemma, KB:",
+      JSON.stringify(await measureImagesOfEachTram(browser, baseUrl)),
+    );
+    const context = await browser.newContext(PHONE);
     const page = await context.newPage();
     const devTools = await context.newCDPSession(page);
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });

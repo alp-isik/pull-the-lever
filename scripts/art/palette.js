@@ -107,6 +107,12 @@ export const WHITE_PAINTS = [
   },
 ];
 
+// The houses of a city that stand far away: they go a little into this color.
+export const HAZE = { day: "#dcebd9", night: "#27331f" };
+
+// The soft shadow on the grass under each toy of a city.
+export const TOY_SHADOW = { color: "rgb(20 45 10 / 0.45)", blur: 4 };
+
 // The land at night is the land by day with the light off: the same hues, this much darker. The trams,
 // the dolls and the tracks stay a bit lighter (moonlight.js), so they stand out.
 // - colorful: how colorful it stays for its new lightness.

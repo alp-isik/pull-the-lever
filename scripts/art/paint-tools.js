@@ -165,15 +165,16 @@ export function paintHelpers() {
 
   // Turns the light off in a sheet (NIGHT_LAND in palette.js): light says how light it stays, from 0
   // to 1, and every color but green keeps its hue. windows: boxes around the windows of the
-  // houses, where the light stays on.
-  function turnLightOff(sheet, { light, colorful, greenTurn }, windows = []) {
+  // houses, where the light stays on. getGlow(color): how much light a color keeps outside these boxes,
+  // from 0 to 1.
+  function turnLightOff(sheet, { light, colorful, greenTurn }, windows = [], getGlow = () => 0) {
     const { canvas, pixels, width, height } = sheet;
     for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i + 3] === 0) continue;
       const color = toOklch([pixels[i], pixels[i + 1], pixels[i + 2]]);
       const at = i / 4;
       const isWindow = isInBoxes(windows, at % width, Math.floor(at / width));
-      const lit = isWindow ? ramp(color.light, [0.82, 0.92]) : 0;
+      const lit = isWindow ? ramp(color.light, [0.82, 0.92]) : getGlow(color);
       const stays = light + (1 - light) * lit;
       const chroma = color.chroma * stays * (colorful + (1 - colorful) * lit);
       const greenShare = ramp(color.hue, [95, 110]) * ramp(-color.hue, [-165, -150]);

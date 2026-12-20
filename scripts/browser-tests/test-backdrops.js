@@ -1,5 +1,5 @@
-// Check what lies behind the tracks in the built game in Chrome: the city of the tram, or the hills for a
-// tram without a city, and how it changes with the tram. It uses a database in memory.
+// Check what lies behind the tracks in the built game in Chrome: the city of the tram, and how it changes
+// with the tram. It uses a database in memory.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -112,9 +112,9 @@ async function holdPictures(name) {
 for (const { tram, theme, picture } of [
   { tram: "oslo", theme: "light", picture: "oslo/day" },
   { tram: "oslo", theme: "dark", picture: "oslo/night" },
-  { tram: "istanbul", theme: "light", picture: "hills/day" },
-  { tram: "lisbon", theme: "light", picture: "hills/day" },
-  { tram: "melbourne", theme: "dark", picture: "hills/night" },
+  { tram: "istanbul", theme: "light", picture: "istanbul/day" },
+  { tram: "lisbon", theme: "light", picture: "lisbon/day" },
+  { tram: "melbourne", theme: "dark", picture: "melbourne/night" },
 ]) {
   test(`the ${tram} tram, ${theme}: ${picture}, and no other picture loads`, async () => {
     await openPage("/", { tram, theme });
@@ -133,7 +133,7 @@ for (const { tram, theme, picture } of [
   });
 }
 
-test("a click on the tram changes the backdrop with it, and a tram with the same one does not", async () => {
+test("a click on the tram changes the backdrop with it", async () => {
   await openPage("/", { tram: "istanbul" });
   await getTramButton().click();
   const { distance, sums } = await page.evaluate(async () => {
@@ -166,25 +166,9 @@ test("a click on the tram changes the backdrop with it, and a tram with the same
 
   await page.waitForTimeout(1200);
   await getTramButton().click();
-  await waitForShown(["hills/day-1", "hills/day-1"]);
-  await page.waitForTimeout(1200);
-  // From lisbon to melbourne: the hills stay as they are.
-  await page.evaluate(() => {
-    window.hills = document.querySelector(".scene-tile");
-    window.mostTiles = 0;
-    (function look() {
-      const count = document.querySelectorAll(".scene-tile").length;
-      window.mostTiles = Math.max(window.mostTiles, count);
-      requestAnimationFrame(look);
-    })();
-  });
-  await getTramButton().click();
-  await page.waitForFunction(() => localStorage.getItem("tram") === "melbourne");
-  await page.waitForTimeout(1500);
-  assert.deepEqual(await page.evaluate(() => [window.hills.isConnected, window.mostTiles]), [
-    true,
-    2,
-  ]);
+  await waitForShown(["lisbon/day-1", "lisbon/day-1"]);
+  // After the blend only the new backdrop stays on the page.
+  assert.equal(await page.locator(".scene-backdrop").count(), 1);
 });
 
 test("the old tram and its backdrop stay until the new picture is there", async () => {
@@ -192,7 +176,7 @@ test("the old tram and its backdrop stay until the new picture is there", async 
   const letGo = await holdPictures("oslo");
   await getTramButton().click();
   await page.waitForTimeout(500);
-  assert.deepEqual(await getShown(), ["hills/day-1", "hills/day-1"]);
+  assert.deepEqual(await getShown(), ["istanbul/day-1", "istanbul/day-1"]);
   assert.equal(await page.evaluate(() => localStorage.getItem("tram")), "istanbul");
   letGo();
   await waitForShown(["oslo/day-1", "oslo/day-1"]);
@@ -225,7 +209,7 @@ test("after a derail the next tram drives from the old land into its own, when t
   assert.ok(await page.getByText("First?").isVisible());
   letGo();
   await page.getByText("Second?").waitFor();
-  assert.deepEqual(await getShown(), ["hills/day-1", "oslo/day-2"]);
+  assert.deepEqual(await getShown(), ["lisbon/day-1", "oslo/day-2"]);
 });
 
 test("a new game has the backdrop of its new tram", async () => {

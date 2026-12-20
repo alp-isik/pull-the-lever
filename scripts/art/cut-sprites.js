@@ -11,19 +11,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import * as prettier from "prettier";
-import { HORIZON } from "../../client/src/components/scene/geometry.js";
+import { LAND_PAINTS, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
-  CLOUD_PAINTS,
-  LAND_PAINTS,
-  LEVER_COLORS,
-  NIGHT_LAND,
-  SKIN_PAINTS,
-  WHITE_PAINTS,
-} from "./palette.js";
-import {
-  BACKDROP_EDGE,
   BACKDROP_QUALITY,
-  BACKDROPS,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
@@ -39,6 +29,7 @@ import {
   TRACK_UNITS_PER_PIXEL,
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
+import { cutBackdrops } from "./cut-backdrops.js";
 import { getSwingLines, paintSwing } from "./swing-track.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
@@ -347,112 +338,6 @@ async function cutDolls({
   return results;
 }
 
-// Runs in the browser. Cuts the far land off a panorama tile: the rows above the horizon, which
-// fade out from horizon[0] to horizon[1], with the plain sky keyed out. A city's tile first gets the
-// outer edges of a hills tile (edgeUrl), up to the columns of edge. unpainted: boxes that do not get the
-// paint of the land. Makes the night version from it. Returns both, for finishPanorama.
-async function cutFarTile({
-  url,
-  edgeUrl,
-  edge,
-  horizon,
-  landPaints,
-  cloudPaints,
-  clouds,
-  cloudEdge = [1.15, 1.4],
-  windows,
-  unpainted,
-  whites = [],
-  whitePaints,
-  skyHoles,
-  nightLand,
-  helpers,
-}) {
-  const { load, toOklch, ramp, isInBoxes, cleanEdges, repaint, turnLightOff } = new Function(
-    `return (${helpers})()`,
-  )();
-  const image = await load(url);
-  const width = image.width;
-  const height = horizon[1];
-  const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0);
-  const pixels = context.getImageData(0, 0, width, height).data;
-  if (edgeUrl) {
-    context.drawImage(await load(edgeUrl), 0, 0);
-    const edgePixels = context.getImageData(0, 0, width, height).data;
-    for (let i = 0; i < pixels.length; i++) {
-      const x = Math.floor(i / 4) % width;
-      const share = ramp(Math.min(x, width - 1 - x), edge);
-      pixels[i] = edgePixels[i] + (pixels[i] - edgePixels[i]) * share;
-    }
-  }
-
-  // The sky is one plain color: the middle value of each channel in the top row. Flood fill from the
-  // top edge and from the holes with pixels close to it, with a soft edge.
-  function clearSky() {
-    const skyColor = [0, 1, 2].map((channel) => {
-      const row = Array.from({ length: width }, (_, x) => pixels[x * 4 + channel]);
-      return row.sort((a, b) => a - b)[Math.floor(width / 2)];
-    });
-    const distance = (i) =>
-      Math.hypot(...skyColor.map((value, channel) => pixels[i * 4 + channel] - value));
-    const sky = new Uint8Array(width * height);
-    const stack = [];
-    for (let i = 0; i < width * height; i++) {
-      const isHole = isInBoxes(skyHoles, i % width, Math.floor(i / width)) && distance(i) < 20;
-      if (i < width || isHole) stack.push(i);
-    }
-    while (stack.length > 0) {
-      const i = stack.pop();
-      if (i < 0 || i >= width * height || sky[i] || distance(i) > 30) {
-        continue;
-      }
-      sky[i] = 1;
-      const x = i % width;
-      if (x > 0) stack.push(i - 1);
-      if (x < width - 1) stack.push(i + 1);
-      stack.push(i - width, i + width);
-    }
-    // The light edge of a cloud is as light as the sky, but more colorful.
-    const skyChroma = toOklch(skyColor).chroma;
-    const cloudChromas = cloudEdge.map((share) => share * skyChroma);
-    const alphas = new Uint8ClampedArray(width * height).fill(255);
-    for (let i = 0; i < width * height; i++) {
-      if (isInBoxes(clouds, i % width, Math.floor(i / width))) {
-        alphas[i] = 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudChromas);
-      } else if (sky[i]) {
-        alphas[i] = 255 * ramp(distance(i), [18, 30]);
-      }
-    }
-    alphas.forEach((alpha, i) => (pixels[i * 4 + 3] = alpha));
-  }
-
-  // A picture of these pixels that fades out at the horizon.
-  function drawFaded(source) {
-    const faded = source.slice();
-    for (let y = horizon[0]; y < height; y++) {
-      const fade = 1 - (y - horizon[0]) / (horizon[1] - horizon[0]);
-      for (let x = 0; x < width; x++) faded[(y * width + x) * 4 + 3] *= fade;
-    }
-    const picture = new OffscreenCanvas(width, height);
-    picture.getContext("2d").putImageData(new ImageData(faded, width, height), 0, 0);
-    return picture;
-  }
-
-  clearSky();
-  const sheet = { canvas, pixels, width, height };
-  // Else a thin line of the old sky shows around the hills. Not on thin things such as the sails of
-  // the mill: they are all edge.
-  cleanEdges(sheet, skyHoles);
-  repaint(sheet, landPaints, null, unpainted);
-  repaint(sheet, cloudPaints, clouds);
-  repaint(sheet, whitePaints, whites, unpainted);
-  const day = drawFaded(pixels);
-  turnLightOff(sheet, nightLand, windows);
-  return { day, night: drawFaded(pixels) };
-}
-
 // Runs in the browser. Makes the felt grass of the ground from a clean patch of a tile: a piece that
 // repeats without a seam. The patch is blend pixels bigger than the piece each way. Near its left and
 // top edges, the piece blends into the pixels just past its right and bottom edges, so where two
@@ -542,123 +427,12 @@ async function cutTrackParts({ url, parts, widths, unitsPerPixel, pxPerUnit, qua
   return results;
 }
 
-// Runs in the browser. The tiles were painted one by one, so where two meet, the grass can be a
-// little lighter on one side. Near each seam, every row moves toward the colors both tiles have
-// there, so the seam does not show. The last tile meets the first, so the track can loop. Then
-// each tile shrinks to PX_PER_UNIT and returns as WebP, in the order they were painted.
-async function finishPanorama(tiles, { pxPerUnit, quality, helpers }) {
-  const { resize, toWebp } = new Function(`return (${helpers})()`)();
-  // How many columns at an edge give its color, and how far in from the seam the change fades.
-  const EDGE_COLUMNS = 24;
-  const BLEND_WIDTH = 260;
-  const results = tiles.map(() => ({}));
-  for (const mode of ["day", "night"]) {
-    const canvases = tiles.map((tile) => tile[mode]);
-    const { width, height } = canvases[0];
-    const datas = canvases.map((canvas) =>
-      canvas.getContext("2d").getImageData(0, 0, width, height),
-    );
-    // The middle value of each color in a row of the edge columns: a tree at the edge does not
-    // move it much.
-    const edgeColors = (pixels, firstColumn) => {
-      const rows = [];
-      for (let y = 0; y < height; y++) {
-        const channels = [[], [], []];
-        for (let x = firstColumn; x < firstColumn + EDGE_COLUMNS; x++) {
-          const i = (y * width + x) * 4;
-          if (pixels[i + 3] < 250) continue;
-          for (let channel = 0; channel < 3; channel++) channels[channel].push(pixels[i + channel]);
-        }
-        rows.push(
-          channels.map((values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]),
-        );
-      }
-      return rows;
-    };
-    const shifts = tiles.map(() => ({ left: [], right: [] }));
-    tiles.forEach((tile, index) => {
-      const next = (index + 1) % tiles.length;
-      const rightEdge = edgeColors(datas[index].data, width - EDGE_COLUMNS);
-      const leftEdge = edgeColors(datas[next].data, 0);
-      for (let y = 0; y < height; y++) {
-        const a = rightEdge[y];
-        const b = leftEdge[y];
-        const isGround =
-          a.every((value) => value !== undefined) && b.every((value) => value !== undefined);
-        shifts[index].right.push(
-          isGround ? a.map((value, channel) => (b[channel] - value) / 2) : [0, 0, 0],
-        );
-        shifts[next].left.push(
-          isGround ? b.map((value, channel) => (a[channel] - value) / 2) : [0, 0, 0],
-        );
-      }
-    });
-    datas.forEach((data, index) => {
-      const pixels = data.data;
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < BLEND_WIDTH; x++) {
-          const fade = 1 - x / BLEND_WIDTH;
-          const left = (y * width + x) * 4;
-          const right = (y * width + width - 1 - x) * 4;
-          for (let channel = 0; channel < 3; channel++) {
-            pixels[left + channel] += shifts[index].left[y][channel] * fade;
-            pixels[right + channel] += shifts[index].right[y][channel] * fade;
-          }
-        }
-      }
-      canvases[index].getContext("2d").putImageData(data, 0, 0);
-    });
-    for (const [index, canvas] of canvases.entries()) {
-      const small = resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
-      results[index][mode] = await toWebp(small, quality);
-    }
-  }
-  return results;
-}
-
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
   const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
 
-  for (const [name, places] of Object.entries(BACKDROPS)) {
-    const isCity = name !== "hills";
-    const tiles = await page.evaluateHandle(() => []);
-    for (const [index, place] of places.entries()) {
-      const tile = await page.evaluateHandle(cutFarTile, {
-        ...place,
-        url: readSheet(place.sheet),
-        edgeUrl: isCity ? readSheet(BACKDROPS.hills[index].sheet) : null,
-        edge: BACKDROP_EDGE,
-        // The yellow windows of a city are so close to the grass that they would turn green.
-        unpainted: isCity ? place.windows : [],
-        horizon: HORIZON,
-        landPaints: LAND_PAINTS,
-        cloudPaints: CLOUD_PAINTS,
-        whitePaints: WHITE_PAINTS,
-        nightLand: NIGHT_LAND,
-        helpers,
-      });
-      await tiles.evaluate((list, tile) => list.push(tile), tile);
-    }
-    const results = await tiles.evaluate(finishPanorama, {
-      pxPerUnit: PX_PER_UNIT,
-      quality: BACKDROP_QUALITY,
-      helpers,
-    });
-    results.forEach((modes, index) => {
-      for (const [mode, base64] of Object.entries(modes)) {
-        saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
-      }
-    });
-    sizes.backdrops[name] = places.map(({ clouds }) => ({
-      clouds: clouds.map(({ left, right, bottom }) => ({
-        left,
-        width: right - left,
-        height: bottom,
-      })),
-    }));
-  }
+  sizes.backdrops = await cutBackdrops(page, saveImage);
 
   const ground = await page.evaluate(makeGround, {
     url: readSheet("round3/panorama-day-tile-1"),

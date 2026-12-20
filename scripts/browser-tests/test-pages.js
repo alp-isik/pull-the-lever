@@ -190,9 +190,9 @@ test("an answer that is not from our server shows the error, not a white page", 
 // The system's color mode, the saved one, the saved tram, and the backdrop that belongs to them. A player
 // without a saved tram gets a random one.
 for (const { system, saved, tram, backdrop } of [
-  { system: "light", saved: null, tram: "lisbon", backdrop: "hills/day-1" },
-  { system: "dark", saved: null, tram: "lisbon", backdrop: "hills/night-1" },
-  { system: "light", saved: "dark", tram: "lisbon", backdrop: "hills/night-1" },
+  { system: "light", saved: null, tram: "lisbon", backdrop: "lisbon/day-1" },
+  { system: "dark", saved: null, tram: "lisbon", backdrop: "lisbon/night-1" },
+  { system: "light", saved: "dark", tram: "lisbon", backdrop: "lisbon/night-1" },
   { system: "light", saved: null, tram: "oslo", backdrop: "oslo/day-1" },
   { system: "dark", saved: null, tram: "oslo", backdrop: "oslo/night-1" },
   { system: "light", saved: null, tram: null, backdrop: "[a-z]+/day-1" },
