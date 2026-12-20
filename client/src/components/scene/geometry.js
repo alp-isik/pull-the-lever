@@ -17,7 +17,7 @@ export const SCENE_HEIGHT = 724;
 export const STAGE = { left: -TILE_WIDTH, width: 3 * TILE_WIDTH };
 
 // The middle line of each track's rails, and how far the lower track lies below the main track.
-const MAIN_Y = 315;
+export const MAIN_Y = 315;
 export const STEP = 170;
 const LOWER_Y = MAIN_Y + STEP;
 
@@ -81,7 +81,7 @@ const BASE_BELOW_RAILS = 14;
 const SOLES_BELOW_RAILS = 37.5;
 
 // The tram waits here, before the turnout, and stops here, past the dead dolls.
-const WAIT_X = 470;
+export const WAIT_X = 470;
 const STOP_X = 1972;
 
 // The dolls lie on each track in a row around the same middle, so a smaller group lies under
