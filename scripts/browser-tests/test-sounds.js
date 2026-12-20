@@ -17,7 +17,7 @@ import {
 import { watchSounds } from "./watch-sounds.js";
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const MUSIC = "calm-waltz-loop";
+const MUSIC = "marty-gots-a-plan-loop";
 // Every file but the music.
 const SHORT_SOUND_COUNT = 49;
 // How far a sound may be from its moment in the motion: three frames at 60 fps.
@@ -819,6 +819,34 @@ test("a phone has its own volume keys: a tap on the button only turns the sound 
   await waitForGain(page, MAX_GAIN);
   await closePage(page);
 });
+
+// The music is there at the vote, gone at each hit, and back a few seconds after the last one.
+for (const [name, options] of [
+  ["a row of hits", {}],
+  ["a derail", { bottom: { label: "2 passengers", people: 2 } }],
+]) {
+  test(`the music leaves ${name} alone, and comes back after it`, async () => {
+    const page = await openLoudPage(options);
+    await page.evaluate(() => {
+      window.musicLevels = [];
+      const note = () => {
+        window.musicLevels.push({ at: performance.now(), level: window.musicGain.gain.value });
+        requestAnimationFrame(note);
+      };
+      note();
+    });
+    const { startTime, tramStart, hitTimes } = await vote(page, "bottom");
+    const levels = await page.evaluate(() => window.musicLevels);
+    const getLevelAt = (ms) => levels.find(({ at }) => at >= startTime + ms).level;
+    assert.equal(levels[0].level, 1);
+    assert.ok(getLevelAt(tramStart + 100) < 0.3, "the music is still there at the bell");
+    for (const time of [hitTimes[0], hitTimes.at(-1), hitTimes.at(-1) + 500]) {
+      assert.ok(getLevelAt(time) < 0.01, `the music is heard ${time} ms after the vote`);
+    }
+    await page.waitForFunction(() => window.musicGain.gain.value > 0.95);
+    await closePage(page);
+  });
+}
 
 test("a hidden tab is silent, and the music goes on when it is back", async () => {
   const page = await openLoudPage();

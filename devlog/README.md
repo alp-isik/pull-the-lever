@@ -11,6 +11,11 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ![Oslo behind the trolley by day and by night](images/2026-12-20-oslo.webp)
 
+## 2026-12-20, new music
+
+- The calm waltz is gone. A sneaky tune on plucked strings and a marimba plays on the Play page: "Marty Gots a Plan" by Kevin MacLeod. It is almost 3 minutes long, so it repeats much later. The front page and the README name him.
+- The music stays low. It fades away when you answer and comes back after the hit, so the hit is heard alone.
+
 ## 2026-12-20, green money
 
 - The notes of the money bag are green like dollars, also in the air and on the grass.

@@ -4,7 +4,7 @@
 // Runs in the page before its own scripts.
 // window.started gets each sound that starts, as { name, at, end, speed, loudness }, at and end in
 // milliseconds, and window.loaded the name of each file that is ready. window.getLevel() is how loud the
-// page is right now, window.audio is its AudioContext, and window.master the gain that everything goes
+// page is right now, window.musicGain the gain of the music alone, window.audio is its AudioContext, and window.master the gain that everything goes
 // through.
 export function watchSounds() {
   window.started = [];
@@ -47,6 +47,10 @@ export function watchSounds() {
   AudioNode.prototype.connect = function (target, ...rest) {
     if (this instanceof AudioBufferSourceNode) {
       this.loudness = target.gain.value;
+    }
+    // The only gain that goes into the master and gets no source itself. It comes before every sound.
+    if (target === window.master && !window.musicGain) {
+      window.musicGain = this;
     }
     if (target instanceof AudioDestinationNode) {
       window.audio = this.context;
