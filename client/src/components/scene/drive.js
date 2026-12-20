@@ -33,7 +33,7 @@ import {
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "./timing.js";
-import { getShownView, getTramPose, TRAM_VIEWS } from "./tram-pose.js";
+import { getShownView, getTramPose, getViewLayout, TRAM_VIEWS } from "./tram-pose.js";
 import { animateCrash } from "./Wreck.jsx";
 
 // A drive is sampled this many times. The browser draws straight steps between them.
@@ -45,13 +45,18 @@ const FADE_OUT_MS = 250;
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
 const DERAIL_TURN = 12;
-// A change of the tram on the front page, about a second in all: how far the old one drives off, and from
-// how far the new one comes, in scene units.
-const LEAVE_DISTANCE = 340;
-const LEAVE_MS = 520;
-const COME_DISTANCE = 1150;
-const COME_DELAY_MS = 150;
-const COME_MS = 850;
+// A change of the tram on the front page: how long the old one needs to back out of sight, and the next
+// one to roll in.
+const BACK_OUT_MS = 820;
+const ROLL_IN_MS = 980;
+// How far the body of a tram leans over its wheels, in degrees: back before it backs out, and forward when
+// it brakes. With the lean back it also comes forward this far, in scene units.
+const LEAN_BACK = 2.2;
+const LEAN_FORWARD = -1.8;
+const SWING_BACK = 7;
+// A tram that is out of sight is this far past the edge of the window with its picture, in scene units:
+// room for its shadow, and for the frame in which the picture changes.
+const PAST_THE_EDGE = 40;
 
 // turn: how far the whole tram turns in the air, in degrees.
 export function getTramTransform({ x, y, turn = 0 }) {
@@ -283,28 +288,52 @@ export function startArrival(root, roundBefore) {
   return animations;
 }
 
-// On the front page, the tram drives off and the next one takes its place (TramButton.jsx). The old one
-// fades out before it reaches the people on the track, because nobody picked a track there. The new one
-// comes from out of sight, close behind it. Returns the animations.
-export function startTramChange(root) {
-  return [
-    root.querySelector(".scene-tram-leaving").animate(
-      [
-        { transform: "none", opacity: 1, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
-        { opacity: 1, offset: 0.6 },
-        { transform: `translateX(${LEAVE_DISTANCE}px)`, opacity: 0 },
-      ],
-      { duration: LEAVE_MS, fill: "both" },
-    ),
-    root
-      .querySelector(".scene-tram")
-      .animate([{ transform: `translateX(${-COME_DISTANCE}px)` }, { transform: "none" }], {
-        delay: COME_DELAY_MS,
-        duration: COME_MS,
-        easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
-        fill: "both",
-      }),
-  ];
+// The waiting tram at x, moved from its place. lean: its body leans this many degrees over its wheels, which
+// stay on the rail.
+function getLeaningPose(x, lean) {
+  const { y } = getTramPose("top", 0);
+  return `translate(${x}px, ${y}px) skewX(${lean}deg) translateY(${-y}px)`;
+}
+
+// How far the waiting tram is from being out of sight at the left side of the window, in scene units.
+// tram: its element.
+function getWayOut(tram) {
+  const picture = tram.querySelector(".scene-tram-picture").getBoundingClientRect();
+  const view = tram.closest(".scene-window").getBoundingClientRect();
+  const { imageWidth } = getViewLayout(TRAM_VIEWS[0]);
+  return ((picture.right - view.left) * imageWidth) / picture.width + PAST_THE_EDGE;
+}
+
+// On the front page, the tram backs out to the left, the way it came, and the next one rolls in from
+// there to its place (TramButton.jsx). It is one element: out of sight it gets the next picture.
+// changePicture: does that. The promise ends with the motion.
+export async function playTramChange(root, changePicture) {
+  const tram = root.querySelector(".scene-tram");
+  const wayOut = getWayOut(tram);
+  const backOut = tram.animate(
+    [
+      { transform: getLeaningPose(0, 0), easing: "ease-in-out" },
+      {
+        transform: getLeaningPose(SWING_BACK, LEAN_BACK),
+        offset: 0.24,
+        easing: "cubic-bezier(0.55, 0, 0.9, 0.65)",
+      },
+      { transform: getLeaningPose(-wayOut, 0) },
+    ],
+    { duration: BACK_OUT_MS, fill: "forwards" },
+  );
+  await backOut.finished;
+  changePicture();
+  const rollIn = tram.animate(
+    [
+      { transform: getLeaningPose(-wayOut, 0), easing: "cubic-bezier(0.15, 0.55, 0.45, 1)" },
+      { transform: getLeaningPose(0, LEAN_FORWARD), offset: 0.78, easing: "ease-in-out" },
+      { transform: getLeaningPose(0, 0) },
+    ],
+    { duration: ROLL_IN_MS },
+  );
+  backOut.cancel();
+  await rollIn.finished;
 }
 
 // How long the drive on from the round before takes, in seconds: the tram rocks in its wait, and

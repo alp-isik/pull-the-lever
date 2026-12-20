@@ -1,5 +1,6 @@
-// Check the tram of the front page in the built game in Chrome: a click, Enter or Space sends it off, and
-// the tram of the next city takes its place, also in the game. It uses a database in memory.
+// Check the tram of the front page in the built game in Chrome: after a click, Enter or Space it backs out
+// to the left until it is out of sight, and the tram of the next city rolls in from there to the same
+// place, also in the game. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import { TRAMS } from "../../client/src/components/scene/trams.js";
@@ -22,8 +23,12 @@ const SCREENS = [
   { width: 844, height: 390 },
 ];
 const CITIES = ["istanbul", "oslo", "lisbon", "melbourne"];
-// The whole change takes about a second.
-const CHANGE_MS = { least: 700, most: 1300 };
+// The whole change is one quick move.
+const CHANGE_MS = { least: 1500, most: 2100 };
+// How far the tram may come forward when it leans, before it backs out, in CSS px.
+const MAX_FORWARD = 6;
+// The track is empty only for a moment, between the two trams.
+const MAX_UNSEEN_MS = 150;
 const SMALLEST_BUTTON = 44;
 
 let browser;
@@ -70,7 +75,7 @@ async function openFrontPage({ viewport = LAPTOP, reducedMotion } = {}) {
 const getButton = () => page.getByRole("button", { name: "Change the trolley" });
 const getSavedTram = () => page.evaluate(() => localStorage.getItem("tram"));
 
-// The cities of the trams in the scene: the one that drives off, when there is one, and the one that stays.
+// The cities of all trams in the scene.
 function getTrams() {
   return page.evaluate(() =>
     [...document.querySelectorAll('.scene-tram-view[data-view="0"] .scene-tram-picture')].map(
@@ -90,6 +95,18 @@ async function waitForTram(city) {
   );
 }
 
+async function waitForMotion(isDriving) {
+  await page.waitForFunction(
+    (isDriving) => document.querySelector(".scene-tram").getAnimations().length > 0 === isDriving,
+    isDriving,
+    { polling: "raf" },
+  );
+}
+
+const waitForDrive = () => waitForMotion(true);
+// For a tram that is on its way in.
+const waitForStop = () => waitForMotion(false);
+
 test("four clicks show the trams of all four cities, in the order of the list", async () => {
   assert.deepEqual(TRAMS, CITIES);
   await openFrontPage();
@@ -100,30 +117,36 @@ test("four clicks show the trams of all four cities, in the order of the list", 
       const start = await new Promise((resolve) =>
         button.addEventListener("click", ({ timeStamp }) => resolve(timeStamp), { once: true }),
       );
-      const isDriving = () => document.querySelector(".scene-tram-leaving") !== null;
+      const isDriving = () => document.querySelector(".scene-tram").getAnimations().length > 0;
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       while (!isDriving()) await nextFrame();
-      while (isDriving()) await nextFrame();
-      return performance.now() - start;
+      // Between its two ways no motion runs for a moment.
+      let end = performance.now();
+      while (performance.now() - end < 100) {
+        if (isDriving()) end = performance.now();
+        await nextFrame();
+      }
+      return end - start;
     });
     await getButton().click();
     const ms = Math.round(await change);
-    await waitForTram(city);
+    assert.deepEqual(await getTrams(), [city]);
     assert.ok(ms > CHANGE_MS.least && ms < CHANGE_MS.most, `${city} took ${ms} ms`);
     assert.equal(await getSavedTram(), city);
   }
   assert.deepEqual(page.errors, []);
 });
 
-test("a click while the trams drive does nothing", async () => {
+test("a click while a tram drives does nothing", async () => {
   await openFrontPage();
   await getButton().click();
-  await page.locator(".scene-tram-leaving").waitFor({ state: "attached" });
-  assert.deepEqual(await getTrams(), CITIES.slice(0, 2));
+  await waitForDrive();
+  assert.deepEqual(await getTrams(), [CITIES[0]]);
   await getButton().click();
   await getButton().dblclick();
   await waitForTram(CITIES[1]);
-  await page.waitForTimeout(300);
+  await getButton().dblclick();
+  await page.waitForTimeout(1500);
   assert.deepEqual(await getTrams(), [CITIES[1]]);
   assert.equal(await getSavedTram(), CITIES[1]);
 });
@@ -132,6 +155,7 @@ test("the game has the new tram, also after a reload and when it goes on", async
   await openFrontPage();
   await getButton().click();
   await waitForTram(CITIES[1]);
+  await waitForStop();
   await page.reload();
   await waitForPictures(page);
   assert.deepEqual(await getTrams(), [CITIES[1]]);
@@ -163,6 +187,7 @@ test("with the keyboard: Enter and Space, and the focus stays", async () => {
   for (const [index, key] of ["Enter", "Space"].entries()) {
     await page.keyboard.press(key);
     await waitForTram(CITIES[index + 1]);
+    await waitForStop();
     assert.ok(await isFocused());
   }
   // A screen reader hears which one came.
@@ -253,33 +278,64 @@ for (const viewport of SCREENS) {
     assert.ok(button.right >= tram.right - 2 && button.bottom >= tram.bottom - 2);
   });
 
-  test(`no tram drives over the people, ${name}`, async () => {
+  test(`one tram backs out to the left, and the next one comes from there, ${name}`, async () => {
     await openFrontPage({ viewport });
-    await getButton().click();
-    await page.locator(".scene-tram-leaving").waitFor({ state: "attached" });
-    const moments = await page.evaluate(() => {
-      const leaving = document.querySelector(".scene-tram-leaving");
-      const coming = document.querySelector(".scene-tram");
-      const picture = (group) => group.querySelector(".scene-tram-picture").getBoundingClientRect();
-      const people = document
-        .querySelector('.scene-item[data-side="top"] .scene-doll-pictures')
-        .getBoundingClientRect();
-      const animations = [leaving, coming].flatMap((group) => group.getAnimations());
-      animations.forEach((animation) => animation.pause());
-      return Array.from({ length: 51 }, (_, step) => {
-        animations.forEach((animation) => (animation.currentTime = step * 20));
-        return {
-          isSeen: getComputedStyle(leaving).opacity > 0.02,
-          toPeople: people.left - picture(leaving).right,
-          toOther: picture(leaving).left - picture(coming).right,
-        };
-      });
+    await page.evaluate(() => {
+      const view = document.querySelector(".scene-window").getBoundingClientRect();
+      window.frames = [];
+      (function look() {
+        const pictures = [
+          ...document.querySelectorAll('.scene-tram-view[data-view="0"] .scene-tram-picture'),
+        ];
+        const { left, right, bottom } = pictures[0].getBoundingClientRect();
+        window.frames.push({
+          time: performance.now(),
+          count: pictures.length,
+          city: pictures[0].href.baseVal.match(/\/tram\/([a-z]+)\//)[1],
+          opacity: Number(getComputedStyle(document.querySelector(".scene-tram")).opacity),
+          // Not yet behind the soft edge of the window.
+          isSeen: right > view.left + view.width * 0.03,
+          left,
+          right,
+          bottom,
+        });
+        requestAnimationFrame(look);
+      })();
     });
-    assert.ok(moments[0].isSeen);
-    assert.ok(!moments.at(-1).isSeen);
-    for (const { toPeople, toOther } of moments.filter(({ isSeen }) => isSeen)) {
-      assert.ok(toPeople > 0, `the old tram is ${-toPeople} px past the first person`);
-      assert.ok(toOther > 0, `the new tram is ${-toOther} px into the old one`);
-    }
+    const start = (await page.evaluate(() => window.frames.at(-1))).left;
+    await getButton().click();
+    await waitForTram(CITIES[1]);
+    await waitForStop();
+    await page.mouse.move(5, 5);
+    // The waiting tram rocks a little at first, and it hops under the mouse.
+    await page.waitForFunction(
+      () => document.querySelector(".tram-wait").getAnimations().length === 0,
+    );
+    const frames = await page.evaluate(() => window.frames);
+    assert.ok(frames.every(({ count, opacity }) => count === 1 && opacity === 1));
+    const isNew = ({ city }) => city === CITIES[1];
+    const change = frames.findIndex(isNew);
+    assert.ok(
+      !frames[change].isSeen && !frames[change - 1].isSeen,
+      "it changes its colors in sight",
+    );
+    assert.ok(frames.slice(change).every(isNew));
+
+    const width = frames[0].right - frames[0].left;
+    const rock = (14 / 400) * width * 1.5;
+    const furthest = Math.max(...frames.map(({ left }) => left)) - start;
+    assert.ok(furthest < MAX_FORWARD + rock, `a tram comes ${furthest} px toward the people`);
+    assert.ok(Math.abs(frames.at(-1).left - start) < 1 + rock, "the new one stops somewhere else");
+    // It goes back all the way, and then only forward.
+    const lefts = frames.map(({ left }) => left);
+    const wiggle = 2;
+    const back = lefts.slice(lefts.indexOf(Math.max(...lefts.slice(0, change))), change);
+    assert.ok(back.every((left, index) => index === 0 || left <= back[index - 1] + wiggle));
+    const forward = lefts.slice(change);
+    assert.ok(forward.every((left, index) => index === 0 || left >= forward[index - 1] - wiggle));
+    // Out of sight only for a moment.
+    const unseen = frames.filter(({ isSeen }) => !isSeen).map(({ time }) => time);
+    const unseenMs = unseen.at(-1) - unseen[0];
+    assert.ok(unseenMs < MAX_UNSEEN_MS, `no tram is there for ${unseenMs} ms`);
   });
 }

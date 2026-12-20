@@ -8,7 +8,7 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-20, click the trolley for another city
 
-- On the front page, a click on the trolley sends it off to the right, and the trolley of the next city rolls in from the left. The game then uses that one, also a game you continue. It works with a tap and with the keyboard too.
+- On the front page, a click on the trolley makes it back out to the left, and the trolley of the next city rolls in from there. The game then uses that one, also a game you continue. It works with a tap and with the keyboard too.
 - The front page stays as light as before: the next trolley loads when you get near it.
 - `npm run test:tram` checks it.
 

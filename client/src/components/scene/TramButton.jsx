@@ -1,14 +1,15 @@
-// The tram of the front page is a button: the tram drives off to the right, and the tram of the next city
-// comes in from the left and stops in its place (drive.js: startTramChange). It is the tram of the game
-// from then on (trams.js). With reduced motion it changes at once. A press while it drives does nothing.
-import { useLayoutEffect, useRef, useState } from "react";
+// The tram of the front page is a button: the tram backs out to the left, and the tram of the next city rolls
+// in from there and stops in its place (drive.js: playTramChange). It is the tram of the game from then on
+// (trams.js). With reduced motion it changes at once. A press while it drives does nothing.
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { announce } from "../../browser/announce.js";
-import { startTramChange } from "./drive.js";
+import { playTramChange } from "./drive.js";
 import { CAMERA_WAIT_X } from "./geometry.js";
 import { loadTram } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
 import { getTramPose, getViewLayout, TRAM_VIEWS } from "./tram-pose.js";
-import { getNextTram, getTram, takeNextTram } from "./trams.js";
+import { getNextTram, takeNextTram } from "./trams.js";
 
 const CITY_NAMES = {
   istanbul: "Istanbul",
@@ -18,49 +19,35 @@ const CITY_NAMES = {
 };
 
 // stageRef: the stage of the scene. onTramChange: gets the name of the new city.
-// leavingTram: the city of the tram that drives off, or null.
+// Returns the function that changes the tram.
 export function useTramChange(stageRef, onTramChange) {
-  const [leavingTram, setLeavingTram] = useState(null);
   const isBusy = useRef(false);
 
-  useLayoutEffect(() => {
-    if (!leavingTram) {
+  async function changeTram() {
+    const hasLoaded = await loadTram(getNextTram());
+    // Without its picture nothing would drive in, so the old tram stays. The page can also be gone.
+    if (!hasLoaded || !stageRef.current) {
       return;
     }
-    const animations = startTramChange(stageRef.current);
-    Promise.all(animations.map(({ finished }) => finished))
-      .then(() => {
-        isBusy.current = false;
-        setLeavingTram(null);
-      })
-      // The page went away while it drove.
-      .catch(() => {});
-    return () => animations.forEach((animation) => animation.cancel());
-  }, [leavingTram, stageRef]);
+    const newTram = takeNextTram();
+    announce(`A trolley in the colors of ${CITY_NAMES[newTram]}`);
+    if (prefersReducedMotion()) {
+      onTramChange(newTram);
+      return;
+    }
+    // At once, so the next frame never shows the old colors on the way in.
+    const changePicture = () => flushSync(() => onTramChange(newTram));
+    await playTramChange(stageRef.current, changePicture);
+  }
 
-  async function changeTram() {
+  return async () => {
     if (isBusy.current) {
       return;
     }
     isBusy.current = true;
-    const hasLoaded = await loadTram(getNextTram());
-    // Without its picture nothing would drive in, so the old tram stays. The page can also be gone.
-    if (!hasLoaded || !stageRef.current) {
-      isBusy.current = false;
-      return;
-    }
-    const oldTram = getTram();
-    const newTram = takeNextTram();
-    onTramChange(newTram);
-    announce(`A trolley in the colors of ${CITY_NAMES[newTram]}`);
-    if (prefersReducedMotion()) {
-      isBusy.current = false;
-      return;
-    }
-    setLeavingTram(oldTram);
-  }
-
-  return { leavingTram, changeTram };
+    await changeTram();
+    isBusy.current = false;
+  };
 }
 
 // The place of the waiting tram in the scene, in scene units: how far its sides are from the middle of the

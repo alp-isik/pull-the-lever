@@ -106,7 +106,7 @@ export default function PaintedScene({
   arrivingFrom = null,
 }) {
   const stageRef = useRef(null);
-  const { leavingTram, changeTram } = useTramChange(stageRef, onTramChange);
+  const changeTram = useTramChange(stageRef, onTramChange);
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
@@ -280,11 +280,6 @@ export default function PaintedScene({
                   shadowFill={shadowFill}
                 />
                 {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
-                {leavingTram && (
-                  <g className="scene-tram-leaving">
-                    <Tram tram={leavingTram} pose={WAITING_POSE} shadowFill={shadowFill} />
-                  </g>
-                )}
                 <g className="scene-tram">
                   <Tram
                     tram={tram}
