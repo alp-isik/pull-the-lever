@@ -78,7 +78,7 @@ export default function Doll({ item, state, leftFace }) {
             {...data}
           >
             {isTied && state === "waiting" ? (
-              <g className="scene-fidget" style={getWriggleStyle(item)}>
+              <g className="scene-try" style={getWriggleStyle(item)}>
                 <g className="scene-lean">
                   <g className="scene-twist">{pictures}</g>
                 </g>

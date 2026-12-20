@@ -346,24 +346,24 @@
   filter: var(--scene-moonlight) drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
 }
 
-/* A tied doll wriggles in its rope (wriggle.js gives it its own rhythm). Calm, it only fidgets: a short,
-   tiny turn and then a long rest. Scared, it also leans and twists from side to side, until the player
-   points away: then --struggle goes back to 0 and it goes limp. */
+/* A tied doll wriggles in its rope (wriggle.js gives it its own rhythm). Calm, it tries to get loose: it
+   pulls to both sides and up, and then it rests. Scared, it also leans and twists from side to side all the
+   time, until the player points away: then --struggle goes back to 0. */
 @property --struggle {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-.scene-fidget,
+.scene-try,
 .scene-lean,
 .scene-twist {
   transform-origin: 0 var(--middle);
 }
 
-.scene-fidget {
+.scene-try {
   transition: --struggle 0.25s ease-out;
-  animation: scene-fidget var(--fidget-time) ease-in-out var(--fidget-delay) infinite;
+  animation: scene-try var(--try-time) ease-in-out var(--try-delay) infinite;
 }
 
 .scene-lean {
@@ -374,7 +374,7 @@
   animation: scene-twist var(--twist-time) ease-in-out infinite paused;
 }
 
-:is([data-face="scared"], [data-face="watching"]) .scene-fidget {
+:is([data-face="scared"], [data-face="watching"]) .scene-try {
   --struggle: 1;
 }
 
@@ -382,23 +382,32 @@
   animation-play-state: running;
 }
 
-@keyframes scene-fidget {
+@keyframes scene-try {
   0%,
-  78%,
+  54%,
   100% {
     transform: none;
   }
-  82% {
-    transform: translateX(calc(var(--way) * -0.6px)) rotate(calc(var(--way) * -1.2deg));
+  7% {
+    transform: translate(calc(var(--way) * -1.5px), 0) rotate(calc(var(--way) * -5deg));
   }
-  87% {
-    transform: translateX(calc(var(--way) * 1px)) rotate(calc(var(--way) * 1.6deg));
+  15% {
+    transform: translate(calc(var(--way) * 2.6px), 0) rotate(calc(var(--way) * 7deg));
   }
-  91% {
-    transform: translateX(calc(var(--way) * 0.6px)) rotate(calc(var(--way) * 0.6deg));
+  21% {
+    transform: translate(calc(var(--way) * 2.6px), -5px) rotate(calc(var(--way) * 5deg));
   }
-  95% {
-    transform: translateX(calc(var(--way) * 0.8px)) rotate(calc(var(--way) * 1.2deg));
+  26% {
+    transform: translate(calc(var(--way) * 2.6px), 0) rotate(calc(var(--way) * 7.2deg));
+  }
+  34% {
+    transform: translate(calc(var(--way) * -2.2px), 0) rotate(calc(var(--way) * -5.6deg));
+  }
+  39% {
+    transform: translate(calc(var(--way) * -2.2px), -4px) rotate(calc(var(--way) * -4deg));
+  }
+  45% {
+    transform: translate(calc(var(--way) * 1.4px), 0) rotate(calc(var(--way) * 3.4deg));
   }
 }
 
@@ -408,31 +417,31 @@
     transform: none;
   }
   15% {
-    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), 0)
-      rotate(calc(var(--struggle) * var(--way) * -3deg));
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -6.5deg));
   }
   32% {
-    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), 0)
-      rotate(calc(var(--struggle) * var(--way) * 5deg));
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 10deg));
   }
   44% {
-    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), calc(var(--struggle) * -3px))
-      rotate(calc(var(--struggle) * var(--way) * 3.5deg));
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), calc(var(--struggle) * -6px))
+      rotate(calc(var(--struggle) * var(--way) * 8deg));
   }
   52% {
-    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), 0)
-      rotate(calc(var(--struggle) * var(--way) * 4.5deg));
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 9.5deg));
   }
   70% {
-    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), 0)
-      rotate(calc(var(--struggle) * var(--way) * -4deg));
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -9deg));
   }
   78% {
-    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), calc(var(--struggle) * -2px))
-      rotate(calc(var(--struggle) * var(--way) * -2.5deg));
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), calc(var(--struggle) * -5px))
+      rotate(calc(var(--struggle) * var(--way) * -6.5deg));
   }
   86% {
-    transform: translate(0, 0) rotate(calc(var(--struggle) * var(--way) * -3deg));
+    transform: translate(0, 0) rotate(calc(var(--struggle) * var(--way) * -6.5deg));
   }
 }
 
@@ -443,13 +452,13 @@
   }
   20%,
   60% {
-    transform: skewX(calc(var(--struggle) * var(--way) * 3.5deg));
+    transform: skewX(calc(var(--struggle) * var(--way) * 7deg));
   }
   40% {
-    transform: skewX(calc(var(--struggle) * var(--way) * -3.5deg));
+    transform: skewX(calc(var(--struggle) * var(--way) * -7deg));
   }
   80% {
-    transform: skewX(calc(var(--struggle) * var(--way) * -2.5deg));
+    transform: skewX(calc(var(--struggle) * var(--way) * -5.5deg));
   }
 }
 
@@ -507,7 +516,7 @@
   }
 
   .scene-tremble,
-  .scene-fidget,
+  .scene-try,
   .scene-lean,
   .scene-twist {
     animation: none;

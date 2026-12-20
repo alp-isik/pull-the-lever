@@ -1,9 +1,9 @@
 // Check the tied people of the built game in Chrome: each person, baby and dog on a track lies on the
 // back across the rails, tied up, the head at the far rail, the body between the rails and the soles
-// over the near one. The player at the lever, the passengers and the things are not tied. They fidget
-// when they are calm and wriggle when they are scared, each in its own rhythm, and from the vote on
-// harder and harder until the tram hits them. With reduced motion nobody moves. It uses a database in
-// memory.
+// over the near one. The player at the lever, the passengers and the things are not tied. Calm, they try
+// again and again to get loose, with a rest after each try. Scared, they wriggle much more and never rest,
+// each in its own rhythm, and from the vote on harder and harder until the tram hits them. With reduced
+// motion nobody moves. The dead lie with both arms out. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {
@@ -45,8 +45,13 @@ const ANKLES = 0.2;
 const CHEST = 0.5;
 // How far a doll may be off its place in the row, in scene units.
 const MAX_OFF_PLACE = 2;
-// The most that a doll turns to one side, in degrees.
-const MAX_TURN = 18;
+// How far a doll turns to one side, in degrees. A calm one must move enough to see it on a phone, and not
+// so much that nobody can read the question.
+const CALM_TURN = { least: 5, most: 8.5 };
+const MOST_TURN = 25;
+// A calm doll never rests longer than this, and it rests for at least this share of the time.
+const LONGEST_REST_MS = 2500;
+const REST_SHARE = 0.35;
 
 let browser;
 let origin;
@@ -209,38 +214,58 @@ function getFurthest(frames) {
   return frames[0].map((_, index) => Math.max(...frames.map((turns) => Math.abs(turns[index]))));
 }
 
-// True when two dolls turn in the same way in nearly every frame.
-function areInStep(frames, a, b) {
+// True when two dolls turn in the same way in nearly every frame. apartShare: in at least this share of the
+// frames they must not.
+function areInStep(frames, a, b, apartShare = 0.3) {
   const apart = frames.filter((turns) => Math.abs(turns[a] - turns[b]) > 1).length;
-  return apart < frames.length * 0.3;
+  return apart < frames.length * apartShare;
 }
 
-test("calm people fidget a little now and then, and scared ones wriggle a lot", async () => {
-  const page = await openPlayPage();
-  const calm = await getTurns(page, "top", null, 8);
-  assert.ok(Math.max(...getFurthest(calm)) < 3, "a calm doll turns too far");
-  assert.ok(Math.min(...getFurthest(calm)) > 0.5, "a calm doll never moves");
-  const still = calm.flat().filter((turn) => Math.abs(turn) < 0.05).length;
-  assert.ok(still > calm.flat().length * 0.6, "the calm dolls never rest");
+// The longest time that a doll lies still, in frames in a row. turns: of one doll.
+function getLongestRest(turns) {
+  let rest = 0;
+  return Math.max(...turns.map((turn) => (rest = Math.abs(turn) < 0.05 ? rest + 1 : 0)));
+}
 
-  await getAnswer(page, "top").hover();
-  await page.waitForTimeout(300);
-  const scared = await getTurns(page, "top", null, 2.5);
-  const furthest = getFurthest(scared);
-  assert.ok(Math.min(...furthest) > 4, `the scared dolls turn ${furthest}`);
-  assert.ok(Math.max(...furthest) < MAX_TURN, `the scared dolls turn ${furthest}`);
-  for (let index = 1; index < 5; index++) {
-    assert.ok(!areInStep(scared, index - 1, index), `doll ${index} moves as the next one`);
-  }
-  const others = getFurthest(await getTurns(page, "bottom", null, 0.5));
-  assert.ok(Math.max(...others) < 3, "the dolls on the other track wriggle too");
+for (const screen of SCREENS) {
+  test(`calm people try to get loose and rest, and scared ones wriggle more, ${screen.width} px wide`, async () => {
+    const page = await openPlayPage({ screen });
+    const calmSeconds = 8;
+    const calm = await getTurns(page, "top", null, calmSeconds);
+    const calmFurthest = getFurthest(calm);
+    assert.ok(Math.min(...calmFurthest) > CALM_TURN.least, `the calm dolls turn ${calmFurthest}`);
+    assert.ok(Math.max(...calmFurthest) < CALM_TURN.most, `the calm dolls turn ${calmFurthest}`);
+    const frameMs = (calmSeconds * 1000) / calm.length;
+    for (let index = 0; index < 5; index++) {
+      const turns = calm.map((frame) => frame[index]);
+      const still = turns.filter((turn) => Math.abs(turn) < 0.05).length;
+      assert.ok(still > turns.length * REST_SHARE, `doll ${index + 1} never rests`);
+      const rest = getLongestRest(turns) * frameMs;
+      assert.ok(rest < LONGEST_REST_MS, `doll ${index + 1} rests for ${rest} ms`);
+    }
 
-  await page.mouse.move(5, 5);
-  await page.waitForTimeout(400);
-  const relieved = getFurthest(await getTurns(page, "top", null, 1));
-  assert.ok(Math.max(...relieved) < 3, `the relieved dolls turn ${relieved}`);
-  await page.context().close();
-});
+    await getAnswer(page, "top").hover();
+    await page.waitForTimeout(300);
+    const scared = await getTurns(page, "top", null, 2.5);
+    const furthest = getFurthest(scared);
+    for (const [index, turn] of furthest.entries()) {
+      assert.ok(turn > calmFurthest[index] * 1.7, `${furthest} scared, ${calmFurthest} calm`);
+    }
+    assert.ok(Math.max(...furthest) < MOST_TURN, `the scared dolls turn ${furthest}`);
+    for (let index = 1; index < 5; index++) {
+      assert.ok(!areInStep(scared, index - 1, index), `doll ${index} moves as the next one`);
+      assert.ok(!areInStep(calm, index - 1, index, 0.4), `doll ${index} tries with the next one`);
+    }
+    const others = getFurthest(await getTurns(page, "bottom", null, 0.5));
+    assert.ok(Math.max(...others) < CALM_TURN.most, "the dolls on the other track wriggle too");
+
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(400);
+    const relieved = getFurthest(await getTurns(page, "top", null, 1));
+    assert.ok(Math.max(...relieved) < CALM_TURN.most, `the relieved dolls turn ${relieved}`);
+    await page.context().close();
+  });
+}
 
 for (const side of ["top", "bottom"]) {
   for (const cast of [FIVE_PEOPLE, { label: "1 baby", people: 1 }]) {
@@ -250,13 +275,21 @@ for (const side of ["top", "bottom"]) {
       const frames = (from, to) =>
         Array.from({ length: Math.ceil((to - from) / 16) }, (_, index) => from + index * 16);
       for (const [index, hitMs] of hitTimes.entries()) {
-        const getMost = async (from, to) =>
-          getFurthest(await getTurns(page, side, frames(from * hitMs, to * hitMs)))[index];
-        const early = await getMost(0.15, 0.4);
-        const late = await getMost(0.75, 1);
-        assert.ok(early > 3, `doll ${index + 1} turns only ${early} degrees after the vote`);
-        assert.ok(late > early, `doll ${index + 1}: ${early} degrees, then ${late}`);
-        assert.ok(late < MAX_TURN, `doll ${index + 1} turns ${late} degrees`);
+        const measure = async (from, to) => {
+          const turns = await getTurns(page, side, frames(from * hitMs, to * hitMs));
+          const own = turns.map((dolls) => dolls[index]);
+          const steps = own.slice(1).map((turn, step) => Math.abs(turn - own[step]));
+          return {
+            most: getFurthest(turns)[index],
+            perFrame: steps.reduce((sum, step) => sum + step, 0) / steps.length,
+          };
+        };
+        const early = await measure(0.15, 0.45);
+        const late = await measure(0.65, 0.95);
+        const doll = `doll ${index + 1}: ${JSON.stringify({ early, late })}`;
+        assert.ok(early.most > CALM_TURN.most, `not more than a calm one, ${doll}`);
+        assert.ok(late.perFrame > early.perFrame * 1.2, `not harder toward the hit, ${doll}`);
+        assert.ok(late.most < MOST_TURN, `too far, ${doll}`);
         // Only the flight moves it now: without it, the doll lies as it did at the start.
         const areAtRest = await page.evaluate(
           ([side, index, hitMs]) => {
@@ -264,7 +297,7 @@ for (const side of ["top", "bottom"]) {
             const doll = document.querySelector(
               `.scene-round .scene-tied [data-side="${side}"][data-index="${index}"]`,
             );
-            return [".scene-fidget", ".scene-lean", ".scene-twist"].map(
+            return [".scene-try", ".scene-lean", ".scene-twist"].map(
               (part) =>
                 new DOMMatrix(getComputedStyle(doll.querySelector(part)).transform).isIdentity,
             );
@@ -278,14 +311,14 @@ for (const side of ["top", "bottom"]) {
   }
 }
 
-test("with reduced motion nobody wriggles, and the dead and the others are still tied", async () => {
+test("with reduced motion nobody wriggles, and the others are still tied", async () => {
   for (const side of ["top", "bottom"]) {
     const page = await openPlayPage({ reducedMotion: "reduce" });
     await getAnswer(page, side).hover();
     const turns = getFurthest(await getTurns(page, side, null, 1));
     assert.equal(Math.max(...turns), 0);
     await page.evaluate(() => {
-      const parts = document.querySelectorAll(".scene-fidget, .scene-lean, .scene-twist");
+      const parts = document.querySelectorAll(".scene-try, .scene-lean, .scene-twist");
       window.moves = 0;
       (function look() {
         const isStill = [...parts].every((part) => getComputedStyle(part).transform === "none");
