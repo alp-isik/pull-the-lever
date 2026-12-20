@@ -21,12 +21,12 @@ const files = Object.fromEntries(
   Object.entries(urls).map(([path, url]) => [path.split("/").at(-1).replace(".mp3", ""), url]),
 );
 
-const MUSIC = "calm-waltz-loop";
+const MUSIC = "marty-gots-a-plan-loop";
 
 // An MP3 has a moment of silence at its ends, so a loop of the whole file has a gap. The loop files
 // have 0.2 seconds too much at both ends, and only the part between them repeats.
 const LOOP_START = 0.2;
-const LOOP_SECONDS = { "rails-loop": 3.2, [MUSIC]: 64.6154 };
+const LOOP_SECONDS = { "rails-loop": 3.2, [MUSIC]: 168 };
 
 // ---------- Loading ----------
 

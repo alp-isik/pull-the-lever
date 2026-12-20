@@ -17,7 +17,7 @@ import {
 import { watchSounds } from "./watch-sounds.js";
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const MUSIC = "calm-waltz-loop";
+const MUSIC = "marty-gots-a-plan-loop";
 // Every file but the music.
 const SHORT_SOUND_COUNT = 49;
 // How far a sound may be from its moment in the motion: three frames at 60 fps.

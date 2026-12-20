@@ -159,6 +159,7 @@ test("the front page says who made it, and the links leave the scene its size", 
   assert.deepEqual(links, [
     "https://github.com/alp-isik/pull-the-lever",
     "https://neal.fun/absurd-trolley-problems/",
+    "https://github.com/alp-isik/pull-the-lever#credits",
     `${origin}/privacy`,
     `${origin}/report`,
   ]);

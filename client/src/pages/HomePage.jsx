@@ -18,6 +18,8 @@ import usePageTitle from "../browser/usePageTitle.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
 const INSPIRATION_URL = "https://neal.fun/absurd-trolley-problems/";
+// The full credit of the music, with its license, is in the README.
+const MUSIC_URL = `${CODE_URL}#credits`;
 
 const steps = [
   { title: "Pick a track", text: "Leave it, or pull it. No right answers." },
@@ -102,8 +104,8 @@ export default function HomePage() {
         ))}
       </ol>
 
-      {/* It uses a part of the empty room around it, so the scene gets only a bit smaller. */}
-      <footer className={`${quietLinks} -mt-2 -mb-4 short:mt-0`}>
+      {/* It uses a part of the empty room around it, so it fits on one line and the scene gets only a bit smaller. */}
+      <footer className={`${quietLinks} -mt-2 -mb-4 lg:-mx-8 short:mt-0`}>
         <span className="py-1">Made by Alp Işık</span>
         <a href={CODE_URL} className={quietLink}>
           Code on GitHub
@@ -112,6 +114,12 @@ export default function HomePage() {
           Inspired by{" "}
           <a href={INSPIRATION_URL} className={quietLink}>
             Absurd Trolley Problems
+          </a>
+        </span>
+        <span className="py-1">
+          Music by{" "}
+          <a href={MUSIC_URL} className={quietLink}>
+            Kevin MacLeod
           </a>
         </span>
         <PrivacyLink />

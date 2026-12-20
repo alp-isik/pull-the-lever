@@ -63,7 +63,9 @@ Open http://localhost:5173. `npm test` runs the tests. All settings, commands an
 
 ## Credits
 
-Game design and art direction by Alp Işık. The pictures and sounds are made with AI tools, over many rounds of feedback.
+Game design and art direction by Alp Işık. The pictures and the sound effects are made with AI tools, over many rounds of feedback.
+
+Music: ["Marty Gots a Plan"](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500015) by Kevin MacLeod ([incompetech.com](https://incompetech.com)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Here it is softer, in mono, and cut to a loop.
 
 ## License
 

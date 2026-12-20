@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, new music
+
+- The calm waltz is gone. A sneaky tune on plucked strings and a marimba plays on the Play page: "Marty Gots a Plan" by Kevin MacLeod. It is almost 3 minutes long, so it repeats much later. The front page and the README name him.
+
 ## 2026-12-20, green money
 
 - The notes of the money bag are green like dollars, also in the air and on the grass.
