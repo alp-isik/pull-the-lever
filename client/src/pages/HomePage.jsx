@@ -4,7 +4,7 @@ import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
-import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
+import { largePrimaryButton, largeSecondaryButton, sceneBox } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
 
 const steps = [
@@ -29,18 +29,20 @@ export default function HomePage() {
   const [tram] = useState(getTram);
 
   return (
-    <section className="flex flex-1 flex-col items-center gap-6 pt-4 text-center sm:pt-8">
-      <div className="flex flex-col items-center gap-4">
+    <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center sm:pt-8 short:gap-3 short:pt-0">
+      <div className="flex flex-col items-center gap-4 short:gap-1">
         <p className="text-sm font-bold tracking-widest text-muted uppercase">
           A game of trolley problems
         </p>
-        <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
+        <h1
+          tabIndex={-1}
+          className="outline-none max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl short:text-4xl"
+        >
           Would you pull the lever?
         </h1>
       </div>
 
-      {/* Same as on the Play page: the scene takes the height that is left over. */}
-      <div className="relative min-h-24 w-full flex-1">
+      <div className={`${sceneBox} self-stretch`}>
         <PaintedScene stakes={classicStakes} tram={tram} />
       </div>
 

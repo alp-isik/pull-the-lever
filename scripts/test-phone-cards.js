@@ -1,6 +1,7 @@
 // Check the Play page of the built game in Chrome: on phones, a vote never changes the size of the
-// answer cards, and every track label of the starter dilemmas fits. On every screen, the scene keeps
-// its size at a vote, with and without a credit. It uses a fresh database in memory.
+// answer cards. On every screen, the scene keeps its size at a vote, with and without a credit. On
+// every window, also a small one or with a big browser font, every word of the answers fits. Here and
+// on the front page there is no hole under the scene. It uses a fresh database in memory.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { after, before, test } from "node:test";
@@ -25,13 +26,32 @@ const PHONES = [
   { width: 430, height: 932 },
 ];
 
-// The phones, a phone on its side and two laptops.
+// The phones, two phones on their side and two laptops.
 const SCREENS = [
   ...PHONES,
+  { width: 667, height: 375 },
   { width: 844, height: 390 },
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },
 ];
+// Small windows, some of them as wide as a laptop at a zoom of 200%, and the big font that a person
+// can set in the browser, in pixels (16 is the usual one).
+const SMALL_WINDOWS = [
+  { width: 320, height: 256 },
+  { width: 480, height: 360 },
+  { width: 640, height: 400 },
+  { width: 667, height: 375 },
+  { width: 720, height: 450 },
+  { width: 844, height: 390 },
+  { width: 390, height: 844, font: 32 },
+  { width: 320, height: 568, font: 32 },
+];
+const BIG_SCREENS = [
+  { width: 2133, height: 1200 },
+  { width: 1440, height: 900 },
+];
+const BIGGEST_GAP = 60;
+
 // The first starter dilemma has the longest credit, the third one has none.
 const CREDIT_DILEMMAS = [0, 2];
 
@@ -57,9 +77,14 @@ after(async () => {
 });
 
 // skippedCount: how many dilemmas from the start the player has answered already.
-async function openPlayPage(phone, skippedCount = 0) {
-  const context = await browser.newContext({ viewport: phone, isMobile: true, hasTouch: true });
+async function openPlayPage({ width, height, font }, skippedCount = 0) {
+  const viewport = { width, height };
+  const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
   const page = await context.newPage();
+  if (font) {
+    const devTools = await context.newCDPSession(page);
+    await devTools.send("Page.setFontSizes", { fontSizes: { standard: font } });
+  }
   page.setDefaultTimeout(5000);
   // All votes of this script come from one address, so they would reach the limit.
   await voteLimit.resetKey("127.0.0.1");
@@ -152,9 +177,43 @@ for (const phone of PHONES) {
       await page.context().close();
     }
   });
+}
 
-  test(`every starter track label fits on ${size}`, async () => {
-    const page = await openPlayPage(phone);
+// The texts of both cards that run out of their own box or out of the card.
+function findCutTexts(page) {
+  return page.locator("button[aria-disabled]").evaluateAll((cards) =>
+    cards.flatMap((card) => {
+      const edge = card.getBoundingClientRect();
+      const parts = [...card.querySelectorAll("span:not(.sr-only)")];
+      return parts
+        .filter((part) => part.textContent && !part.closest(".sr-only"))
+        .filter((part) => {
+          const { left, right, top, bottom } = part.getBoundingClientRect();
+          const isOut =
+            left < edge.left || right > edge.right || top < edge.top || bottom > edge.bottom;
+          return isOut || (part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0);
+        })
+        .map((part) => part.textContent);
+    }),
+  );
+}
+
+// True when no line of the question is out of sight.
+function isQuestionWhole(page) {
+  return page.evaluate(() => {
+    const question = document.querySelector("h1").getBoundingClientRect();
+    const main = document.querySelector("main").getBoundingClientRect();
+    return question.top >= main.top && question.bottom <= main.bottom;
+  });
+}
+
+for (const window of [...PHONES, ...SMALL_WINDOWS]) {
+  const size = `${window.width} x ${window.height}${window.font ? ` with a font of ${window.font}px` : ""}`;
+
+  test(`every word of the answers fits on ${size}`, async () => {
+    const page = await openPlayPage(window);
+    assert.deepEqual(await findCutTexts(page), [], "before the vote");
+
     const labels = starterDilemmas.flatMap((dilemma) => [
       dilemma.doNothing.trackLabel,
       dilemma.pullTheLever.trackLabel,
@@ -163,12 +222,71 @@ for (const phone of PHONES) {
     const cutLabels = await page.evaluate((texts) => {
       const line = document.querySelector("button[aria-disabled] .truncate");
       const label = line.lastElementChild;
-      return texts.filter((text) => {
+      const firstText = label.textContent;
+      const cut = texts.filter((text) => {
         label.textContent = text;
         return line.scrollWidth > line.clientWidth;
       });
+      label.textContent = firstText;
+      return cut;
     }, labels);
     assert.deepEqual(cutLabels, []);
+
+    await sequelize.models.Vote.destroy({ where: {} });
+    await page.getByRole("button", { name: /Pull it/ }).click();
+    await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
+    assert.deepEqual(await findCutTexts(page), [], "after the vote");
+    const sideways = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      return main.scrollWidth - main.clientWidth;
+    });
+    assert.equal(sideways, 0);
     await page.context().close();
   });
 }
+
+test("on a phone on its side, the whole question is in view on every dilemma", async () => {
+  for (const screen of [
+    { width: 667, height: 375 },
+    { width: 844, height: 390 },
+  ]) {
+    const page = await openPlayPage(screen);
+    for (const number of [1, 2, 3]) {
+      await page.getByText(`Dilemma ${number} of 21`).waitFor();
+      assert.equal(await isQuestionWhole(page), true, `${screen.width}, dilemma ${number}`);
+      await page.getByRole("button", { name: /Pull it/ }).click();
+      await page.getByRole("button", { name: /Next dilemma/ }).click();
+    }
+    await page.context().close();
+  }
+});
+
+test("on a phone on its side, Play is on the first screen of the front page", async () => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  await page.goto(origin);
+  const play = await page.getByRole("link", { name: "Play" }).boundingBox();
+  assert.ok(play.y + play.height <= 375, `its lower side is at ${play.y + play.height}px`);
+  await page.close();
+});
+
+test("there is no hole between the scene and what is under it", async () => {
+  for (const viewport of BIG_SCREENS) {
+    for (const deviceScaleFactor of [1, 1.5, 2]) {
+      const page = await browser.newPage({ viewport, deviceScaleFactor });
+      for (const [path, next] of [
+        ["/", 'main a[href="/play"]'],
+        ["/play", "main h1"],
+      ]) {
+        await page.goto(`${origin}${path}`);
+        await page.locator(next).waitFor();
+        const gap = await page.evaluate((selector) => {
+          const scene = document.querySelector(".scene-window").getBoundingClientRect();
+          return document.querySelector(selector).getBoundingClientRect().top - scene.bottom;
+        }, next);
+        const place = `${path} at ${viewport.width} x ${viewport.height}, ${deviceScaleFactor}x`;
+        assert.ok(gap >= 0 && gap < BIGGEST_GAP, `${place}: ${gap}px`);
+      }
+      await page.close();
+    }
+  }
+});

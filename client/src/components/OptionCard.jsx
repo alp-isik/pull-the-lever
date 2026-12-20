@@ -81,11 +81,12 @@ export default function OptionCard({
       onFocus={() => onPointAt(option.id)}
       onBlur={() => onPointAt(null)}
     >
-      {/* Under 390px wide, the card has no room for the lever next to the answer and its percent. */}
+      {/* Under 390px wide, and next to the scene, the card has no room for the lever next to the
+          answer and its percent. */}
       <img
         src={iconSrc}
         alt=""
-        className="size-7 shrink-0 object-contain max-[24.375rem]:hidden sm:size-12 short-wide:size-7"
+        className="size-7 shrink-0 object-contain max-[24.375rem]:hidden sm:size-12 short-wide:hidden"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
@@ -119,7 +120,7 @@ export default function OptionCard({
           a long label is cut, but screen readers still read all of it. On a phone the words
           "On this track" are only for screen readers, so the label itself has the room. */}
         {option.trackLabel && (
-          <span className="truncate text-sm leading-snug text-muted">
+          <span className="truncate text-sm leading-snug text-muted max-[19rem]:whitespace-normal">
             <span className="sr-only sm:not-sr-only short-wide:sr-only">On this track: </span>
             <span className="font-semibold">{option.trackLabel}</span>
           </span>
@@ -127,9 +128,9 @@ export default function OptionCard({
       </span>
 
       {/* The result bar lies in a groove along the bottom of the card. The card keeps room for it from
-        the start. */}
+        the start, in pixels, so with a big browser font it does not cross the label. */}
       {result && (
-        <span className="toy-groove absolute inset-x-2.5 bottom-3.5 h-1.5 sm:inset-x-5 short:bottom-3 short:h-[5px] short-wide:inset-x-2.5">
+        <span className="toy-groove absolute inset-x-2.5 bottom-[14px] h-[6px] sm:inset-x-5 short:bottom-[12px] short:h-[5px] short-wide:inset-x-2.5">
           <span
             className={`toy-bar bar-grow block h-full ${isPicked ? "bg-main" : "bg-middle"}`}
             style={{ width: `${result.percent}%` }}

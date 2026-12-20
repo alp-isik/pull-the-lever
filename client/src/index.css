@@ -2,9 +2,10 @@
 @import "./toy.css" layer(components);
 
 /* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
-   its parts closer, and on a short wide screen it puts the scene next to the choices. */
+   its parts closer, and on a short wide screen it puts the scene next to the choices. Under 41rem
+   the choices have no room there, for example at a zoom of 200%. */
 @custom-variant short (@media (max-height: 40rem));
-@custom-variant short-wide (@media (orientation: landscape) and (max-height: 30rem));
+@custom-variant short-wide (@media (min-width: 41rem) and (max-height: 30rem));
 
 /* Colors and font for the whole app. Tailwind makes classes from these, for example bg-paper and text-ink. */
 @theme {
@@ -126,6 +127,37 @@ main {
   place-items: center;
 }
 
+/* The box around the scene, on the front page and the Play page. It takes the free height, but not
+   more than the scene can fill at this width, or there would be a hole above and below it: the 724
+   units of the stage, at the --unit that .scene-window gets below. --scene-width: the width of the
+   box (sceneBox in styles.js). */
+.scene-box {
+  --unit-limit: 0.85px;
+  --scene-width: 100vw;
+  --units-across: 1040;
+  max-height: calc(724 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
+}
+
+@media (min-width: 40rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 54rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 96rem);
+    --units-across: 1340;
+  }
+}
+
+/* Next to the choices, the box is as high as the page. */
+@variant short-wide {
+  .scene-box {
+    max-height: none;
+  }
+}
+
 /* As lengths, the browser works these out once for the window. Without a type it works out the whole
    formula again in every keyframe of the camera (drive.js: CAMERA_RESTS), about 20 ms for each vote
    on a slow phone. */
@@ -148,7 +180,6 @@ main {
 }
 
 .scene-window {
-  --unit-limit: 0.85px;
   --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
   position: relative;
   overflow: hidden;
@@ -190,7 +221,7 @@ main {
 
 /* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
 @media (resolution >= 1.5dppx) {
-  .scene-window {
+  .scene-box {
     --unit-limit: 0.6px;
   }
 }

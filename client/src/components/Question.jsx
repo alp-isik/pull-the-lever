@@ -1,10 +1,11 @@
-// The question of a dilemma, in a box with a fixed height: 3 lines on a phone and a tablet,
-// 2 on a laptop, where the font is biggest.
+// The question of a dilemma, in a box with room for 3 lines on a phone and a tablet, and 2 on a
+// laptop, where the font is biggest.
 // A long question gets a smaller font instead of a taller box, so the track drawing above it
 // keeps its size from one dilemma to the next.
 import { useLayoutEffect, useRef } from "react";
 
-// Below this the text gets hard to read. A question that does not fit even then runs out of its box.
+// Below this the text gets hard to read. A question that does not fit even then makes its box taller,
+// for example on a very narrow window.
 const SMALLEST_FONT_PX = 14;
 // Each try makes the font this much smaller.
 const FONT_STEP = 0.92;
@@ -20,7 +21,8 @@ export default function Question({ text, ref }) {
     function fit() {
       heading.style.fontSize = "";
       let fontSize = parseFloat(getComputedStyle(heading).fontSize);
-      while (heading.offsetHeight > box.clientHeight && fontSize > SMALLEST_FONT_PX) {
+      const room = parseFloat(getComputedStyle(box).minHeight);
+      while (heading.offsetHeight > room && fontSize > SMALLEST_FONT_PX) {
         fontSize = Math.max(SMALLEST_FONT_PX, fontSize * FONT_STEP);
         heading.style.fontSize = `${fontSize}px`;
       }
@@ -41,7 +43,7 @@ export default function Question({ text, ref }) {
   return (
     <div
       ref={boxRef}
-      className="flex h-[3lh] shrink-0 items-end justify-center text-center text-xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:h-[2lh] lg:text-4xl short-wide:h-[3lh] short-wide:text-xl"
+      className="flex min-h-[3lh] shrink-0 items-end justify-center text-center text-xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:min-h-[2lh] lg:text-4xl short-wide:min-h-[3lh] short-wide:text-xl"
     >
       {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
       <h1 ref={ref} tabIndex={-1} className="min-w-0 text-balance wrap-break-word outline-none">
