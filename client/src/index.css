@@ -335,8 +335,8 @@ main {
   fill: rgb(70 35 10 / 0.16);
 }
 
-/* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --picture is the
-   number of the one that shows. data-face on a group around it says which: calm (0), worried (the
+/* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --shown is the
+   number of the one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it says which: calm (0), worried (the
    last but one) or crying (the last). On the way between calm and worried, the hands show each step
    for 60 ms, and each doll starts 35 ms after the one before it. The number is whole, so a doll that
    turns back goes on from the step it is at. */
@@ -346,8 +346,15 @@ main {
   initial-value: 0;
 }
 
+@property --breath {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .scene-hands {
   --picture: 0;
+  --shown: max(var(--picture), var(--breath));
   transition: --picture calc((var(--pictures) - 2) * 60ms) linear calc(var(--index) * 35ms);
 }
 
@@ -359,21 +366,38 @@ main {
   --picture: calc(var(--pictures) - 1);
 }
 
+/* The mouth stays open for as long as the "phew" is heard (voices.js), and closes with the last step of
+   the hands. The voice starts 50 ms after the hands, and each person 15 ms after the one before
+   (sceneSounds.js). */
+[data-face="relieved"] .scene-hands {
+  animation: scene-breathe-out calc(var(--relief) + 50ms + var(--index) * 15ms) step-end;
+}
+
+@keyframes scene-breathe-out {
+  from {
+    --breath: var(--relief-picture);
+  }
+  92%,
+  to {
+    --breath: 1;
+  }
+}
+
 /* --number: the number of this picture. The hidden ones are not fully hidden, so they are ready when
    they show (sprites.js: HIDDEN). */
 .scene-picture {
-  opacity: clamp(0.004, 1 - max(var(--picture) - var(--number), var(--number) - var(--picture)), 1);
+  opacity: clamp(0.004, 1 - max(var(--shown) - var(--number), var(--number) - var(--shown)), 1);
 }
 
 /* The player on the track: from the first step of the hands, another picture shows. After the vote
    the player is no longer in scene-hands, and the first one shows at once: after a quick tap, the
    hands are still on their way up. */
 .scene-hands > .scene-hands-down {
-  opacity: calc(1 - var(--picture));
+  opacity: calc(1 - var(--shown));
 }
 
 .scene-hands-up {
-  opacity: clamp(0.004, var(--picture), 1);
+  opacity: clamp(0.004, var(--shown), 1);
 }
 
 /* A worried doll trembles from its feet, 3 times, then stands still: motion that runs longer than

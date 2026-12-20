@@ -8,10 +8,12 @@ import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN, PLAYER_FRAMES } from "./sprites.js";
 import StandingDoll, { getHandsStyle } from "./StandingDoll.jsx";
 import { prefersReducedMotion } from "./timing.js";
+import { getVoices } from "./voices.js";
 
 // The frames play this fast, one after the other. All of them fit in the time that the tram waits
 // for the lever (timing.js: SWITCH_SECONDS).
 const FRAME_MS = 60;
+const [VOICE] = getVoices(["you"]);
 const PULL_MS = (PLAYER_FRAMES.length - 1) * FRAME_MS;
 
 // shownFrame: the frame that shows before an animation.
@@ -48,17 +50,17 @@ function HandsUp() {
         <StandingSprite name="player/lever-left" />
       </g>
       <g transform={`translate(${DOLL_MIDDLE_X - PLAYER_ON_TRACK.x} 0)`}>
-        <StandingDoll name="you" index={0} />
+        <StandingDoll voice={VOICE} index={0} />
       </g>
     </g>
   );
 }
 
 // isOnTrack: the lineup of the lower track has the place "lever" (lineup.js). There the player
-// trembles while the player points at "Pull it" (isWorried), like the other dolls, and raises the
+// trembles while the player points at "Pull it" (face), like the other dolls, and raises the
 // hands until the vote (isPicked). The vote needs a hand for the lever at once.
 // isPulled: the round is over and the lever was pulled.
-export default function Player({ isOnTrack, isPicked, isPulled, isWorried, shadowFill }) {
+export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill }) {
   const { x, y } = isOnTrack ? PLAYER_ON_TRACK : PLAYER;
   const isHit = isOnTrack && isPulled;
   const canRaiseHands = isOnTrack && !isPicked;
@@ -67,11 +69,11 @@ export default function Player({ isOnTrack, isPicked, isPulled, isWorried, shado
       <GroundShadow rx={86} ry={13} fill={shadowFill} />
       {!isHit && (
         <g
-          className={isOnTrack && isWorried ? "scene-tremble" : undefined}
-          data-face={isWorried ? "worried" : "calm"}
+          className={isOnTrack && face === "worried" ? "scene-tremble" : undefined}
+          data-face={face}
         >
           {/* It takes the same steps as the doll in HandsUp. */}
-          <g className={canRaiseHands ? "scene-hands" : undefined} style={getHandsStyle("you", 0)}>
+          <g className={canRaiseHands ? "scene-hands" : undefined} style={getHandsStyle(VOICE, 0)}>
             <g className="scene-hands-down">
               <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : 0} />
             </g>

@@ -14,6 +14,7 @@ import {
   THING_REST,
 } from "./geometry.js";
 import { getEdge, getSprite } from "./sprites.js";
+import { getVoices } from "./voices.js";
 
 // How each place (cast.js) puts a doll on its spot. x, y: the middle between its feet.
 // startScale: how big the doll is at the start of its flight, when that is not its full size.
@@ -51,16 +52,17 @@ export function getItemEdge({ kind, name, x, y }) {
 }
 
 // stake: { label, people }. Returns { place, items }, with the items from left to right:
-// - name: its pictures. kind: "doll", "car" or "bag" (kinds.js).
+// - name: its pictures. kind: "doll", "car" or "bag" (kinds.js). voice: of a doll (voices.js).
 export function getLineup(side, { label, people }) {
   const place = getPlace(side, label);
   const names = getCast(side, label, people);
+  const voices = getVoices(names);
   const items = names.map((name, index) => {
     const item = { name, side, index, ...PLACES[place](side, names.length, index) };
     if (isThing(name)) {
       return { ...item, kind: name, rest: THING_REST[name][side] };
     }
-    return { ...item, kind: "doll" };
+    return { ...item, kind: "doll", voice: voices[index] };
   });
   return { place, items };
 }

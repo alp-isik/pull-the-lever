@@ -46,6 +46,23 @@ const VOICES = {
   dog: { file: "dog", pitch: 1 },
 };
 
+// How long the relief of each file is heard, in seconds: the middle of its versions.
+const RELIEF_SECONDS = {
+  deep: 0.68,
+  man: 0.65,
+  young: 0.68,
+  woman: 0.73,
+  old: 0.73,
+  child: 0.62,
+  baby: 0.51,
+  dog: 0.51,
+};
+
+// How long a doll breathes out. A higher voice is also shorter. voice: see getVoices.
+export function getReliefSeconds({ file, pitch }) {
+  return RELIEF_SECONDS[file] / pitch;
+}
+
 // When the same doll stands on a track more than once, the next ones are other people: their pitch
 // is this much higher or lower.
 const TWIN_PITCHES = [1, 0.93, 1.07, 0.965, 1.12];

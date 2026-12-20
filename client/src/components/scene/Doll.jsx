@@ -24,7 +24,7 @@ const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
 // The outer groups place the doll and knock it off. The inner group trembles it while it is
 // worried. The blood and the dead doll lie hidden where it comes to rest, until the hit shows them.
 export default function Doll({ item, state, leftFace, shadowFill }) {
-  const { name, side, index, lying, isHiddenUntilHit } = item;
+  const { name, side, index, voice, lying, isHiddenUntilHit } = item;
   if (state === "left" && isHiddenUntilHit) {
     return null;
   }
@@ -70,7 +70,7 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
             {...data}
           >
             <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }} {...data}>
-              <StandingDoll name={name} index={index} onlyPicture={onlyPicture} />
+              <StandingDoll voice={voice} index={index} onlyPicture={onlyPicture} />
             </g>
           </g>
         </g>

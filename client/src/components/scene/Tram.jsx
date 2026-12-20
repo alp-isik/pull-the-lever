@@ -30,8 +30,8 @@ function getWindowPath({ width, height, drop }) {
 }
 
 // seat: the place in the row, from 0.
-function Passenger({ name, seat, window, clipId }) {
-  const { height } = getSprite(`dolls/${name}/calm`);
+function Passenger({ voice, seat, window, clipId }) {
+  const { height } = getSprite(`dolls/${voice.name}/calm`);
   const path = getWindowPath(window);
   const faceY = height * (1 - FACE_SHARE) * PASSENGER_SCALE;
   return (
@@ -41,7 +41,7 @@ function Passenger({ name, seat, window, clipId }) {
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <g transform={`translate(0 ${faceY}) scale(${PASSENGER_SCALE})`}>
-          <StandingDoll name={name} index={seat} />
+          <StandingDoll voice={voice} index={seat} />
         </g>
       </g>
       <path d={path} className="scene-window-glass" />
@@ -53,10 +53,10 @@ function Passenger({ name, seat, window, clipId }) {
 function Passengers({ passengers, face, windows, clipId, ...group }) {
   return (
     <g data-face={face} {...group}>
-      {passengers.map(({ name }, seat) => (
+      {passengers.map(({ voice }, seat) => (
         <Passenger
           key={seat}
-          name={name}
+          voice={voice}
           seat={seat}
           window={windows[seat]}
           clipId={`${clipId}-${seat}`}

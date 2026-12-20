@@ -3,6 +3,7 @@
 // looks, and index.css shows the pictures on the way there one by one.
 import { StandingSprite } from "./Sprite.jsx";
 import { hasSprite, HIDDEN } from "./sprites.js";
+import { getReliefSeconds } from "./voices.js";
 
 const PICTURES = ["calm", "quarter", "half", "threequarter", "worried", "crying"];
 // At the hit, each step of the hands shows this long, and each doll starts this much after the one
@@ -15,18 +16,32 @@ function getPictures(name) {
   return PICTURES.filter((picture) => hasSprite(`dolls/${name}/${picture}`));
 }
 
-// For the class scene-hands in index.css. index: the place of the doll in its row, from 0.
-export function getHandsStyle(name, index) {
-  return { "--pictures": getPictures(name).length, "--index": index };
+// For the class scene-hands in index.css. voice: of the doll (voices.js). index: its place in its
+// row, from 0.
+// --relief-picture: the number of the picture with a small open mouth, for as long as the doll
+// breathes out. The dog has only its worried one.
+export function getHandsStyle(voice, index) {
+  const pictures = getPictures(voice.name);
+  return {
+    "--pictures": pictures.length,
+    "--index": index,
+    "--relief-picture": pictures.indexOf(pictures.includes("half") ? "half" : "worried"),
+    "--relief": `${getReliefSeconds(voice).toFixed(2)}s`,
+  };
 }
 
-// onlyPicture: the one picture it needs when it never changes, or null for all of them.
-export default function StandingDoll({ name, index, onlyPicture = null }) {
+// voice: see voices.js. onlyPicture: the one picture it needs when it never changes, or null for all of them.
+export default function StandingDoll({ voice, index, onlyPicture = null }) {
+  const { name } = voice;
   if (onlyPicture) {
     return <StandingSprite name={`dolls/${name}/${onlyPicture}`} data-face={onlyPicture} />;
   }
   return (
-    <g className="scene-standing scene-hands" style={getHandsStyle(name, index)} data-index={index}>
+    <g
+      className="scene-standing scene-hands"
+      style={getHandsStyle(voice, index)}
+      data-index={index}
+    >
       {getPictures(name).map((picture, number) => (
         <StandingSprite
           key={picture}

@@ -396,6 +396,47 @@ for (const top of [
   });
 }
 
+// The moments when the mouth of each doll on "Leave it" closes: the last frame with a picture that has
+// an open mouth. The calm picture and the first step of the hands have a closed one.
+function watchMouths() {
+  const dolls = [...document.querySelectorAll('.scene-round [data-side="top"] g.scene-doll')];
+  dolls.sort((a, b) => a.dataset.index - b.dataset.index);
+  window.mouthsClosed = dolls.map(() => null);
+  (function look() {
+    dolls.forEach((doll, index) => {
+      const isOpen = [...doll.querySelectorAll("image")].some(
+        (image) =>
+          getComputedStyle(image).opacity > 0.01 && !/\/(calm|quarter)-/.test(image.href.baseVal),
+      );
+      if (isOpen) {
+        window.mouthsClosed[index] = performance.now();
+      }
+    });
+    requestAnimationFrame(look);
+  })();
+}
+
+for (const label of ["5 workers", "Your dog", "1 baby", "Your boss", "Your mother", "You"]) {
+  test(`${label}: the mouth is open for as long as the relief is heard`, async () => {
+    const people = label.startsWith("5") ? 5 : 1;
+    const page = await openLoudPage({ top: { label, people } });
+    await getAnswer(page, "top").hover();
+    await page.waitForTimeout(900);
+    await forgetSounds(page);
+    await page.evaluate(watchMouths);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1300);
+    const voices = await getSounds(page);
+    const closed = await page.evaluate(() => window.mouthsClosed);
+    assert.equal(voices.length, people);
+    voices.forEach(({ end }, index) => {
+      const late = closed[index] - end;
+      assert.ok(Math.abs(late) < 120, `doll ${index} closes its mouth ${late} ms after its voice`);
+    });
+    await closePage(page);
+  });
+}
+
 test("each voice is one unbroken sound: no pause and no second start in it", async () => {
   const page = await openPage({ path: "/" });
   await page.waitForFunction((count) => window.loaded.length === count, SHORT_SOUND_COUNT);

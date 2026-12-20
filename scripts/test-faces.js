@@ -139,11 +139,16 @@ async function waitForFrame(page) {
   );
 }
 
-// Waits until no hands go up or down.
+// Waits until no hands go up or down, and nobody breathes out.
 async function waitForHands(page) {
   await waitForFrame(page);
   await page.waitForFunction(() =>
-    document.getAnimations().every(({ transitionProperty }) => transitionProperty !== "--picture"),
+    document
+      .getAnimations()
+      .every(
+        ({ transitionProperty, animationName }) =>
+          transitionProperty !== "--picture" && animationName !== "scene-breathe-out",
+      ),
   );
 }
 
@@ -165,7 +170,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
       assert.equal(await page.locator("main").ariaSnapshot(), textBefore);
 
       await page.mouse.move(5, 5);
-      await waitForFaces(page);
+      await waitForHands(page);
       assert.deepEqual(await getFaces(page), CALM);
       await page.context().close();
     });

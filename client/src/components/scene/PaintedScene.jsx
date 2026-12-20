@@ -14,7 +14,7 @@
 // its player fades out: the player is only at the current switch. Passengers who lived fade out too.
 // After a crash the wreck stays and the next tram comes.
 // The sounds start and stop together with the motion (sceneSounds.js).
-import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   CAMERA_RESTS,
   getArrivalSeconds,
@@ -45,7 +45,6 @@ import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "
 import { getSprite } from "./sprites.js";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
-import { getVoices } from "./voices.js";
 import Wreck from "./Wreck.jsx";
 
 // How many panorama tiles there are. They loop: the last one joins the first.
@@ -225,13 +224,27 @@ export default function PaintedScene({
 
   // The dolls in danger: on the track the player points at, and after the vote on the picked one.
   const endangeredSide = pickedSide ?? atRiskSide;
-  const getFace = (side) => (side === endangeredSide ? "worried" : "calm");
+  // The last track the player pointed at: its dolls are relieved when the player points at none. On the
+  // way to the other answer nobody breathes out, because the fright there comes first (sceneSounds.js).
+  const [lastAtRiskSide, setLastAtRiskSide] = useState(null);
+  if (atRiskSide && atRiskSide !== lastAtRiskSide) {
+    setLastAtRiskSide(atRiskSide);
+  }
+  const getFace = (side) => {
+    if (side === endangeredSide) {
+      return "worried";
+    }
+    return side === lastAtRiskSide && !pickedSide ? "relieved" : "calm";
+  };
   const lineups = getLineups(stakes);
 
   // The voices go with the hands. A layout effect too, so at a vote the relief of the cleanup comes
   // first, and the drive sounds take it back.
   const scareNow = useEffectEvent(() =>
-    scarePeople(atRiskSide, getVoices(lineups[atRiskSide].items.map(({ name }) => name))),
+    scarePeople(
+      atRiskSide,
+      lineups[atRiskSide].items.flatMap(({ voice }) => voice ?? []),
+    ),
   );
   useLayoutEffect(() => {
     if (!atRiskSide) {
@@ -393,7 +406,7 @@ export default function PaintedScene({
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}
                   isPicked={pickedSide !== null}
-                  isWorried={getFace("bottom") === "worried"}
+                  face={getFace("bottom")}
                   shadowFill={shadowFill}
                 />
               </g>
