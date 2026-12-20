@@ -1,8 +1,8 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
 // turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
 // (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
-// with the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the current mode's
-// pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
+// with a few flowers and the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the
+// current mode's pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
 // and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
 // vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
 // player points at an option, its dolls look at the player in fear and wriggle a lot. After the vote
@@ -21,6 +21,7 @@ import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react"
 import Backdrop from "./Backdrop.jsx";
 import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./camera.js";
 import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive.js";
+import Flowers from "./Flowers.jsx";
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
@@ -208,6 +209,9 @@ export default function PaintedScene({
           <div className="scene-near">
             <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
               <div className="scene-ground" />
+              {isArriving && <Flowers tile={tile} place={-1} y={beforeY} />}
+              <Flowers tile={tile} place={0} y={0} />
+              {pickedSide && <Flowers tile={tile} place={1} y={nextY} />}
               <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
                 <defs>
                   <TrackPattern id={trackPatternId} />

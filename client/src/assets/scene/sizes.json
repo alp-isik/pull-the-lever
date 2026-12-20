@@ -224,6 +224,62 @@
     ]
   },
   "sprites": {
+    "flowers/daisies/day": {
+      "width": 36,
+      "height": 27
+    },
+    "flowers/daisies/night": {
+      "width": 36,
+      "height": 27
+    },
+    "flowers/buttercups/day": {
+      "width": 33,
+      "height": 26
+    },
+    "flowers/buttercups/night": {
+      "width": 33,
+      "height": 26
+    },
+    "flowers/poppies/day": {
+      "width": 34,
+      "height": 32
+    },
+    "flowers/poppies/night": {
+      "width": 34,
+      "height": 32
+    },
+    "flowers/grass-tuft/day": {
+      "width": 33,
+      "height": 23
+    },
+    "flowers/grass-tuft/night": {
+      "width": 33,
+      "height": 23
+    },
+    "flowers/pink-bush/day": {
+      "width": 38,
+      "height": 25
+    },
+    "flowers/pink-bush/night": {
+      "width": 38,
+      "height": 25
+    },
+    "flowers/daisy-tuft/day": {
+      "width": 30,
+      "height": 28
+    },
+    "flowers/daisy-tuft/night": {
+      "width": 30,
+      "height": 28
+    },
+    "flowers/blue-flowers/day": {
+      "width": 36,
+      "height": 21
+    },
+    "flowers/blue-flowers/night": {
+      "width": 36,
+      "height": 21
+    },
     "tracks/straight": {
       "width": 163,
       "height": 106,

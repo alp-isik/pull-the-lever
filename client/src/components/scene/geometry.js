@@ -182,6 +182,36 @@ export function getPassengerLyingSpot(index) {
   return { x: PASSENGER_LYING_X + index * LYING_GAP + dx, y: LYING_Y.bottom + dy, tilt };
 }
 
+// The flower clumps in the grass (Flowers.jsx), a list for each panorama tile (backdrops.js), so
+// two tiles side by side do not look copied. flower: its pictures in assets/scene/flowers/. x, y:
+// the middle of its base. isMirrored: it is drawn mirrored. They stand only where nothing else ever
+// comes: in front of the main track left of the player, and in front of the turnout's curve between
+// the player and the derailed tram. The rest of the grass gets the dolls, the things and the tram,
+// or they fly over it (test-hit.js checks this for every kind of round).
+export const FLOWER_SPOTS = [
+  [
+    { flower: "daisies", x: 95, y: 520 },
+    { flower: "grass-tuft", x: 250, y: 450, isMirrored: true },
+    { flower: "poppies", x: 385, y: 585 },
+    { flower: "buttercups", x: 705, y: 500 },
+    { flower: "daisy-tuft", x: 780, y: 595, isMirrored: true },
+  ],
+  [
+    { flower: "pink-bush", x: 70, y: 460 },
+    { flower: "daisy-tuft", x: 205, y: 590 },
+    { flower: "blue-flowers", x: 345, y: 470, isMirrored: true },
+    { flower: "poppies", x: 690, y: 575, isMirrored: true },
+    { flower: "grass-tuft", x: 750, y: 510 },
+  ],
+  [
+    { flower: "blue-flowers", x: 130, y: 445 },
+    { flower: "daisies", x: 290, y: 560, isMirrored: true },
+    { flower: "buttercups", x: 405, y: 455 },
+    { flower: "pink-bush", x: 700, y: 490, isMirrored: true },
+    { flower: "grass-tuft", x: 775, y: 600 },
+  ],
+];
+
 // Points along a cubic Bézier curve from its four points, without the first one.
 function sampleCurve([p0, p1, p2, p3], steps) {
   const points = [];

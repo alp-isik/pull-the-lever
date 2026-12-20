@@ -1,6 +1,6 @@
 // What lies where on the painted sheets, and how big and sharp each picture gets: the data that
 // cut-sprites.js works with. From top to bottom: the sizes and the qualities, the sheets with one cut
-// layout (the jobs), the dolls, the panorama tiles, the ground and the tracks.
+// layout (the jobs), the dolls, the panorama tiles, the ground, the flowers and the tracks.
 import {
   BRANCH_POINTS,
   getTrackY,
@@ -324,6 +324,20 @@ export const BACKDROP_EDGE = [30, 80];
 // units (scene.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
 // into each other.
 export const GROUND = { x: 20, y: 370, width: 543, height: 170, blend: 60 };
+
+// The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
+// its number on the sheet flowers-sheet.png. They all get one scale, so each clump is smaller than the
+// head of a doll. Number 4, the purple bells, is left out: its cut lost the purple of the bells.
+export const FLOWER_UNITS_PER_PIXEL = 0.12;
+export const FLOWERS = [
+  { file: "flowers/1", name: "daisies" },
+  { file: "flowers/2", name: "buttercups" },
+  { file: "flowers/3", name: "poppies" },
+  { file: "flowers/5", name: "grass-tuft" },
+  { file: "flowers/6", name: "pink-bush" },
+  { file: "flowers/7", name: "daisy-tuft" },
+  { file: "flowers/8", name: "blue-flowers" },
+];
 
 // The track sheet: a turnout with straight ends, and a buffer stop on a short end piece. Each part
 // is a box in sheet pixels, cut at gaps between sleepers, with the rails' middle line at railsY.
