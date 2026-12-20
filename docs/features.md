@@ -22,7 +22,7 @@ In one question you stand on the track yourself, and in another a pull derails t
 
 "Next dilemma" drives the trolley on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the trolley. The track it did not take ends at a buffer stop. You can answer at once: the trolley drives there first, and then takes your track.
 
-The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button copies it to paste in a chat.
+The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button shares it: the title, its first line and the address of the game. It opens the share menu of the device, and where there is none, such as in some browsers on a computer, it copies the text to paste in a chat.
 
 “Play again” on the end screen starts a new game with another trolley. One person has one vote on each dilemma, so it first deletes your answers from the server, and it asks before it does. This is also the way to delete your data.
 

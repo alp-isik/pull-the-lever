@@ -297,6 +297,91 @@ test("the three numbers show only when a dilemma has 5 votes", async () => {
   assert.match(await main.innerText(), /1 of your picks has fewer than 5 votes/);
 });
 
+// The player of openEndScreen has only 2 answers, so the verdict has no title and no lines.
+test("sharing opens the share menu of the device, and a closed menu is not an error", async () => {
+  await openEndScreen();
+  await page.evaluate(() => {
+    window.shared = [];
+    window.shareError = null;
+    navigator.share = async (data) => {
+      window.shared.push(data);
+      if (window.shareError) {
+        throw new DOMException("", window.shareError);
+      }
+    };
+    navigator.clipboard.writeText = async (text) => {
+      window.copied = text;
+    };
+  });
+  // The button looks for the menu when it is drawn, so leave the end screen and come back.
+  await page.getByRole("link", { name: "What we save" }).click();
+  await page.goBack();
+  const share = card("Share my verdict");
+  await share.click();
+  assert.deepEqual(await page.evaluate(() => window.shared), [
+    { text: "I played Pull the Lever.", url: origin },
+  ]);
+
+  for (const error of ["AbortError", "InvalidStateError"]) {
+    await page.evaluate((name) => (window.shareError = name), error);
+    await share.click();
+    assert.equal(await page.evaluate(() => window.copied), undefined, error);
+    assert.equal(
+      await page
+        .locator("main")
+        .getByText(/Copied|Could not/)
+        .count(),
+      0,
+      error,
+    );
+  }
+
+  await page.evaluate(() => (window.shareError = "NotAllowedError"));
+  await share.click();
+  await page.locator("main").getByText("Copied. Paste it in a chat.").waitFor();
+  assert.equal(await page.evaluate(() => window.copied), `I played Pull the Lever.\n${origin}`);
+});
+
+test("without a share menu, the verdict goes to the clipboard, or into a field", async () => {
+  await openPage("/");
+  await page.route("**/api/players/me/summary", async (route) => {
+    const response = await route.fetch();
+    const pick = { key: null, dilemmaText: "?", pickedText: "Pull it", pickedPosition: 1 };
+    const numbers = { agreePercent: 100, agreeVotes: 1, totalVotes: 1, category: "notEnoughData" };
+    const picks = [1, 2, 3, 4, 5].map((dilemmaId) => ({ dilemmaId, ...pick, ...numbers }));
+    const counts = { mainstream: 0, closeCall: 0, hotTake: 0, notEnoughData: 5 };
+    await route.fulfill({ json: { ...(await response.json()), answered: 5, counts, picks } });
+  });
+  const dilemmas = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  await page.route("**/api/dilemmas", (route) =>
+    route.fulfill({
+      json: dilemmas.map((item) => ({ ...item, pickedOptionId: item.options[0].id })),
+    }),
+  );
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share;
+    navigator.clipboard.writeText = async (text) => {
+      if (window.isBlocked) {
+        throw new DOMException("", "NotAllowedError");
+      }
+      window.copied = text;
+    };
+  });
+  await page.goto(`${origin}/play`);
+  const text = [
+    "My Pull the Lever verdict: Full-time lever puller.",
+    "5 dilemmas, 5 pulls. The lever needs some oil.",
+    origin,
+  ].join("\n");
+  await card("Copy my verdict").click();
+  await page.locator("main").getByText("Copied. Paste it in a chat.").waitFor();
+  assert.equal(await page.evaluate(() => window.copied), text);
+
+  await page.evaluate(() => (window.isBlocked = true));
+  await card("Copy my verdict").click();
+  assert.equal(await page.getByLabel("Could not copy.").inputValue(), text);
+});
+
 test("What we save opens from the front page and from the end screen", async () => {
   await openEndScreen();
   await page.getByRole("link", { name: "What we save" }).click();

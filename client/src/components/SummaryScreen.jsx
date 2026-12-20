@@ -190,7 +190,7 @@ export default function SummaryScreen({ onStartOver }) {
 
       {summary.counts.notEnoughData > 0 && <Notice>{describeUnsortedPicks(summary)}</Notice>}
 
-      <ShareVerdict title={verdict.title} counts={summary.counts} />
+      <ShareVerdict verdict={verdict} />
 
       {hottestTakes.length > 0 && (
         <div className="flex flex-col gap-4">

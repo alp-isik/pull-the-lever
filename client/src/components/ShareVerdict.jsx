@@ -1,5 +1,5 @@
-// A button on the end screen that copies a short text of the player's verdict, to paste in a chat,
-// like "My Pull the Lever verdict: Family first. 12 mainstream, 4 close calls, 5 hot takes."
+// A button on the end screen that shares the player's verdict: a title, its first line and the address
+// of the game. A device with a share menu opens it, and any other one copies the text to paste in a chat.
 import { useId, useState } from "react";
 import { announce } from "../announce.js";
 import { secondaryButton, textField } from "./styles.js";
@@ -7,40 +7,41 @@ import { secondaryButton, textField } from "./styles.js";
 const COPIED_TEXT = "Copied. Paste it in a chat.";
 const FAILED_TEXT = "Could not copy. Select the text below and copy it.";
 
-function countOf(count, word) {
-  if (count === 1) {
-    return `1 ${word}`;
-  }
-  return `${count} ${word}s`;
+// The first line of a verdict is the most telling one. A short game can have no title and no lines.
+function describeVerdict({ title, lines }) {
+  const start = title ? `My Pull the Lever verdict: ${title}.` : "I played Pull the Lever.";
+  return [start, ...lines.slice(0, 1)].join("\n");
 }
 
-// The picks with too few votes count too, so a new game does not share only zeros. They use the
-// words of the note above the button: "not sorted yet".
-function describeVerdict(title, counts) {
-  const closeCalls = countOf(counts.closeCall, "close call");
-  const hotTakes = countOf(counts.hotTake, "hot take");
-  const start = title ? `${title}. ` : "";
-  let verdict = `My Pull the Lever verdict: ${start}${counts.mainstream} mainstream, ${closeCalls}, ${hotTakes}`;
-  if (counts.notEnoughData > 0) {
-    verdict += `, and ${countOf(counts.notEnoughData, "pick")} not sorted yet`;
-  }
-  return verdict + ".";
-}
-
-// The button is the normal size, not the large one of "Back to the start": sharing is a side action.
-// title: the verdict title from verdict.js, or null.
-export default function ShareVerdict({ title, counts }) {
+// The button is the normal size, not the large one of "Play again": sharing is a side action.
+// verdict: { title, lines } from verdict.js.
+export default function ShareVerdict({ verdict }) {
   // "copied", "failed", or null before the first tap.
   const [copyResult, setCopyResult] = useState(null);
   const fieldId = useId();
-  const verdict = describeVerdict(title, counts);
+  const text = describeVerdict(verdict);
+  const url = window.location.origin;
+  const textWithUrl = `${text}\n${url}`;
+  const hasShareMenu = navigator.share !== undefined;
+
+  async function shareVerdict() {
+    try {
+      await navigator.share({ text, url });
+    } catch (error) {
+      // The player closed the menu, or it is still open after a double click.
+      if (error.name === "AbortError" || error.name === "InvalidStateError") {
+        return;
+      }
+      await copyVerdict();
+    }
+  }
 
   // The clipboard needs a secure page (https or localhost) and the player's permission, so it can
   // fail, for example on a phone that opens the game over http on the home network. Then the
   // player gets the text in a field that selects all of it on a tap.
   async function copyVerdict() {
     try {
-      await navigator.clipboard.writeText(verdict);
+      await navigator.clipboard.writeText(textWithUrl);
       setCopyResult("copied");
       announce(COPIED_TEXT);
     } catch {
@@ -51,8 +52,12 @@ export default function ShareVerdict({ title, counts }) {
 
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <button type="button" onClick={copyVerdict} className={secondaryButton}>
-        Copy my verdict
+      <button
+        type="button"
+        onClick={hasShareMenu ? shareVerdict : copyVerdict}
+        className={secondaryButton}
+      >
+        {hasShareMenu ? "Share my verdict" : "Copy my verdict"}
       </button>
       {copyResult === "copied" && <p className="text-muted">{COPIED_TEXT}</p>}
       {copyResult === "failed" && (
@@ -63,8 +68,8 @@ export default function ShareVerdict({ title, counts }) {
           <textarea
             id={fieldId}
             readOnly
-            rows={3}
-            value={verdict}
+            rows={4}
+            value={textWithUrl}
             onFocus={(event) => event.target.select()}
             className={`${textField} resize-none`}
           />
