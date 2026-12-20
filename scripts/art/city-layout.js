@@ -32,6 +32,8 @@ const END_WATER = 0.08;
 const END_GRASS_FADES = { outer: 0.12, top: 0.3 };
 // How much of a shore end lies over its water, as a share of the part that shows.
 const END_OVER_WATER = 0.45;
+// The round end of the quay in the painted strip of a river, as a share of its width.
+const QUAY_END = 0.03;
 // Ground that is not land or water: the kinds that only carry what stands on them.
 const GROUND_KINDS = new Set(["water", "shore", "sand"]);
 
@@ -112,6 +114,55 @@ function roundSandEnds(sand) {
     if (index === sand.length - 1) return { ...toy, round: "right" };
     return toy;
   });
+}
+
+// The part of a toy from one x to another, in scene units, with the matching part of its picture.
+function cutToy(toy, from, to) {
+  const [cropLeft, cropRight, cropTop, cropBottom] = toy.crop;
+  const share = (x) =>
+    cropLeft + ((cropRight - cropLeft) * (x - toy.left)) / (toy.right - toy.left);
+  return { ...toy, left: from, right: to, crop: [share(from), share(to), cropTop, cropBottom] };
+}
+
+// Only the water of a piece of a river strip, without the quay at its top.
+function getWaterOnly(toy, wall) {
+  const [cropLeft, cropRight, cropTop, cropBottom] = toy.crop;
+  const top = toy.top + (toy.base - toy.top) * ((wall - cropTop) / (cropBottom - cropTop));
+  return { ...toy, top, crop: [cropLeft, cropRight, wall, cropBottom] };
+}
+
+// Where a bay flows into a river (mouth: the span of the bay), the quay of the river stops: there only its
+// water is drawn. The quay ends round, with the round ends of the painted strip. wall: the share of the
+// strip at its top that is the quay.
+function openMouth(river, mouth, wall) {
+  const piece = river[0];
+  const fullWidth = (piece.right - piece.left) / (piece.crop[1] - piece.crop[0]);
+  const endWidth = Math.round(fullWidth * QUAY_END);
+  const from = mouth.left - endWidth;
+  const to = mouth.right + endWidth;
+  const pieces = river.flatMap((toy) => {
+    if (toy.right <= from || toy.left >= to) return [toy];
+    const parts = [
+      getWaterOnly(cutToy(toy, Math.max(toy.left, from), Math.min(toy.right, to)), wall),
+    ];
+    if (toy.left < from) parts.unshift(cutToy(toy, toy.left, from));
+    if (toy.right > to) parts.push(cutToy(toy, to, toy.right));
+    return parts;
+  });
+  const base = piece.top + (piece.base - piece.top) * wall;
+  const getEnd = (left, crop) => ({
+    ...piece,
+    kind: "shore",
+    left,
+    right: left + endWidth,
+    base,
+    crop,
+  });
+  return [
+    ...pieces,
+    getEnd(from, [1 - QUAY_END, 1, 0, wall]),
+    getEnd(mouth.right, [0, QUAY_END, 0, wall]),
+  ];
 }
 
 // A bridge spans its water from shore to shore, and its deck lies on the ground line of the land at both
@@ -277,9 +328,7 @@ function findMistakes(rows, { facts, plants }) {
         say(next, "the same toy twice side by side");
       }
       for (const nearer of rows.slice(index + 1).flat()) {
-        // A thing on an islet stands on its rock.
-        const isOnIslet = toy.kind === "islet" && nearer.kind === "islet";
-        if (GROUND_KINDS.has(nearer.kind) || isOnIslet || isBeside(toy, nearer)) continue;
+        if (GROUND_KINDS.has(nearer.kind) || isBeside(toy, nearer)) continue;
         if (nearer.base < toy.base) say(nearer, `stands behind ${toy.name}, but is drawn over it`);
         if (toy.far === 0 && toy.base - nearer.top > MAX_COVERED) say(nearer, `hides ${toy.name}`);
       }
@@ -298,6 +347,10 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
   rows.forEach((row, index) => {
     if (row.ends) {
       placed[index] = [...placed[index], ...placeShoreEnds(placed[index], row)];
+    }
+    if (row.mouth !== undefined) {
+      const bay = placed.find(([toy]) => toy?.kind === "water" && toy.left === row.mouth);
+      placed[index] = openMouth(placed[index], getSpan(bay), row.wall);
     }
     if (row.kind === "sand") placed[index] = roundSandEnds(placed[index]);
     if (row.kind === "bridge") {

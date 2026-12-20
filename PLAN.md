@@ -16,8 +16,6 @@ The game goes live. In this order:
 ## Next
 
 - **Flowers in the grass:** a few small flowers and plants in the grass around the tracks, so the ground is not bare. Only a little, never in the way of the dolls or the tracks.
-- **No landmark behind the waiting tram:** the tram that waits at the start of a dilemma never hides a landmark of the city. The city check refuses it.
-- **Fuller cities:** more trees or more city in the empty places between the toys, and a river that runs along the whole tile, not a pond in the middle.
 - **The wide Play page** shows more of the city behind the tracks.
 - **A countryside tram:** the green hills come back as the land of a fifth tram.
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.

@@ -1,7 +1,7 @@
 // The cities behind the tracks. Each city is 3 tiles, and a tile is rows of toys on an empty land, from far
 // to near. A toy is a picture in art-source/raw/cities/, such as oslo-1/2.
 // A row: { kind, left, base, gap, far, white, toys }, in scene units.
-// - kind: "land" for what stands on the ground, "water", "bridge", "islet" or "boat". city-layout.js checks
+// - kind: "land" for what stands on the ground, "water", "sand", "bridge" or "boat". city-layout.js checks
 //   with it that the city could be real.
 // - left: where the first toy starts. base: the line on which the toys stand. gap: the room between them.
 // - far: how much they go into the haze, from 0 to 1. A far row repeats its toys up to the edge.
@@ -140,12 +140,17 @@ const QUAY = getWater({
   ],
 });
 
-// Water that reaches back to the far houses, such as a river: from left, this many pieces of 98 wide.
+// A river along the whole tile, with a low quay, and a bay that flows into it at mouth, where the bay
+// starts. There the quay stops. wall: the share of the painted strip at its top that is the quay.
+const getRiver = (mouth) => ({ ...QUAY, mouth, wall: 0.42 });
+
+// A bay that reaches back to the far houses and ends in a river at the front: from left, this many pieces
+// of 98 wide.
 const getBay = (left, count) =>
   getWater({
     left,
-    base: 292,
-    shore: 206,
+    base: 284,
+    shore: 200,
     ends: "rocks",
     name: "shore/2",
     height: 88,
@@ -220,18 +225,16 @@ export const CITIES = {
       getBoat(1010, "istanbul-2/6", 30),
       getBoat(1580, "istanbul-2/6", 30, { flip: true }),
     ],
-    // The Bosphorus: the bridge, the Ortakoy mosque at the water and the Maiden's Tower on its rock.
+    // The Bosphorus: the bridge, and the Ortakoy mosque at the water.
     [
       getFarRow([["nature/2", 42], ["istanbul-2/5", 58], ["nature/2", 38], ["istanbul-3/6", 44], ["nature/2", 44], ["istanbul-2/2", 44]]),
       getMiddleRow([["nature/2", 44], ["istanbul-3/2", 64], ["istanbul-2/2", 60], ["nature/2", 50], ["istanbul-3/6", 60], ["istanbul-3/1", 64]]),
       getBay(672, 4),
-      getBay(1200, 5),
+      getRiver(672),
       getLandBefore(672, [["nature/2", 54], ["istanbul-3/2", 78], ["nature/1", 46], ["istanbul-3/6", 72], ["istanbul-2/1", 68], ["nature/2", 46], ["istanbul-2/3", 66]]),
-      getFrontRow(1064, [["istanbul-1/5", 92], ["nature/1", 44]]),
-      getFrontRow(1696, [["istanbul-2/1", 66], ["nature/2", 46], ["istanbul-3/4", 70], ["nature/2", 54], ["nature/1", 44]]),
-      { kind: "islet", left: 1330, base: 262, toys: [["shore/2", 22, { crop: [0.16, 0.46] }]] },
-      { kind: "islet", left: 1347, base: 244, toys: [["istanbul-1/4", 62]] },
-      getBoat(1500, "istanbul-2/6", 36),
+      getFrontRow(1064, [["istanbul-1/5", 92], ["nature/1", 44], ["istanbul-3/2", 76], ["nature/6", 52], ["istanbul-2/1", 66], ["nature/2", 46], ["istanbul-3/4", 70], ["nature/2", 54], ["istanbul-3/1", 74], ["nature/1", 44], ["istanbul-3/6", 70]]),
+      getBoat(1180, "istanbul-2/6", 30),
+      getBoat(1600, "istanbul-2/6", 30, { flip: true }),
       getBridge(672, "istanbul-1/6", 0.645),
     ],
     // Beyoglu: the Galata Tower over its houses, the old apartments, and the towers of Levent far away.
@@ -263,8 +266,11 @@ export const CITIES = {
       getFarRow([["nature/6", 42], ["lisbon-3/6", 44], ["lisbon-2/2", 48], ["nature/2", 38], ["lisbon-2/1", 46]]),
       getMiddleRow([["nature/6", 48], ["lisbon-3/6", 60], ["lisbon-2/1", 62], ["lisbon-2/2", 66], ["nature/2", 42], ["lisbon-3/2", 64]]),
       getBay(672, 4),
+      getRiver(672),
       getLandBefore(672, [["nature/6", 52], ["lisbon-3/6", 70], ["lisbon-3/2", 74], ["nature/2", 46], ["lisbon-3/5", 56], ["nature/6", 52], ["lisbon-3/3", 66]]),
       getFrontRow(1064, [["lisbon-2/2", 86], ["lisbon-1/3", 86], ["nature/6", 54], ["lisbon-2/3", 88], ["nature/1", 46], ["lisbon-3/4", 76], ["lisbon-2/1", 74], ["lisbon-3/6", 70], ["nature/2", 44], ["lisbon-3/2", 74], ["nature/6", 52], ["lisbon-3/3", 66]]),
+      getBoat(1300, "lisbon-2/6", 30),
+      getBoat(1760, "lisbon-2/6", 30, { flip: true }),
       getBridge(672, "lisbon-1/2", 0.69),
     ],
   ],
@@ -274,8 +280,10 @@ export const CITIES = {
       getFarRow([["melbourne-1/6", 68], ["nature/2", 38], ["melbourne-3/4", 54], ["melbourne-3/3", 54], ["melbourne-1/6", 66], ["nature/2", 36]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-3/3", 72], ["melbourne-2/4", 66], ["melbourne-3/4", 72], ["melbourne-1/6", 80], ["melbourne-2/4", 64], ["melbourne-3/2", 54]]),
       getBay(790, 3),
+      getRiver(790),
       getLandBefore(790, [["melbourne-2/6", 52], ["melbourne-3/2", 62], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-1/1", 92]]),
       getFrontRow(1084, [["melbourne-2/6", 52], ["melbourne-1/3", 102], ["melbourne-2/6", 50], ["melbourne-1/4", 66], ["melbourne-3/2", 62], ["melbourne-2/4", 74], ["melbourne-2/6", 52], ["melbourne-3/1", 72], ["melbourne-2/3", 78], ["melbourne-2/6", 50], ["melbourne-3/2", 62]]),
+      getBoat(1400, "oslo-2/6", 30),
       getBridge(790, "melbourne-2/5", 0.57),
     ],
     // The centre: the Exhibition Building in its garden, the cathedral and the shops.
