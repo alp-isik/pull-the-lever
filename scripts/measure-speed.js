@@ -1,8 +1,8 @@
 // Measures the speed of the Play page on a phone screen with a 4x slower processor: the load,
-// then the frames of 3 votes: Bottom, Top, Bottom. A Bottom vote pulls the lever and takes the bend,
-// a Top vote does not. Each vote runs until the drive, the hit and the results are done. After each
-// vote, "Next dilemma" drives the tram on to the next scene: its frames count too. Then the same for
-// the question with passengers, where a pull derails the tram: the scene with the most parts.
+// then the frames of 3 votes: a pull, a leave, a pull. A pull takes the bend, a leave goes straight on.
+// Each vote runs until the drive, the hit and the results are done. After each vote, "Next dilemma"
+// drives the tram on to the next scene: its frames count too. Then the same for the question with
+// passengers, where a pull derails the tram: the scene with the most parts.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database, on a port that no other program uses.
 // Run: npm run speed
@@ -24,9 +24,9 @@ const AFTER_RESULTS_MS = 1500;
 // The drive on to the next scene takes about 1.3 seconds after either vote, and about 2.6 seconds
 // after the derail: measure this long after the click.
 const DRIVE_ON_MS = { vote: 1500, derail: 2900 };
-// The answer cards start with their side label (SIDE_LABELS in client/src/components/play/sides.js).
-const BOTTOM_CARD_NAME = /^Bottom/;
-const TOP_CARD_NAME = /^Top/;
+// The answers on the two cards, the same for every dilemma.
+const PULL_CARD_NAME = /Pull it/;
+const LEAVE_CARD_NAME = /Leave it/;
 const NEXT_BUTTON_NAME = /Next dilemma|See your results/;
 
 // Records the time between frames, and the frames over 50 ms (the Long Animation Frames API),
@@ -256,18 +256,18 @@ async function main() {
 
     const nextButton = page.getByRole("button", { name: NEXT_BUTTON_NAME });
     for (let vote = 1; vote <= VOTES; vote++) {
-      const isBottom = vote % 2 === 1;
-      const name = isBottom ? BOTTOM_CARD_NAME : TOP_CARD_NAME;
+      const isPull = vote % 2 === 1;
+      const name = isPull ? PULL_CARD_NAME : LEAVE_CARD_NAME;
       const card = page.getByRole("button", { name });
       await card.waitFor();
       const result = await measureVote(page, card, nextButton);
-      console.log(`Vote ${vote}, ${isBottom ? "Bottom" : "Top"}:`, JSON.stringify(result));
+      console.log(`Vote ${vote}, ${isPull ? "pull" : "leave"}:`, JSON.stringify(result));
       const driveOn = await measureDriveOn(page, nextButton, DRIVE_ON_MS.vote);
       console.log(`Drive on ${vote}:`, JSON.stringify(driveOn));
     }
 
     await goToDerail(page, baseUrl);
-    const pullCard = page.getByRole("button", { name: BOTTOM_CARD_NAME });
+    const pullCard = page.getByRole("button", { name: PULL_CARD_NAME });
     const derail = await measureVote(page, pullCard, nextButton);
     console.log("Derail:", JSON.stringify(derail));
     const driveOn = await measureDriveOn(page, nextButton, DRIVE_ON_MS.derail);
