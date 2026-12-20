@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.jsx";
 // The font files come with the app, not from Google Fonts. "opsz" has the weight and the optical
 // size axes: big headings get the tighter letter shapes made for big text.
@@ -11,8 +11,15 @@ import { startSounds } from "./sounds.js";
 sinkOnEnter();
 startSounds();
 
-createRoot(document.getElementById("root")).render(
+const root = document.getElementById("root");
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );
+// The front page is there already, drawn at the build (front-page-plugin.js): the app takes it over.
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app);
+} else {
+  createRoot(root).render(app);
+}

@@ -118,6 +118,39 @@ test("the front page knows the player's game, and its button keeps its place", a
   }
 });
 
+test("the front page shows before the app is there, and nothing moves when the app takes over", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    const context = await browser.newContext({ viewport, colorScheme: "dark" });
+    page = await context.newPage();
+    const errors = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    const letGo = await holdAnswers("**/assets/index-*.js");
+    await page.goto(origin, { waitUntil: "commit" });
+    const play = page.getByRole("link", { name: "Play", exact: true });
+    await play.focus();
+    await page.evaluate(() => document.fonts.ready);
+    const getPlaces = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("header, h1, main a, li")].map((part) => {
+          const { x, y, width, height } = part.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+    const before = await getPlaces();
+    assert.equal(await page.locator(".scene-stage").count(), 0);
+
+    letGo();
+    await page.locator(".scene-stage").waitFor();
+    await page.getByRole("button", { name: "Switch to light mode" }).waitFor();
+    assert.deepEqual(await getPlaces(), before, `${viewport.width}px`);
+    assert.ok(await play.evaluate((link) => link === document.activeElement));
+    assert.deepEqual(errors, []);
+    if (viewport !== SMALL_PHONE) {
+      await context.close();
+    }
+  }
+});
+
 test("the front page says who made it, and the links leave the scene its size", async () => {
   await openPage("/", PHONE);
   const footer = page.locator("main footer");

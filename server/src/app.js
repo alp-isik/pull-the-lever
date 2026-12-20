@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -26,11 +27,24 @@ function isPageRoute(req) {
   return false;
 }
 
-// no-cache: the browser asks each time if index.html changed, so a new build shows at once.
-function sendIndexPage(res, status) {
-  res.status(status).sendFile(path.join(config.clientBuildFolder, "index.html"), {
+// no-cache: the browser asks each time if the page changed, so a new build shows at once.
+function sendPage(res, status, fileName) {
+  res.status(status).sendFile(path.join(config.clientBuildFolder, fileName), {
     headers: { "Cache-Control": "no-cache" },
   });
+}
+
+// The front page has theme.js inside (client/front-page-plugin.js). The Content Security Policy blocks a
+// script inside a page, unless it names the hash of exactly this script.
+function getAllowedScripts() {
+  const themeScript = path.join(config.clientBuildFolder, "theme.js");
+  if (!fs.existsSync(themeScript)) {
+    return ["'self'"];
+  }
+  // A browser reads the line ends of Windows in a page as plain ones, and then makes the hash.
+  const script = fs.readFileSync(themeScript, "utf8").replaceAll("\r\n", "\n");
+  const hash = crypto.createHash("sha256").update(script).digest("base64");
+  return ["'self'", `'sha256-${hash}'`];
 }
 
 const app = express();
@@ -48,7 +62,10 @@ if (config.trustProxyHops > 0) {
 app.use(
   helmet({
     contentSecurityPolicy: {
-      directives: { upgradeInsecureRequests: config.isProduction ? [] : null },
+      directives: {
+        scriptSrc: getAllowedScripts(),
+        upgradeInsecureRequests: config.isProduction ? [] : null,
+      },
     },
   }),
 );
@@ -110,8 +127,12 @@ if (fs.existsSync(config.clientBuildFolder)) {
   app.use(express.static(config.clientBuildFolder, { index: false }));
 
   // React shows the page. Express also matches a page with a trailing slash, as React Router does.
+  // The front page has its texts in the HTML already (client/front-page-plugin.js).
+  app.get(pagePaths.home, (req, res) => {
+    sendPage(res, 200, "front-page.html");
+  });
   app.get(clientPages, (req, res) => {
-    sendIndexPage(res, 200);
+    sendPage(res, 200, "index.html");
   });
   // Any other page does not exist: React shows its not-found page, with status 404.
   // A missing file gets a plain 404, not the page.
@@ -119,7 +140,7 @@ if (fs.existsSync(config.clientBuildFolder)) {
     if (!isPageRoute(req)) {
       return next();
     }
-    sendIndexPage(res, 404);
+    sendPage(res, 404, "index.html");
   });
 }
 

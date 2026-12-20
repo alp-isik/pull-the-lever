@@ -73,6 +73,7 @@ A new version of a sound needs only a file with the next number, such as `hit-4.
 
 ```
 client/                    React app
+  front-page-plugin.js     Draws the front page at the build (src/drawFrontPage.jsx), so it shows before the app
   public/theme.js          Sets the light or dark mode before the page draws
   public/early.js          Asks for the dilemmas and the first hills of the Play page while the app still loads
   public/icon.png and more The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
@@ -86,6 +87,7 @@ client/                    React app
     pageStart.js           Where the keyboard focus and the scroll go when another page shows
     sinkOnEnter.js         Makes a button sink with the Enter key too
     storage.js             Keeps small things in the browser: the theme, the volume, the tram, the last dilemma
+    useIsAppRunning.js     Says if the app runs, or if the build draws the front page
     usePageTitle.js        Sets the browser tab title for each page
   src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
   src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, the delete of the player's answers (useDeleteAnswers.js), text form, styles, line icons

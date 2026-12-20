@@ -17,7 +17,6 @@ The game goes live. In this order:
 
 - **MySQL instead of SQLite**, on the shared database server. Only the dialect of Sequelize changes, with no raw SQL. It needs a MySQL service in the CI, new tests for votes at the same moment, and another base image (`node:24-alpine`; with sqlite3 it is `node:22-trixie-slim`, because sqlite3 needs glibc 2.38). `sqlite3`, the `tar` and `node-gyp` overrides and `setFastWrites` go. Speed is no reason for it: see [Speed](docs/speed.md).
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
-- **The front page drawn at the build:** its title after 0.9 seconds, not 2.4 ([Speed](docs/speed.md)).
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
 - **The rules of a good question on the Suggest page,** short, with one good and one bad example.

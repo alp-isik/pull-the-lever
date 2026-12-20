@@ -15,27 +15,33 @@ const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 // The same words as the page itself while it starts, so nothing jumps.
 const adminFallback = <p className="pt-6 text-muted">Checking the admin session…</p>;
 
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path={pagePaths.home} element={<HomePage />} />
+        <Route path={pagePaths.play} element={<PlayPage />} />
+        <Route path={pagePaths.suggest} element={<SuggestPage />} />
+        <Route path={pagePaths.report} element={<ReportPage />} />
+        <Route path={pagePaths.privacy} element={<PrivacyPage />} />
+        <Route
+          path={pagePaths.admin}
+          element={
+            <Suspense fallback={adminFallback}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path={pagePaths.home} element={<HomePage />} />
-          <Route path={pagePaths.play} element={<PlayPage />} />
-          <Route path={pagePaths.suggest} element={<SuggestPage />} />
-          <Route path={pagePaths.report} element={<ReportPage />} />
-          <Route path={pagePaths.privacy} element={<PrivacyPage />} />
-          <Route
-            path={pagePaths.admin}
-            element={
-              <Suspense fallback={adminFallback}>
-                <AdminPage />
-              </Suspense>
-            }
-          />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

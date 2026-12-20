@@ -4,6 +4,7 @@ import { ALERT_REGION_ID, STATUS_REGION_ID } from "../browser/announce.js";
 import { getAdminSession } from "../api.js";
 import { pagePaths } from "../../../shared/pagePaths.js";
 import { showPageTop } from "../browser/pageStart.js";
+import useIsAppRunning from "../browser/useIsAppRunning.js";
 import AppLogo from "./AppLogo.jsx";
 import PageErrorBoundary from "./PageErrorBoundary.jsx";
 import SoundControl from "./SoundControl.jsx";
@@ -14,6 +15,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   const [isAdmin, setIsAdmin] = useState(false);
   const shownPath = useRef(pathname);
+  const isAppRunning = useIsAppRunning();
 
   // A link to another page starts that page at its top, with the focus on its heading. The first page
   // of a visit needs no help: the browser starts it at its top.
@@ -70,14 +72,19 @@ export default function Layout() {
             Pull the Lever
           </span>
         </Link>
-        <div className="flex items-center gap-3">
+        {/* As high as its buttons, also before they are there. */}
+        <div className="flex min-h-10 items-center gap-3">
           {showAdminLink && (
             <Link to={pagePaths.admin} className={headerButton}>
               Admin
             </Link>
           )}
-          <SoundControl />
-          <ThemeToggle />
+          {isAppRunning && (
+            <>
+              <SoundControl />
+              <ThemeToggle />
+            </>
+          )}
         </div>
       </header>
 

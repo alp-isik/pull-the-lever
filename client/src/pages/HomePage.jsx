@@ -13,6 +13,7 @@ import {
   quietLinks,
   sceneBox,
 } from "../components/styles.js";
+import useIsAppRunning from "../browser/useIsAppRunning.js";
 import usePageTitle from "../browser/usePageTitle.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
@@ -48,6 +49,7 @@ function describeGame(dilemmas) {
 export default function HomePage() {
   // The front page has only the app name as its title.
   usePageTitle(null);
+  const isAppRunning = useIsAppRunning();
   // The tram of the game that "Play" starts or goes on with.
   const [tram] = useState(getTram);
   const [gameText, setGameText] = useState("Play");
@@ -76,7 +78,7 @@ export default function HomePage() {
       {/* On a phone the links at the bottom take 3 rows. The scene does not shrink for them: the page
           scrolls. */}
       <div className={`${sceneBox} self-stretch not-short:max-sm:min-h-42`}>
-        <PaintedScene stakes={classicStakes} tram={tram} />
+        {isAppRunning && <PaintedScene stakes={classicStakes} tram={tram} />}
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
