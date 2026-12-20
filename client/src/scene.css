@@ -159,7 +159,7 @@
 }
 
 /* What lies behind the tracks (Backdrop.jsx). While one city blends into another on the front page, the
-   light of both layers adds up, so the land never gets see-through. */
+   light of both layers adds up, so the land never gets see-through. The old one is the first. */
 .scene-backdrops {
   position: absolute;
   inset: 0;
@@ -171,9 +171,19 @@
   inset: 0;
 }
 
-.scene-backdrop-leaving,
-.scene-backdrop-leaving + .scene-backdrop {
+.is-blending > .scene-backdrop {
   mix-blend-mode: plus-lighter;
+  animation: backdrop-blend 450ms ease-in-out both;
+}
+
+.is-blending > .scene-backdrop:first-child {
+  animation-direction: reverse;
+}
+
+@keyframes backdrop-blend {
+  from {
+    opacity: 0;
+  }
 }
 
 /* A window without room for all rows would cut through the 2 clouds of each tile at its top edge. So

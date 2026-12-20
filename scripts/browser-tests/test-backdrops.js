@@ -136,25 +136,38 @@ for (const { tram, theme, picture } of [
 test("a click on the tram changes the backdrop with it, and a tram with the same one does not", async () => {
   await openPage("/", { tram: "istanbul" });
   await getTramButton().click();
-  await page.locator(".scene-backdrop-leaving").waitFor({ state: "attached" });
-  // The two blend: together they are always one full picture.
-  const sums = await page.evaluate(async () => {
-    const seen = [];
-    while (document.querySelector(".scene-backdrop-leaving")) {
-      const layers = [...document.querySelectorAll(".scene-backdrop")];
-      seen.push(layers.reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+  const { distance, sums } = await page.evaluate(async () => {
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const isBlending = () => document.querySelector(".is-blending") !== null;
+    const tram = document.querySelector(".scene-tram-picture");
+    const getRight = () => tram.getBoundingClientRect().right;
+    const left = document.querySelector(".scene-window").getBoundingClientRect().left;
+    let distance = 0;
+    while (!isBlending()) {
+      distance = getRight() - left;
+      await nextFrame();
     }
-    return seen;
+    const sums = [];
+    while (isBlending()) {
+      const layers = [...document.querySelectorAll(".scene-backdrop")];
+      sums.push(layers.reduce((sum, layer) => sum + Number(getComputedStyle(layer).opacity), 0));
+      await nextFrame();
+    }
+    return { distance, sums };
   });
+  // It starts when the old tram is out of sight, or a frame before that.
+  assert.ok(distance < 40, `the tram still shows ${distance} px`);
+  // The two blend: together they are always one full picture.
   assert.ok(sums.length > 5, `${sums.length} frames`);
   for (const sum of sums) {
     assert.ok(Math.abs(sum - 1) < 0.02, `${sum}`);
   }
   assert.deepEqual(await getShown(), ["oslo/day-1", "oslo/day-1"]);
 
+  await page.waitForTimeout(1200);
   await getTramButton().click();
   await waitForShown(["hills/day-1", "hills/day-1"]);
+  await page.waitForTimeout(1200);
   // From lisbon to melbourne: the hills stay as they are.
   await page.evaluate(() => {
     window.hills = document.querySelector(".scene-tile");
@@ -167,7 +180,7 @@ test("a click on the tram changes the backdrop with it, and a tram with the same
   });
   await getTramButton().click();
   await page.waitForFunction(() => localStorage.getItem("tram") === "melbourne");
-  await page.locator(".scene-tram-leaving").waitFor({ state: "detached" });
+  await page.waitForTimeout(1500);
   assert.deepEqual(await page.evaluate(() => [window.hills.isConnected, window.mostTiles]), [
     true,
     2,

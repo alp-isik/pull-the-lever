@@ -1,8 +1,10 @@
 // What lies behind the tracks: the city of the tram, or the hills (backdrops.js). Painted panorama tiles
 // side by side, as CSS backgrounds (scene.css).
+import { useState } from "react";
 import { getBackdrop, getClouds, getTilePicture, TILE_COUNT } from "./backdrops.js";
 import { STAGE, TILE_WIDTH } from "./geometry.js";
 import { getPictureUrl } from "./sprites.js";
+import { prefersReducedMotion } from "./timing.js";
 
 // Both modes are in the style, and the browser loads only the one that scene.css uses.
 function getTileStyle(backdrop, tile, place) {
@@ -33,24 +35,25 @@ function MirroredTile({ backdrop, tile }) {
   return <div className="scene-tile -scale-x-100" style={getTileStyle(backdrop, tile, -1)} />;
 }
 
-// tram: the tram of this round. leavingTram: the one that drives off on the front page, or null: the two
-// backdrops then blend (drive.js: startTramChange).
+// tram: the tram of this round. When the front page gets another one, its backdrop blends in over the old
+// one, which then goes. With reduced motion it changes at once.
 // tile: which panorama tile this dilemma has, from 0. tramBefore: the tram of the round in the tile
 // before, or null. After a crash it can be another city: its land stays there, and the new tram drives on
 // into its own. The outer edges of all tiles are the same, so they join.
 // hasNextTile: after a vote the tram drives on to the next one, so it loads only then.
-export default function Backdrop({ tram, leavingTram, tile, tramBefore, hasNextTile }) {
+export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
   const backdrop = getBackdrop(tram);
-  const leavingBackdrop = leavingTram ? getBackdrop(leavingTram) : backdrop;
-  // The old one comes first, under the new one. The key keeps its pictures on the page as they are.
-  const layers = [...new Set([leavingBackdrop, backdrop])];
+  const [oldBackdrop, setOldBackdrop] = useState(backdrop);
+  const isBlending = oldBackdrop !== backdrop && !prefersReducedMotion();
+  if (oldBackdrop !== backdrop && !isBlending) {
+    setOldBackdrop(backdrop);
+  }
+  // The key keeps the pictures of the old one on the page as they are.
+  const layers = isBlending ? [oldBackdrop, backdrop] : [backdrop];
   return (
-    <div className="scene-backdrops">
+    <div className={`scene-backdrops ${isBlending ? "is-blending" : ""}`}>
       {layers.map((layer) => (
-        <div
-          key={layer}
-          className={`scene-backdrop ${layer === backdrop ? "" : "scene-backdrop-leaving"}`}
-        >
+        <div key={layer} className="scene-backdrop" onAnimationEnd={() => setOldBackdrop(backdrop)}>
           {tramBefore ? (
             <Tile backdrop={getBackdrop(tramBefore)} tile={tile} place={-1} />
           ) : (
