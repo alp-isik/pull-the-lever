@@ -62,6 +62,6 @@ The game has a light and a dark mode. It follows the device setting, also when t
 
 The page around the scene is painted wood too, in black and white. The night is the mirror of the day: what is black by day is white at night, and the scene is the same world with the light off. The rim of a part says what it is: black (white at night) is a part you can press, gray is a sign to read, and a wide black one (white at night) is your pick. Red only means danger: a delete button or an error.
 
-Click the trolley on the front page, and it backs out to the left, and the trolley of the next city rolls in from there. It is the one of your game from then on, also of a game that goes on.
+Click the trolley on the front page, and it backs out to the left, and the trolley of the next city rolls in from there. What lies behind the tracks changes with it: Oslo behind the trolley of Oslo, and green hills behind the others. It is the one of your game from then on, also of a game that goes on.
 
 How the pictures are made: [The code and the art](code.md).

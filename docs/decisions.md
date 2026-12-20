@@ -31,7 +31,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **A realistic miniature of painted wood:** a toy, but with real weight, and everything touches the ground. Painted pictures beat a flat drawing and a 3D scene on feel. Every part follows this look.
 - **The page is white and black,** real white and not cream. The colors of the scene are the only ones on the page. The car is purple, because no trolley has that color. The notes are green like dollars, but cooler and darker than the grass they land on.
-- **Day and night are one design:** what is black by day is white at night. The night pictures of the hills and the grass come from the day ones, so no hue can drift. Red only means danger, and toys may be red.
+- **Day and night are one design:** what is black by day is white at night. The night pictures of the backdrops and the grass come from the day ones, so no hue can drift. Red only means danger, and toys may be red.
 - **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
 - **CSS draws the buttons, and only the signs and the theme switch are pictures.** A part sinks at once on a press, and lifts 2 px on a hover.
 - **The Play page has a fixed layout:** the question, the cards and the results have fixed heights, so the scene keeps its size. A long question gets a smaller font. The scene is never higher than it can fill, and the free room is above and below the page.
@@ -40,6 +40,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 ## The trolley and the tracks
 
 - **The colors of 4 cities** on one shape, inspired by the SL79 of Oslo. Why one shape: the hit, the windows and the wreck have one set of numbers. Each new game gets another city, and after a derail a trolley of another city comes. There is no row of colors to pick from, because the trolley is a surprise. But a click on the trolley of the front page brings the next city, and the game takes it. Why there: it is play, not a setting, and it needs no more text or buttons on the page. The old trolley backs out the way it came, because nobody picked a track, so it must never drive at the people. The two are never in sight together.
+- **A trolley drives through its own city,** and one without painted pictures in front of the green hills, which stay for good. Each city is a panorama of 3 tiles with the same outer edges as the hills, so any two tiles join, and a new city is only new pictures. The things people know are small and stand low, because a wide screen shows only a low strip of the land.
 - **It is about 1.2 times as high as a doll.** Smaller looks wrong, and bigger covers the people on the upper track.
 - **It hits where a person sees it:** the cut script saves the painted outlines, and the drive compares them (`getTouchDistance` in `tram-pose.js`).
 - **A new shape** changes `TRAM_VIEWS_JOB` and `WRECK_JOB` in `sheet-map.js`, `TRAM_VIEWS`, `WHEEL_BASE` and `NEAR_RAIL` in `tram-pose.js`, the shadows in `Tram.jsx` and `Wreck.jsx`, and the places in `geometry.js`.

@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, Oslo behind the trolley
+
+- The blue and white trolley of Oslo drives through Oslo now: the Opera House and the City Hall, the ski jump of Holmenkollen and the wooden houses of Damstredet, and the fjord with its lighthouse and the buildings of Barcode. At night the windows glow. The other trolleys keep the green hills.
+- The backdrop changes with the trolley. On the front page it blends in while no trolley is in sight, and after a derail the next trolley drives from the old land into its own.
+- Only the pictures of the city that shows load, and an Oslo tile is as light as a hills tile.
+- `npm run test:backdrops` checks it.
+
+![Oslo behind the trolley by day and by night](images/2026-12-20-oslo.webp)
+
 ## 2026-12-20, green money
 
 - The notes of the money bag are green like dollars, also in the air and on the grass.

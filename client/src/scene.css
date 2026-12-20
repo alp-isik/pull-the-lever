@@ -163,6 +163,9 @@
 .scene-backdrops {
   position: absolute;
   inset: 0;
+}
+
+.is-blending {
   isolation: isolate;
 }
 

@@ -15,6 +15,7 @@ Back to the [README](../README.md).
 - **scene unit:** the length that all places in the scene are counted in (`geometry.js`).
 - **tile:** the part of the scene that belongs to one dilemma, 2172 units wide. The tiles join side by side, and the tram drives from one to the next.
 - **round:** all that moves on one tile: the dolls, the things and the player. The last round stays in the scene until the tram has driven on.
+- **backdrop:** what lies behind the tracks: the city of the tram, or the green hills. 3 tiles that join into one loop.
 - **sheet:** a large painting with many pictures. The art scripts cut it into **sprites**, one picture each.
 
 ## The scene images
@@ -30,7 +31,7 @@ player/         the player from rest to the pulled lever, and that lever alone
 lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
 tracks/         a straight piece, the turnout, its swinging piece in 5 steps, and the buffer stop
-hills/          the far hills: 3 tiles by day and 3 by night
+backdrops/      what lies behind the tracks: hills/ and a folder for each city, with 3 tiles by day and 3 by night
 ground/         the felt grass by day and by night
 things/         the car, the bag of money and its notes
 effects/        the blood and the dust
@@ -38,17 +39,29 @@ effects/        the blood and the dust
 
 Each of the 33 dolls on the tracks lies on its back, tied up with rope, and has 4 pictures: calm, worried, crying and dead. They are painted from the feet, as the camera sees them, so most of a body is between the rails and the soles are over the near one. The player at the lever and the passengers of the derailed tram have their hands free, and 7 pictures: also 3 steps of the hands on their way up (a quarter, half, three quarters). The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. A new doll needs a place in a sheet for each of its 4 pictures (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `DollPictures.jsx` in the same folder and `client/src/scene.css` show the faces and the hands, and `wriggle.js` moves the body: a little fidget now and then, more while the doll is afraid, and a fight with the rope that grows until the hit. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
-The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. A short piece of the turnout swings from the main track to the lower one when the player pulls the lever. It has 5 pictures, and the script bends them out of the straight painted rails, along the tram's way (`swing-track.js`). Under it lies the turnout painted without rails. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
+A backdrop is a panorama of 3 tiles that join into one loop. The script keeps only the land above the tracks of each painted tile, keys out the sky, and blends the colors where two tiles meet. The Oslo tram drives in front of Oslo, and a tram without a backdrop of its own in front of the hills (`backdrops.js`). The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. A short piece of the turnout swings from the main track to the lower one when the player pulls the lever. It has 5 pictures, and the script bends them out of the straight painted rails, along the tram's way (`swing-track.js`). Under it lies the turnout painted without rails. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
 The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/art/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again.
 
-The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `TILES` in `sheet-map.js` knows where they are, and also where the clouds are. New tiles need new places there. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
+The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `BACKDROPS` in `sheet-map.js` knows where they are, and also where the clouds are. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
 
 The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. On the front page `TramButton.jsx` changes it to the next city of the list. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
 
+### Add a backdrop for a city
+
+The code takes the backdrop of a city as soon as its pictures are there.
+
+1. **Paint 3 sheets** of 2172 x 724 in `art-source/raw/`, over the 3 sheets of the hills: keep the outer 6% at the left and the right, the 2 clouds and the tracks, and change what lies behind the tracks. One or two things on each tile that people know, with calm land between them.
+   - A wide screen shows only the rows from 165 down, the dolls start at about 245, and the waiting tram hides x 290 to 660. So the things stand between the rows 165 and 240. The best places are x 690 to 1060 and 1170 to 1500: a phone shows them too.
+   - The far hills end below the clouds, at about row 130, and go on behind the buildings, so there is no empty sky on a wide screen.
+2. **Add the city to `BACKDROPS`** in `scripts/art/sheet-map.js`, with its name from `trams.js` and the boxes of the clouds and the windows of each tile.
+3. **Run** `node scripts/art/cut-sprites.js`, and look at the tiles in the game, by day and by night. `npm run test:backdrops` checks that the new tiles join with all others. A tile of at most 40 KB by day and 26 KB by night keeps the first load under its limit.
+
+The script gives the outer edges of every city the edges of the hills. So after a derail, the next tram drives from the land of the old one into its own without a seam. On the front page the new backdrop blends in while no tram is in sight.
+
 The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/art/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
 
-The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. A visit that starts on the Play page always starts with the first tile, so `client/public/early.js` asks for it before the app is there. A player whose game is finished then loads this one picture for nothing. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. On the Play page the pictures that show load first, and then the hidden ones, such as the other faces of the dolls (`isHidden` in `Sprite.jsx`). Until these are there, the dolls stay calm and the tram waits, also after a very early vote (`client/src/components/play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
+The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the backdrop stays, so the old track goes behind it. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. A visit that starts on the Play page always starts with the first tile, so `client/public/early.js` asks for it before the app is there, in the city of the saved tram (`client/backdrop-links-plugin.js` puts the addresses in the page). A player whose game is finished then loads this one picture for nothing. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. On the Play page the pictures that show load first, and then the hidden ones, such as the other faces of the dolls (`isHidden` in `Sprite.jsx`). Until these are there, the dolls stay calm and the tram waits, also after a very early vote (`client/src/components/play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
 
 ## The toy parts
 
@@ -76,8 +89,9 @@ A new version of a sound needs only a file with the next number, such as `hit-4.
 Dockerfile                 The game for a hosting service (see setup.md)
 client/                    React app
   front-page-plugin.js     Draws the front page at the build (src/drawFrontPage.jsx), so it shows before the app
+  backdrop-links-plugin.js Puts the addresses of the first backdrop tiles in index.html, for public/early.js
   public/theme.js          Sets the light or dark mode before the page draws
-  public/early.js          Asks for the dilemmas and the first hills of the Play page while the app still loads
+  public/early.js          Asks for the dilemmas and the first backdrop tile of the Play page while the app still loads
   public/icon.png and more The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
   src/api.js               Every call to the API
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
@@ -96,7 +110,7 @@ client/                    React app
   src/components/play/     The parts of the Play page: the question, the answer cards and their tracks (sides.js), the results in words (voteTexts.js, percent.js), the order in which the pictures load (usePictureOrder.js), the end screen and its verdict (verdict.js)
   src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
-  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
+  src/components/scene/    The painted scene: backdrop, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/art/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/art/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)
@@ -141,6 +155,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-tied.js             The people tied up on the tracks, and how they wriggle (npm run test:tied)
   test-tram-change.js      A click on the tram of the front page (npm run test:tram)
+  test-backdrops.js        What lies behind the tracks, and how it changes with the tram (npm run test:backdrops)
   test-turnout.js          The track that swings with the lever (npm run test:turnout)
   test-sounds.js           The sounds (npm run test:sounds)
   watch-sounds.js          How test-sounds.js notes each sound, in the page
