@@ -37,6 +37,7 @@ export default function Car({ item, state, shadowFill }) {
           {!isWreck && <StandingSprite name="things/car" className="scene-thing-whole" />}
           <StandingSprite
             name="things/car-wreck"
+            isHidden={!isWreck}
             className="scene-thing-broken"
             style={{ opacity: isWreck ? 1 : HIDDEN }}
           />

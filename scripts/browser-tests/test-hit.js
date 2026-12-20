@@ -17,6 +17,7 @@ import {
   stopGame,
   toTrack,
   updateDilemma,
+  waitForPictures,
 } from "../start-game.js";
 import { addMeasures } from "./hit-measures.js";
 
@@ -114,12 +115,7 @@ async function openPlayPage({
   page.setDefaultTimeout(5000);
   await page.goto(`${origin}/play`);
   await page.getByRole("button", { name: ANSWERS[side] }).waitFor();
-  // The measures read the pixels of the pictures.
-  await page.evaluate(() =>
-    Promise.all(
-      [...document.querySelectorAll(".scene-window image")].map((image) => image.decode()),
-    ),
-  );
+  await waitForPictures(page);
   await page.evaluate(addMeasures);
   return page;
 }

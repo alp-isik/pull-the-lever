@@ -1,4 +1,5 @@
 // The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
+import { createContext } from "react";
 import { preload } from "react-dom";
 import sizes from "../../assets/scene/sizes.json";
 
@@ -15,6 +16,9 @@ export const PX_PER_UNIT = sizes.pxPerUnit;
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
 // so it would decode its image only when it shows, and that frame would be slow.
 export const HIDDEN = 0.004;
+
+// False while only the pictures that show may load (usePictureOrder.js).
+export const MayLoadHidden = createContext(true);
 
 // The painted views of every tram, from the side to turned toward the viewer.
 export const TRAM_VIEW_NAMES = ["view-0", "view-15", "view-30", "view-45"];
@@ -36,7 +40,7 @@ function preloadSprites(names) {
   }
 }
 
-// Starts to load the images every dilemma needs while the Play page waits for its data: the
+// Starts to load the images that show in every dilemma while the Play page waits for its data: the
 // waiting tram (a city of trams.js), the tracks, the player at the lever, and the levers on the
 // answer cards. The panorama tile depends on the dilemma, so it loads with the scene.
 export function preloadScene(tram) {
@@ -44,7 +48,7 @@ export function preloadScene(tram) {
     `tram/${tram}/view-0`,
     "tracks/straight",
     "tracks/turnout",
-    ...PLAYER_FRAMES,
+    PLAYER_FRAMES[0],
     "lever/leave",
     "lever/pull",
   ]);
@@ -53,6 +57,19 @@ export function preloadScene(tram) {
 // Loads every view of the tram that takes over after a derail, so it is ready when it drives in.
 export function preloadTram(tram) {
   preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
+}
+
+// Waits until every sprite that the scene on the page asks for now has loaded. One that fails counts
+// too: the game goes on without it.
+export function waitForSprites() {
+  const images = [...document.querySelectorAll(".scene-stage image[href]")];
+  const hrefs = new Set(images.map((image) => image.href.baseVal));
+  const loadings = [...hrefs].map((href) => {
+    const picture = new Image();
+    picture.src = href;
+    return picture.decode().catch(() => {});
+  });
+  return Promise.all(loadings);
 }
 
 // How far two points of an edge are from each other, up and down.

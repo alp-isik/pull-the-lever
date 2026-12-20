@@ -3,7 +3,7 @@
 // dolls as on the tracks, cut to the shape of a window.
 import { useId } from "react";
 import { getTramTransform, getViewStyle } from "./drive.js";
-import { GroundShadow } from "./Sprite.jsx";
+import { GroundShadow, Picture } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
 import StandingDoll from "./StandingDoll.jsx";
 import { PASSENGER_SCALE } from "./geometry.js";
@@ -103,9 +103,10 @@ export default function Tram({
                 transform={`rotate(${view.slope})`}
                 fill={shadowFill}
               />
-              <image
-                className="scene-sprite scene-tram-picture"
-                href={getSprite(`tram/${tram}/${view.name}`).href}
+              <Picture
+                name={`tram/${tram}/${view.name}`}
+                isHidden={index !== 0}
+                className="scene-tram-picture"
                 x={layout.imageX}
                 y={layout.imageY}
                 width={layout.imageWidth}

@@ -1,22 +1,29 @@
 // The painted sprites of the scene that stand on the ground.
+import { useContext } from "react";
 import { SPRITE_MARGIN } from "./geometry.js";
-import { getSprite } from "./sprites.js";
+import { getSprite, MayLoadHidden } from "./sprites.js";
 
-// A sprite stands on (0, 0): its bottom middle, or its middleX when it has one (sprites.js).
-// rest: more attributes.
-export function StandingSprite({ name, className = "", ...rest }) {
-  const { href, width, height, middleX } = getSprite(name);
+// One picture. isHidden: nobody sees it yet, so on the Play page it loads after the pictures that show
+// (usePictureOrder.js). rest: more attributes.
+export function Picture({ name, isHidden = false, className = "", ...rest }) {
+  const mayLoad = useContext(MayLoadHidden) || !isHidden;
+  const { href, width, height } = getSprite(name);
   return (
     <image
       className={`scene-sprite ${className}`}
-      href={href}
-      x={-(middleX || width / 2)}
-      y={SPRITE_MARGIN - height}
+      href={mayLoad ? href : undefined}
       width={width}
       height={height}
       {...rest}
     />
   );
+}
+
+// A sprite stands on (0, 0): its bottom middle, or its middleX when it has one (sprites.js).
+// rest: more for the Picture.
+export function StandingSprite({ name, ...rest }) {
+  const { width, height, middleX } = getSprite(name);
+  return <Picture name={name} x={-(middleX || width / 2)} y={SPRITE_MARGIN - height} {...rest} />;
 }
 
 // A soft shadow on the ground around (0, 0). fill: the gradient of the scene. rest: more

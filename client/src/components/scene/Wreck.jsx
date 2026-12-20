@@ -21,7 +21,7 @@ export default function Wreck({ tram, isCrashed, shadowFill }) {
           {/* Under the wagon that stands, and under the front one that has tipped over. */}
           <GroundShadow cx={-140} cy={-26} rx={125} ry={14} fill={shadowFill} />
           <GroundShadow cx={95} cy={-12} rx={165} ry={20} fill={shadowFill} />
-          <StandingSprite name={`tram/${tram}/wreck`} />
+          <StandingSprite name={`tram/${tram}/wreck`} isHidden={!isCrashed} />
         </g>
       </g>
       {!isCrashed && (

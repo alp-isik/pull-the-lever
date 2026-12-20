@@ -23,6 +23,7 @@ function Frames({ shownFrame }) {
       key={name}
       name={name}
       className="scene-player-frame"
+      isHidden={index !== shownFrame}
       style={{ opacity: index === shownFrame ? 1 : HIDDEN }}
     />
   ));
@@ -35,6 +36,7 @@ function LeverAlone({ isShown }) {
       <StandingSprite
         name="player/lever-pulled"
         className="scene-lever-alone"
+        isHidden={!isShown}
         style={{ opacity: isShown ? 1 : HIDDEN }}
       />
     </g>
@@ -47,7 +49,7 @@ function HandsUp() {
   return (
     <g className="scene-hands-up">
       <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
-        <StandingSprite name="player/lever-left" />
+        <StandingSprite name="player/lever-left" isHidden />
       </g>
       <g transform={`translate(${DOLL_MIDDLE_X - PLAYER_ON_TRACK.x} 0)`}>
         <StandingDoll voice={VOICE} index={0} />

@@ -25,6 +25,20 @@ export function toTrack({ label, people }) {
   return { trackLabel: label, peopleOnTrack: people };
 }
 
+// Waits until every picture of the scene is there, also the hidden ones, so the scene may move
+// (usePictureOrder.js).
+export async function waitForPictures(page) {
+  await page.waitForFunction(() => {
+    const images = [...document.querySelectorAll(".scene-stage image")];
+    return images.length > 0 && images.every((image) => image.hasAttribute("href"));
+  });
+  await page.evaluate(async () => {
+    const images = [...document.querySelectorAll(".scene-stage image")];
+    await Promise.all(images.map((image) => image.decode()));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 let server;
 let browser;
 

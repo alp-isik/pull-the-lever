@@ -48,6 +48,7 @@ export default function MoneyBag({ item, state, shadowFill }) {
         {!isBurst && <StandingSprite name="things/bag" className="scene-thing-whole" />}
         <StandingSprite
           name="things/bag-burst"
+          isHidden={!isBurst}
           className="scene-thing-broken"
           style={{ opacity: isBurst ? 1 : HIDDEN }}
         />
@@ -55,7 +56,7 @@ export default function MoneyBag({ item, state, shadowFill }) {
       {NOTES.map((note) => (
         <g key={note.x} transform={`translate(${note.x} ${note.y})`}>
           <g className="scene-note" style={{ opacity: isBurst ? 1 : HIDDEN }}>
-            <StandingSprite name={note.name} />
+            <StandingSprite name={note.name} isHidden={!isBurst} />
           </g>
         </g>
       ))}

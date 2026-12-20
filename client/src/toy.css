@@ -137,15 +137,16 @@
   background: var(--color-danger-soft);
 }
 
-/* Both pictures an answer card needs after the vote load with the cards, at no size, so the card
-   does not go flat for a moment at the click. */
-.toy-answers {
+/* Both pictures an answer card needs after the vote load before it, at no size, so the card does not go
+   flat for a moment at the click. They load with the hidden pictures of the scene
+   (usePictureOrder.js). */
+.toy-after-vote {
   background:
     url("./assets/toy/picked-day.webp") 0 0 / 0 0 no-repeat,
     url("./assets/toy/sign-day.webp") 0 0 / 0 0 no-repeat;
 }
 
-:root[data-theme="dark"] .toy-answers {
+:root[data-theme="dark"] .toy-after-vote {
   background-image: url("./assets/toy/picked-night.webp"), url("./assets/toy/sign-night.webp");
 }
 

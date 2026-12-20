@@ -2,7 +2,7 @@
 // worried when the player points at its answer, flies off at the hit, and lies dead in its blood.
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
-import { GroundShadow } from "./Sprite.jsx";
+import { GroundShadow, Picture } from "./Sprite.jsx";
 import { getSprite, HIDDEN } from "./sprites.js";
 import StandingDoll from "./StandingDoll.jsx";
 
@@ -33,7 +33,8 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
   const onlyPicture = isHiddenUntilHit ? "worried" : { left: leftFace }[state];
   const data = { "data-side": side, "data-index": index };
   const isDead = state === "dead";
-  const blood = getSprite(BLOOD_PIECES[index % BLOOD_PIECES.length]);
+  const bloodName = BLOOD_PIECES[index % BLOOD_PIECES.length];
+  const blood = getSprite(bloodName);
   const bloodShare = BLOOD_SHARES[name] ?? 1;
   const dead = getSprite(`dolls/${name}/dead`);
   return (
@@ -43,13 +44,12 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
       {bloodShare > 0 && (
         <g transform={`translate(${lying.x} ${lying.y + dead.middleY})`}>
           <g transform={`scale(${dead.width * BLOOD_SCALE * bloodShare})`}>
-            <image
-              className="scene-sprite scene-blood"
-              href={blood.href}
+            <Picture
+              name={bloodName}
+              isHidden={!isDead}
+              className="scene-blood"
               x={-blood.width / 2}
               y={-blood.height / 2}
-              width={blood.width}
-              height={blood.height}
               style={{ opacity: isDead ? 1 : HIDDEN }}
               {...data}
             />
@@ -78,13 +78,12 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
       {/* The picture has the head on the left. The mirror puts it toward the tram's way, as the
           flight turns it. */}
       <g transform={`translate(${lying.x} ${lying.y}) rotate(${lying.tilt}) scale(-1 1)`}>
-        <image
-          className="scene-sprite scene-dead"
-          href={dead.href}
+        <Picture
+          name={`dolls/${name}/dead`}
+          isHidden={!isDead}
+          className="scene-dead"
           x={-dead.middleX}
           y={-dead.middleY}
-          width={dead.width}
-          height={dead.height}
           style={{ opacity: isDead ? 1 : HIDDEN }}
           {...data}
         />

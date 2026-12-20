@@ -38,7 +38,13 @@ export function getHandsStyle(voice, index) {
 export default function StandingDoll({ voice, index, onlyPicture = null }) {
   const { name } = voice;
   if (onlyPicture) {
-    return <StandingSprite name={`dolls/${name}/${onlyPicture}`} data-face={onlyPicture} />;
+    return (
+      <StandingSprite
+        name={`dolls/${name}/${onlyPicture}`}
+        data-face={onlyPicture}
+        isHidden={onlyPicture !== "calm"}
+      />
+    );
   }
   return (
     <g
@@ -53,6 +59,7 @@ export default function StandingDoll({ voice, index, onlyPicture = null }) {
           className="scene-picture"
           style={{ "--number": number }}
           data-face={picture}
+          isHidden={picture !== "calm"}
         />
       ))}
     </g>

@@ -2,8 +2,9 @@
 // the answer that hits them (mouse, keyboard or finger), calm again when the player points away,
 // and crying after the first hit, or in shock when the tram hit a thing or derailed. On the way, the
 // hands go up and down in steps, one doll after the other, and turn back halfway. It also checks
-// that a doll does not jump when its face changes, that children and animals get no blood, and that a
-// dilemma loads only the pictures of its own dolls and its own tram. It uses a database in memory.
+// that a doll does not jump when its face changes, that children and animals get no blood, that a
+// dilemma loads only the pictures of its own dolls and its own tram, the ones that show first, and
+// that an early point or vote waits for the others. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {
@@ -15,6 +16,7 @@ import {
   stopGame,
   toTrack,
   updateDilemma,
+  waitForPictures,
 } from "../start-game.js";
 
 const LAPTOP = { viewport: { width: 1280, height: 800 } };
@@ -68,11 +70,20 @@ before(async () => {
 
 after(stopGame);
 
-// A new player on the dilemma. top, bottom: what stands on each track, as { label, people }.
-async function openPlayPage({
+// A new player on the dilemma, with every picture there. top, bottom: what stands on each track, as
+// { label, people }.
+async function openPlayPage(options) {
+  const page = await startPlayPage(options);
+  await waitForPictures(page);
+  return page;
+}
+
+// The same, but the pictures may still load. prepare changes the page before it opens.
+async function startPlayPage({
   device = LAPTOP,
   top = FIVE_PEOPLE,
   bottom = FIVE_PEOPLE,
+  prepare = () => {},
   ...options
 } = {}) {
   await updateDilemma(dilemma.id, "First?", toTrack(top), toTrack(bottom));
@@ -88,6 +99,7 @@ async function openPlayPage({
       page.dollPictures.add(picture[1]);
     }
   });
+  await prepare(page);
   await page.goto(`${origin}/play`);
   await page.getByRole("button", { name: ANSWERS.top }).waitFor();
   return page;
@@ -506,6 +518,93 @@ test("no doll jumps when its face changes", async () => {
   assert.equal(measured.size, 30);
   assert.deepEqual(problems, []);
 });
+
+// Holds back the pictures whose address matches. Returns a function that lets them go: "continue", or
+// "abort", as when the line breaks.
+async function holdPictures(page, address) {
+  const held = [];
+  let end = null;
+  await page.route(address, (route) => (end ? route[end]() : held.push(route)));
+  return async (way) => {
+    end = way;
+    await Promise.all(held.map((route) => route[way]()));
+  };
+}
+
+// Every picture of the first dilemma that nobody sees before the vote.
+const HIDDEN_PICTURES =
+  /\/(dolls\/.+\/(?!calm)|effects\/|player\/(?!rest)|tram\/.+\/(?!view-0))[^/]*\.webp/;
+
+test("the hidden pictures load after the ones that show, or when the player points", async () => {
+  for (const isPointing of [false, true]) {
+    let letGo;
+    const page = await startPlayPage({
+      prepare: async (page) => {
+        letGo = await holdPictures(page, /\/tracks\/turnout/);
+      },
+    });
+    const getHidden = () => page.pictures.filter((name) => HIDDEN_PICTURES.test(`/${name}`));
+    await page.waitForTimeout(500);
+    assert.deepEqual(getHidden(), []);
+    if (isPointing) {
+      await page.getByRole("button", { name: ANSWERS.top }).hover();
+    } else {
+      await letGo("continue");
+    }
+    await page.waitForTimeout(500);
+    assert.ok(getHidden().length > 30, `${getHidden().length} hidden pictures`);
+    await page.context().close();
+  }
+});
+
+// Notes in every frame if the calm dolls, the player and the tram stand there as before the vote.
+async function watchScene(page) {
+  await page.evaluate(() => {
+    const stage = document.querySelector(".scene-stage");
+    const shown = '.scene-round [data-face="calm"].scene-picture, .scene-player-frame:first-child';
+    window.changes = 0;
+    (function look() {
+      const isCalm = [...stage.querySelectorAll(shown)].every(
+        (image) => getComputedStyle(image).opacity === "1",
+      );
+      const isWaiting = !document
+        .getAnimations()
+        .some(({ effect }) => effect.target.matches(".scene-tram-move"));
+      window.changes += isCalm && isWaiting ? 0 : 1;
+      requestAnimationFrame(look);
+    })();
+  });
+}
+
+// The dolls keep their calm picture and the tram waits, also when the pictures never come.
+for (const way of ["continue", "abort"]) {
+  test(`a point and a vote before the hidden pictures are there, then: ${way}`, async () => {
+    let letGo;
+    const page = await startPlayPage({
+      prepare: async (page) => {
+        letGo = await holdPictures(page, HIDDEN_PICTURES);
+      },
+    });
+    await watchScene(page);
+    await page.getByRole("button", { name: ANSWERS.top }).hover();
+    await page.waitForTimeout(500);
+    assert.deepEqual(await getFaces(page), CALM);
+    await page.getByRole("button", { name: ANSWERS.top }).click();
+    await page.getByText("Your pick").waitFor();
+    // Longer than a drive needs to its first hit: the result waits with the tram.
+    await page.waitForTimeout(3000);
+    assert.equal(await page.evaluate(() => window.changes), 0);
+    const next = page.getByRole("button", { name: /Next dilemma|See your/ });
+    assert.equal(await next.count(), 0);
+
+    await letGo(way);
+    await page.waitForFunction(() => window.changes > 0);
+    await waitForHands(page);
+    assert.equal((await getFaces(page)).top, "worried");
+    await next.waitFor();
+    await page.context().close();
+  });
+}
 
 test("a dilemma loads only the pictures of its own dolls and its own tram", async () => {
   const robbers = { label: "5 bank robbers", people: 5 };

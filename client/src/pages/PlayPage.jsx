@@ -16,6 +16,7 @@ import {
   SIDES,
 } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
+import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
 import {
   describeResults,
@@ -25,7 +26,12 @@ import {
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import { TILE_COUNT } from "../components/scene/Hills.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
-import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
+import {
+  getSprite,
+  MayLoadHidden,
+  preloadScene,
+  preloadTram,
+} from "../components/scene/sprites.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
 import { sceneBox } from "../components/styles.js";
 import { saveLastDilemma } from "../components/report/lastDilemma.js";
@@ -113,6 +119,8 @@ export default function PlayPage() {
   }, []);
 
   const isLoaded = dilemmas !== null;
+  const isInUse = pointedOptionId !== null || pickedOptionId !== null;
+  const { mayLoadHidden, isReady, whenReady } = usePictureOrder(isLoaded, isInUse);
   useEffect(() => {
     if (isLoaded) {
       passFocusToHeading();
@@ -236,7 +244,12 @@ export default function PlayPage() {
     setIsAnswerLate(false);
     setMessage(null);
     try {
-      const voteResults = await sendVote(dilemma.id, optionId);
+      const [voteResults, readyTime] = await Promise.all([
+        sendVote(dilemma.id, optionId),
+        whenReady,
+      ]);
+      // After a very early vote, the tram has waited for its pictures.
+      hitTime.current = Math.max(hitTime.current, readyTime + resultsDelayMs);
       // The server keeps the first vote, for example one from another tab. The tram then
       // starts again on the track of that vote, so it never jumps to the other track mid-drive,
       // and the results get a note.
@@ -285,8 +298,10 @@ export default function PlayPage() {
   }
 
   const hasPicked = pickedOptionId !== null;
-  // Before the vote, the dolls on the track of the pointed option get worried, once the tram is there.
-  const atRiskSide = hasPicked || isArriving ? null : getSide(dilemma.options, pointedOptionId);
+  // The tram has arrived, and every picture is there.
+  const canSceneMove = isReady && !isArriving;
+  // Before the vote, the dolls on the track of the pointed option get worried.
+  const atRiskSide = canSceneMove && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
@@ -308,22 +323,26 @@ export default function PlayPage() {
         <div className={`${sceneBox} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}
-          <PaintedScene
-            key={`${dilemma.id}-${driveCount}`}
-            pickedSide={isArriving ? null : getSide(dilemma.options, pickedOptionId)}
-            stakes={getStakes(dilemma.options)}
-            tram={tram}
-            atRiskSide={atRiskSide}
-            tile={tile}
-            arrivingFrom={previousRound}
-          />
+          <MayLoadHidden value={mayLoadHidden}>
+            <PaintedScene
+              key={`${dilemma.id}-${driveCount}`}
+              pickedSide={canSceneMove ? getSide(dilemma.options, pickedOptionId) : null}
+              stakes={getStakes(dilemma.options)}
+              tram={tram}
+              atRiskSide={atRiskSide}
+              tile={tile}
+              arrivingFrom={previousRound}
+            />
+          </MayLoadHidden>
         </div>
       </div>
 
       <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
         <Question text={dilemma.text} ref={questionRef} />
 
-        <div className="toy-answers grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6">
+        <div
+          className={`${mayLoadHidden ? "toy-after-vote" : ""} grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6`}
+        >
           {SIDES.map((side) => {
             const option = findOptionOnSide(dilemma.options, side);
             return (
