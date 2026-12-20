@@ -2,6 +2,21 @@
 
 Back to the [README](../README.md).
 
+## The words in the code
+
+- **dilemma:** one question with its two answers. The database calls an answer an **option**.
+- **pick:** the answer that the player chose.
+- **main track, side track:** the tram goes straight on over the main track, and a pull sends it to the side track. The code calls the sides `top` and `bottom` (`play/sides.js`), and the scene also says "lower track" for the side track, because it lies lower.
+- **tram:** the vehicle. The players read "trolley", as in the trolley problem.
+- **turnout:** the place where the side track leaves the main track.
+- **lever:** what the player pulls to set the turnout.
+- **doll:** a wooden figure, for a person or an animal. A **thing** is what is not alive: the car or the bag of money.
+- **stakes:** the label and the number of people of both tracks. The **lineup** (`lineup.js`) is the dolls and things that this puts on one track, each with its spot.
+- **scene unit:** the length that all places in the scene are counted in (`geometry.js`).
+- **tile:** the part of the scene that belongs to one dilemma, 2172 units wide. The tiles join side by side, and the tram drives from one to the next.
+- **round:** all that moves on one tile: the dolls, the things and the player. The last round stays in the scene until the tram has driven on.
+- **sheet:** a large painting with many pictures. The art scripts cut it into **sprites**, one picture each.
+
 ## The scene images
 
 The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/art/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`. That file also has the painted outline of the tram's front and of the side of each doll that the tram comes from, so the drive knows when they touch.

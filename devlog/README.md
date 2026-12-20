@@ -9,6 +9,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - The verdict is shared as its title, one line and the address of the game, with the share menu of the device when it has one.
 - A player who never pulled gets lines about doing nothing, not "You chose your dog". The first players no longer see three zeros.
 - The cookie with the player's ID comes with the first vote. A short page says what the game saves, and the front page says who made it.
+- The code is easier to find your way in: clearer folders, the longest files split, and a short list of the words in [the code map](../docs/code.md).
 
 ## 2026-12-20, the game has sound
 

@@ -1,5 +1,5 @@
-// The painted scene on the Play page: a wooden toy world with a tram, the player at a railway
-// lever with a turnout, and peg dolls on two tracks. Each dilemma has its own tile (geometry.js),
+// The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
+// turnout, and peg dolls on two tracks. Each dilemma has its own tile (geometry.js),
 // and a camera window shows part of the stage. The stage has 3 layers: the ground with the tracks,
 // the far hills (panorama tiles, CSS backgrounds, so only the current mode's pictures load), and an
 // SVG of sprites on top. The ground and the sprites step down after a pull, and the far hills stay.
