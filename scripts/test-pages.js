@@ -1,6 +1,6 @@
 // Check in Chrome what happens around the game: a link to another page, a server that is slow, down or
-// not ours, a browser without cookies, the forms while they send, and the admin page. It uses a fresh
-// database in memory.
+// not ours, a browser without cookies, the button of the front page, playing again, sharing the verdict,
+// the forms while they send, and the admin page. It uses a fresh database in memory.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { after, afterEach, before, test } from "node:test";

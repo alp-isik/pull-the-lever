@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, play again, and a front page that knows your game
+
+- "Play again" on the end screen asks first, deletes your answers and starts a new game with another trolley.
+- The main button of the front page says "Play", "Continue (12 of 21)" or "See your verdict", and keeps its size.
+- The verdict is shared as its title, one line and the address of the game, with the share menu of the device when it has one.
+- A player who never pulled gets lines about doing nothing, not "You chose your dog". The first players no longer see three zeros.
+- The cookie with the player's ID comes with the first vote. A short page says what the game saves, and the front page says who made it.
+
 ## 2026-12-20, the game has sound
 
 - Point at an answer, and the people on its track get a fright. Point away, and they let out a "phew". Each of the 33 dolls has a voice of its own, five people are heard as five voices at once, and nobody says the same thing twice in a row.
