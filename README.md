@@ -20,10 +20,12 @@ The shares in the pictures come from demo votes, not from real players. More abo
 
 ## Interesting in the code
 
+- **Votes at the same moment are safe.** A unique key in the database blocks a second vote, with no transaction, because on SQLite parallel transactions locked each other ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
+- **It is measured, not guessed.** With 100 players who vote at once, the server answers 1,200 requests a second on one PC, 5 times as many as before the last round of work, and no vote is lost. Each number has its floor next to it ([Speed](docs/speed.md)).
+- **Players need no account.** A random ID in a cookie keeps their answers, and it comes only with the first vote. “Play again” deletes both ([playerCookie.js](server/src/playerCookie.js)).
 - **Smooth motion:** the trolley's whole drive is worked out when the page loads, and plays with the Web Animations API. It moves only `transform` and `opacity`, so the browser can play it off the main thread ([drive.js](client/src/components/scene/drive.js), [timing.js](client/src/components/scene/timing.js)).
 - **The label picks the doll:** a track with the label "Your boss" gets the boss, and "Bag of money" the bag. So a new dilemma from the admin page needs no extra field ([cast.js](client/src/components/scene/cast.js)).
 - **The verdict is a list of rules** in one file without React, so the tests run it without a browser ([verdict.js](client/src/components/play/verdict.js)).
-- **Votes at the same moment are safe:** a unique key in the database blocks a second vote, without a transaction ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
 - **Browser checks that measure:** a script steps through the drive in Chrome and checks that the trolley really touches each doll, on 5 screen sizes ([test-hit.js](scripts/browser-tests/test-hit.js)).
 - **The pictures above come from one command,** with a clock that the script controls, so the animation skips no frame ([make-readme-pictures.js](scripts/make-readme-pictures.js)).
 
@@ -32,7 +34,7 @@ The shares in the pictures come from demo votes, not from real players. More abo
 - **Client:** React, Vite, Tailwind CSS, React Router
 - **Scene:** painted WebP images in an SVG, moved with the Web Animations API. `scripts/art/cut-sprites.js` cuts the source art into the images.
 - **Server:** Express 5 JSON API, Sequelize, SQLite
-- **Tests:** Vitest and Supertest (the API and the game's rules)
+- **Tests:** Vitest and Supertest (the API and the game's rules), and checks in real Chrome (a vote, the pages, the motion, the faces, the sound)
 - **Code checks:** ESLint and Prettier
 
 ## Run it
@@ -54,8 +56,14 @@ Open http://localhost:5173. `npm test` runs the tests. All settings, commands an
 - [Setup, commands and security](docs/setup.md)
 - [API](docs/api.md)
 - [The code and the art](docs/code.md): the project structure and how the pictures are made
-- [Plan](PLAN.md): what comes next, and the decisions made
+- [Speed](docs/speed.md): the numbers, and what made it faster
+- [Decisions](docs/decisions.md): what was decided, and why
+- [Plan](PLAN.md): what comes next
 - [Devlog](devlog/README.md): what happened in each work session
+
+## Credits
+
+Game design and art direction by Alp Işık. The pictures and sounds are made with AI tools, over many rounds of feedback.
 
 ## License
 

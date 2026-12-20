@@ -139,8 +139,8 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
 scripts/start-game.js      Starts the built game and Chrome for the checks and the README pictures
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/make-readme-pictures.js Takes the pictures of the README (npm run readme:pictures)
-docs/                      This file, and how the game, the setup and the API work
+docs/                      This file, the decisions, the speed, and how the game, the setup and the API work
 docs/screenshots/          The pictures of the README
-PLAN.md                    What comes next, and the decisions made
+PLAN.md                    What comes next
 devlog/README.md           What happened in each work session
 ```

@@ -4,7 +4,8 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-20, the game is faster
 
-- On a slow phone line the Play page shows its scene after 2.6 seconds, not 5.2, and all that shows in it is there after 3.6, not 5.6. The hidden pictures, such as the scared faces, load after that. A vote before they are there waits with the trolley, so no doll is ever gone. The first vote stutters less, because the sound starts just after it. The server answers 5 times as many players at once, and it stays quick with 200,000 votes.
+- On a slow phone line the Play page shows its scene after 2.6 seconds, not 5.2, and all that shows in it is there after 3.6, not 5.6. The hidden pictures, such as the scared faces, load after that. A vote before they are there waits with the trolley, so no doll is ever gone. The first vote stutters less, because the sound starts just after it. The server answers 5 times as many players at once, and it stays quick with 200,000 votes. The numbers: [Speed](../docs/speed.md).
+- The plan is one page now. The decisions have [a page of their own](../docs/decisions.md).
 
 ## 2026-12-20, play again, and a front page that knows your game
 

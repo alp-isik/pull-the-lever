@@ -1,0 +1,71 @@
+# Decisions
+
+Back to the [README](../README.md). What was decided, and why. What comes next is in the [plan](../PLAN.md).
+
+## The game
+
+- **The answers are “Leave it” and “Pull it”,** each with a small lever in its position. The question above the cards tells the rest, so the labels of the tracks are short and fit a card at 320 px.
+- **At most 5 people on a track,** also in the text. Why: more looks crowded, and “100 people” over 5 dolls does not match the picture. No chance in a question either: the player knows who dies.
+- **What stands on a track comes from its label** (`cast.js`): “Your boss” gets the boss. So a question from the admin page needs no extra field.
+- **A question with a new label or number is another question:** it loses its credit and its line in the verdict.
+- **The verdict comes from the player's own answers.** The rules are in one file without React (`verdict.js`), and the API sends only the key and the place of a question.
+- **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost for more than a second with no sign. After a vote the cards use `aria-disabled`, so the keyboard focus stays.
+- **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
+- **The influencers come far from the teenager on his phone,** because both questions are about a phone and about blame.
+- **The Moral Machine** (MIT, Nature, 2018) has pairs that fit the game. They are here in our own words, and no text is close to Absurd Trolley Problems. Not used: men or women, and body weight.
+
+## Votes and players
+
+- **A vote is a plain `create`, not `findOrCreate`.** The unique key on player and dilemma blocks a second vote, and the server returns the first one. Why: on SQLite, `findOrCreate` opens a transaction on a connection of its own, so votes at the same moment locked each other and froze the server. If a transaction comes back, run `server/test/parallel-votes.test.js`.
+- **A new dilemma is saved without a transaction too:** the dilemma, then both options in one insert, and the dilemma goes again when they fail. Players never see a dilemma without 2 options. Only the seed uses a transaction, because nobody votes then.
+- **The cookie with the player's ID comes with the first vote.** Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player.
+- **“Play again” deletes the player's answers and the cookie.** Why: one person has one vote on each dilemma. It is also how a player deletes their data.
+- **60 votes a minute and 300 an hour for each IP address.** Why: a script without a cookie is a new player on each request. A school class behind one address shares the limit, so raise it if one ever hits it.
+- **20 wrong admin passwords in 15 minutes,** for each address, or for each browser that logged in before. Why: without the second part, others could lock the admin out.
+- **A logout ends the admin session on every device.** The server keeps the last logout time in memory, so after a restart an old token works until it expires. Accepted.
+- **An ID is a whole number or a string of digits.** `Number()` also takes “1e0”, “0x1” and [3].
+- **Text from users** loses control characters and characters that turn the text direction.
+- **The admin link shows only to the admin,** so the page does not invite password guesses.
+
+## The look
+
+- **A realistic miniature of painted wood:** a toy, but with real weight, and everything touches the ground. Painted pictures beat a flat drawing and a 3D scene on feel. Every part follows this look.
+- **The page is white and black,** real white and not cream. The colors of the scene are the only ones on the page. The car is purple, because no trolley has that color.
+- **Day and night are one design:** what is black by day is white at night. The night pictures of the hills and the grass come from the day ones, so no hue can drift. Red only means danger, and toys may be red.
+- **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
+- **CSS draws the buttons, and only the signs and the theme switch are pictures.** A part sinks at once on a press, and lifts 2 px on a hover.
+- **The Play page has a fixed layout:** the question, the cards and the results have fixed heights, so the scene keeps its size. A long question gets a smaller font. The scene is never higher than it can fill, and the free room is above and below the page.
+- **A lever like a real one:** a black arm with white stripes, a steel grip, a lamp that turns from red to green.
+
+## The trolley and the tracks
+
+- **The colors of 4 cities** on one shape, inspired by the SL79 of Oslo. Why one shape: the hit, the windows and the wreck have one set of numbers. Each new game gets another city, and after a derail a trolley of another city comes. There is no picker, because it is a surprise.
+- **It is about 1.2 times as high as a doll.** Smaller looks wrong, and bigger covers the people on the upper track.
+- **It hits where a person sees it:** the cut script saves the painted outlines, and the drive compares them (`getTouchDistance` in `tram-pose.js`).
+- **A new shape** changes `TRAM_VIEWS_JOB` and `WRECK_JOB` in `sheet-map.js`, `TRAM_VIEWS`, `WHEEL_BASE` and `NEAR_RAIL` in `tram-pose.js`, the shadows in `Tram.jsx` and `Wreck.jsx`, and the places in `geometry.js`.
+- **The tracks are a staircase.** The lower track never joins the main one again: after a pull it is the main track of the next dilemma, one step lower. The track not taken ends at a buffer stop.
+- **The turnout does not move:** its blades would move 2 px on a screen. There is no overhead wire, which would have to follow both tracks.
+- **A derailed trolley lands on the grass,** so the lower track stays free for the next one.
+- **After a vote, the player shows whole or not at all.** On a narrow window the camera stops past the player. Why: showing everything on a phone makes the faces too small. A window that would cut through a cloud shows none.
+
+## The dolls
+
+- **One standard for every doll:** real clothes and shoes, short arms with hands, and all 7 pictures. Only the dog has no steps of the hands. A change to one doll goes to all.
+- **They react before the vote:** the hands go up in 3 steps while the player points at the answer that hits them. Why hands: a doll is about 90 px tall, and hands show fear better than a face.
+- **Every doll dies as itself.** The others cry, and nobody is ever happy. Children and animals get no blood. A crash without a death only shocks them.
+- **The player is one person** in a light gray hoodie, at the lever and on the track. A dark one fades into the track at night, and a red one looks like blood. The player takes the lever only for a pull: to leave it is to do nothing, and the picture shows that.
+
+## The sound
+
+- **All of it is soft,** and the top of the slider is the normal level, so the game never gets louder. No limiter, because it makes soft sounds louder.
+- **Music only on the Play page and its end screen.** The other pages are for reading and writing.
+- **The bell rings only after a vote.** Twice for each dilemma gets annoying.
+- **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. They start almost together, because steps of 35 ms sound like a stutter. In a row, only the first hit is loud.
+- **One touch is one fright, and one release is one “phew”:** each starts with the hands and speaks to its end, and the mouth is open for exactly that long.
+
+## The code
+
+- **Prettier `endOfLine: "auto"`, not a `.gitattributes` file,** so the check passes on Windows and Linux with no new checkout.
+- **The font comes from the app itself,** so no address of a visitor goes to Google.
+- **The npm overrides:** `tar` and `node-gyp` for sqlite3, `uuid` for Sequelize 6, which loads it with `require`. A build of sqlite3 from source is untested: it runs only when the ready-made file does not download.
+- **No license, on purpose.** People can read the code and learn from it, but not copy it into a product of their own.

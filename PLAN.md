@@ -4,164 +4,41 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
-- **Finish the look** (2026-12-18). The steps that change a picture come first, in this order.
-  1. **The questions and their tracks: done** (2026-12-18, see the devlog). What makes a good question: the 6 rules in `CLAUDE.md`. The set and its credits: `server/src/db/dilemmas.json`. Left:
-     - A derail on a phone: the last of 4 or 5 dead passengers may lie out of view. The set has 2.
-     - **Cut, with the reason:** the loop and the trapdoor (need too much explaining), your town or far away (not personal), ten years in prison, ten years of your life and 40 minutes late (not a thing on a track), the man who tied them there (why is he on the other track?), a man who waves (changes nothing), "you told him it was safe" and "someone you saved before" (no context), the person who saved your life (does not hit), photos and messages (not on a track), 10 or 9 and 100 or your mother (more than 5), boxes and coin flips (chance).
-     - **The Moral Machine** (2026-12-18) is the MIT study of who a self-driving car should save (Awad and others, Nature, 2018). Its pairs fit the game, in our own words. Not used: men or women, and body weight. Absurd Trolley Problems has some of the same pairs (old people or a baby, the best friend, the worst enemy): no text may be close to it.
-  2. **The scene's art.** Maybe a few painted daisies and grass tufts as sprites on the plain felt.
-  3. **The page around the scene.**
-     - Results timing: the percent on each card shows when the answer comes, before the hit. Show it with the bar?
-     - Phones: at 390 x 844 there is free room above and below the game, and at 320 x 568 the scene is about 113 px tall. Options: a taller crop for phones, or a smaller question font there.
-     - The lever icon on the answer cards is busy at small sizes. Maybe a simpler painted icon.
-     - A lever that feels good (motion lines, a buzz on a phone), the end screen as a train ticket, progress like a metro line map. Maybe, after a mockup: the result percent at the end of each track.
-  4. **The deploy** (Railway, see Next) adds only the live link and the `og:image` to the README.
-- **The passes before and after the deploy** (2026-12-19), in this order:
-  1. Everything together: each page, picture, text and sound side by side, by day and by night, on a desktop and a phone. What stands out gets fixed. Done for all but the sound (2026-12-19). Left: listen to one full game, also on a phone and in Safari and Firefox.
-  2. The review of the code, the security and the interface, with the speed pass (see Next) and a real screen reader (NVDA) in it.
-  3. The README and its pictures.
-  4. The deploy, then one full game on the live site, on a computer and a phone.
-  - What real players say comes in at any time, and no step waits for it. A real phone is still not checked.
-- **Database migrations** after the first deploy, at the first model change (decided 2026-12-18). Today a model change means a new database, so all votes are lost. A migration is a script that changes the tables but keeps the data. Tool: umzug, the small library that runs migration scripts in order and records in a table which ones ran (sequelize-cli runs it inside).
-  - Why umzug alone and not sequelize-cli: `server.js` and `seed.js` call `sync()`, the tests use `sync({ force: true })`, sequelize-cli needs its own config file, and the project uses ES modules. umzug uses the app's own Sequelize connection and ES files with one small script. ChoreLog can use the same setup later.
+The game goes live. In this order:
+
+1. **Listen and play:** one full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
+2. **The deploy** on Railway (Hobby). `npm start` serves the built client already.
+   - Missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. It must copy `shared/` too, or the server does not start.
+   - Settings: `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT`, `DATABASE_FILE`, `ADMIN_PASSWORD`, `JWT_SECRET`. The volume holds the whole folder of the database, because `game.db-wal` lies next to it. Then one `npm run seed`.
+   - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
+3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
 ## Next
 
-- **Decided in the review of 2026-12-11:**
-  - The click frame on a slow phone: see the speed pass below. A real phone showed no hitch.
-  - helmet 9 (a major update) on its own. The minor and patch updates went in on 2026-12-11.
-  - Shorter rounds of 10 dilemmas the player has not answered, once there are more than about 30 dilemmas.
-  - The admin form says that an edit is for fixes and the votes stay.
+- **MySQL instead of SQLite**, on the shared database server. Only the dialect of Sequelize changes, with no raw SQL. It needs a MySQL service in the CI, new tests for votes at the same moment, and another base image (`node:24-alpine`; with sqlite3 it is `node:22-trixie-slim`, because sqlite3 needs glibc 2.38). `sqlite3`, the `tar` and `node-gyp` overrides and `setFastWrites` go. Speed is no reason for it: see [Speed](docs/speed.md).
+- **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
+- **The front page drawn at the build:** its title after 0.9 seconds, not 2.4 ([Speed](docs/speed.md)).
+- **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
+- **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
+- **The rules of a good question on the Suggest page,** short, with one good and one bad example.
+- **Shorter rounds** of 10 dilemmas, when there are more than about 30.
+- Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM. `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
 
-- **Google Translate must work on the whole game** (2026-12-19). Own languages are too much work for now, so the browser's translation is the way to play in another language. Check it in Chrome, in Norwegian and in a long language such as German:
-  - A full round: vote, results, "Next dilemma", the end screen, and the Suggest and Report pages. Trap to look for: Translate wraps the text in its own tags, and React can then crash, or leave the old text, when that text changes.
-  - The fixed heights: a longer question, the one-line track labels and "Pull it" must still fit, also on a phone.
-  - The dolls must stay the same: they come from the label in the data, not from the text on the page.
+## Ideas
 
-- **The question rules on the Suggest page** (2026-12-18): show the rules of a good question (`CLAUDE.md`) to the player before they send one in, short and in plain words, with one good and one bad example. Open: a small list above the text box, or behind a "What makes a good question?" line on a phone.
-
-- **Host the game on Railway** (Hobby, picked 2026-12-11). It needs a server, so GitHub Pages does not work.
-  - Decided (2026-12-16): move from SQLite to MySQL before the deploy, on the shared database server. Sequelize stays (2026-12-17): only its dialect changes to MySQL (with mysql2), with no raw SQL, so the models keep their code. The cost: the vote code counts on SQLite (no transactions, `create` and not `findOrCreate`), tests on `:memory:`, a MySQL service in CI, and new tests for votes at the same time. It also removes sqlite3, so the `tar` and `node-gyp` overrides go with it, and `setFastWrites` in `connection.js`, which only SQLite knows. Speed is no reason for the move: SQLite saves the votes of 100 players at once without errors, 3 times as fast as before (2026-12-20).
-  - Already in the code: `DATABASE_FILE` sets the SQLite path (an absolute path such as `/data/game.db` on the volume works, and `game.db-wal` with the newest votes goes next to it, so the volume must hold the folder, not only the file), `PORT` sets the port, and `npm start` serves the built client from `client/dist`. With `NODE_ENV=production`, cookies get the Secure flag.
-  - Still missing: a Dockerfile that installs the packages, builds the client and runs `npm start`. On Railway: the service variables `NODE_ENV=production`, `TRUST_PROXY=1`, `PORT`, `DATABASE_FILE`, `ADMIN_PASSWORD` and `JWT_SECRET`, and the database (a volume for SQLite or a MySQL template: open). One `npm run seed` on the volume after the first deploy. The host can keep a log of its own with IP addresses: check it, and correct the page “What we save” if it does. After the first deploy, check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)). The live link at the top of the README. An `og:image` (1200 x 630) with the live URL.
-  - The Dockerfile's base image: `node:24-alpine`, like ChoreLog, once sqlite3 is gone (mysql2 is plain JavaScript). While sqlite3 stays: `node:22-trixie-slim`. Its ready-made Linux file needs glibc 2.38, so `node:22` and `node:22-slim` (Debian 12) fail at start with "GLIBC_2.38 not found", and Alpine can break a native module.
-  - Trap: the Dockerfile must also copy `shared/`, because the server imports it. Without it, the server does not start.
-- **The npm overrides** in the root `package.json` (2026-12-16): `tar ^8.0.2` and `node-gyp ^13.2.0` (tar 8 has a new API: node-gyp 12, which sqlite3 asks for, fails with it, and node-gyp 13.2 uses tar 8), and `uuid ^11.1.1` (the newest line with a CommonJS build, which sequelize 6 loads with `require`). Remove `tar` and `node-gyp` when sqlite3 goes, and `uuid` when sequelize takes uuid 11. Trap: a source build of sqlite3 on Windows or macOS is untested. It runs only when the ready-made download fails and a C++ compiler is there, and tar 8 ignores `sync: true` in `sqlite3/deps/extract.js`.
-- **Speed pass (FPS and size).** The first round is done (2026-12-20). The trolley, the switch and the hit must run very clean, with no dropped frames: 60 fps at all times is the floor, the aim is the screen's refresh rate. Measure, fix the biggest cost, measure again. A limit needs proof (a measurement or the docs).
-  - Measured on a phone screen at 3x density with a 4x slower processor, slow 4G and an empty cache for the loads, the middle of 3 to 7 runs:
-
-    | What                                      | Before        | Now             | The floor                                                                  |
-    | ----------------------------------------- | ------------- | --------------- | -------------------------------------------------------------------------- |
-    | The Play page shows its scene             | 5.2 s         | 2.6 s           | 0.7 s for an empty page, 2.2 s with only the files of this view and no app |
-    | The answers can be clicked                | 3.6 s         | 2.5 s           | the same                                                                   |
-    | Everything that shows in it is there      | 5.6 s         | 3.6 s (HTTP/2)  | 150 KB of pictures take 0.9 s on this line                                 |
-    | The front page shows its title            | 2.5 s         | 2.4 s           | 0.7 s for an empty page                                                    |
-    | The slowest frame at a first vote         | 105 ms        | 66 ms           | one frame of the screen (12 ms for an empty click)                         |
-    | The same at the derail                    | 95 ms         | 71 ms           | the same                                                                   |
-    | 100 players vote at once                  | 234 answers/s | 1,218 answers/s | 15,800 for a route that only says "ok"                                     |
-    | 500 players at once                       | 240 answers/s | 1,480 answers/s | 30,900 for the same route                                                  |
-    | 100 players at once, 200,000 votes before | 69 answers/s  | 513 answers/s   | 15,800                                                                     |
-
-  - Where the rest goes: the load waits for the script (113 KB, two thirds of it React and its router). A vote waits for Sequelize, with 4 queries for each vote. The first frame of a vote is React, the styles and the first paint of the pictures in their new place.
-  - Next:
-    - **The front page drawn at the build**, without the scene, with its styles and `theme.js` inside: the title after 0.9 s, not 2.4. It costs a build step that draws the page, a page of its own on the server, and a hash in the Content Security Policy. The button there ("Continue (12 of 21)") changes when the app is there. Measured on a copy.
-    - Fewer queries for each vote. Only with many players at once.
-    - The script 10 KB smaller, with the best Brotli, made once at the build: about 0.06 s. The railway tracks 11 KB smaller at WebP quality 0.65: about 0.15 s, but the grain of the sleepers gets softer, so it stays as it is.
-  - The hidden pictures come after the ones that show: all of them are there after 5.8 s over HTTP/2, and after 10.6 s over HTTP/1. Only a vote before that waits, with the tram, for 10 s at most. A higher priority on the visible ones, with all of them at once, changed nothing in the test.
-  - Trap: a box-shadow on a part of the first paint, such as the theme switch, cost about 50 ms in a new browser, so that part has none.
-- **Demo votes in the dev database** (`npm run seed:votes`). Remove them with `npm run seed:votes -- --remove` when real numbers count.
-- **An overhead tram wire:** consider it when the look is stable.
-- **Small item from the review of 2026-12-17:** a "<1%" option shows an empty bar (`OptionCard.jsx`: maybe give it a sliver).
-- **Smaller choices:** client tests with Vitest and Testing Library (as in ChoreLog), first the vote flow; renames (`services/results.js` to `votes.js`, one name for the end screen).
-- **Deeper rewrites from the 2026-12-08 review** (skipped, the current code works):
-  - `ConfirmDelete.jsx` finds the next focus by walking the DOM rows. Let the list choose it from its data, so a markup change cannot break it.
-- **Not checked yet:** the review fixes with a real screen reader (NVDA) and on a real phone.
-- **Ideas** (not planned yet):
-  - Pick a set on the home page (2026-12-18): "The classics", or the questions that players sent in and the admin approved. It comes after the new questions. Each dilemma then needs a set in the database and the admin form, the progress ("Dilemma 1 of 8") and the verdict count per set, and a set with few questions does not show.
-  - The tram takes both tracks and hits everyone (2026-12-18), like the old "multi-track drifting" meme. Maybe as a secret: pull the lever at the last moment, while the tram is on the switch. Open: does it count as a vote? It needs its own drive, with the tram sideways.
-  - Derail the tram (2026-12-18), as one question and not as a third answer: "Pull the lever and the trolley derails. The five live, the driver dies." So the votes keep two answers. After the crash, the wreck stays behind and a new tram drives in at the next switch, so the long track goes on.
-  - A second question with a crash could use the second painted wreck, with the whole tram on its side (2026-12-19).
-  - Party mode: friends join a room with a code, each on their own phone. All vote live on the same dilemma, with a timer (for example 30 seconds), and the majority pulls the lever. Needs live sync between the phones (WebSockets). Open: what happens on a tie.
-  - Zoom out: show the real number of people on a track, for example 100, with smaller people when there are many. It waits (see Decisions).
+- **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
+- **Sets to pick:** the classics, or the questions that players sent in.
+- **Both tracks at once:** pull the lever at the last moment, and the trolley goes sideways and hits everyone.
+- **Zoom out:** the real number of people on a track, also 100.
+- A lever that feels good (a buzz on a phone), a few painted daisies, a second crash with the trolley on its side.
 
 ## Decisions
 
-- **The world is a realistic miniature** (2026-12-19): a toy, but like a high-quality scale model, with real weight and real construction, and everything touches the ground. Check each new picture and its shadow against this.
-- **The sound** (2026-12-20):
-  - All of it is our own and soft. No limiter: the volumes are low enough, so the loudest moment stays 2 dB under the limit. A browser's limiter also makes soft sounds louder.
-  - The top of the volume slider is this level, so the game never gets louder. The slider comes out under the speaker button, over the page, so it moves nothing in the header. A phone has none, because it has its own volume keys.
-  - The music plays on the Play page and its end screen only. Why: the other pages are for reading and writing, and on the front page the first click is often "Play", so nobody would hear it there before.
-  - The bell rings only after a vote, not when the tram drives on to the next dilemma. Why: twice for each dilemma gets annoying.
-  - In a row of people, only the first hit is loud. At most one row of people is heard at a time, with 0.2 seconds between two frights.
-  - Each doll has its own voice (`voices.js`), and people together are heard as single voices at once, not as one recording of a crowd.
-  - One touch is one fright ("oh!") and one release is one "phew": each is one unbroken sound that starts with the hands and speaks to its end. Why not as short as the hands: a "phew" of 0.25 seconds is not clear. The mouth is open for exactly as long as the "phew" is heard: the doll holds its hands halfway down until its own voice ends. The sound of a thing is over with its motion, or at most about 0.1 seconds later.
-  - The voices of a row start almost at once, not one by one as the hands do. Why: steps of 35 ms sound like a stutter.
-- **The page is white and black** (2026-12-19): black parts with white text on a near-white page. Real white, not cream: cream next to black looks dirty. The buttons, signs, cards and the switch follow it, and the logo is the lever of the game on the page color, with no tile (three drawn black and white logos lost: the lever is the game), so the colors of the scene are the only ones on the page.
-- **Day and night are one design** (2026-12-19): the night is the mirror of the day. What is black by day is white at night, with the same meaning, rim, edge, size and about the same contrast. No part has a hue in one mode that it does not have in the other. The colors of the page are pairs in `index.css`.
-  - The scene at night is the same world with the light off. The night pictures of the hills and the grass come from the day pictures (`turnLightOff` in `scripts/art/paint-tools.js`), and the sprites get the same darker look in the browser, so no hue can drift. Only the windows of the houses keep their light.
-  - Red only means danger: delete, errors and blood. The roofs, the buffer stops and the red tram are toys, so they may be red.
-  - The lever has the colors of a real railway lever: a black arm, a grip of polished steel, a lamp that turns from red to green. Its arm has white stripes, because an all-black one gets lost on the dark grass and in the small icons.
-  - A script gives the painted pictures their colors (`scripts/art/palette.js`), so a new color needs no new paint.
-- **The tram has the colors of 4 cities** (2026-12-19): Istanbul (red and white), Oslo (light blue and white), Lisbon (yellow and white), Melbourne (green and cream).
-  - One shape for all 4, inspired by the SL79, the light blue tram of Oslo, as our own toy version: two equal wagons with a cab and a door at each end, so it can drive both ways. Why one shape: the hit, the windows and the wreck then have one set of numbers.
-  - It is about 1.2 times as high as a doll. Why: a tram that is smaller than the people looks wrong. Bigger than this, it covers the people on the upper track when it drives on the lower one. The dolls are a bit smaller than before for it, so their faces stay easy to read on a phone.
-  - The tram hits where a person sees it: the cut script saves the painted outline of the front and of each doll, and the drive compares them (`getTouchDistance` in `tram-pose.js`).
-  - A new shape changes `TRAM_VIEWS_JOB` and `WRECK_JOB` in `scripts/art/sheet-map.js`, `TRAM_VIEWS`, `WHEEL_BASE` and `NEAR_RAIL` in `tram-pose.js`, the shadows in `Tram.jsx` and `Wreck.jsx`, and the places in `geometry.js`.
-  - Each new game (“Play again”) gets a random one, never the same twice in a row, and it stays for the whole game and its end screen, also after a reload. After a derail a tram of another city comes. Why: a game then feels new, and the crash has a visible end. There is no picker, because the tram is a surprise, not a setting.
-  - The front page shows the tram of the game that "Play" starts or goes on with, so the tram does not change at the click.
-  - A page loads only the tram in use. The next one loads at the vote that derails it.
-  - The car of the ex is purple, because no tram has that color.
-- **The page around the scene is one toy set** (2026-12-18): each button, sign, field and tab is painted wood with a thick lower edge, by day and by night.
-  - The rim of a part says what it is. Black (white at night): press it. Gray: only read it. Wide and black (white at night): your pick, with a "Your pick" label. Why: every part has the same shape and the same face, so without a rule for the rim a sign looks like a button.
-  - The main button is black (white at night), with no rim, in glossy paint: lighter at the top, with a thin light line above the lower edge. Why: an all-black button does not show its shape, so it looks flat next to the others. The delete button is red in both modes.
-  - CSS draws the buttons, and only the signs and the theme switch are pictures. Why: smooth paint needs no picture, and it stays sharp at every size. The grain of the signs does need one.
-  - A part sinks at once on a press (mouse, finger, Space or Enter) and comes up softly. On a hover it only lifts 2 px, and its color stays.
-- **What stands on a track comes from its label** (2026-12-18), also for a question that the admin adds: "Your boss" gets the boss, and "a bag of money" the bag. So a question needs no extra field.
-- **Children and animals get no blood**, and nobody is happy after a hit: a death makes the others cry, a crash with no death on the tracks shocks them.
-- **The derailed tram lands on the grass**, so the lower track stays free for the next tram.
-- **The verdict comes from the player's own answers** (2026-12-18). The rules are in one file without React (`client/src/components/play/verdict.js`). The API sends only the key and the place of a question.
-- **A track edit makes another question** (2026-12-18): a starter question with a new label or another number of people loses its credit and its line in the verdict.
-- **The player is one person** (2026-12-18): light gray hoodie with two strings, jeans and white sneakers, at the lever and on the track. A dark gray hoodie fades into the track at night, and a red one looks like blood or danger.
-- **One standard for every doll** (2026-12-18), the player and the people on the tracks: real clothes as on the player. A top that ends at the hips, trousers or jeans (shorts on a child), and real shoes with soles. No bell-shaped smock and no bare wooden legs. Every state (calm, the 3 steps of the hands, worried, crying, dead) exists for every doll, and only the dog has no steps. A change to the look of one doll goes to all of them. A baby and a dog are the only exceptions. They are dolls, but nothing breaks realism: tears run under the glasses, a mask covers what is behind it, a held thing stays in the hand or falls.
-- **At most 5 people on a track, also in the text of a starter question** (2026-12-18). More looks crowded, and a label with 100 over 5 dolls does not match the picture. So "10 people or 9" and "100 people or your mother" go. Both tracks can have 5. Also no chance in a question (a mystery box, a coin flip): the player knows who dies.
-- **Short track labels** (2026-12-18): a starter label fits its card at 320 px, such as "1 + your trial". The question above tells the rest. `npm run test:cards` checks every starter label. A label from the admin form can still be cut.
+The ones that shape the most. All of them, with the reasons: [docs/decisions.md](docs/decisions.md).
 
-- **The look: a painted wooden toy world** (2026-12-17). A painted panorama (day and night) with painted sprites on top: the tram in 4 angles, the player doll at a railway lever in 7 frames, peg dolls and dolls for known roles, each calm, worried, crying and dead, with painted blood. Painted beat a flat SVG drawing and a three.js 3D scene on feel.
-- **One long track** (2026-12-18): the panorama has 3 tiles that join into a loop, and each dilemma has the next tile. The camera follows the tram, and "Next dilemma" drives it on to the next tile. With reduced motion, each move is an instant cut.
-- **Tracks drawn by the scene, not painted into the tiles** (round 4, 2026-12-18): the tiles give only the far hills. The ground is one repeated felt piece, and the tracks are painted parts placed from `geometry.js`: a straight piece of 3 sleepers repeated, a turnout and a buffer stop. The routes in `geometry.js` follow the painted turnout, so the art and the motion match. Why: the staircase moves the tracks, and the tiles then need no new paint.
-- **Staircase tracks** (round 4, 2026-12-18): the lower track never joins the main track again (a side track that joined again read as one track), and the tram never reverses. After a pull, the lower track runs on as the main track of the next dilemma, one step lower. The camera steps down with the tram, while the far hills stay: the ground slides under them, and the track not taken goes behind them. That track ends at a buffer stop, which shows only after the vote. The switch is a painted turnout that does not move: its blades would move about 2 px on a screen. The lever and the tram's way show the choice. The player doll stands only at the current switch: the one at the switch the tram leaves fades out.
-- **An answer counts at once, also while the tram still drives to the new question** (2026-12-20): the card shows "Your pick" and the vote goes to the server, but the tram first arrives and then takes the track. Why: a quick tap got lost for more than a second with no sign. After a vote the cards are locked until the next question. `aria-disabled`, not `disabled`, so the keyboard focus stays.
-- **"Play again" deletes the player's answers** (2026-12-20), and the cookie with the player's ID. Why: one person has one vote on each dilemma, so a second game can not count next to the first one. It is also how a player deletes their data.
-- **The player cookie comes with the first vote** (2026-12-20), so who only looks around gets none. Left over, and accepted: when the answer to a player's very first vote gets lost on its way, that vote stays in the shares, and the next try counts as a new player.
-- **A slow or failed vote** (2026-12-20): the results come at the hit, also when the answer was slow. With no answer at the hit, the game says "Saving your vote…", and after 15 seconds the tram jumps back and the player can pick again.
-- **The scene is never higher than it can fill** (2026-12-20, `.scene-box` in `scene.css`), and the front page and the Play page have the same one. What is left over on a high screen is shared above and below the whole page, not around the scene. Why: a hole between the scene and the buttons looked wrong.
-- **The dolls stand around one middle** (round 4, 2026-12-18): the smaller group on one track stands under the middle of the bigger group on the other.
-- **The dolls have arms, hands and shoes** (2026-12-18): short arms with sleeves and simple wooden hands. The arms hang down when a doll is calm, and the hands go up when it is worried. Why: a doll is about 90 px tall on a laptop, and raised hands show fear at that size, better than the face alone.
-- **The dolls react before the vote** (2026-12-18): calm at first, worried while the player points at the answer that hits them (the mouse, the keyboard focus, or a finger that goes down), and calm again after it. They no longer grow: the raised hands say enough, and bigger dolls would touch in a row of 5.
-- **The hands go up and down in steps** (2026-12-18): 3 painted steps of 60 ms between calm and worried, and each doll starts 35 ms after the one before it. A doll that turns back goes on from the step it is at. At a hit the dolls that are left take the same steps and then cry. With reduced motion the face changes at once. The pictures lie on top of each other. One strip per doll with a window on it needs fewer files, but a trembling doll then tilts the window, and the first tremble in a new browser dropped 2 to 4 frames.
-- **The player takes the lever only for a pull** (2026-12-19): the arms hang down at rest. "Pull it" plays 7 painted frames of 60 ms: reach, grab, pull. On "Leave it", nothing moves. Why: to leave the lever is to do nothing, and the picture now shows that. The reach takes no longer than the tram needs to the switch, so the tram does not wait. With reduced motion, only the first and the last frame show.
-  - On the side track the hands go up while the player points at "Pull it". The vote takes them down and starts the reach at once, as the lever has to move.
-- **After a vote, the player shows whole or not at all** (2026-12-19), never cut in half. With room for 1790 units across, the window shows the player, the tram and the buffer stop. The scene is as wide as the page for it, up to 1536 px, and gets at most 4% smaller. On a narrower one, such as a phone or 1280 x 1024, the camera stops to the right of the player. Why not always everything: a phone would need a scene 40% smaller, and then nobody sees the faces (`WHOLE_ROUND` in `geometry.js`).
-- **A window that would cut through the clouds shows none** (2026-12-19). A mask takes them out of the hills (`scene.css`), so the roofs and the trees stay.
-- **The influencers come after the family, far from the teenager on his phone** (2026-12-19). Both questions are about a phone and about blame, and both have workers. So the homeless man and the CEO moved up between the two questions with workers.
-- **Every doll dies as itself** (2026-12-18): each doll has its own dead picture, as long as the standing one, with no shared dead dolls. The pregnant doll gets only a little blood.
-- **No overhead wire, no pantograph** (2026-12-18): the tram is painted without one, like a battery toy. A painted wire would have to follow both tracks and the moving switch.
-- **One art style for everything** (2026-12-17): each part of the game follows the painted toy look, also the deaths, the lever and the motion. A part from the old flat look gets a painted version.
-- **Faces and blood** (2026-12-17): nobody smiles when someone dies. After the first hit, the dolls that are left cry, never look relieved. The blood stays: it is part of the joke. No face on the tram, no confetti at the result, and the home page stays a hub.
-- **The answers are "Leave it" and "Pull it"** (2026-12-17), each with a small lever icon in its position. The API field names (`doNothing`, `pullTheLever`) stay.
-- **Dolls come from the track label** (2026-12-17): `client/src/components/scene/cast.js` matches words such as "surgeon" or "robbers". No new database field.
-
-- **No license, on purpose** (2026-12-17), like the other portfolio repos. People can read the code and learn from it, but not copy it into their own product. MIT would let anyone copy the game and run it as a competitor.
-- **Zoom out waits** (2026-12-11): a track draws at most 5 people, with the real number in the label. More people in rows only with a sketch first.
-
-- **Fixed layout on the Play page (2026-12-10).** The question box, the answer cards and the results room have fixed heights (the question box grows only when its smallest font does not fit), so the track keeps one size: before and after a vote, and on every dilemma. A long question gets a smaller font, not a taller box. The track is the main element, so the cards stay small: the percent sits next to the answer, the bar lies in a groove at the card's bottom edge, and the track label has one line. Under 390 px wide the cards drop the lever icon, so the answer and "100%" fit in one row (2026-12-18).
-- **Review fixes (2026-12-08).** Logout: the server keeps the last logout time in memory and refuses tokens made before it, so a logout ends the admin session on every device. Only a request with a valid admin cookie can log out. After a restart an old token works again until it expires, which is accepted. Text from users loses control and text-direction characters, and a line break becomes a space. The page paths live in `shared/pagePaths.js`, which the client and the server share. Compression with the `compression` package (MIT, by the Express team). The font is hosted in the app, not by Google: no visitor IP goes to Google. The track label shows as text on each answer card. The waiting trolley stops after 3 rocks (WCAG: motion that runs over 5 s needs a pause). Left out: vote stuffing stays accepted (see the vote limit below), `og:image` waits for the live URL.
-
-- **The admin link shows only to the admin.** The header asks `/api/admin/session` on each page change. Players see no link, so the admin page does not invite password guesses.
-- **Hosting: Railway Hobby** (2026-12-11). The game needs a running Node server and a database that lasts between deploys.
-- **A vote is a plain `create`, not `findOrCreate`.** The unique key on player and dilemma blocks a second vote, and the server then returns the first one. On SQLite, `findOrCreate` opens a transaction on its own connection, so votes at the same moment locked each other: 500 errors, and a burst froze the server. Without a transaction, all queries share one connection. If a transaction comes back in the server code, test parallel votes again (`server/test/parallel-votes.test.js`).
-- **A new dilemma is saved without a transaction** (2026-12-20): the dilemma first, then both options with one insert, and the dilemma goes again when they fail. The player's list leaves out a dilemma without 2 options. Why: with 10 new dilemmas in transactions between 60 votes, 3 of them failed on SQLite, and the server stood still for 12 seconds (0.4 seconds without). Only the seed uses a transaction: nobody votes then. With MySQL, try it again.
-- **Admin login: 20 wrong passwords per 15 minutes** (2026-12-20), per address, or per browser that logged in before. Why: a right password that always works lets a script guess for ever, and a limit for the whole address lets others lock the admin out. Left over: a new browser on the same address as such a script waits 15 minutes.
-- **Votes: 60 a minute and 300 an hour per IP address.** Without a limit, a script without a cookie is a new player on each request and can fill the results. A real player needs a few seconds for each dilemma. Players behind one shared IP address (a school network) share the limit, so raise it if a class ever hits it.
-- **An ID is a whole number or a string of digits.** Anything else gets 400. `Number()` accepted "1e0", "0x1", " 1" and [3], and threw an error on some objects.
-- **Prettier `endOfLine: "auto"`, not a `.gitattributes` file.** Git on Windows (`core.autocrlf=true`) checks files out with CRLF line endings. A `.gitattributes` with `eol=lf` needs every file written again in each checkout, on both PCs. With "auto", Prettier keeps the line endings of the checkout, so the check passes on Windows and Linux without changes. Git still stores LF.
+- **A vote is a plain insert, and a unique key blocks the second one.** Why: with transactions, votes at the same moment locked each other on SQLite.
+- **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. “Play again” deletes both. Why: a game needs no names.
+- **The doll comes from the label of the track,** so a new question needs no extra field.
+- **Day and night are one design,** mirrored. Colors are only in the scene.
+- **The tracks are a staircase,** and the trolley never backs up. Why: a side track that joins again reads as one track.
+- **No license, on purpose:** read the code and learn from it, but do not reuse it.
