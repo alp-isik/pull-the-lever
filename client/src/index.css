@@ -159,7 +159,7 @@ main {
 }
 
 /* As lengths, the browser works these out once for the window. Without a type it works out the whole
-   formula again in every keyframe of the camera (drive.js: CAMERA_RESTS), about 20 ms for each vote
+   formula again in every keyframe of the camera (camera.js: CAMERA_RESTS), about 20 ms for each vote
    on a slow phone. */
 @property --unit {
   syntax: "<length>";

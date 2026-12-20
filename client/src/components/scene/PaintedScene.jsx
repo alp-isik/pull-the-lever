@@ -15,15 +15,8 @@
 // After a crash the wreck stays and the next tram comes.
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
-import {
-  CAMERA_RESTS,
-  getArrivalSeconds,
-  getCameraTransform,
-  getDropTransform,
-  isDerailed,
-  startArrival,
-  startDrive,
-} from "./drive.js";
+import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./camera.js";
+import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive.js";
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
