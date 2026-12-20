@@ -1,7 +1,8 @@
 // A doll that the tram can hit: how it looks, and what happens at the hit. On a track it lies tied up
-// across the rails, wriggles in its rope (wriggle.js) and gets worried when the player points at its
-// answer. It flies off at the hit and lies dead in its blood, still tied. The player on the track and a
-// passenger are not tied, and show only from the hit on.
+// across the rails, wriggles in its rope (wriggle.js) and gets scared when the player points at its
+// answer. It flies off at the hit, and where it lands the rope tears: it lies dead in its blood, with its
+// arms and hands free and pieces of the rope around it. The player on the track and a passenger are not
+// tied, and show only from the hit on.
 import DollPictures from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
@@ -34,7 +35,7 @@ export default function Doll({ item, state, leftFace }) {
   }
   // A doll of the round before changes no more. Something else shows a hidden doll before the hit, so
   // it needs only the picture for its flight.
-  const onlyPicture = isHiddenUntilHit ? "worried" : { left: leftFace }[state];
+  const onlyPicture = isHiddenUntilHit ? "scared" : { left: leftFace }[state];
   const data = { "data-side": side, "data-index": index };
   const isDead = state === "dead";
   const bloodName = BLOOD_PIECES[index % BLOOD_PIECES.length];
@@ -54,6 +55,7 @@ export default function Doll({ item, state, leftFace }) {
             <Picture
               name={bloodName}
               isHidden={!isDead}
+              isAfterHit
               className="scene-blood"
               x={-blood.width / 2}
               y={-blood.height / 2}
@@ -93,6 +95,7 @@ export default function Doll({ item, state, leftFace }) {
         <Picture
           name={`${folder}/dead`}
           isHidden={!isDead}
+          isAfterHit
           className="scene-dead"
           x={-dead.middleX}
           y={-dead.middleY}

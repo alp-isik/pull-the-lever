@@ -256,9 +256,9 @@
 
 /* The pictures of a doll lie on top of each other (DollPictures.jsx), and --shown is the number of the
    one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it
-   says which: calm (0), worried (the last but one) or crying (the last). On the way between calm and
-   worried, the hands of an untied doll show each step for a moment. In a row, one doll starts after the
-   other. The number is whole, so a doll that turns back goes on from the step it is at. */
+   says which. On the way between calm and scared, the hands of an untied doll show each step for a moment.
+   In a row, one doll starts after the other. The number is whole, so a doll that turns back goes on from
+   the step it is at. */
 @property --picture {
   syntax: "<integer>";
   inherits: true;
@@ -277,12 +277,16 @@
   transition: --picture var(--steps-time) linear var(--steps-delay);
 }
 
-[data-face="worried"] .scene-steps {
-  --picture: calc(var(--pictures) - 2);
+[data-face="scared"] .scene-steps {
+  --picture: var(--scared);
+}
+
+[data-face="watching"] .scene-steps {
+  --picture: var(--watching);
 }
 
 [data-face="crying"] .scene-steps {
-  --picture: calc(var(--pictures) - 1);
+  --picture: var(--crying);
 }
 
 /* The mouth stays open for as long as the "phew" is heard (voices.js). An untied doll closes it with the
@@ -297,7 +301,7 @@
   }
   92%,
   to {
-    --breath: 1;
+    --breath: var(--relief-end);
   }
 }
 
@@ -318,7 +322,7 @@
   opacity: clamp(0.004, var(--shown), 1);
 }
 
-/* The worried player on the track trembles from the feet, 3 times, then stands still. */
+/* The scared player on the track trembles from the feet, 3 times, then stands still. */
 .scene-tremble {
   transform-origin: 0 0;
   animation: scene-tremble 0.45s ease-in-out 6 alternate;
@@ -370,11 +374,11 @@
   animation: scene-twist var(--twist-time) ease-in-out infinite paused;
 }
 
-[data-face="worried"] .scene-fidget {
+:is([data-face="scared"], [data-face="watching"]) .scene-fidget {
   --struggle: 1;
 }
 
-[data-face="worried"] :is(.scene-lean, .scene-twist) {
+:is([data-face="scared"], [data-face="watching"]) :is(.scene-lean, .scene-twist) {
   animation-play-state: running;
 }
 

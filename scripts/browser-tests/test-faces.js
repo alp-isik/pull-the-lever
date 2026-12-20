@@ -1,11 +1,11 @@
-// Check the faces of the dolls in the built game in Chrome: calm, worried when the player points at
-// the answer that hits them (mouse, keyboard or finger), calm again when the player points away,
-// and crying after the first hit, or in shock when the tram hit a thing or derailed. The tied dolls
-// change one after the other. The passengers are not tied: their hands go up and down in steps, and
-// turn back halfway. It also checks
-// that a doll does not jump when its face changes, that children and animals get no blood, that a
-// dilemma loads only the pictures of its own dolls and its own tram, the ones that show first, and
-// that an early point or vote waits for the others. It uses a database in memory.
+// Check the faces of the dolls in the built game in Chrome. Calm, they look at the player. When the player
+// points at the answer that hits them (mouse, keyboard or finger), they look at the player in fear, and when
+// the player points away they breathe out, "phew", and are calm again. From the vote to the hit they look at
+// the tram. After the first hit the others cry, or are in shock when the tram hit a thing or derailed. The
+// tied dolls change one after the other. The passengers are not tied: their hands go up and down in steps,
+// and turn back halfway. It also checks that a doll does not jump when its face changes, that children and
+// animals get no blood, that a dilemma loads only the pictures of its own dolls and its own tram, in their
+// order, and that an early point or vote waits for them. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {
@@ -55,9 +55,10 @@ const ROLE_LABELS = [
 // One unit is about 0.6 pixels on a laptop.
 const MAX_FACE_JUMP = 2;
 // The pictures of an untied doll while its hands go up, in order.
-const HANDS_UP = ["calm", "quarter", "half", "threequarter", "worried"];
-// A tied doll before the hit is calm, worried or crying.
-const TIED_PICTURE_COUNT = 3;
+const HANDS_UP = ["calm", "quarter", "half", "threequarter", "scared"];
+// The pictures of a tied doll before the tram hits it, and of an untied one, which also has the steps of its
+// hands.
+const PICTURE_COUNTS = { tied: 5, untied: 6 };
 const PASSENGERS = { label: "2 passengers", people: 2 };
 // After the first hit, all the others have changed their face after this long.
 const ALL_CHANGED_MS = 400;
@@ -168,7 +169,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
 
       await page.getByRole("button", { name: ANSWERS[side] }).hover();
       await waitForChange(page);
-      assert.deepEqual(await getFaces(page), { ...CALM, [side]: "worried" });
+      assert.deepEqual(await getFaces(page), { ...CALM, [side]: "scared" });
       // Nothing new for a screen reader.
       assert.equal(await page.locator("main").ariaSnapshot(), textBefore);
 
@@ -205,17 +206,47 @@ test("the faces of tied dolls change one after the other, with no other picture 
   await waitForFaces(page);
   const seen = await page.evaluate(() => window.seenPictures);
   await page.context().close();
-  assert.deepEqual(seen[0], Array(5).fill("calm"));
-  assert.deepEqual(seen.at(-1), Array(5).fill("worried"));
-  assert.ok(seen.length > 2, "all of them change in one frame");
-  for (const faces of seen) {
-    const firstCalm = faces.includes("calm") ? faces.indexOf("calm") : 5;
-    const expected = faces.map((_, index) => (index < firstCalm ? "worried" : "calm"));
-    assert.deepEqual(faces, expected);
-  }
+  assertRowChange(seen, "calm", "scared");
 });
 
-// The recorded steps as numbers: 0 is calm and 4 is worried. A list of moments, each with the step
+// The dolls of a row change from one face to another, the first one first. seen: see recordPictures.
+function assertRowChange(seen, from, to) {
+  assert.deepEqual(seen[0], Array(5).fill(from));
+  assert.deepEqual(seen.at(-1), Array(5).fill(to));
+  assert.ok(seen.length > 2, "all of them change in one frame");
+  for (const faces of seen) {
+    const changed = faces.filter((face) => face === to).length;
+    assert.deepEqual(faces, [...Array(changed).fill(to), ...Array(5 - changed).fill(from)]);
+  }
+}
+
+test("at the vote the dolls in danger look from the player to the tram, until the hit", async () => {
+  const page = await openPlayPage();
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await waitForFaces(page);
+  await recordPictures(page, "top");
+  const firstHitMs = await voteAndFindHit(page, "top");
+  assertRowChange(await page.evaluate(() => window.seenPictures), "scared", "watching");
+  assert.equal((await getFacesAt(page, firstHitMs - 10)).top, "watching");
+  await page.context().close();
+});
+
+test("when the player points away, tied dolls breathe out with another face, and then are calm", async () => {
+  const page = await openPlayPage();
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await waitForFaces(page);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(150);
+  assert.equal((await getFaces(page)).top, "relieved");
+  await recordPictures(page, "top");
+  await waitForFaces(page);
+  const seen = await page.evaluate(() => window.seenPictures);
+  await page.context().close();
+  assert.deepEqual(new Set(seen.flat()), new Set(["relieved", "calm"]));
+  assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+});
+
+// The recorded steps as numbers: 0 is calm and 4 is scared. A list of moments, each with the step
 // of every doll.
 async function getRecordedSteps(page) {
   const seen = await page.evaluate(() => window.seenPictures);
@@ -282,11 +313,11 @@ test("the keyboard focus on each answer", async () => {
     await page.keyboard.press("Tab");
   }
   await waitForFaces(page);
-  assert.deepEqual(await getFaces(page), { top: "worried", bottom: "calm" });
+  assert.deepEqual(await getFaces(page), { top: "scared", bottom: "calm" });
   await page.keyboard.press("Tab");
   assert.ok(await isFocused("bottom"));
   await waitForFaces(page);
-  assert.deepEqual(await getFaces(page), { top: "calm", bottom: "worried" });
+  assert.deepEqual(await getFaces(page), { top: "calm", bottom: "scared" });
   await page.keyboard.press("Tab");
   await waitForFaces(page);
   assert.deepEqual(await getFaces(page), CALM);
@@ -308,7 +339,7 @@ async function touchAnswer(page, side) {
 test("a finger that goes down on an answer, and then scrolls", async () => {
   const page = await openPlayPage({ device: SMALL_PHONE });
   const { finger, send } = await touchAnswer(page, "bottom");
-  assert.deepEqual(await getFaces(page), { top: "calm", bottom: "worried" });
+  assert.deepEqual(await getFaces(page), { top: "calm", bottom: "scared" });
   for (let moved = 15; moved <= 90; moved += 15) {
     await send("touchMove", [{ x: finger.x, y: finger.y - moved }]);
   }
@@ -321,7 +352,7 @@ test("a finger that goes down on an answer, and then scrolls", async () => {
   await page.context().close();
 });
 
-test("a tap: the dolls stay worried from the finger to the drive", async () => {
+test("a tap: the dolls stay in fear from the finger to the drive", async () => {
   const page = await openPlayPage({ device: PHONE });
   const { send } = await touchAnswer(page, "bottom");
   await page.evaluate(() => {
@@ -335,7 +366,7 @@ test("a tap: the dolls stay worried from the finger to the drive", async () => {
   await send("touchEnd", []);
   await page.getByText("Your pick").waitFor();
   await waitForFaces(page);
-  assert.deepEqual(await page.evaluate(() => [...window.seenFaces]), ["worried"]);
+  assert.deepEqual(await page.evaluate(() => [...window.seenFaces]), ["scared", "watching"]);
   await page.context().close();
 });
 
@@ -373,7 +404,7 @@ for (const side of ["top", "bottom"]) {
     const firstHitMs = await voteAndFindHit(page, side);
     const standing = OTHER_SIDE[side];
     assert.deepEqual(await getFacesAt(page, firstHitMs - 10), {
-      [side]: "worried",
+      [side]: "watching",
       [standing]: "calm",
     });
     // The first of the others cries at once, and a moment later all of them.
@@ -381,7 +412,7 @@ for (const side of ["top", "bottom"]) {
     const reaction = await getPictures(page, standing);
     assert.deepEqual(reaction, ["crying", "calm", "calm", "calm", "calm"]);
     assert.deepEqual(await getFacesAt(page, firstHitMs + ALL_CHANGED_MS), {
-      [side]: "worried",
+      [side]: "watching",
       [standing]: "crying",
     });
     await page.context().close();
@@ -390,9 +421,9 @@ for (const side of ["top", "bottom"]) {
 
 // Who or what the tram hits after "Pull it", and the face of the people on the main track then.
 const REACTIONS = [
-  [{ label: "Your ex's car", people: 1 }, "worried"],
-  [{ label: "Bag of money", people: 1 }, "worried"],
-  [PASSENGERS, "worried"],
+  [{ label: "Your ex's car", people: 1 }, "scared"],
+  [{ label: "Bag of money", people: 1 }, "scared"],
+  [PASSENGERS, "scared"],
   [{ label: "Your dog", people: 1 }, "crying"],
   [{ label: "You", people: 1 }, "crying"],
 ];
@@ -417,13 +448,13 @@ function getPassengerFaces(page) {
   });
 }
 
-test("the passengers in the tram are worried when the player points at the derail", async () => {
+test("the passengers in the tram are scared when the player points at the derail", async () => {
   const page = await openPlayPage({ bottom: PASSENGERS });
   // 2 passengers in each of the 4 painted views of the tram.
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["calm"] });
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
   await waitForFaces(page);
-  assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["worried"] });
+  assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["scared"] });
   await page.getByRole("button", { name: ANSWERS.top }).hover();
   await waitForFaces(page);
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["calm"] });
@@ -520,6 +551,13 @@ function measureFaces() {
     );
 }
 
+// The pictures for after a hit load when the player points at an answer.
+async function loadAllPictures(page) {
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await page.waitForFunction(() => !document.querySelector(".scene-stage image:not([href])"));
+  await waitForPictures(page);
+}
+
 test("no doll jumps when its face changes", async () => {
   const problems = [];
   const measured = new Set();
@@ -531,9 +569,10 @@ test("no doll jumps when its face changes", async () => {
   ];
   for (const cast of casts) {
     const page = await openPlayPage({ top: cast, bottom: cast });
+    await loadAllPictures(page);
     for (const faces of await page.evaluate(measureFaces)) {
       const name = faces[0].picture.replace("/calm", "");
-      assert.equal(faces.length, name.startsWith("tied/") ? TIED_PICTURE_COUNT : 6, name);
+      assert.equal(faces.length, PICTURE_COUNTS[name.split("/")[0]], name);
       measured.add(name);
       for (const face of faces) {
         for (const part of ["top", "soles", "middle"]) {
@@ -568,7 +607,7 @@ async function holdPictures(page, address) {
 const HIDDEN_PICTURES =
   /\/(dolls\/.+\/(?!calm)|effects\/|player\/(?!rest)|tram\/.+\/(?!view-0))[^/]*\.webp/;
 
-test("the hidden pictures load after the ones that show, or when the player points", async () => {
+test("the hidden pictures load after the ones that show, and all when the player points", async () => {
   for (const isPointing of [false, true]) {
     let letGo;
     const page = await startPlayPage({
@@ -585,14 +624,16 @@ test("the hidden pictures load after the ones that show, or when the player poin
       await letGo("continue");
     }
     await page.waitForTimeout(500);
-    // Every picture of the scene is asked for now.
-    const inScene = await page.evaluate(() =>
-      [...document.querySelectorAll(".scene-stage image")].map(
-        (image) => image.href.baseVal.split("/scene/")[1] ?? "a picture without an address",
-      ),
-    );
-    const missing = inScene.filter((name) => !page.pictures.includes(name));
-    assert.deepEqual(missing, []);
+    // Every picture that can show before a hit is asked for now. The ones for after a hit wait until the
+    // player points at an answer.
+    const notAsked = await page.evaluate((asked) => {
+      const isAsked = ({ href }) => asked.includes(href.baseVal.split("/scene/")[1]);
+      return [...document.querySelectorAll(".scene-stage image")]
+        .filter((image) => !isAsked(image))
+        .map((image) => image.dataset.face ?? image.classList[1]);
+    }, page.pictures);
+    const afterHit = isPointing ? [] : ["crying", "scene-blood", "scene-dead"];
+    assert.deepEqual([...new Set(notAsked)].sort(), afterHit);
     assert.ok(getHidden().length > 0);
     await page.context().close();
   }
@@ -645,7 +686,7 @@ for (const way of ["continue", "abort", "no answer"]) {
     // Longer than PICTURES_LIMIT_MS in sprites.js.
     await page.waitForFunction(() => window.changes > 0, undefined, { timeout: 15000 });
     await waitForFaces(page);
-    assert.equal((await getFaces(page)).top, "worried");
+    assert.equal((await getFaces(page)).top, "watching");
     await next.waitFor();
     await page.context().close();
   });
@@ -655,12 +696,11 @@ test("a dilemma loads only the pictures of its own dolls and its own tram", asyn
   const robbers = { label: "5 bank robbers", people: 5 };
   const page = await openPlayPage({ top: robbers, bottom: robbers });
   await page.waitForLoadState("networkidle");
-  assert.deepEqual([...page.dollPictures].sort(), [
-    "tied/robber/calm",
-    "tied/robber/crying",
-    "tied/robber/dead",
-    "tied/robber/worried",
-  ]);
+  const beforeHit = ["calm", "relieved", "scared", "watching"];
+  const getNames = (pictures) => pictures.map((picture) => `tied/robber/${picture}`).sort();
+  assert.deepEqual([...page.dollPictures].sort(), getNames(beforeHit));
+  await loadAllPictures(page);
+  assert.deepEqual([...page.dollPictures].sort(), getNames([...beforeHit, "crying", "dead"]));
   const things = page.pictures.filter((name) =>
     /^(things|effects\/dust|tram\/[a-z]+\/wreck|player\/lever)/.test(name),
   );

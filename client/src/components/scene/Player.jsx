@@ -2,7 +2,7 @@
 // pulled over. The player stands on the grass at the turnout, or for the label "You" on the lower
 // track. There the player raises the hands while the player points at "Pull it". The tram hits the
 // player there: the doll flies off (Doll.jsx) and only the lever stays.
-import DollPictures, { getStepsStyle } from "./DollPictures.jsx";
+import DollPictures, { getStepsStyle, isInFear } from "./DollPictures.jsx";
 import { playPictures, swapOpacity } from "./effects.js";
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER, PLAYER_ON_TRACK } from "./geometry.js";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
@@ -66,10 +66,7 @@ export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill
     <g className="scene-player" transform={`translate(${x} ${y})`}>
       <GroundShadow rx={86} ry={13} fill={shadowFill} />
       {!isHit && (
-        <g
-          className={isOnTrack && face === "worried" ? "scene-tremble" : undefined}
-          data-face={face}
-        >
+        <g className={isOnTrack && isInFear(face) ? "scene-tremble" : undefined} data-face={face}>
           {/* It takes the same steps as the doll in HandsUp. */}
           <g
             className={canRaiseHands ? "scene-steps" : undefined}

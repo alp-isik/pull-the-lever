@@ -28,7 +28,7 @@ import { TILE_COUNT } from "../components/scene/Hills.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   getSprite,
-  MayLoadHidden,
+  PicturesToLoad,
   preloadScene,
   preloadTram,
 } from "../components/scene/sprites.js";
@@ -120,7 +120,7 @@ export default function PlayPage() {
 
   const isLoaded = dilemmas !== null;
   const isInUse = pointedOptionId !== null || pickedOptionId !== null;
-  const { mayLoadHidden, isReady, whenReady } = usePictureOrder(isLoaded, isInUse);
+  const { picturesToLoad, canDollsReact, isReady, whenReady } = usePictureOrder(isLoaded, isInUse);
   useEffect(() => {
     if (isLoaded) {
       passFocusToHeading();
@@ -300,8 +300,9 @@ export default function PlayPage() {
   const hasPicked = pickedOptionId !== null;
   // The tram has arrived, and every picture is there.
   const canSceneMove = isReady && !isArriving;
-  // Before the vote, the dolls on the track of the pointed option get worried.
-  const atRiskSide = canSceneMove && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
+  // Before the vote, the dolls on the track of the pointed option get scared.
+  const atRiskSide =
+    canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
@@ -323,7 +324,7 @@ export default function PlayPage() {
         <div className={`${sceneBox} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}
-          <MayLoadHidden value={mayLoadHidden}>
+          <PicturesToLoad value={picturesToLoad}>
             <PaintedScene
               key={`${dilemma.id}-${driveCount}`}
               pickedSide={canSceneMove ? getSide(dilemma.options, pickedOptionId) : null}
@@ -333,7 +334,7 @@ export default function PlayPage() {
               tile={tile}
               arrivingFrom={previousRound}
             />
-          </MayLoadHidden>
+          </PicturesToLoad>
         </div>
       </div>
 
@@ -341,7 +342,7 @@ export default function PlayPage() {
         <Question text={dilemma.text} ref={questionRef} />
 
         <div
-          className={`${mayLoadHidden ? "toy-after-vote" : ""} grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6`}
+          className={`${picturesToLoad === "shown" ? "" : "toy-after-vote"} grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6`}
         >
           {SIDES.map((side) => {
             const option = findOptionOnSide(dilemma.options, side);

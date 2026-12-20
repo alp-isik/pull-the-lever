@@ -130,7 +130,7 @@ export function addMeasures() {
   // down from above, so this compares the solid pixels of the pictures, not their boxes.
   function getTouchGap(side, index, ms) {
     const image = document.querySelector(
-      [".scene-doll-knock [data-face='worried']", ".scene-thing-whole"]
+      [".scene-doll-knock [data-face='scared']", ".scene-thing-whole"]
         .map((part) => `.scene-round [data-side="${side}"][data-index="${index}"] ${part}`)
         .join(", "),
     );
@@ -195,7 +195,7 @@ export function addMeasures() {
   // Each doll of a round on one track that lies there tied up or flies, left to right.
   function getDolls(side, round = "scene-round") {
     return findAll(`.${round} .scene-doll-knock[data-side="${side}"]`).map((doll) => {
-      const image = doll.querySelector('[data-face="worried"], [data-face="crying"]');
+      const image = doll.querySelector('[data-face="scared"], [data-face="crying"]');
       const { x, y } = getSize(image);
       const { middle, length, thickness } = findPaintedBody(image, false);
       const at = { x: x + middle.x, y: y + middle.y };
