@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, the game is faster
+
+- On a slow phone line the Play page shows its scene after 2.6 seconds, not 5.2. The first vote stutters less, because the sound starts just after it. The server answers 5 times as many players at once, and it stays quick with 200,000 votes.
+
 ## 2026-12-20, play again, and a front page that knows your game
 
 - "Play again" on the end screen asks first, deletes your answers and starts a new game with another trolley.
