@@ -2,31 +2,35 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
-import { ArrowRightIcon } from "../components/icons.jsx";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import OptionCard from "../components/play/OptionCard.jsx";
 import Question from "../components/play/Question.jsx";
+import {
+  findOptionOnSide,
+  getResultsDelay,
+  getSide,
+  getStakes,
+  LEVER_ICONS,
+  SIDE_LABELS,
+  SIDES,
+} from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
+import VoteResults from "../components/play/VoteResults.jsx";
+import {
+  describeResults,
+  findOptionResult,
+  getVoteErrorMessage,
+} from "../components/play/voteTexts.js";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
-import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
-import { primaryButton, sceneBox } from "../components/styles.js";
-import { formatPercentAtStart, formatSmallPercent } from "../components/play/percent.js";
+import { sceneBox } from "../components/styles.js";
 import { saveLastDilemma } from "../components/report/lastDilemma.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
-import { compareWithStart } from "../components/play/verdict.js";
-
-// An option's position says its track: 0 is the top track, 1 the bottom track.
-// The top track is the main one: it goes straight on, where the tram goes if nobody acts.
-const SIDES = ["top", "bottom"];
-const SIDE_LABELS = { top: "Main", bottom: "Side" };
-// Each answer card shows the lever in the position of its answer.
-const LEVER_ICONS = { top: "lever/leave", bottom: "lever/pull" };
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",
@@ -36,24 +40,6 @@ const REMOVED_DILEMMA_MESSAGE = {
 const SAVING_TEXT = "Saving your vote…";
 // The text above waits at least this long, so it does not flash when there is no drive to wait for.
 const SHORTEST_SAVING_WAIT_MS = 500;
-
-const EARLIER_VOTE_NOTE = "You answered this one before, so your first pick counts.";
-
-function findOptionOnSide(options, side) {
-  return options.find((option) => SIDES[option.position] === side);
-}
-
-function toStake(option) {
-  return { label: option.trackLabel, people: option.peopleOnTrack };
-}
-
-// What stands on each track, in the shape PaintedScene uses.
-function getStakes(options) {
-  return {
-    top: toStake(findOptionOnSide(options, "top")),
-    bottom: toStake(findOptionOnSide(options, "bottom")),
-  };
-}
 
 // Find the first dilemma at or after startIndex that the player has not answered.
 // Then a page reload does not restart the game, and the player never sees a dilemma twice.
@@ -65,79 +51,6 @@ function findUnansweredIndex(dilemmas, startIndex) {
     }
   }
   return dilemmas.length;
-}
-
-// The track of an option: "top", "bottom", or null when no option is given.
-function getSide(options, optionId) {
-  const option = options.find((option) => option.id === optionId);
-  if (!option) {
-    return null;
-  }
-  return SIDES[option.position];
-}
-
-// After a failed vote the cards unlock again, so the next step is to pick again.
-// A 4xx message from the server already says what to do, for example to wait a minute.
-function getVoteErrorMessage(error) {
-  if (!error.status) {
-    return "Could not reach the server. Check your connection, then pick a track again.";
-  }
-  if (error.status < 500) {
-    return error.message;
-  }
-  return "Your vote was not saved. Pick a track to try again.";
-}
-
-// The server sorts the pick into a category, so this page and the end screen always agree.
-// pickedResult: the vote result of the player's pick. Only a hot take can round to 0%, and only
-// a mainstream pick to 100% while another option has votes.
-function describeAgreement(category, pickedResult, totalVotes) {
-  const agreePercent = formatPercentAtStart(pickedResult.percent, pickedResult.votes, totalVotes);
-  if (totalVotes <= 1) {
-    return "You are the first to answer this one.";
-  }
-  if (category === "notEnoughData") {
-    return `${agreePercent} agree with you so far. Too few votes to call it yet.`;
-  }
-  if (category === "mainstream") {
-    return `${agreePercent} of people agree with you.`;
-  }
-  if (category === "hotTake") {
-    const smallPercent = formatSmallPercent(pickedResult.percent, pickedResult.votes);
-    return `${smallPercent} of people agree with you. Hot take.`;
-  }
-  return `${agreePercent} agree with you. People are split on this one.`;
-}
-
-// How long the results wait for the first hit, in seconds. It depends on what stands on the tracks.
-function getResultsDelay(options) {
-  return getResultsDelaySeconds(getStakes(options));
-}
-
-// The vote result of one option, or null before the vote.
-function findOptionResult(results, optionId) {
-  if (!results) {
-    return null;
-  }
-  return results.options.find((option) => option.id === optionId);
-}
-
-// The result of a vote in words: how many agree with the kept pick, and below it the number of
-// votes, with a note when the server kept an earlier vote. Then two parts that are often null: if
-// the answer is the same as at the start, and who thought of the dilemma.
-function describeResults(results, dilemma, dilemmas) {
-  const pickedResult = findOptionResult(results, results.pickedOptionId);
-  const votes = results.totalVotes === 1 ? "vote" : "votes";
-  let details = `${results.totalVotes} ${votes} so far.`;
-  if (results.isEarlierVote) {
-    details = `${details} ${EARLIER_VOTE_NOTE}`;
-  }
-  return {
-    sentence: describeAgreement(results.category, pickedResult, results.totalVotes),
-    details,
-    comparison: compareWithStart(dilemmas, dilemma.id),
-    credit: dilemma.credit,
-  };
 }
 
 export default function PlayPage() {
@@ -370,7 +283,6 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null, round);
   }
 
-  const resultTexts = results ? describeResults(results, dilemma, dilemmas) : null;
   const hasPicked = pickedOptionId !== null;
   // Before the vote, the dolls on the track of the pointed option get worried, once the tram is there.
   const atRiskSide = hasPicked || isArriving ? null : getSide(dilemma.options, pointedOptionId);
@@ -440,35 +352,13 @@ export default function PlayPage() {
           {isSaving && isAnswerLate && <p className="text-muted">{SAVING_TEXT}</p>}
 
           {results && (
-            <div
-              className={`flex flex-col items-center gap-2 short:gap-1.5 ${areResultsShown ? "fade-up" : "invisible"}`}
-            >
-              <p className="text-lg leading-snug font-bold text-balance sm:text-2xl sm:leading-8 short-wide:text-base short-wide:leading-snug short-wide:max-[52rem]:text-sm">
-                {resultTexts.sentence}
-              </p>
-              {/* One row on a wide screen. On a phone, the credit gets its own row, and -mx-3 lets the
-                longest one run into the page padding, so it stays one row at 320px. */}
-              <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-sm text-balance text-muted">
-                <p>{resultTexts.details}</p>
-                {resultTexts.comparison && (
-                  <p className="font-semibold text-ink">{resultTexts.comparison}</p>
-                )}
-                {resultTexts.credit && (
-                  <p className="-mx-3 w-[calc(100%+1.5rem)] shrink-0 text-xs max-[19rem]:mx-0 max-[19rem]:w-full sm:mx-0 sm:w-auto">
-                    {resultTexts.credit}
-                  </p>
-                )}
-              </div>
-              <button
-                ref={nextButtonRef}
-                type="button"
-                className={primaryButton}
-                onClick={goToNextDilemma}
-              >
-                {isLastDilemma ? "See your results" : "Next dilemma"}
-                <ArrowRightIcon />
-              </button>
-            </div>
+            <VoteResults
+              texts={describeResults(results, dilemma, dilemmas)}
+              isShown={areResultsShown}
+              isLastDilemma={isLastDilemma}
+              nextButtonRef={nextButtonRef}
+              onNext={goToNextDilemma}
+            />
           )}
         </div>
       </div>
