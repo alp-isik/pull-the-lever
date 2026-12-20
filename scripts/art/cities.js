@@ -117,32 +117,40 @@ export const CITY_PLANTS = {
   melbourne: ["nature/1", "nature/2"],
 };
 
-// A strip of water: pieces of a painted strip, without its rounded ends, and closed at both ends by a
-// shore (city-layout.js). first and second: the parts of the strip that take turns.
+// A strip of water: pieces of a painted strip, without its rounded ends. Each end is a shore (ends,
+// city-layout.js), or the edge of the tile, where the water runs on into the next tile (through). parts:
+// the parts of the strip that take turns.
 const getWater = ({ name, height, count, parts, ...row }) => ({
   kind: "water",
   ...row,
   toys: Array.from({ length: count }, (_, index) => [name, height, { crop: parts[index % 2] }]),
 });
 
-// The harbor along a whole tile, with a low quay.
-const QUAY = getWater({
-  left: 140,
+// Water with a low quay, at the front of a city.
+const QUAY_STRIP = {
   base: 284,
   shore: CITY_GROUND,
-  ends: "quay",
   name: "shore/1",
   height: 60,
-  count: 11,
   parts: [
     [0.2, 0.475],
     [0.525, 0.8],
   ],
-});
+};
 
-// A river along the whole tile, with a low quay, and a bay that flows into it at mouth, where the bay
-// starts. There the quay stops. wall: the share of the painted strip at its top that is the quay.
-const getRiver = (mouth) => ({ ...QUAY, mouth, wall: 0.42 });
+// The river that runs through all 3 tiles of a city, from edge to edge, so the water never stops. It is the
+// same in every city, so after a derail the tiles of two cities with water join too.
+const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
+// Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
+export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height;
+
+// A harbor that ends in its tile, with a quay end on both sides.
+const HARBOR = getWater({ ...QUAY_STRIP, left: 140, count: 11, ends: "quay" });
+
+// The river where a bay or a beach opens into it, at mouth: where the bay or the sand starts. There the
+// quay stops, or this much further in (mouthInset), so its ends lie over the round ends of the sand. wall:
+// the share of the painted strip at its top that is the quay.
+const getRiver = (mouth, mouthInset = 0) => ({ ...RIVER, mouth, mouthInset, wall: 0.42 });
 
 // A bay that reaches back to the far houses and ends in a river at the front: from left, this many pieces
 // of 98 wide.
@@ -161,31 +169,15 @@ const getBay = (left, count) =>
     ],
   });
 
-// The sea in front of a beach: the painted strip without its rocks, and a strip of sand along it.
-const BEACH_WATER = getWater({
-  left: 100,
-  base: 286,
-  shore: 246,
-  ends: "beach",
-  // The beach ends also close the strip of sand above the water.
-  endHeight: 62,
-  name: "shore/2",
-  height: 40,
-  count: 10,
-  parts: [
-    [0.15, 0.5, 0.2, 1],
-    [0.5, 0.85, 0.2, 1],
-  ],
-});
+// A beach where the river flows into the sea: a strip of sand on its water, between two ends of the quay.
 const SAND = {
   kind: "sand",
-  left: 100,
+  left: 380,
   base: 250,
   toys: [
     ["shore-ends/7", 21.5, { crop: [0, 0.98] }],
     ["shore-ends/7", 21.5, { crop: [0.02, 0.98], flip: true }],
-    ["shore-ends/7", 21.5, { crop: [0.02, 0.98] }],
-    ["shore-ends/7", 21.5, { crop: [0.02, 1], flip: true }],
+    ["shore-ends/7", 21.5, { crop: [0.02, 1] }],
   ],
 };
 
@@ -196,7 +188,7 @@ export const CITIES = {
     [
       getFarRow([["nature/4", 42], ["oslo-2/2", 38], ["nature/4", 46], ["oslo-3/6", 36], ["nature/4", 48], ["nature/3", 44]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/3", 66], ["oslo-3/1", 70], ["oslo-3/2", 66], ["oslo-2/3", 66], ["oslo-3/3", 60], ["oslo-3/1", 72], ["nature/2", 42], ["oslo-3/2", 68]]),
-      QUAY,
+      HARBOR,
       getFrontRow(44, [["nature/3", 56], ["nature/2", 44], ["oslo-3/2", 78], ["oslo-2/3", 78], ["oslo-3/4", 76], ["nature/1", 46], ["oslo-2/4", 70], ["oslo-3/2", 76], ["oslo-1/1", 88, { white: true, before: 4 }], ["nature/1", 44, { before: 4 }], ["oslo-2/1", 90], ["oslo-1/6", 88], ["nature/2", 44], ["oslo-2/4", 70], ["nature/4", 56], ["oslo-2/2", 64], ["nature/1", 46], ["oslo-3/2", 78], ["oslo-2/3", 78], ["nature/4", 58], ["oslo-3/6", 60], ["nature/1", 40]]),
       getBoat(1010, "oslo-2/7", 30),
       getBoat(1420, "oslo-2/6", 32),
@@ -206,13 +198,13 @@ export const CITIES = {
     [
       getFarRow([["nature/4", 44], ["oslo-2/3", 48], ["oslo-3/1", 50], ["nature/4", 46], ["oslo-3/2", 48], ["nature/4", 48], ["oslo-2/2", 40]]),
       getMiddleRow([["nature/2", 42], ["oslo-3/1", 70], ["oslo-2/3", 68], ["oslo-3/2", 68], ["oslo-3/3", 62], ["oslo-3/1", 72], ["oslo-2/3", 70], ["nature/4", 54]]),
-      getFrontRow(44, [["nature/2", 46], ["oslo-2/2", 66], ["nature/1", 46], ["oslo-3/5", 64], ["oslo-2/5", 104], ["oslo-2/3", 80], ["nature/1", 48], ["oslo-1/2", 100], ["nature/1", 48], ["oslo-3/1", 86], ["nature/2", 48], ["oslo-1/3", 90], ["nature/3", 58], ["nature/2", 48], ["oslo-1/5", 74], ["nature/2", 48], ["oslo-3/2", 80], ["oslo-2/3", 80], ["nature/1", 46], ["oslo-3/4", 76], ["nature/4", 56], ["oslo-3/6", 62], ["nature/2", 44], ["nature/1", 40]]),
+      getFrontRow(44, [["nature/2", 46], ["oslo-2/2", 66], ["nature/1", 46], ["oslo-3/5", 64], ["oslo-2/5", 104], ["oslo-2/3", 80], ["nature/1", 48], ["oslo-1/2", 100, { before: 14 }], ["nature/1", 48], ["oslo-3/1", 86], ["nature/2", 48], ["oslo-1/3", 90], ["nature/3", 58], ["nature/2", 48], ["oslo-1/5", 74], ["nature/2", 48], ["oslo-3/2", 80], ["oslo-2/3", 80], ["nature/1", 46], ["oslo-3/4", 76], ["nature/4", 56], ["oslo-3/6", 62], ["nature/2", 44], ["nature/1", 40]]),
     ],
     // The hills above the city: the ski jump of Holmenkollen in the forest, wooden houses and villas.
     [
       getFarRow([["nature/4", 42], ["nature/3", 50], ["nature/4", 46], ["nature/3", 52], ["nature/4", 44], ["nature/3", 48]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/2", 48], ["nature/4", 54], ["nature/3", 52], ["oslo-3/6", 48], ["nature/4", 58], ["nature/3", 60], ["nature/4", 56], ["oslo-2/2", 50], ["nature/3", 54]]),
-      getFrontRow(44, [["nature/4", 56], ["oslo-2/2", 68], ["nature/3", 58], ["oslo-3/6", 66], ["nature/2", 46], ["oslo-3/6", 68, { flip: true }], ["nature/4", 60], ["oslo-1/4", 108], ["nature/4", 62], ["nature/3", 60], ["oslo-2/2", 70], ["nature/2", 48], ["oslo-3/6", 70], ["nature/4", 60], ["oslo-2/2", 68, { flip: true }], ["nature/2", 46], ["oslo-3/6", 66], ["nature/4", 58], ["oslo-2/2", 66], ["nature/3", 56], ["nature/2", 44], ["oslo-3/6", 66]]),
+      getFrontRow(44, [["nature/4", 56], ["oslo-2/2", 68], ["nature/3", 58], ["oslo-3/6", 66], ["nature/2", 46], ["oslo-3/6", 68, { flip: true }], ["nature/4", 60], ["oslo-1/4", 108, { before: 3 }], ["nature/4", 62], ["nature/3", 60], ["oslo-2/2", 70], ["nature/2", 48], ["oslo-3/6", 70], ["nature/4", 60], ["oslo-2/2", 68, { flip: true }], ["nature/2", 46], ["oslo-3/6", 66], ["nature/4", 58], ["oslo-2/2", 66], ["nature/3", 56], ["nature/2", 44], ["oslo-3/6", 66]]),
     ],
   ],
   istanbul: [
@@ -220,7 +212,7 @@ export const CITIES = {
     [
       getFarRow([["istanbul-3/6", 46], ["nature/6", 44], ["istanbul-3/3", 50], ["istanbul-3/6", 44], ["istanbul-2/2", 46], ["nature/6", 42], ["istanbul-3/2", 46]]),
       getMiddleRow([["nature/6", 48], ["istanbul-3/1", 66], ["istanbul-3/6", 62], ["istanbul-3/2", 68], ["nature/2", 42], ["istanbul-3/3", 66], ["istanbul-2/2", 60], ["istanbul-3/1", 68]]),
-      QUAY,
+      RIVER,
       getFrontRow(44, [["nature/6", 52], ["istanbul-3/6", 70], ["nature/1", 44], ["istanbul-2/1", 66], ["istanbul-3/5", 60], ["nature/6", 54], ["istanbul-3/4", 70], ["istanbul-2/1", 68], ["istanbul-1/1", 98], ["nature/2", 46], ["istanbul-1/2", 96], ["nature/6", 54], ["nature/1", 46], ["istanbul-3/3", 78], ["istanbul-3/1", 78], ["nature/6", 52], ["istanbul-3/6", 72], ["istanbul-2/1", 66], ["nature/2", 46], ["istanbul-3/4", 68], ["istanbul-3/2", 78], ["nature/1", 46], ["istanbul-2/2", 68], ["nature/6", 52]]),
       getBoat(1010, "istanbul-2/6", 30),
       getBoat(1580, "istanbul-2/6", 30, { flip: true }),
@@ -237,11 +229,14 @@ export const CITIES = {
       getBoat(1600, "istanbul-2/6", 30, { flip: true }),
       getBridge(672, "istanbul-1/6", 0.645),
     ],
-    // Beyoglu: the Galata Tower over its houses, the old apartments, and the towers of Levent far away.
+    // Beyoglu: the Galata Tower over the quay of Karakoy, the old apartments, and the towers of Levent far away.
     [
       getFarRow([["istanbul-2/5", 62], ["istanbul-3/2", 48], ["nature/2", 38], ["istanbul-2/5", 60], ["istanbul-3/6", 44], ["nature/6", 42]]),
       getMiddleRow([["nature/6", 48], ["istanbul-3/1", 68], ["istanbul-2/2", 62], ["istanbul-3/2", 68], ["istanbul-3/6", 62], ["nature/2", 44], ["istanbul-3/1", 70]]),
+      RIVER,
       getFrontRow(44, [["nature/2", 46], ["istanbul-3/1", 82], ["istanbul-3/4", 70], ["nature/6", 54], ["istanbul-3/2", 82], ["nature/1", 46], ["istanbul-2/2", 70], ["istanbul-3/6", 74], ["nature/6", 54], ["istanbul-1/3", 112], ["istanbul-3/1", 84], ["istanbul-2/2", 70], ["istanbul-3/1", 84], ["nature/1", 46], ["istanbul-2/1", 68], ["istanbul-3/3", 80], ["nature/2", 46], ["istanbul-3/2", 80], ["istanbul-3/6", 72], ["nature/6", 54], ["istanbul-2/1", 66], ["istanbul-3/4", 70], ["nature/1", 46]]),
+      getBoat(1180, "istanbul-2/6", 30, { flip: true }),
+      getBoat(1700, "istanbul-2/6", 30),
     ],
   ],
   lisbon: [
@@ -249,17 +244,20 @@ export const CITIES = {
     [
       getFarRow([["lisbon-3/6", 46], ["nature/6", 42], ["lisbon-2/2", 50], ["lisbon-3/1", 44], ["nature/2", 38], ["lisbon-2/1", 46]]),
       getMiddleRow([["nature/6", 48], ["lisbon-2/1", 62], ["lisbon-3/1", 64], ["lisbon-3/6", 60], ["lisbon-3/2", 66], ["nature/2", 42], ["lisbon-2/2", 64]]),
-      QUAY,
-      getFrontRow(44, [["nature/6", 52], ["lisbon-3/3", 68], ["nature/1", 44], ["lisbon-2/4", 66], ["lisbon-3/6", 70], ["nature/2", 46], ["lisbon-2/1", 74], ["lisbon-3/4", 74], ["lisbon-1/1", 94], ["lisbon-2/5", 62], ["lisbon-3/5", 58], ["nature/1", 44], ["lisbon-3/5", 58], ["nature/6", 52], ["lisbon-3/3", 68], ["nature/2", 46], ["lisbon-3/2", 76], ["lisbon-2/4", 66], ["nature/6", 50], ["lisbon-3/6", 70], ["lisbon-2/1", 74], ["nature/1", 44], ["lisbon-3/3", 68], ["lisbon-2/4", 66], ["nature/2", 44]]),
+      RIVER,
+      getFrontRow(44, [["nature/6", 52], ["lisbon-3/3", 68], ["nature/1", 44], ["lisbon-2/4", 66], ["lisbon-3/6", 70], ["nature/2", 46], ["lisbon-2/1", 74], ["lisbon-3/4", 74], ["lisbon-1/1", 94, { before: 5 }], ["lisbon-2/5", 62], ["lisbon-3/5", 58], ["nature/1", 44], ["lisbon-3/5", 58], ["nature/6", 52], ["lisbon-3/3", 68], ["nature/2", 46], ["lisbon-3/2", 76], ["lisbon-2/4", 66], ["nature/6", 50], ["lisbon-3/6", 70], ["lisbon-2/1", 74], ["nature/1", 44], ["lisbon-3/3", 68], ["lisbon-2/4", 66], ["nature/2", 44]]),
       getBoat(1010, "lisbon-2/6", 32),
       getBoat(1400, "lisbon-2/6", 32, { flip: true }),
       getBoat(1740, "lisbon-2/6", 30),
     ],
-    // Baixa: the arch of Rua Augusta, the lift of Santa Justa and the cathedral.
+    // Baixa on the Tejo: the arch of Rua Augusta on the square at the river, the lift of Santa Justa and the cathedral.
     [
       getFarRow([["lisbon-2/1", 48], ["lisbon-3/1", 46], ["lisbon-3/6", 46], ["nature/6", 42], ["lisbon-2/2", 52]]),
       getMiddleRow([["nature/2", 42], ["lisbon-3/1", 66], ["lisbon-2/1", 66], ["lisbon-3/2", 68], ["lisbon-3/6", 62], ["lisbon-3/1", 66], ["nature/6", 48]]),
+      RIVER,
       getFrontRow(44, [["nature/2", 46], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/1", 46], ["lisbon-3/3", 70], ["lisbon-2/4", 68], ["nature/6", 52], ["lisbon-3/1", 76], ["nature/1", 46], ["lisbon-1/6", 100], ["lisbon-1/4", 102], ["lisbon-2/1", 80], ["nature/2", 46], ["lisbon-1/5", 88], ["nature/6", 54], ["lisbon-3/2", 78], ["lisbon-2/4", 68], ["nature/1", 46], ["lisbon-3/1", 76], ["lisbon-3/6", 72], ["nature/2", 44], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/6", 52], ["lisbon-3/3", 68]]),
+      getBoat(1080, "lisbon-2/6", 30, { flip: true }),
+      getBoat(1620, "lisbon-2/6", 32),
     ],
     // The red bridge over the river, and Alfama with its castle and the Pantheon.
     [
@@ -286,20 +284,22 @@ export const CITIES = {
       getBoat(1400, "oslo-2/6", 30),
       getBridge(790, "melbourne-2/5", 0.57),
     ],
-    // The centre: the Exhibition Building in its garden, the cathedral and the shops.
+    // The centre along the Yarra: the Exhibition Building in its garden, the cathedral and the shops.
     [
       getFarRow([["melbourne-1/6", 70], ["melbourne-3/3", 56], ["melbourne-3/4", 56], ["melbourne-1/6", 66], ["nature/2", 38]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-2/4", 66], ["melbourne-3/3", 72], ["melbourne-1/6", 82], ["melbourne-3/4", 72], ["melbourne-2/4", 66]]),
+      RIVER,
       getFrontRow(44, [["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/1", 72], ["melbourne-2/6", 50], ["melbourne-3/2", 64], ["melbourne-2/6", 52], ["melbourne-3/2", 64], ["melbourne-2/4", 76], ["melbourne-1/2", 88], ["melbourne-2/6", 52], ["melbourne-1/5", 98], ["melbourne-2/6", 50], ["melbourne-2/3", 84], ["melbourne-3/3", 84], ["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-3/2", 62], ["melbourne-3/1", 72], ["melbourne-2/4", 74], ["melbourne-2/6", 50]]),
+      getBoat(1500, "oslo-2/6", 30),
     ],
-    // The beach: the bathing boxes of Brighton, bungalows and terraces with the towers far away.
+    // The beach where the Yarra flows into the bay: the bathing boxes of Brighton, bungalows and terraces with the towers far away.
     [
       getFarRow([["nature/2", 38], ["melbourne-1/6", 64], ["nature/2", 40], ["melbourne-3/4", 48], ["melbourne-3/3", 48]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-2/1", 50], ["melbourne-3/5", 48], ["nature/2", 42], ["melbourne-3/2", 54], ["melbourne-3/1", 58]]),
       { kind: "land", left: 44, base: 224, far: 0.08, gap: 3, toys: [["melbourne-2/6", 52], ["melbourne-3/5", 54], ["nature/1", 44], ["melbourne-2/1", 60], ["melbourne-2/6", 50], ["melbourne-3/1", 70], ["nature/2", 44], ["melbourne-3/5", 54]] },
-      BEACH_WATER,
       SAND,
-      { kind: "land", left: 150, base: 243, gap: 70, toys: [["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }]] },
+      getRiver(SAND.left, 12),
+      { kind: "land", left: 460, base: 243, gap: 70, toys: [["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }], ["melbourne-2/2", 40], ["melbourne-2/2", 40, { flip: true }]] },
       { kind: "boat", left: 1010, base: 282, toys: [["oslo-2/6", 30]] },
       { kind: "boat", left: 1580, base: 282, toys: [["oslo-2/6", 28, { flip: true }]] },
     ],

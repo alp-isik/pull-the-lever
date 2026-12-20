@@ -15,7 +15,11 @@
             "width": 215,
             "height": 105
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       },
       {
         "clouds": [
@@ -29,7 +33,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       },
       {
         "clouds": [
@@ -43,7 +51,11 @@
             "width": 185,
             "height": 90
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       }
     ],
     "oslo": [
@@ -59,7 +71,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       },
       {
         "clouds": [
@@ -73,7 +89,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       },
       {
         "clouds": [
@@ -87,7 +107,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": false,
+          "right": false
+        }
       }
     ],
     "istanbul": [
@@ -103,7 +127,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -117,7 +145,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -131,7 +163,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       }
     ],
     "lisbon": [
@@ -147,7 +183,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -161,7 +201,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -175,7 +219,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       }
     ],
     "melbourne": [
@@ -191,7 +239,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -205,7 +257,11 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -219,11 +275,23 @@
             "width": 175,
             "height": 121
           }
-        ]
+        ],
+        "water": {
+          "left": true,
+          "right": true
+        }
       }
     ]
   },
   "sprites": {
+    "water-end/day": {
+      "width": 52,
+      "height": 245
+    },
+    "water-end/night": {
+      "width": 52,
+      "height": 245
+    },
     "flowers/daisies/day": {
       "width": 36,
       "height": 27

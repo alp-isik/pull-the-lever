@@ -1,7 +1,7 @@
 // The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
 import { createContext } from "react";
 import { preload } from "react-dom";
-import { getBackdrop, getTilePicture } from "./backdrops.js";
+import { getBackdrop, getJoinWater, getTilePicture } from "./backdrops.js";
 import { SWING_FRAMES } from "./geometry.js";
 import sizes from "../../assets/scene/sizes.json";
 
@@ -83,10 +83,17 @@ export function loadTram(tram) {
   return loadPicture(getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href);
 }
 
-// Loads what lies behind a tram, in the current mode. tile: from 0. Returns false when that fails.
-export function loadBackdrop(tram, tile) {
+// Loads what lies behind a tram, in the current mode. tile: from 0. tramBefore: after a derail, the tram
+// of the tile before, whose water may need a quay end at the join (getJoinWater). Returns false when that
+// fails.
+export async function loadBackdrop(tram, tile, tramBefore = null) {
   const { theme } = document.documentElement.dataset;
-  return loadPicture(getPictureUrl(getTilePicture(getBackdrop(tram), tile, theme)));
+  const pictures = [getTilePicture(getBackdrop(tram), tile, theme)];
+  if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
+    pictures.push(`water-end/${theme === "dark" ? "night" : "day"}`);
+  }
+  const loaded = await Promise.all(pictures.map((name) => loadPicture(getPictureUrl(name))));
+  return loaded.every(Boolean);
 }
 
 // On a very slow line, the game does not wait longer than this for pictures.

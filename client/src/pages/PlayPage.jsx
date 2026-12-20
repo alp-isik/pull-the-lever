@@ -293,7 +293,7 @@ export default function PlayPage() {
         const nextTram = changeTram();
         if (!isLastDilemma) {
           preloadTram(nextTram);
-          nextBackdrop.current = loadBackdrop(nextTram, nextTile);
+          nextBackdrop.current = loadBackdrop(nextTram, nextTile, tram);
         }
       }
     } catch (error) {

@@ -1,5 +1,6 @@
 // Makes the backdrops of the scene, 3 tiles each: cuts the far land off the painted hills, and builds each
-// city out of single painted toys on an empty land (cities.js). cut-sprites.js runs it.
+// city out of single painted toys on an empty land (cities.js). Also the quay end that closes the water
+// where a tile of a city with water meets one without, after a derail. cut-sprites.js runs it.
 // The pixel work runs in the browser.
 import { HORIZON } from "../../client/src/components/scene/geometry.js";
 import {
@@ -11,7 +12,7 @@ import {
   EDGE_TREES,
   TOY_FACTS,
 } from "./cities.js";
-import { layOutTile } from "./city-layout.js";
+import { getJoinEnd, isSameWater, layOutCity } from "./city-layout.js";
 import {
   CLOUD_PAINTS,
   HAZE,
@@ -353,10 +354,76 @@ async function saveTiles(tiles, { pxPerUnit, quality, helpers }) {
 const getUrls = (toys) =>
   Object.fromEntries(toys.map(({ name }) => [name, readSheet(`cities/${name}`)]));
 
+// Lays out the tiles of every city (layOutCity). The water at the edges of the tiles must be the same in
+// all cities, so after a derail a tile of one city joins a tile of another, and one quay end (makeJoinEnd)
+// closes the water where only one of them has it.
+function layOutCities() {
+  const cities = Object.fromEntries(
+    Object.entries(CITIES).map(([name, tiles]) => [
+      name,
+      layOutCity(tiles, {
+        ground: CITY_GROUND,
+        facts: TOY_FACTS,
+        plants: CITY_PLANTS[name],
+        trees: EDGE_TREES[name],
+      }),
+    ]),
+  );
+  const edges = Object.values(cities)
+    .flat()
+    .flatMap(({ water }) => [water.left, water.right])
+    .filter((water) => water !== null);
+  if (edges.some((water) => !isSameWater(water, edges[0]))) {
+    throw new Error("The water at the edges of the tiles is not the same in every city.");
+  }
+  return { cities, edgeWater: edges[0] };
+}
+
+// Makes the quay end that closes the water at the join of two tiles after a derail (getJoinEnd), by day
+// and by night, and gives it to saveImage. Its middle is the join. Returns its size in pixels.
+async function makeJoinEnd(page, saveImage, edgeWater) {
+  const end = getJoinEnd(edgeWater);
+  const half = Math.max(-end.left, end.right);
+  const toy = { ...end, left: end.left + half, right: end.right + half };
+  const tiles = await page.evaluateHandle(
+    ([width, height]) => [
+      { day: new OffscreenCanvas(width, height), night: new OffscreenCanvas(width, height) },
+    ],
+    [2 * half, HORIZON[1]],
+  );
+  const tile = await tiles.evaluateHandle(([first]) => first);
+  await tile.evaluate(placeToys, {
+    toys: [toy],
+    urls: getUrls([toy]),
+    horizon: HORIZON,
+    landPaints: LAND_PAINTS,
+    whitePaints: WHITE_PAINTS,
+    nightLand: NIGHT_LAND,
+    haze: HAZE,
+    shadow: TOY_SHADOW,
+    helpers,
+  });
+  const [modes] = await tiles.evaluate(saveTiles, {
+    pxPerUnit: PX_PER_UNIT,
+    quality: CITY_QUALITY,
+    helpers,
+  });
+  for (const [mode, base64] of Object.entries(modes)) saveImage(`water-end/${mode}`, base64);
+  const toPixels = (units) => Math.round(units * PX_PER_UNIT);
+  return { width: toPixels(2 * half), height: toPixels(HORIZON[1]) };
+}
+
 // Makes the tiles of each backdrop, and gives them to saveImage(name, base64). Returns where the clouds of
-// each tile are, for sizes.json. names: which backdrops.
+// each tile are and if it has water at its left and right edge, for sizes.json. names: which backdrops.
+// With a city, it also makes the quay end for the joins of two cities (makeJoinEnd), and returns its
+// size in pixels as joinEnd.
 export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.keys(CITIES)]) {
+  const { cities, edgeWater } = layOutCities();
   const boxes = {};
+  let joinEnd = null;
+  if (names.some((name) => name in CITIES)) {
+    joinEnd = await makeJoinEnd(page, saveImage, edgeWater);
+  }
   for (const name of names) {
     const city = CITIES[name];
     const places = city ? city.map(() => CITY_LAND) : HILLS;
@@ -377,13 +444,7 @@ export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.
       await tiles.evaluate((list, tile) => list.push(tile), tile);
     }
     await tiles.evaluate(blendSeams);
-    for (const [index, rows] of (city ?? []).entries()) {
-      const toys = layOutTile(rows, {
-        ground: CITY_GROUND,
-        facts: TOY_FACTS,
-        plants: CITY_PLANTS[name],
-        trees: EDGE_TREES[name],
-      });
+    for (const [index, { toys }] of (cities[name] ?? []).entries()) {
       const tile = await tiles.evaluateHandle((list, place) => list[place], index);
       await tile.evaluate(placeToys, {
         toys,
@@ -407,13 +468,17 @@ export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.
         saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
       }
     });
-    boxes[name] = places.map(({ clouds }) => ({
-      clouds: clouds.map(({ left, right, bottom }) => ({
-        left,
-        width: right - left,
-        height: bottom,
-      })),
-    }));
+    boxes[name] = places.map(({ clouds }, index) => {
+      const water = cities[name]?.[index].water;
+      return {
+        clouds: clouds.map(({ left, right, bottom }) => ({
+          left,
+          width: right - left,
+          height: bottom,
+        })),
+        water: { left: Boolean(water?.left), right: Boolean(water?.right) },
+      };
+    });
   }
-  return boxes;
+  return { boxes, joinEnd };
 }

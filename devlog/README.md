@@ -5,9 +5,10 @@ One short entry per work session, newest first, with a picture when the look cha
 ## 2026-12-20, four cities behind the trolley
 
 - Each trolley drives through its own city now, built from single painted toys: Oslo with the Opera House, the Munch museum, the City Hall and Holmenkollen; Istanbul with Hagia Sophia, the Blue Mosque, the Bosphorus bridge and the Galata Tower; Lisbon with the Belem Tower, the red bridge and Alfama; Melbourne with Flinders Street Station, the bridge over the Yarra and the bathing boxes. Between them stand the ordinary houses of each city, and smaller houses and forest on the hills behind. At night the windows glow.
-- The script that places the toys stops on a city that could not be real, such as a house in the water or a bridge that ends in the air. Water always ends in rocks, a beach or a quay, never in a straight cut.
+- The script that places the toys stops on a city that could not be real, such as a house in the water or a bridge that ends in the air. Water always ends in rocks or a quay, or runs on into the next tile, never in a straight cut.
 - Trees of the city fill the ends of every row, so no tile ends in bare grass.
 - Where a bridge stands, a river runs along the whole city, and the bridge spans a bay that flows into it. The trolley that waits at the start never hides a landmark.
+- In Istanbul, Lisbon and Melbourne the river runs through all 3 tiles, so the water never stops after the first dilemma: along the Golden Horn and Karakoy, past the square of Baixa, and along the Yarra to a beach on the bay. The harbor of Oslo ends in a quay on both sides, and after a derail a quay end closes the river where the next city has none.
 - A wide screen shows the whole city behind the tracks, from the hills down, not only a thin strip of it.
 - A fifth trolley, dark blue and cream, drives through the green hills of the countryside.
 - The questions fit the people tied to the tracks: nobody is fixing a track or filming any more, and "You" has a foot stuck in the rail.

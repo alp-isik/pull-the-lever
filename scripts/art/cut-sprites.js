@@ -547,7 +547,9 @@ try {
   const page = await browser.newPage();
   const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
 
-  sizes.backdrops = await cutBackdrops(page, saveImage);
+  const { boxes, joinEnd } = await cutBackdrops(page, saveImage);
+  sizes.backdrops = boxes;
+  for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
 
   const ground = await page.evaluate(makeGround, {
     url: readSheet(GROUND.source),

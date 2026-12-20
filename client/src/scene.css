@@ -230,14 +230,21 @@
   mask-composite: exclude;
 }
 
-/* The backdrop tiles and the flowers. */
+/* The quay end over the join of two tiles after a derail (Backdrop.jsx). */
+.scene-join-end {
+  position: absolute;
+  top: 0;
+}
+
+/* The backdrop tiles, the quay end and the flowers. */
 .scene-tile,
+.scene-join-end,
 .scene-flower {
   background-image: var(--day);
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] :is(.scene-tile, .scene-flower) {
+:root[data-theme="dark"] :is(.scene-tile, .scene-join-end, .scene-flower) {
   background-image: var(--night);
 }
 

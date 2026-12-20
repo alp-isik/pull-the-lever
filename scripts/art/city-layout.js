@@ -1,11 +1,14 @@
 // Works out where each toy of a city stands, and refuses a city that could not be real: a house in the
-// water, a boat on land, water that stops in a straight cut, a bridge that does not meet the land, a toy on
-// the wrong ground or in the wrong climate, a mirrored clock, the same toy twice side by side, two toys in
-// one spot, a near thing that hides what is behind it, or a landmark behind the waiting tram.
+// water, a boat on land, water that stops in a straight cut or at the edge of a tile where the next tile
+// has none, a bridge that does not meet the land, a toy on the wrong ground or in the wrong climate, a
+// mirrored clock, the same toy twice side by side, two toys in one spot, a near thing that hides what is
+// behind it, or a landmark behind the waiting tram.
 import { readFileSync } from "node:fs";
 import { MAIN_Y, TILE_WIDTH, WAIT_X } from "../../client/src/components/scene/geometry.js";
+import { PX_PER_UNIT } from "./sheet-map.js";
 
-// A toy stays this far inside its tile, so the next tile never cuts it.
+// A toy stays this far inside its tile, so the next tile never cuts it. Only water that runs on into
+// the next tile (through) goes up to the edges.
 const FREE_EDGE = 2;
 // How many units of a toy a nearer one may cover at the bottom, when both are near.
 const MAX_COVERED = 6;
@@ -13,14 +16,18 @@ const MAX_COVERED = 6;
 const JOIN = 4;
 // The same toy may stand twice in a row only this far apart, or it looks copied.
 const COPY_GAP = 40;
-// The tram waits on the main track at the start of each dilemma. It is this wide, and its roof is this far
-// above the rails. A landmark may show above its roof, but not more than this share of it may be behind
-// the tram.
-const TRAM_SIZE = { width: 344, height: 150 };
+// The tram waits on the main track at the start of each dilemma: as wide as its picture (sizes.json, in
+// pixels), and its roof is this many scene units above the rails. A landmark may show above its roof, but
+// not more than this share of it may be behind the tram.
+const TRAM_PICTURE = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8")).sprites[
+  "tram/oslo/view-0"
+];
+const TRAM_WIDTH = TRAM_PICTURE.width / PX_PER_UNIT;
+const TRAM_ROOF = 150;
 const WAITING_TRAM = {
-  left: WAIT_X - TRAM_SIZE.width / 2,
-  right: WAIT_X + TRAM_SIZE.width / 2,
-  top: MAIN_Y - TRAM_SIZE.height,
+  left: WAIT_X - TRAM_WIDTH / 2,
+  right: WAIT_X + TRAM_WIDTH / 2,
+  top: MAIN_Y - TRAM_ROOF,
 };
 const MAX_LANDMARK_HIDDEN = 0.25;
 // The pieces that close a strip of water at its left and right end, by the kind of shore. land: where the
@@ -28,7 +35,6 @@ const MAX_LANDMARK_HIDDEN = 0.25;
 // top: the share at its top that is left out, such as bushes that would stand in the grass of the city.
 const SHORE_ENDS = {
   rocks: { names: ["shore-ends/1", "shore-ends/2"], land: 0.67, top: 0.2 },
-  beach: { names: ["shore-ends/3", "shore-ends/4"], land: 0.55, top: 0 },
   quay: { names: ["shore-ends/5", "shore-ends/6"], land: 0.76, top: 0 },
 };
 // A shore end shows its land and this share more, so the edge of the picture cuts no rock or step.
@@ -87,12 +93,12 @@ function placeRow({ kind, left, right: end, base, gap = 0, far = 0, white = fals
   return boxes.map((box) => ({ ...box, left: box.left + shift, right: box.right + shift }));
 }
 
-// The rocks, the beach or the quay that close a strip of water at both ends. Each end is as high as the
-// water, or endHeight, and lies partly over it. There its own painted water is cleared (clearWater), so the
-// strip's water shows with no seam: the strip starts lower, below a bank. fades: how far its grass fades
-// into the land at its top and outer side, as a share of the toy.
-function placeShoreEnds(water, { ends, base, endHeight }) {
-  const height = endHeight ?? water[0].base - water[0].top;
+// The rocks or the quay that close a strip of water at both ends. Each end is as high as the water, and
+// lies partly over it. There its own painted water is cleared (clearWater), so the strip's water shows
+// with no seam: the strip starts lower, below a bank. fades: how far its grass fades into the land at its
+// top and outer side, as a share of the toy.
+function placeShoreEnds(water, { ends, base }) {
+  const height = water[0].base - water[0].top;
   const { names, land, top } = SHORE_ENDS[ends];
   const shown = land + END_WATER;
   const crops = [
@@ -113,7 +119,7 @@ function placeShoreEnds(water, { ends, base, endHeight }) {
   });
 }
 
-// A strip of sand gets round ends where it meets the land, as a beach does.
+// A strip of sand gets round ends, as a beach does.
 function roundSandEnds(sand) {
   return sand.map((toy, index) => {
     if (index === 0) return { ...toy, round: "left" };
@@ -137,9 +143,9 @@ function getWaterOnly(toy, wall) {
   return { ...toy, top, crop: [cropLeft, cropRight, wall, cropBottom] };
 }
 
-// Where a bay flows into a river (mouth: the span of the bay), the quay of the river stops: there only its
-// water is drawn. The quay ends round, with the round ends of the painted strip. wall: the share of the
-// strip at its top that is the quay.
+// Where a bay or a beach meets a river (mouth: the span of the bay or the sand), the quay of the river
+// stops: there only its water is drawn. The quay ends round, with the round ends of the painted strip.
+// wall: the share of the strip at its top that is the quay.
 function openMouth(river, mouth, wall) {
   const piece = river[0];
   const fullWidth = (piece.right - piece.left) / (piece.crop[1] - piece.crop[0]);
@@ -240,9 +246,16 @@ function getSpan(row) {
   return { left: toys[0].left, right: toys.at(-1).right };
 }
 
-// The span of the placed strip of water that starts at left.
-function getWaterSpan(placed, left) {
-  return getSpan(placed.find(([toy]) => toy?.kind === "water" && toy.left === left));
+// The span of the placed strip of one of these kinds that starts at left.
+function getSpanAt(placed, left, kinds) {
+  return getSpan(placed.find(([toy]) => kinds.includes(toy?.kind) && toy.left === left));
+}
+
+// Water that runs on into the next tile reaches the edges of its tile, and the edge cuts its last piece.
+function cutAtEdge(water) {
+  return water
+    .filter((toy) => toy.left < TILE_WIDTH)
+    .map((toy) => (toy.right > TILE_WIDTH ? cutToy(toy, toy.left, TILE_WIDTH) : toy));
 }
 
 function findMistakes(rows, { facts, plants }) {
@@ -260,12 +273,20 @@ function findMistakes(rows, { facts, plants }) {
   const sands = rows
     .filter(([toy]) => toy.kind === "sand")
     .map((row) => ({ ...getSpan(row), top: row[0].top, base: row[0].base }));
+  const isOnSand = (toy) =>
+    sands.some(
+      (sand) =>
+        toy.left >= sand.left - JOIN &&
+        toy.right <= sand.right + JOIN &&
+        toy.base >= sand.top &&
+        toy.base <= sand.base,
+    );
   const isIn = (toy, water) => toy.left >= water.left && toy.right <= water.right;
 
   function checkGround(toy) {
     const water = waters.find((water) => !isBeside(toy, water));
     if (toy.kind === "land") {
-      if (water && toy.base > water.shore) say(toy, "stands in the water");
+      if (water && toy.base > water.shore && !isOnSand(toy)) say(toy, "stands in the water");
       return;
     }
     if (!water) {
@@ -287,12 +308,16 @@ function findMistakes(rows, { facts, plants }) {
     }
   }
 
-  // Each strip of water ends in a shore on both sides, not in a straight cut.
+  // Each strip of water ends in a shore on both sides, not in a straight cut. Water that runs on into the
+  // next tile reaches both edges of its tile (layOutCity checks the next tile).
   for (const water of waterRows) {
     const { left, right } = getSpan(water);
     const ends = all.filter(({ kind }) => kind === "shore");
     const hasEnd = (edge) => ends.some((end) => end.left < edge && end.right > edge);
-    if (!hasEnd(left) || !hasEnd(right)) say(water[0], "water that ends in a straight cut");
+    const isOpen = water[0].through && left === 0 && right === TILE_WIDTH;
+    if (!isOpen && (!hasEnd(left) || !hasEnd(right))) {
+      say(water[0], "water that ends in a straight cut");
+    }
   }
   // A strip of sand keeps its whole picture at both ends, where its round ends are drawn, and lies
   // along its water: each end is on a shore end of that water.
@@ -308,16 +333,7 @@ function findMistakes(rows, { facts, plants }) {
 
   for (const toy of all) {
     const fact = facts[toy.name] ?? {};
-    if (fact.ground === "sand") {
-      const isOnSand = sands.some(
-        (sand) =>
-          toy.left >= sand.left - JOIN &&
-          toy.right <= sand.right + JOIN &&
-          toy.base >= sand.top &&
-          toy.base <= sand.base,
-      );
-      if (!isOnSand) say(toy, "needs sand under it");
-    }
+    if (fact.ground === "sand" && !isOnSand(toy)) say(toy, "needs sand under it");
     if (fact.noFlip && toy.flip) say(toy, "mirrored, but it has letters, a clock or a known shape");
     if (fact.landmark && !isBeside(toy, WAITING_TRAM)) {
       const hiddenShare = (toy.base - WAITING_TRAM.top) / (toy.base - toy.top);
@@ -330,7 +346,8 @@ function findMistakes(rows, { facts, plants }) {
 
   rows.forEach((row, index) => {
     row.forEach((toy, place) => {
-      if (toy.left < FREE_EDGE || toy.right > TILE_WIDTH - FREE_EDGE) say(toy, "over the edge");
+      const free = toy.through ? 0 : FREE_EDGE;
+      if (toy.left < free || toy.right > TILE_WIDTH - free) say(toy, "over the edge");
       if (GROUND_KINDS.has(toy.kind)) return;
       checkGround(toy);
       const next = row[place + 1];
@@ -352,23 +369,71 @@ function findMistakes(rows, { facts, plants }) {
 // bridge lies. facts: what each toy needs (its ground, if it may be mirrored, if it is a landmark). plants:
 // the nature toys that grow in this city. trees: the trees at the free ends of its rows.
 export function layOutTile(rows, { ground, facts, plants, trees }) {
-  const placed = rows.map((row) =>
-    row.kind === "bridge" ? [] : placeRow(row).map((toy) => ({ ...toy, shore: row.shore })),
-  );
+  const placed = rows.map((row) => {
+    if (row.kind === "bridge") return [];
+    const toys = placeRow(row).map((toy) => ({ ...toy, shore: row.shore, through: row.through }));
+    return row.through ? cutAtEdge(toys) : toys;
+  });
   rows.forEach((row, index) => {
     if (row.ends) {
       placed[index] = [...placed[index], ...placeShoreEnds(placed[index], row)];
     }
     if (row.mouth !== undefined) {
-      placed[index] = openMouth(placed[index], getWaterSpan(placed, row.mouth), row.wall);
+      const { left, right } = getSpanAt(placed, row.mouth, ["water", "sand"]);
+      const inset = row.mouthInset ?? 0;
+      const mouth = { left: left + inset, right: right - inset };
+      placed[index] = openMouth(placed[index], mouth, row.wall);
     }
     if (row.kind === "sand") placed[index] = roundSandEnds(placed[index]);
     if (row.kind === "bridge") {
-      placed[index] = [placeBridge(row, getWaterSpan(placed, row.left), ground)];
+      placed[index] = [placeBridge(row, getSpanAt(placed, row.left, ["water"]), ground)];
     }
   });
   fillEnds(placed, rows, trees);
   const mistakes = findMistakes(placed, { facts, plants });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
   return placed.flat();
+}
+
+// The piece of water at one edge of a tile (x 0 or TILE_WIDTH), or null where the tile has land there.
+function getEdgeWater(toys, edge) {
+  const isAtEdge = (toy) => (edge === 0 ? toy.left === 0 : toy.right === TILE_WIDTH);
+  return toys.find((toy) => toy.kind === "water" && isAtEdge(toy)) ?? null;
+}
+
+// True when two pieces of water at the edges of two tiles join: the same painted strip at the same
+// height, both with their quay or both without. Two pieces of land join too (null).
+export function isSameWater(a, b) {
+  if (a === null || b === null) return a === b;
+  const getLook = (toy) => [toy.name, toy.top, toy.base, toy.crop[2], toy.crop[3]].join();
+  return getLook(a) === getLook(b);
+}
+
+// The tiles of a city, each laid out with layOutTile, as { toys, water }. water: the piece of water at its
+// left and right edge, or null. The last tile joins the first, so where the water runs on over an
+// edge, the next tile must go on with the same water, and where one has land there, so must the other.
+export function layOutCity(tiles, options) {
+  const laidOut = tiles.map((rows) => {
+    const toys = layOutTile(rows, options);
+    return { toys, water: { left: getEdgeWater(toys, 0), right: getEdgeWater(toys, TILE_WIDTH) } };
+  });
+  const mistakes = laidOut.flatMap(({ water }, index) => {
+    const next = (index + 1) % laidOut.length;
+    if (isSameWater(water.right, laidOut[next].water.left)) return [];
+    return [`tile ${index + 1} does not join tile ${next + 1}: the water stops at the edge`];
+  });
+  if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
+  return laidOut;
+}
+
+// After a derail, a tile of the old city can meet one of a city that has land where the old one has
+// water. This quay end then closes that water at the join (x 0). water: the piece at the right edge of
+// the old tile. The water on its left is cleared, so the water of the old tile shows.
+export function getJoinEnd(water) {
+  const width = water.right - water.left;
+  const [, end] = placeShoreEnds([{ ...water, left: -width, right: 0 }], {
+    ends: "quay",
+    base: water.base,
+  });
+  return end;
 }

@@ -16,6 +16,18 @@ export function getBackdrop(tram) {
   return tram in sizes.backdrops ? tram : "hills";
 }
 
+// After a derail, the tile before this dilemma's tile can be of another backdrop. Where only one of the
+// two has water at their join, a quay end closes it (Backdrop.jsx). Returns the side of the join with the
+// water: "before" or "this", or null when both have water there, or neither. tile: this dilemma's, from 0.
+export function getJoinWater(tramBefore, tram, tile) {
+  const before = sizes.backdrops[getBackdrop(tramBefore)][getTileNumber(tile, -1)].water.right;
+  const here = sizes.backdrops[getBackdrop(tram)][tile].water.left;
+  if (before === here) {
+    return null;
+  }
+  return before ? "before" : "this";
+}
+
 // The boxes around the 2 clouds of a tile, in scene units, from the top of the tile. tile: from 0.
 export function getClouds(backdrop, tile) {
   return sizes.backdrops[backdrop][tile].clouds;

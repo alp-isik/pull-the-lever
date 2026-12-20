@@ -13,6 +13,7 @@ import {
   toTrack,
   waitForPictures,
 } from "../start-game.js";
+import { RIVER_TOP } from "../art/cities.js";
 
 const BACKDROPS_FOLDER = "client/src/assets/scene/backdrops";
 const LAPTOP = { width: 1280, height: 800 };
@@ -130,6 +131,8 @@ for (const { tram, theme, picture } of [
     await page.getByRole("button", { name: "Next dilemma" }).click();
     await waitForShown([`${picture}-1`, `${picture}-2`]);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`, `${picture}-2`]));
+    // The tiles of one city join, so no quay end lies over the join.
+    assert.equal(await page.locator(".scene-join-end").count(), 0);
   });
 }
 
@@ -210,6 +213,10 @@ test("after a derail the next tram drives from the old land into its own, when t
   letGo();
   await page.getByText("Second?").waitFor();
   assert.deepEqual(await getShown(), ["lisbon/day-1", "oslo/day-2"]);
+  // Lisbon has its river at the edge, and Oslo has land there: a quay end closes the river.
+  const joinEnd = page.locator(".scene-join-end");
+  assert.equal(await joinEnd.count(), 1);
+  assert.match(await joinEnd.evaluate((end) => getComputedStyle(end).backgroundImage), /water-end/);
 });
 
 test("a new game has the backdrop of its new tram", async () => {
@@ -226,37 +233,66 @@ test("a new game has the backdrop of its new tram", async () => {
 
 // How much the outer columns of two pictures differ on the average, for each color and for how solid they
 // are, from 0 to 255. Only the columns where two tiles touch: the toys of a city stand right next to
-// them. Runs in the page.
-async function compareEdges(urls) {
+// them. side: "left" or "right". rows: the pixel rows to compare, from and to. Runs in the page.
+async function compareEdges({ urls, side, rows }) {
   const COLUMNS = 2;
-  const readEdges = async (url) => {
+  const readEdge = async (url) => {
     const image = new Image();
     image.src = url;
     await image.decode();
     const canvas = new OffscreenCanvas(image.width, image.height);
     const context = canvas.getContext("2d");
     context.drawImage(image, 0, 0);
-    return [0, image.width - COLUMNS].flatMap((x) => [
-      ...context.getImageData(x, 0, COLUMNS, image.height).data,
-    ]);
+    const x = side === "left" ? 0 : image.width - COLUMNS;
+    const to = Math.min(rows[1], image.height);
+    return [...context.getImageData(x, rows[0], COLUMNS, to - rows[0]).data];
   };
-  const [first, second] = await Promise.all(urls.map(readEdges));
+  const [first, second] = await Promise.all(urls.map(readEdge));
   const sum = first.reduce((total, value, index) => total + Math.abs(value - second[index]), 0);
   return sum / first.length;
 }
 
-test("the outer edges of a city are those of the hills, so any two tiles join", async () => {
+// The water is busy, so the WebP of two tiles with the same water still differs this much there. Water
+// a few rows higher, without its quay, or land differ more than 20.
+const WATER_NOISE = 5;
+
+const readPicture = (name, picture) => {
+  const file = readFileSync(path.join(BACKDROPS_FOLDER, name, picture));
+  return `data:image/webp;base64,${file.toString("base64")}`;
+};
+
+test("the outer edges of a city are those of the hills, and its water there is the same in every city, so any two tiles join", async () => {
   await openPage("/", { tram: "oslo" });
+  const sizes = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8"));
+  const waterTop = Math.round(RIVER_TOP * sizes.pxPerUnit);
   const cities = readdirSync(BACKDROPS_FOLDER).filter((name) => name !== "hills");
   assert.ok(cities.includes("oslo"));
+  // The first city tile with water at an edge, for each mode, as the one to compare the others with.
+  const waterEdges = {};
+  let waterCount = 0;
   for (const city of cities) {
     for (const picture of readdirSync(path.join(BACKDROPS_FOLDER, city))) {
-      const urls = ["hills", city].map((name) => {
-        const file = readFileSync(path.join(BACKDROPS_FOLDER, name, picture));
-        return `data:image/webp;base64,${file.toString("base64")}`;
-      });
-      const difference = await page.evaluate(compareEdges, urls);
-      assert.ok(difference < 2, `${city}/${picture}: ${difference.toFixed(2)}`);
+      const [mode, number] = picture.replace(".webp", "").split("-");
+      const { water } = sizes.backdrops[city][number - 1];
+      for (const side of ["left", "right"]) {
+        const url = readPicture(city, picture);
+        const landRows = [0, water[side] ? waterTop : Infinity];
+        const urls = [readPicture("hills", picture), url];
+        const difference = await page.evaluate(compareEdges, { urls, side, rows: landRows });
+        assert.ok(difference < 2, `${city}/${picture} ${side}: ${difference.toFixed(2)}`);
+        if (!water[side]) continue;
+        waterCount++;
+        waterEdges[`${mode} ${side}`] ??= url;
+        const waterUrls = [waterEdges[`${mode} ${side}`], url];
+        const rows = [waterTop, Infinity];
+        const waterDifference = await page.evaluate(compareEdges, { urls: waterUrls, side, rows });
+        assert.ok(
+          waterDifference < WATER_NOISE,
+          `${city}/${picture} ${side} water: ${waterDifference.toFixed(2)}`,
+        );
+      }
     }
   }
+  // Istanbul, Lisbon and Melbourne have water at both edges of all 3 tiles, by day and by night.
+  assert.equal(waterCount, 3 * 3 * 2 * 2);
 });

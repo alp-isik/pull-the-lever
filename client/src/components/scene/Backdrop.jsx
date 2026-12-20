@@ -1,9 +1,15 @@
 // What lies behind the tracks: the city of the tram, or the hills (backdrops.js). Painted panorama tiles
 // side by side, as CSS backgrounds (scene.css).
 import { useState } from "react";
-import { getBackdrop, getClouds, getTileNumber, getTilePicture } from "./backdrops.js";
+import {
+  getBackdrop,
+  getClouds,
+  getJoinWater,
+  getTileNumber,
+  getTilePicture,
+} from "./backdrops.js";
 import { STAGE, TILE_WIDTH } from "./geometry.js";
-import { getPictureUrl } from "./sprites.js";
+import { getPictureUrl, getSprite } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
 
 // Both modes are in the style, and the browser loads only the one that scene.css uses.
@@ -36,11 +42,30 @@ function MirroredTile({ backdrop, tile }) {
   return <div className="scene-tile -scale-x-100" style={getTileStyle(backdrop, tile, -1)} />;
 }
 
+// The quay end over the join of the tile before and this one, when only one of them has water there
+// (getJoinWater). Its picture closes water on its left, so for water in this tile it is mirrored.
+function JoinEnd({ side }) {
+  const { href, width, height } = getSprite("water-end/day");
+  return (
+    <div
+      className={`scene-join-end ${side === "this" ? "-scale-x-100" : ""}`}
+      style={{
+        left: `calc(${-STAGE.left - width / 2} * var(--unit))`,
+        width: `calc(${width} * var(--unit))`,
+        height: `calc(${height} * var(--unit))`,
+        "--day": `url("${href}")`,
+        "--night": `url("${getPictureUrl("water-end/night")}")`,
+      }}
+    />
+  );
+}
+
 // tram: the tram of this round. When the front page gets another one, its backdrop blends in over the old
 // one, which then goes. With reduced motion it changes at once.
 // tile: which panorama tile this dilemma has, from 0. tramBefore: the tram of the round in the tile
 // before, or null. After a crash it can be another city: its land stays there, and the new tram drives on
-// into its own. The outer edges of all tiles are the same, so they join.
+// into its own. The outer edges of all tiles are the same, so they join, apart from the water of a city: a
+// quay end closes it where the other tile has land there.
 // hasNextTile: after a vote the tram drives on to the next one, so it loads only then.
 export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
   const backdrop = getBackdrop(tram);
@@ -51,6 +76,7 @@ export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
   }
   // The key keeps the pictures of the old one on the page as they are.
   const layers = isBlending ? [oldBackdrop, backdrop] : [backdrop];
+  const joinWater = tramBefore ? getJoinWater(tramBefore, tram, tile) : null;
   return (
     <div className={`scene-backdrops ${isBlending ? "is-blending" : ""}`}>
       {layers.map((layer) => (
@@ -62,6 +88,7 @@ export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
           )}
           <Tile backdrop={layer} tile={tile} place={0} />
           {hasNextTile && <Tile backdrop={layer} tile={tile} place={1} />}
+          {joinWater && <JoinEnd side={joinWater} />}
         </div>
       ))}
     </div>
