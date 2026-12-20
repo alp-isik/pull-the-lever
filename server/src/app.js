@@ -12,7 +12,7 @@ import playersRouter from "./routes/players.js";
 import suggestionsRouter from "./routes/suggestions.js";
 import reportsRouter from "./routes/reports.js";
 import adminRouter from "./routes/admin.js";
-import { pagePaths } from "../../client/src/pagePaths.js";
+import { pagePaths } from "../../shared/pagePaths.js";
 
 // The pages of the React app, such as "/play". They get index.html with status 200.
 const clientPages = Object.values(pagePaths);

@@ -5,7 +5,7 @@ import {
   MAX_PEOPLE_ON_TRACK,
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
-} from "../../limits.js";
+} from "../../../../shared/limits.js";
 import ActionButton from "../ActionButton.jsx";
 import FieldError from "../FieldError.jsx";
 import Notice from "../Notice.jsx";

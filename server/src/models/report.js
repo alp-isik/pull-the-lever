@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../db/connection.js";
-import { MAX_BROWSER_LENGTH, MAX_REPORT_LENGTH } from "../validation.js";
+import { MAX_REPORT_LENGTH } from "../../../shared/limits.js";
+import { MAX_BROWSER_LENGTH } from "../validation.js";
 
 // A problem that a player reported. Only the text is always there: the other fields are null when
 // the player's browser did not send them, or sent something wrong.

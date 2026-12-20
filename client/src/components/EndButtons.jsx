@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import { deletePlayer } from "../api.js";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import DeleteQuestion from "./DeleteQuestion.jsx";
 import Notice from "./Notice.jsx";
 import { endQuestion, largePrimaryButton, largeSecondaryButton } from "./styles.js";

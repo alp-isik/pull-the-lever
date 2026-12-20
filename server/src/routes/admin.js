@@ -1,14 +1,12 @@
 import { Router } from "express";
-import { httpError } from "../errors.js";
 import {
   MAX_DILEMMA_LENGTH,
   MAX_PEOPLE_ON_TRACK,
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
-  parseId,
-  parseText,
-  parseTrack,
-} from "../validation.js";
+} from "../../../shared/limits.js";
+import { httpError } from "../errors.js";
+import { parseId, parseText, parseTrack } from "../validation.js";
 import {
   createDilemma,
   deleteDilemma,

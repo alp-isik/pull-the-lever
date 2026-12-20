@@ -1,6 +1,6 @@
 import { sendSuggestion } from "../api.js";
 import TextForm from "../components/TextForm.jsx";
-import { MAX_SUGGESTION_LENGTH } from "../limits.js";
+import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
 import usePageTitle from "../usePageTitle.js";
 
 // Players send ideas in their own words. The admin reads them and may turn one into a dilemma.

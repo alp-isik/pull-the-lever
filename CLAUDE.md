@@ -8,7 +8,7 @@ Read the README, and `docs/` for the setup, the commands, the API and the projec
 - The server keeps game logic in `server/src/services/`. Route files only read the request, check it, call a service and send the response.
 - Throw `httpError(status, message)` for client errors. Express 5 sends errors from async routes to the error handler.
 - `demo-pages.json`: the app's main pages, for a live demo. Change it when a page is added, moved or removed.
-- The text limits are in `server/src/validation.js` and are copied in `client/src/limits.js`. Change both together.
+- What the client and the server both need is in `shared/`: the text limits and the page paths.
 - Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
 - Run `npm run format` and `npm run lint` before you commit.
 - Colors: the page is black, white and gray, and the night is the mirror of the day: what is black by day is white at night. No part has a hue in one mode that it does not have in the other. Red only means danger (delete, error, blood). Other colors are only in the scene and on the toys (the tram, the lever, the sun and the moon). The colors of the pictures are in `scripts/palette.js`: change them there and run the cut scripts, never edit a WebP file. The page colors are in `index.css` and `toy.css`. Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.

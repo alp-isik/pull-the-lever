@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { primaryButton } from "../components/styles.js";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import usePageTitle from "../usePageTitle.js";
 
 // Any address the app does not know. The server sends this page with status 404.

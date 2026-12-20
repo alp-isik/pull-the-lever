@@ -61,8 +61,6 @@ client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
   public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/make-app-icon.js)
   src/api.js               Every call to the API
-  src/limits.js            Copy of the server's text limits
-  src/pagePaths.js         The page paths, shared with the server
   src/percent.js           Vote shares on the cards and the results page
   src/verdict.js           The verdict title and lines on the end screen, from the player's answers
   src/reportFacts.js       What a problem report adds to the player's text
@@ -89,7 +87,7 @@ server/                    Express API
   src/cookies.js           Cookie settings
   src/playerCookie.js      The random ID of a player, in a cookie from the first vote on
   src/errors.js            httpError and the error handler
-  src/validation.js        Text limits and input checks
+  src/validation.js        Input checks
   src/middleware/          Admin login check, rate limits
   src/models/              Dilemma, Option, Vote, Suggestion and Report tables
   src/routes/              One file for each group of endpoints
@@ -100,6 +98,9 @@ server/                    Express API
   src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)
   src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
   test/                    API tests, and tests of the client files without React
+shared/                    What the client and the server both need
+  pagePaths.js             The paths of the pages
+  limits.js                The text limits, and how many people fit on a track
 .github/workflows/test.yml The checks GitHub runs on every push
 scripts/cut-sprites.js     Cuts the source art into the scene images (see "The scene images")
 scripts/cut-toy-parts.js   Cuts the source art into the signs and the theme switch

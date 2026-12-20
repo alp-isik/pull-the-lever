@@ -1,6 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../db/connection.js";
-import { MAX_DILEMMA_LENGTH } from "../validation.js";
+import { MAX_DILEMMA_LENGTH } from "../../../shared/limits.js";
 
 // Only the admin adds dilemmas, so every dilemma in the table is in the game.
 const Dilemma = sequelize.define("Dilemma", {

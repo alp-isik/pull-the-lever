@@ -5,7 +5,7 @@ import PrivacyLink from "../components/PrivacyLink.jsx";
 import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import {
   gameButton,
   largeSecondaryButton,

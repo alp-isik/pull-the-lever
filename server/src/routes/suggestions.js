@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { httpError } from "../errors.js";
-import { MAX_SUGGESTION_LENGTH, parseText } from "../validation.js";
+import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
+import { parseText } from "../validation.js";
 import { createSuggestion } from "../services/suggestions.js";
 import { suggestionLimit } from "../middleware/rateLimits.js";
 

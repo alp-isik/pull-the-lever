@@ -1,14 +1,13 @@
-// The client has a copy of these limits in client/src/limits.js. Change both together.
-export const MAX_DILEMMA_LENGTH = 200;
-// What stands on a track, for example "5 people". The game draws 1 to 5 people on each track.
-export const MAX_TRACK_LABEL_LENGTH = 30;
-export const MIN_PEOPLE_ON_TRACK = 1;
-export const MAX_PEOPLE_ON_TRACK = 5;
-export const MAX_SUGGESTION_LENGTH = 300;
-export const MAX_REPORT_LENGTH = 300;
-// The name of a browser in a report, such as "Chrome 142 on Windows". Only the server has this limit.
+// The input checks of the API. The limits that the forms show too are in shared/limits.js.
+import {
+  MAX_PEOPLE_ON_TRACK,
+  MAX_TRACK_LABEL_LENGTH,
+  MIN_PEOPLE_ON_TRACK,
+} from "../../shared/limits.js";
+
+// The name of a browser in a report, such as "Chrome 142 on Windows".
 export const MAX_BROWSER_LENGTH = 60;
-// How many suggestions or reports the admin page gets at once. Only the server has this limit.
+// How many suggestions or reports the admin page gets at once.
 export const MAX_LISTED = 500;
 
 // The pages with a link to the report page: the home page and the end screen.

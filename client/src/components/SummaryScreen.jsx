@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import { passFocusToHeading } from "../pageStart.js";
 import { formatPercent, formatSmallPercent } from "../percent.js";
 import { getVerdict } from "../verdict.js";

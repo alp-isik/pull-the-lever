@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { ALERT_REGION_ID, STATUS_REGION_ID } from "../announce.js";
 import { getAdminSession } from "../api.js";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import { showPageTop } from "../pageStart.js";
 import AppLogo from "./AppLogo.jsx";
 import PageErrorBoundary from "./PageErrorBoundary.jsx";

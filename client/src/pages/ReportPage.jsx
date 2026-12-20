@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import { sendReport } from "../api.js";
 import TextForm from "../components/TextForm.jsx";
-import { MAX_REPORT_LENGTH } from "../limits.js";
+import { MAX_REPORT_LENGTH } from "../../../shared/limits.js";
 import { collectReportFacts, describeReportFacts } from "../reportFacts.js";
 import usePageTitle from "../usePageTitle.js";
 

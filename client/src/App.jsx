@@ -7,7 +7,7 @@ import PlayPage from "./pages/PlayPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import ReportPage from "./pages/ReportPage.jsx";
 import SuggestPage from "./pages/SuggestPage.jsx";
-import { pagePaths } from "./pagePaths.js";
+import { pagePaths } from "../../shared/pagePaths.js";
 
 export default function App() {
   return (

@@ -1,7 +1,7 @@
 // Shows a message in the place of a page that broke while React drew it. Without it, React takes
 // everything away and the screen stays white. React has no hook for this, so it is a class.
 import { Component } from "react";
-import { pagePaths } from "../pagePaths.js";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import { focusHeading } from "../pageStart.js";
 import { primaryButton, secondaryButton } from "./styles.js";
 
