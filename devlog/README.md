@@ -10,6 +10,18 @@ One short entry per work session, newest first, with a picture when the look cha
 - The sounds are our own. They load after the page, 629 KB in total, 456 KB of it the music. With the sound off, they do not load at all.
 - `npm run test:sounds` checks which sound starts and when.
 
+## 2026-12-20, a round of fixes before the game goes live
+
+- The empty space between the scene and the buttons is gone: on the front page, "Play" stands right under the scene, and the scene is as big there as in the game.
+- A quick tap on a new dilemma counts at once. The answer cards say "Main" and "Side", as in the questions.
+- A slow vote says "Saving your vote…", and after 15 seconds you can pick again. When a page breaks, or the Wi-Fi answers in place of the server, a message says what to do. Before, the screen stayed white.
+- A first visit no longer loses its first votes, and a game without cookies says why there is no verdict.
+- A new page opens at its top, with the focus on its heading. Small windows, big fonts and a phone on its side cut no more words.
+- Nothing is lost in the forms: the fields wait while they send, and what the admin was writing is still there after a new login.
+- The two shares of a question always add up to 100%.
+- Safer for the live server: the login limit stops guessing but not the admin, there is a limit for every request, and the server does not start without the number of proxies in front of it.
+- `npm run test:pages` checks the pages around the game.
+
 ## 2026-12-19, the same things look and work the same
 
 - The keyboard focus stays on a button while it sends, saves, deletes or logs out, and a second press does nothing. After a login and a logout, it goes to the heading of the new page.

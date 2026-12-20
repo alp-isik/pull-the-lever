@@ -4,27 +4,27 @@
 
 A browser game of trolley problems in a painted toy world, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). Pick a track, and see how many players chose the same.
 
-<img src="docs/screenshots/vote.webp" alt="One vote: the player pulls the lever, the tram takes the turnout to the side track and hits your ex's car. The stranger on the main track lives, and almost everyone agrees." width="800">
+<img src="docs/screenshots/vote.webp" alt="One vote: the player pulls the lever, the trolley takes the turnout to the side track and hits your ex's car. The stranger on the main track lives, and almost everyone agrees." width="800">
 
-- **Pick a track.** Leave the lever, and the tram goes straight on. Pull it, and the tram takes the side track.
+- **Pick a track.** Leave the lever, and the trolley goes straight on. Pull it, and the trolley takes the side track.
 - **See the split.** After each vote you see what share of players chose the same.
-- **Four trams.** Each new game gets a tram in the colors of Istanbul, Oslo, Lisbon or Melbourne. Its shape is inspired by the SL79, the light blue tram of Oslo.
+- **Four trolleys.** Each new game gets one in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne. Its shape is inspired by the SL79, the light blue tram of Oslo.
 - **Hear it.** The people get a fright when you point at their track, and they are relieved when you point away. One button turns the sound off, and a slider sets the volume.
 - **Get your verdict.** After 21 dilemmas you get a title and a few lines about your own answers, and how many of your picks were mainstream, close calls or hot takes.
 
-| A vote at night                                                                    | The verdict at the end                                 |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| ![The tram took the side track and hit a bag of money](docs/screenshots/play.webp) | ![The player's verdict](docs/screenshots/results.webp) |
+| A vote at night                                                                       | The verdict at the end                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| ![The trolley took the side track and hit a bag of money](docs/screenshots/play.webp) | ![The player's verdict](docs/screenshots/results.webp) |
 
 The shares in the pictures come from demo votes, not from real players. More about the game: [How the game works](docs/features.md).
 
 ## Interesting in the code
 
-- **Smooth motion:** the tram's whole drive is worked out when the page loads, and plays with the Web Animations API. It moves only `transform` and `opacity`, so the browser can play it off the main thread ([drive.js](client/src/components/scene/drive.js), [timing.js](client/src/components/scene/timing.js)).
+- **Smooth motion:** the trolley's whole drive is worked out when the page loads, and plays with the Web Animations API. It moves only `transform` and `opacity`, so the browser can play it off the main thread ([drive.js](client/src/components/scene/drive.js), [timing.js](client/src/components/scene/timing.js)).
 - **The label picks the doll:** a track with the label "Your boss" gets the boss, and "Bag of money" the bag. So a new dilemma from the admin page needs no extra field ([cast.js](client/src/components/scene/cast.js)).
 - **The verdict is a list of rules** in one file without React, so the server tests run it too ([verdict.js](client/src/verdict.js)).
 - **Votes at the same moment are safe:** a unique key in the database blocks a second vote, without a transaction ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
-- **Browser checks that measure:** a script steps through the drive in Chrome and checks that the tram really touches each doll, on 5 screen sizes ([test-hit.js](scripts/test-hit.js)).
+- **Browser checks that measure:** a script steps through the drive in Chrome and checks that the trolley really touches each doll, on 5 screen sizes ([test-hit.js](scripts/test-hit.js)).
 - **The pictures above come from one command,** with a clock that the script controls, so the animation skips no frame ([make-readme-pictures.js](scripts/make-readme-pictures.js)).
 
 ## Stack
