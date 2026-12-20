@@ -340,15 +340,14 @@ async function cutDolls({
   return results;
 }
 
-// Runs in the browser. Makes the felt grass of the ground from the grass swatch: a piece that repeats
-// without a seam, with the felt of the first piece of the swatch and the tufts of all of them, at the
-// felt's color. The night piece is the day piece with the light off. ground: see GROUND. Returns WebP
-// for each mode.
+// Runs in the browser. Makes the grass of the ground from the grass swatch: a piece that repeats
+// without a seam, with only its small blades (no lighter or darker areas), at the grass color. The
+// night piece is the day piece with the light off. ground: see GROUND. Returns WebP for each mode.
 async function makeGround({ url, ground, color, nightLand, helpers }) {
   const { load, resize, toWebp, turnLightOff } = new Function(`return (${helpers})()`)();
-  const { pieces, swatchPxPerUnit, blend, tufts, grain, pxPerUnit, quality } = ground;
-  const width = ground.width * swatchPxPerUnit;
-  const height = ground.height * swatchPxPerUnit;
+  const { swatchPxPerUnit, blend, flatten, gain, pxPerUnit, quality } = ground;
+  const width = Math.floor(ground.width * swatchPxPerUnit);
+  const height = Math.floor(ground.height * swatchPxPerUnit);
   const swatch = await load(url);
 
   // A piece of the swatch as red, green and blue values. The patch is blend pixels bigger than the
@@ -412,37 +411,27 @@ async function makeGround({ url, ground, color, nightLand, helpers }) {
   const blurTimes = (values, radius, times) =>
     Array.from({ length: times }).reduce((result) => blur(result, radius), values);
 
-  // The detail of a piece's light, as a share of its average light: the tufts in full, and the finest
-  // grain at its share. Three blurs in a row come close to a soft one.
-  function getDetail(piece) {
-    const light = Float32Array.from(
-      { length: width * height },
-      (_, at) => piece[at * 3] * 0.3 + piece[at * 3 + 1] * 0.59 + piece[at * 3 + 2] * 0.11,
-    );
-    const average = light.reduce((sum, value) => sum + value, 0) / light.length;
-    const soft = blurTimes(light, 1, 2);
-    const smooth = blurTimes(light, 10, 3);
-    return light.map((value, at) => (grain * (value - soft[at]) + soft[at] - smooth[at]) / average);
-  }
-
-  const cut = pieces.map(cutPiece);
-  const details = cut.map(getDetail);
-  const felt = cut[0].map((value, at) => {
-    const pixel = Math.floor(at / 3);
-    return value * (1 + tufts * details.reduce((sum, detail) => sum + detail[pixel], 0));
-  });
-  // Each channel goes to the felt's color on average.
+  // Each pixel divided by the soft light around it: every area gets the same light, and only the
+  // blades stay. Three blurs in a row come close to a soft one.
+  const piece = cutPiece([0, 0]);
+  const light = Float32Array.from(
+    { length: width * height },
+    (_, at) => piece[at * 3] * 0.3 + piece[at * 3 + 1] * 0.59 + piece[at * 3 + 2] * 0.11,
+  );
+  const around = blurTimes(light, flatten, 3);
+  const even = piece.map((value, at) => value / around[Math.floor(at / 3)]);
   const averages = [0, 1, 2].map(
     (channel) =>
-      felt.reduce((sum, value, at) => (at % 3 === channel ? sum + value : sum), 0) /
+      even.reduce((sum, value, at) => (at % 3 === channel ? sum + value : sum), 0) /
       (width * height),
   );
+  // The blades stand out gain times as much, around the grass color.
   const canvas = new OffscreenCanvas(width, height);
   const pixels = new Uint8ClampedArray(width * height * 4);
   for (let pixel = 0; pixel < width * height; pixel++) {
     for (let channel = 0; channel < 3; channel++) {
-      pixels[pixel * 4 + channel] =
-        (felt[pixel * 3 + channel] * color[channel]) / averages[channel];
+      const share = even[pixel * 3 + channel] / averages[channel];
+      pixels[pixel * 4 + channel] = color[channel] * (1 + gain * (share - 1));
     }
     pixels[pixel * 4 + 3] = 255;
   }

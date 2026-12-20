@@ -15,7 +15,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - The speed check now loads the first dilemma with each trolley, by day and by night, as each city has its own backdrop.
 - The backdrop changes with the trolley. On the front page it blends in while no trolley is in sight, and after a derail the next trolley drives from the old land into its own.
 - A few small painted flowers and plants stand in the grass now, a little different on each tile, and never where a doll, a thing, the player or the trolley comes.
-- The felt grass is sharper and has a fine grain with small soft tufts in it, by day and by night. It stays calm, so the toys on it are still what you see first.
+- The ground is a carpet of small painted grass blades now, even everywhere, by day and by night.
 
 ![The four cities by day](images/2026-12-20-cities.webp)
 

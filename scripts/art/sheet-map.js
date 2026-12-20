@@ -320,26 +320,20 @@ export const HILLS = [
 // first column from the edge (sheet pixels), and then it blends into the city's own land up to the second.
 export const BACKDROP_EDGE = [30, 80];
 
-// The felt grass of the ground, from the swatch grass/soft-tufts. width, height: the size of the
-// repeated piece in scene units (scene.css: .scene-ground). swatchPxPerUnit: the swatch pixels in a unit.
-// pieces: where the 3 pieces of the swatch start (swatch pixels): the felt of the first, the tufts of all 3
-// on it. Each piece is cut blend pixels bigger, so its edges can blend into each other. tufts: how
-// strong the tufts are, grain: the share of the finest grain that stays (it makes the file big).
-// pxPerUnit: the pixels in a unit of the finished picture. quality: of the WebP. A lower quality smears
-// the grain into blotches, and a sharper picture at a quality that keeps the grain is too big.
+// The grass of the ground, from the painted swatch grass/blades: small blades. width, height: the size
+// of the repeated piece in scene units (scene.css: .scene-ground). swatchPxPerUnit: the swatch pixels
+// in a unit, so fewer make longer blades. The piece is cut blend pixels bigger, so its edges can blend
+// into each other. flatten: light and dark areas wider than about this many swatch pixels go, so no
+// blotches show. gain: how much the blades stand out. pxPerUnit: the pixels in a unit of the finished
+// picture. quality: of the WebP; a lower one smears the blades into blotches.
 export const GROUND = {
-  source: "grass/soft-tufts",
+  source: "grass/blades",
   width: 543,
   height: 170,
-  swatchPxPerUnit: 2,
-  pieces: [
-    [0, 0],
-    [960, 260],
-    [480, 120],
-  ],
-  blend: 120,
-  tufts: 1.6,
-  grain: 0.5,
+  swatchPxPerUnit: 1.33,
+  blend: 100,
+  flatten: 8,
+  gain: 2.4,
   pxPerUnit: 1,
   quality: 0.75,
 };
