@@ -3,7 +3,7 @@
 Read the README, and `docs/` for the setup, the commands, the API and the project structure.
 
 - Use plain JavaScript (ES modules), not TypeScript.
-- The client calls the API only through `client/src/api.js`.
+- The client calls the API only through `client/src/api.js`. The one exception is `client/public/early.js`, which asks for the dilemmas while the app still loads.
 - Put shared Tailwind classes in `client/src/components/styles.js`. Do not write a new button style in a page.
 - The server keeps game logic in `server/src/services/`. Route files only read the request, check it, call a service and send the response.
 - Throw `httpError(status, message)` for client errors. Express 5 sends errors from async routes to the error handler.
