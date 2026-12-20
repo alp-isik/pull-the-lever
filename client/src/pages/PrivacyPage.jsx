@@ -1,5 +1,5 @@
 import { card } from "../components/styles.js";
-import usePageTitle from "../usePageTitle.js";
+import usePageTitle from "../browser/usePageTitle.js";
 
 // Each text here says what the code does. Change it when the code saves something else: the cookie
 // (server/src/playerCookie.js), the tables (server/src/models/), the log (console calls in server/src/),

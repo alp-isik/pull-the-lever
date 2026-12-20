@@ -1,7 +1,7 @@
 // A button on the end screen that shares the player's verdict: a title, its first line and the address
 // of the game. A device with a share menu opens it, and any other one copies the text to paste in a chat.
 import { useId, useState } from "react";
-import { announce } from "../../announce.js";
+import { announce } from "../../browser/announce.js";
 import { secondaryButton, textField } from "../styles.js";
 
 const COPIED_TEXT = "Copied. Paste it in a chat.";

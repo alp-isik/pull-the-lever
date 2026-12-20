@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { flushSync } from "react-dom";
-import { announce } from "../../announce.js";
+import { announce } from "../../browser/announce.js";
 import Notice from "../Notice.jsx";
 import { PencilIcon } from "../icons.jsx";
 import { card, iconButton, rowActions } from "../styles.js";

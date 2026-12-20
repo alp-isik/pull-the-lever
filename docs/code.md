@@ -61,13 +61,14 @@ client/                    React app
   public/theme.js          Sets the light or dark mode before the page draws
   public/*.png             The app icon: tab icon, header logo, Home Screen icon (scripts/make-app-icon.js)
   src/api.js               Every call to the API
-  src/pageStart.js         Where the keyboard focus and the scroll go when another page shows
-  src/usePageTitle.js      Sets the browser tab title for each page
-  src/announce.js          Reads messages out to screen readers
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
-  src/pressWithEnter.js    Makes a button sink with the Enter key too
   src/index.css            The colors of both modes, the font and the motion of the scene
   src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
+  src/browser/             Small helpers for the browser around the pages
+    announce.js            Reads messages out to screen readers
+    pageStart.js           Where the keyboard focus and the scroll go when another page shows
+    sinkOnEnter.js         Makes a button sink with the Enter key too
+    usePageTitle.js        Sets the browser tab title for each page
   src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
   src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, text form, styles, line icons
   src/components/play/     The Play page and its end screen: the question, the answer cards, the vote shares as text (percent.js), the end screen and its verdict (verdict.js)

@@ -4,7 +4,7 @@ import { sendReport } from "../api.js";
 import TextForm from "../components/TextForm.jsx";
 import { MAX_REPORT_LENGTH } from "../../../shared/limits.js";
 import { collectReportFacts, describeReportFacts } from "../components/report/reportFacts.js";
-import usePageTitle from "../usePageTitle.js";
+import usePageTitle from "../browser/usePageTitle.js";
 
 // Players tell what is broken. Some facts that help to find the problem go with the text, and the
 // page shows each one before the player sends it.

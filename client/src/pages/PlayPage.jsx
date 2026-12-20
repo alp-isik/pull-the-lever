@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getDilemmas, sendVote } from "../api.js";
-import { announce } from "../announce.js";
+import { announce } from "../browser/announce.js";
 import { ArrowRightIcon } from "../components/icons.jsx";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
@@ -17,8 +17,8 @@ import { primaryButton, sceneBox } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../components/play/percent.js";
 import { saveLastDilemma } from "../components/report/lastDilemma.js";
 import { startMusic, stopMusic } from "../sounds.js";
-import { passFocusToHeading, showPageTop } from "../pageStart.js";
-import usePageTitle from "../usePageTitle.js";
+import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
+import usePageTitle from "../browser/usePageTitle.js";
 import { compareWithStart } from "../components/play/verdict.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.

@@ -164,7 +164,7 @@
 
 /* ---------- The press ---------- */
 
-/* A part sinks while the mouse, a finger or a key is down on it (pressWithEnter.js sets
+/* A part sinks while the mouse, a finger or a key is down on it (sinkOnEnter.js sets
    data-pressed for Enter). It goes down at once and comes up softly. */
 .toy-press {
   --sink: 4px;

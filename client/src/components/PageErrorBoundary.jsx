@@ -2,7 +2,7 @@
 // everything away and the screen stays white. React has no hook for this, so it is a class.
 import { Component } from "react";
 import { pagePaths } from "../../../shared/pagePaths.js";
-import { focusHeading } from "../pageStart.js";
+import { focusHeading } from "../browser/pageStart.js";
 import { primaryButton, secondaryButton } from "./styles.js";
 
 export default class PageErrorBoundary extends Component {

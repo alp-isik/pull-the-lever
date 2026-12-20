@@ -13,7 +13,7 @@ import {
   quietLinks,
   sceneBox,
 } from "../components/styles.js";
-import usePageTitle from "../usePageTitle.js";
+import usePageTitle from "../browser/usePageTitle.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
 const INSPIRATION_URL = "https://neal.fun/absurd-trolley-problems/";

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { announce } from "../announce.js";
+import { announce } from "../browser/announce.js";
 import { errorBox, messageBox } from "./styles.js";
 
 // A short message on a small sign: an error, or a plain note, also that something worked.

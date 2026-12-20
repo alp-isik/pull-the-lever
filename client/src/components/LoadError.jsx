@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { focusHeading } from "../pageStart.js";
+import { focusHeading } from "../browser/pageStart.js";
 import ActionButton from "./ActionButton.jsx";
 import Notice from "./Notice.jsx";
 import { secondaryButton } from "./styles.js";
