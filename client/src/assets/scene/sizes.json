@@ -17,6 +17,31 @@
       "height": 119,
       "railsY": 53.7
     },
+    "tracks/swing-1": {
+      "width": 299,
+      "height": 157,
+      "railsY": 39.5
+    },
+    "tracks/swing-2": {
+      "width": 299,
+      "height": 157,
+      "railsY": 39.5
+    },
+    "tracks/swing-3": {
+      "width": 299,
+      "height": 157,
+      "railsY": 39.5
+    },
+    "tracks/swing-4": {
+      "width": 299,
+      "height": 157,
+      "railsY": 39.5
+    },
+    "tracks/swing-5": {
+      "width": 299,
+      "height": 157,
+      "railsY": 39.5
+    },
     "tram/istanbul/view-0": {
       "width": 344,
       "height": 157,

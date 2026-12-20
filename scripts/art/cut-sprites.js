@@ -23,12 +23,15 @@ import {
   PX_PER_UNIT,
   SPRITE_QUALITY,
   TILES,
+  SWING,
+  SWING_PARTS,
   TRACK_PARTS,
   TRACK_PART_WIDTHS,
   TRACK_SHEET,
   TRACK_UNITS_PER_PIXEL,
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
+import { getSwingLines, paintSwing } from "./swing-track.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
 
@@ -630,18 +633,31 @@ try {
     saveImage(`ground/${mode}`, base64);
   }
 
-  const trackParts = await page.evaluate(cutTrackParts, {
+  const { ground: turnoutGround, rails } = await page.evaluate(paintSwing, {
+    ...SWING,
     url: readSheet(TRACK_SHEET),
-    parts: TRACK_PARTS,
-    widths: TRACK_PART_WIDTHS,
-    unitsPerPixel: TRACK_UNITS_PER_PIXEL,
-    pxPerUnit: PX_PER_UNIT,
-    quality: SPRITE_QUALITY,
+    groundUrl: readSheet(SWING.ground),
+    lines: getSwingLines(SWING),
     helpers,
   });
-  for (const { name, base64, width, height, railsY } of trackParts) {
-    saveImage(name, base64);
-    sizes.sprites[name] = { width, height, railsY };
+  const trackJobs = [
+    { url: turnoutGround, parts: TRACK_PARTS },
+    ...rails.map((url, index) => ({ url, parts: [SWING_PARTS[index]] })),
+  ];
+  for (const { url, parts } of trackJobs) {
+    const trackParts = await page.evaluate(cutTrackParts, {
+      url,
+      parts,
+      widths: TRACK_PART_WIDTHS,
+      unitsPerPixel: TRACK_UNITS_PER_PIXEL,
+      pxPerUnit: PX_PER_UNIT,
+      quality: SPRITE_QUALITY,
+      helpers,
+    });
+    for (const { name, base64, width, height, railsY } of trackParts) {
+      saveImage(name, base64);
+      sizes.sprites[name] = { width, height, railsY };
+    }
   }
 
   for (const job of JOBS) {

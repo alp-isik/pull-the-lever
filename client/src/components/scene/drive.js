@@ -1,4 +1,4 @@
-// The motion of the scene, as Web Animations: after a vote, the lever, the tram on its route, the
+// The motion of the scene, as Web Animations: after a vote, the lever and the turnout, the tram on its route, the
 // camera that follows it (camera.js), the dolls and things it hits (kinds.js) and the tears of the
 // others. With passengers in the tram, a pull derails it. Before a new dilemma, the tram drives on
 // from the last tile to this one, with the camera. After a pull, the last tile lies one step higher,
@@ -23,6 +23,7 @@ import { DERAIL } from "./geometry.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { animateLever, animateLeverLeftAlone } from "./Player.jsx";
+import { animateSwing } from "./Tracks.jsx";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDistanceAt,
@@ -226,7 +227,7 @@ export function startDrive(root, side, stakes) {
   const drive = hasCrash ? DRIVES.derail : DRIVES[side];
   const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
   if (side === "bottom") {
-    animations.push(...animateLever(root));
+    animations.push(...animateLever(root), ...animateSwing(root));
   }
   animations.push(...animateHits(root, lineup, hitTimes));
   if (lineup.place === "lever") {

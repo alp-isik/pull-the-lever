@@ -29,7 +29,7 @@ dolls/untied/   the player and the 5 passengers, a folder with 7 pictures each
 player/         the player from rest to the pulled lever, and that lever alone
 lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
-tracks/         a straight piece, the turnout and the buffer stop
+tracks/         a straight piece, the turnout, its swinging piece in 5 steps, and the buffer stop
 hills/          the far hills: 3 tiles by day and 3 by night
 ground/         the felt grass by day and by night
 things/         the car, the bag of money and its notes
@@ -38,7 +38,7 @@ effects/        the blood and the dust
 
 Each of the 33 dolls on the tracks lies on its back, tied up with rope, and has 4 pictures: calm, worried, crying and dead. They are painted from the feet, as the camera sees them, so most of a body is between the rails and the soles are over the near one. The player at the lever and the passengers of the derailed tram have their hands free, and 7 pictures: also 3 steps of the hands on their way up (a quarter, half, three quarters). The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. A new doll needs a place in a sheet for each of its 4 pictures (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `DollPictures.jsx` in the same folder and `client/src/scene.css` show the faces and the hands, and `wriggle.js` moves the body: a little fidget now and then, more while the doll is afraid, and a fight with the rope that grows until the hit. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
-The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
+The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. A short piece of the turnout swings from the main track to the lower one when the player pulls the lever. It has 5 pictures, and the script bends them out of the straight painted rails, along the tram's way (`swing-track.js`). Under it lies the turnout painted without rails. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
 The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/art/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again.
 
@@ -128,6 +128,7 @@ scripts/art/               Makes the pictures of the game from the source art
   cut-toy-parts.js         Cuts the source art into the signs and the theme switch
   make-app-icon.js         Makes the app icon from the scene images
   sheet-map.js             What lies where on the sheets, and how big each picture gets
+  swing-track.js           Bends the painted rails for the piece of the turnout that swings
   palette.js               The colors of the painted pictures
   sheet-tools.js           What these scripts share: read a sheet, remove the green, find the parts, save
   paint-tools.js           Gives the parts of a sheet the colors of the palette
@@ -139,6 +140,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-tied.js             The people tied up on the tracks, and how they wriggle (npm run test:tied)
+  test-turnout.js          The track that swings with the lever (npm run test:turnout)
   test-sounds.js           The sounds (npm run test:sounds)
   watch-sounds.js          How test-sounds.js notes each sound, in the page
 scripts/start-game.js      Starts the built game and Chrome for the checks and the README pictures

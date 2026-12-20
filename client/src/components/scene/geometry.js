@@ -209,6 +209,13 @@ function makeRoute(points) {
   return { points, distances, length: distances.at(-1) };
 }
 
+// The way from the main track down to the lower one. The cut script bends the rails of the swinging piece
+// along it (scripts/art/swing-track.js).
+export const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
+
+// The swinging piece of the turnout, from the main track to the lower one: tracks/swing-1 and on.
+export const SWING_FRAMES = [1, 2, 3, 4, 5].map((number) => `tracks/swing-${number}`);
+
 // The tram's routes, along the middle line of the rails: "top" and "bottom" from the wait to the
 // stop after the vote, and "on" from the stop in the tile before to the wait in this tile. After a
 // pull, the tile before lies one step higher (its lower track leads on to this tile's main track),
@@ -221,20 +228,13 @@ export const ROUTES = {
     [WAIT_X, MAIN_Y],
     [STOP_X, MAIN_Y],
   ]),
-  bottom: makeRoute([
-    [WAIT_X, MAIN_Y],
-    [BRANCH_X, MAIN_Y],
-    ...sampleCurve(BRANCH_CURVE, 60),
-    [STOP_X, LOWER_Y],
-  ]),
+  bottom: makeRoute([[WAIT_X, MAIN_Y], ...BRANCH_POINTS, [STOP_X, LOWER_Y]]),
   on: makeRoute([
     [STOP_X - TILE_WIDTH, MAIN_Y],
     [WAIT_X, MAIN_Y],
   ]),
   fresh: makeRoute([
-    ...[[FRESH_START_X, MAIN_Y], [BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)].map(
-      ([x, y]) => [x - TILE_WIDTH, y - STEP],
-    ),
+    ...[[FRESH_START_X, MAIN_Y], ...BRANCH_POINTS].map(([x, y]) => [x - TILE_WIDTH, y - STEP]),
     [WAIT_X, MAIN_Y],
   ]),
 };

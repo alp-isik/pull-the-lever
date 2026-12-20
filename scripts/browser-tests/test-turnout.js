@@ -1,0 +1,269 @@
+// Check the turnout of the built game in Chrome: a piece of track lies on the main track before the vote
+// and after "Leave it", and swings to the lower track together with the lever after "Pull it", before the
+// tram sets off. So the tram always has both rails under it, all the way along its route, and the other
+// track has a gap that is easy to see. It uses a database in memory.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { getTrackY, ROUTES, TURNOUT } from "../../client/src/components/scene/geometry.js";
+import {
+  ANSWERS,
+  createDilemma,
+  FIVE_PEOPLE,
+  startGame,
+  stopGame,
+  toTrack,
+  updateDilemma,
+  waitForPictures,
+} from "../start-game.js";
+import { addMeasures } from "./hit-measures.js";
+
+const SCREENS = [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+];
+// What a pull can hit: people, the player at the lever, and the passengers of a tram that derails.
+const PULLS = [FIVE_PEOPLE, { label: "You", people: 1 }, { label: "2 passengers", people: 2 }];
+// The middle of the top of each rail is this far from the middle of the track, in scene units.
+const RAILS = [-21.5, 22];
+// A rail may lie this far off the tram's way.
+const MAX_OFF_WAY = 3;
+// The gap of the track that is not set is at least this long, about two times the width of a track. The
+// end of the piece moves at least the width of a track.
+const LEAST_GAP = 90;
+const TRACK_WIDTH = 44;
+
+let browser;
+let origin;
+let firstDilemma;
+
+before(async () => {
+  ({ browser, origin } = await startGame());
+  const track = toTrack(FIVE_PEOPLE);
+  firstDilemma = await createDilemma("First?", track, track);
+  await createDilemma("Second?", track, track);
+});
+
+after(stopGame);
+
+async function openPlayPage({
+  bottom = FIVE_PEOPLE,
+  screen = SCREENS[1],
+  reducedMotion,
+  path = "/play",
+} = {}) {
+  await updateDilemma(firstDilemma.id, "First?", toTrack(FIVE_PEOPLE), toTrack(bottom));
+  const context = await browser.newContext({ viewport: screen, reducedMotion });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(`${origin}${path}`);
+  await page.locator(".scene-stage").waitFor();
+  await waitForPictures(page);
+  await page.evaluate(addMeasures);
+  return page;
+}
+
+function getAnswer(page, side) {
+  return page.getByRole("button", { name: ANSWERS[side] });
+}
+
+async function waitForDrive(page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
+  );
+}
+
+// The points of a route on the turnout, one for each unit, with the way to the side.
+function getWay(side) {
+  const points = [];
+  const { points: route } = ROUTES[side];
+  for (let index = 1; index < route.length; index++) {
+    const [[x0, y0], [x1, y1]] = [route[index - 1], route[index]];
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const [dx, dy] = [(x1 - x0) / length, (y1 - y0) / length];
+    for (let step = 0; step < length; step++) {
+      points.push({ x: x0 + dx * step, y: y0 + dy * step, dx, dy });
+    }
+  }
+  return points.filter(({ x }) => x > TURNOUT.left + 2 && x < TURNOUT.right - 2);
+}
+
+const WAYS = { top: getWay("top"), bottom: getWay("bottom") };
+
+// Runs in the page. Paints the pictures of a turnout that show now, and returns for how many units of each
+// way a rail is missing. place: the group of its tile.
+function findGaps({ place, ways, rails, maxOffWay, left, top, size }) {
+  const scale = 2;
+  const canvas = new OffscreenCanvas(size * scale, size * scale);
+  const context = canvas.getContext("2d");
+  context.scale(scale, scale);
+  context.translate(-left, -top);
+  for (const image of document.querySelectorAll(`${place} image`)) {
+    if (getComputedStyle(image).opacity > 0.5) {
+      const [x, y, width, height] = ["x", "y", "width", "height"].map((name) =>
+        Number(image.getAttribute(name)),
+      );
+      context.drawImage(image, x, y, width, height);
+    }
+  }
+  const { data, width } = context.getImageData(0, 0, canvas.width, canvas.height);
+  // The top of a rail is a light gray. The stones are brown, and the sleepers are orange.
+  const isSteel = (x, y) => {
+    const i = (Math.round((y - top) * scale) * width + Math.round((x - left) * scale)) * 4;
+    const colors = data.subarray(i, i + 3);
+    return Math.min(...colors) > 175 && Math.max(...colors) - Math.min(...colors) < 40;
+  };
+  const hasRail = ({ x, y, dx, dy }, rail) => {
+    for (let off = rail - maxOffWay; off <= rail + maxOffWay; off += 0.5) {
+      if (isSteel(x - dy * off, y + dx * off)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  return Object.fromEntries(
+    Object.entries(ways).map(([side, way]) => [
+      side,
+      way.filter((point) => !rails.every((rail) => hasRail(point, rail))).length,
+    ]),
+  );
+}
+
+// The track that the turnout is set to: "top" or "bottom", when that one is whole and the other one has
+// a gap. Anything else comes back as the gaps.
+async function getSetTrack(page, place = ".scene-tracks-now") {
+  const gaps = await page.evaluate(findGaps, {
+    place,
+    ways: WAYS,
+    rails: RAILS,
+    maxOffWay: MAX_OFF_WAY,
+    left: TURNOUT.left,
+    top: getTrackY("top") - 60,
+    size: TURNOUT.right - TURNOUT.left,
+  });
+  // A joint between two pieces is a thin dark line: one or two units of the way.
+  const MAX_JOINTS = 8;
+  if (gaps.top <= MAX_JOINTS && gaps.bottom >= LEAST_GAP) {
+    return "top";
+  }
+  if (gaps.bottom <= MAX_JOINTS && gaps.top >= LEAST_GAP) {
+    return "bottom";
+  }
+  return gaps;
+}
+
+for (const screen of SCREENS) {
+  for (const bottom of PULLS) {
+    test(`"Pull it" with "${bottom.label}": the track swings with the lever, ${screen.width} px wide`, async () => {
+      const page = await openPlayPage({ bottom, screen });
+      assert.equal(await getSetTrack(page), "top");
+      await getAnswer(page, "bottom").hover();
+      assert.equal(await getSetTrack(page), "top");
+      await getAnswer(page, "bottom").click();
+      await waitForDrive(page);
+      const { leverStart, leverEnd, tramStart } = await page.evaluate(() => {
+        window.scene.pause();
+        const find = (selector) =>
+          document.getAnimations().find(({ effect }) => effect.target.matches(selector));
+        const lever = find(".scene-round .scene-player-frame").effect.getComputedTiming();
+        // The arm moves in the last 4 pictures of the player.
+        const steps = document.querySelectorAll(".scene-round .scene-player-frame").length - 1;
+        return {
+          leverStart: (lever.endTime / steps) * (steps - 3),
+          leverEnd: lever.endTime,
+          tramStart: find(".scene-tram-move").effect.getTiming().delay,
+        };
+      });
+      assert.ok(leverEnd <= tramStart, `${leverEnd} <= ${tramStart}`);
+      const getAt = async (ms) => {
+        await page.evaluate((ms) => window.scene.showTime(ms), ms);
+        return getSetTrack(page);
+      };
+      assert.equal(await getAt(leverStart - 5), "top");
+      // On the way, no track is whole.
+      assert.equal(typeof (await getAt((leverStart + leverEnd) / 2)), "object");
+      assert.equal(await getAt(leverEnd), "bottom");
+      for (const ms of [tramStart, tramStart + 400, tramStart + 800, 60_000]) {
+        assert.equal(await getAt(ms), "bottom", `${ms} ms`);
+      }
+      await page.context().close();
+    });
+  }
+
+  test(`the end of the piece moves the width of a track, ${screen.width} px wide`, async () => {
+    const page = await openPlayPage({ screen });
+    const ends = await page.evaluate(() =>
+      [...document.querySelectorAll(".scene-tracks-now .scene-swing")].map((image) => {
+        const height = Number(image.getAttribute("height"));
+        const canvas = new OffscreenCanvas(image.getAttribute("width"), height);
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, canvas.width, height);
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        const lowest = data.findLastIndex((value, index) => index % 4 === 3 && value > 200);
+        return Math.floor(lowest / 4 / canvas.width);
+      }),
+    );
+    assert.equal(ends.length, 5);
+    // Each picture lies lower than the one before it.
+    assert.deepEqual(
+      ends,
+      [...ends].sort((a, b) => a - b),
+    );
+    assert.ok(ends.at(-1) - ends[0] >= TRACK_WIDTH, `${ends}`);
+    await page.context().close();
+  });
+}
+
+test('"Leave it": the track never moves', async () => {
+  const page = await openPlayPage();
+  await getAnswer(page, "top").click();
+  await waitForDrive(page);
+  await page.evaluate(() => window.scene.pause());
+  for (const ms of [0, 200, 400, 1000, 60_000]) {
+    await page.evaluate((ms) => window.scene.showTime(ms), ms);
+    assert.equal(await getSetTrack(page), "top", `${ms} ms`);
+  }
+  await page.context().close();
+});
+
+for (const side of ["top", "bottom"]) {
+  test(`with reduced motion the track is in its place at once, ${side}`, async () => {
+    const page = await openPlayPage({ reducedMotion: "reduce" });
+    assert.equal(await getSetTrack(page), "top");
+    await getAnswer(page, side).click();
+    // The first frame after the click.
+    await waitForDrive(page);
+    assert.equal(await getSetTrack(page), side);
+    await page.context().close();
+  });
+
+  test(`the turnout of the tile before stays as the round ended, ${side}`, async () => {
+    const page = await openPlayPage({ reducedMotion: "reduce" });
+    await getAnswer(page, side).click();
+    await page.getByRole("button", { name: "Next dilemma" }).click();
+    await page.locator(".scene-tracks-before").waitFor();
+    await waitForPictures(page);
+    assert.equal(await getSetTrack(page, ".scene-tracks-before"), side);
+    assert.equal(await getSetTrack(page), "top");
+    await page.context().close();
+  });
+}
+
+test("a vote that fails swings the track back", async () => {
+  const page = await openPlayPage();
+  await page.route("**/votes", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.abort();
+  });
+  await getAnswer(page, "bottom").click();
+  await page.waitForTimeout(550);
+  assert.equal(await getSetTrack(page), "bottom");
+  await page.waitForTimeout(1200);
+  assert.equal(await getSetTrack(page), "top");
+  await page.context().close();
+});
+
+test("on the front page the track lies on the main track", async () => {
+  const page = await openPlayPage({ path: "/" });
+  assert.equal(await getSetTrack(page), "top");
+  await page.context().close();
+});

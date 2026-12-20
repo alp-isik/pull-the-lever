@@ -1,6 +1,7 @@
 // The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
 import { createContext } from "react";
 import { preload } from "react-dom";
+import { SWING_FRAMES } from "./geometry.js";
 import sizes from "../../assets/scene/sizes.json";
 
 // Vite gives each file a URL with a hash of its content, so browsers can keep it for a long time.
@@ -48,6 +49,7 @@ export function preloadScene(tram) {
     `tram/${tram}/view-0`,
     "tracks/straight",
     "tracks/turnout",
+    SWING_FRAMES[0],
     PLAYER_FRAMES[0],
     "lever/leave",
     "lever/pull",

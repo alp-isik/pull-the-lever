@@ -3,19 +3,14 @@
 // track. There the player raises the hands while the player points at "Pull it". The tram hits the
 // player there: the doll flies off (Doll.jsx) and only the lever stays.
 import DollPictures, { getStepsStyle } from "./DollPictures.jsx";
-import { swapOpacity } from "./effects.js";
+import { playPictures, swapOpacity } from "./effects.js";
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER, PLAYER_ON_TRACK } from "./geometry.js";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { getDollFolder, HIDDEN, PLAYER_FRAMES } from "./sprites.js";
-import { prefersReducedMotion } from "./timing.js";
 import { getVoices } from "./voices.js";
 
-// The frames play this fast, one after the other. All of them fit in the time that the tram waits
-// for the lever (timing.js: SWITCH_SECONDS).
-const FRAME_MS = 60;
 const FOLDER = getDollFolder("you", false);
 const [VOICE] = getVoices(["you"]);
-const PULL_MS = (PLAYER_FRAMES.length - 1) * FRAME_MS;
 
 // shownFrame: the frame that shows before an animation.
 function Frames({ shownFrame }) {
@@ -99,22 +94,13 @@ function findFrames(root) {
 
 // The player reaches for the lever, takes it and pulls it over: the frames play one after the other,
 // and the signal turns green. root: the stage. backward: the lever goes back and the player lets go,
-// after a vote that failed. With reduced motion, only the last frame shows.
+// after a vote that failed.
 export function animateLever(root, backward = false) {
-  const frames = findFrames(root);
-  const animations = frames.map((frame, index) =>
-    frame.animate(
-      frames.map((other, shown) => ({
-        opacity: shown === index ? 1 : HIDDEN,
-        easing: "step-end",
-      })),
-      { duration: PULL_MS, fill: "both", direction: backward ? "reverse" : "normal" },
-    ),
+  return playPictures(
+    findFrames(root),
+    PLAYER_FRAMES.map((_, frame) => frame),
+    backward,
   );
-  if (prefersReducedMotion()) {
-    animations.forEach((animation) => animation.finish());
-  }
-  return animations;
 }
 
 // The tram hits the player on the track: only the lever stays.

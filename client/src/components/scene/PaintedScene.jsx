@@ -7,7 +7,7 @@
 // vote the dolls are calm. When the player points at an option, its dolls get worried and wriggle
 // in their ropes (wriggle.js), and they stay worried after the vote until the tram hits them. After
 // the vote the tram drives over the picked track (drive.js): on a pull, the player throws the lever
-// first. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of
+// first, and the turnout swings to the lower track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of
 // the lower one. From the first hit every doll on the other track cries. Two labels change the
 // round: "You" puts the player and the lever on the lower track, and passengers sit in the tram,
 // which derails on a pull.
@@ -33,7 +33,7 @@ import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
-import { TileTracks, TrackPattern } from "./Tracks.jsx";
+import { animateSwing, TileTracks, TrackPattern } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
 import Wreck from "./Wreck.jsx";
@@ -138,6 +138,7 @@ export default function PaintedScene({
       stopSounds();
       if (pickedSide === "bottom") {
         animateLever(stage, true);
+        animateSwing(stage, true);
       }
     };
   }, [pickedSide]);
@@ -210,6 +211,7 @@ export default function PaintedScene({
                     x={-TILE_WIDTH}
                     y={beforeY}
                     endSide={arrivingFrom.pickedSide}
+                    place="before"
                     patternId={trackPatternId}
                   />
                 )}
@@ -217,11 +219,18 @@ export default function PaintedScene({
                   x={0}
                   y={0}
                   endSide={pickedSide}
+                  place="now"
                   startX={isArriving ? 0 : EARLY_TRACK_START_X}
                   patternId={trackPatternId}
                 />
                 {pickedSide && (
-                  <TileTracks x={TILE_WIDTH} y={nextY} endSide={null} patternId={trackPatternId} />
+                  <TileTracks
+                    x={TILE_WIDTH}
+                    y={nextY}
+                    endSide={null}
+                    place="next"
+                    patternId={trackPatternId}
+                  />
                 )}
               </svg>
             </div>

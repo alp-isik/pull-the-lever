@@ -1,7 +1,14 @@
 // What lies where on the painted sheets, and how big and sharp each picture gets: the data that
 // cut-sprites.js works with. From top to bottom: the sizes and the qualities, the sheets with one cut
 // layout (the jobs), the dolls, the panorama tiles, the ground and the tracks.
-import { STEP, TRACK_PIECE_WIDTH, TURNOUT } from "../../client/src/components/scene/geometry.js";
+import {
+  BRANCH_POINTS,
+  getTrackY,
+  STEP,
+  SWING_FRAMES,
+  TRACK_PIECE_WIDTH,
+  TURNOUT,
+} from "../../client/src/components/scene/geometry.js";
 import { CAR_PAINTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
 
 // Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
@@ -299,17 +306,25 @@ export const GROUND = { x: 20, y: 370, width: 543, height: 170, blend: 60 };
 // gravelEnds: from x to x, everything below y goes, so the edge of the gravel runs on in one line.
 // The turnout's lower track lies 224.5 sheet pixels below its main track: that is one STEP.
 export const TRACK_SHEET = "round4/track-and-turnout";
+const MAIN_RAILS_Y = 493;
+const TURNOUT_BOX = { left: 211.5, right: 1091.5 };
 export const TRACK_UNITS_PER_PIXEL = STEP / 224.5;
 export const TRACK_PARTS = [
   // 3 sleepers of the turnout's straight main track, repeated for every straight track.
-  { name: "tracks/straight", left: 1013.5, right: 1249.5, top: 435, bottom: 590, railsY: 493 },
+  {
+    name: "tracks/straight",
+    left: 1013.5,
+    right: 1249.5,
+    top: 435,
+    bottom: 590,
+    railsY: MAIN_RAILS_Y,
+  },
   {
     name: "tracks/turnout",
-    left: 211.5,
-    right: 1091.5,
+    ...TURNOUT_BOX,
     top: 435,
     bottom: 815,
-    railsY: 493,
+    railsY: MAIN_RAILS_Y,
     // Its gravel is painted a little deeper than the gravel of the straight piece (577).
     gravelEnds: [
       { from: 211.5, to: 329, y: 577 },
@@ -318,11 +333,76 @@ export const TRACK_PARTS = [
   },
   { name: "tracks/buffer-stop", left: 1193, right: 1400, top: 875, bottom: 1050, railsY: 953.75 },
 ];
+
+// The piece of the turnout that swings to the lower track (swing-track.js), in sheet pixels. The sheet
+// "ground" is the turnout painted again without rails.
+// way: the tram's way to the lower track. curveShare: the painted rails turn down this much of it.
+// from, length: where the piece starts, and how long it is. Its end meets the main track, or the
+// lower one.
+// area: here the ground shows without the painted rails. It goes around everything that moves.
+// fixed: a bit of the main rails in this area that stays.
+// rail: the straight rails of the main track, to copy the steel from. rows: both rails. headHeight:
+// the shiny top of a rail. headFrom, headLength: a long piece of it. sideFrom, sideTo: here no sleeper
+// is behind the side of a rail.
+const PIXELS_ACROSS = (TURNOUT_BOX.right - TURNOUT_BOX.left) / (TURNOUT.right - TURNOUT.left);
+const toSheet = ([x, y]) => [
+  TURNOUT_BOX.left + (x - TURNOUT.left) * PIXELS_ACROSS,
+  MAIN_RAILS_Y + (y - getTrackY("top")) / TRACK_UNITS_PER_PIXEL,
+];
+export const SWING = {
+  ground: "round14/turnout-bed",
+  pictures: SWING_FRAMES.length,
+  way: BRANCH_POINTS.map(toSheet),
+  curveShare: 0.955,
+  from: 290,
+  length: 303,
+  area: [
+    [290, 435],
+    [593, 435],
+    [593, 474],
+    [616, 474],
+    [616, 504],
+    [593, 504],
+    [593, 551],
+    [603, 553],
+    [518, 641],
+    [480, 660],
+    [290, 585],
+  ],
+  fixed: [
+    [592, MAIN_RAILS_Y],
+    [618, MAIN_RAILS_Y],
+  ],
+  railsY: MAIN_RAILS_Y,
+  rail: {
+    rows: [
+      { top: 459, bottom: 486 },
+      { top: 516, bottom: 543 },
+    ],
+    headHeight: 13,
+    headFrom: 1000,
+    headLength: 240,
+    sideFrom: 1080,
+    sideTo: 1106,
+    jointWidth: 1.5,
+  },
+};
+// The piece in each of its pictures: the left half of the turnout.
+export const SWING_PARTS = SWING_FRAMES.map((name) => ({
+  name,
+  left: TURNOUT_BOX.left,
+  right: (TURNOUT_BOX.left + TURNOUT_BOX.right) / 2,
+  top: 435,
+  bottom: 665,
+  railsY: MAIN_RAILS_Y,
+}));
+
 // How wide the track and the turnout are in the scene, so their sleepers line up with each
 // other and with the tiles (geometry.js). The buffer stop keeps the sheet's shape.
 export const TRACK_PART_WIDTHS = {
   "tracks/straight": TRACK_PIECE_WIDTH,
   "tracks/turnout": TURNOUT.right - TURNOUT.left,
+  ...Object.fromEntries(SWING_FRAMES.map((name) => [name, (TURNOUT.right - TURNOUT.left) / 2])),
 };
 
 function getBox(left, top, right, bottom) {

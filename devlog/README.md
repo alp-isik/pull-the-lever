@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, the lever turns the track
+
+- When you pull the lever, a piece of the track swings from the main track to the side track before the trolley moves. Before that, the side track has a gap. So you see what the lever does, also on a phone.
+- The track behind you stays as your answer left it, and each new dilemma starts on the main track.
+- `npm run test:turnout` checks it.
+
+![The track before and after the lever, by day and by night](images/2026-12-20-turnout.webp)
+
 ## 2026-12-20, everyone on the tracks is tied up
 
 - With free legs, the people on the tracks could walk away. Now they lie on their back across the rails, tied up with rope from the shoulders to the ankles. All 33 dolls have new pictures, also the baby and the dog.
