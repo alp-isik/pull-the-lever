@@ -1,7 +1,8 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
-// worried, crying and the steps of its hands) on the same spot at one size, cuts the far land (the hills, or a city) off each panorama tile and keys out its plain sky, makes the repeated
-// felt grass of the ground, makes the night version of both by turning the light off, cuts the track
+// scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
+// makes the repeated felt grass of the ground, makes the night version of the dolls and the ground by
+// turning the light off, cuts the track
 // parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json. What lies where on the sheets is in sheet-map.js.
@@ -181,7 +182,7 @@ async function cutSheets({
 // living one.
 // Returns for each doll its pictures by state, each as { base64, size }. A size has the width, the
 // height, and:
-// - edge (worried): the outline of its left side (EDGE_BAND).
+// - edge (scared): the outline of its left side (EDGE_BAND).
 // - middleX, middleY (dead): the middle of the lying body, without the blood.
 async function cutDolls({
   urls,
@@ -292,13 +293,13 @@ async function cutDolls({
     const top = height - MARGIN - finalLength;
     const pictures = placed.map(({ state, sheet, box, scale, reachLeft }) => {
       const canvas = draw(sheet, box, scale, width, height, halfWidth - reachLeft, top);
-      const more = state === "worried" ? { edge: getEdge(canvas, "left", edgeBand) } : {};
+      const more = state === "scared" ? { edge: getEdge(canvas, "left", edgeBand) } : {};
       return [state, { canvas, size: { width, height, ...more } }];
     });
     return Object.fromEntries(pictures);
   }
 
-  function makeDead(index, worried, livingLength) {
+  function makeDead(index, scared, livingLength) {
     const { sheet, boxes } = sheets.dead;
     const box = boxes[index];
     const length = box.x1 - box.x0;
@@ -306,7 +307,7 @@ async function cutDolls({
     const finalLength = length * scale;
     const head = findHead(sheet, box, true);
     // The blood hides where the dead head ends, so it is as wide as the living one.
-    const headWidth = (worried.headWidth * livingLength) / worried.length / scale;
+    const headWidth = (scared.headWidth * livingLength) / scared.length / scale;
     const middle = head.first + headWidth / 2;
     const width = Math.ceil(finalLength) + 2 * MARGIN;
     const height = Math.ceil((box.y1 - box.y0) * scale) + 2 * MARGIN;
@@ -324,11 +325,11 @@ async function cutDolls({
   const round = (value) => Math.round(value * 10) / 10;
   const results = [];
   for (let index = 0; index < count; index++) {
-    const worried = findLivingDoll("worried", index);
-    const finalLength = worried.length * unitsPerPixel[index] * pxPerUnit;
+    const scared = findLivingDoll("scared", index);
+    const finalLength = scared.length * unitsPerPixel[index] * pxPerUnit;
     const doll = {
       ...makeLiving(index, finalLength),
-      dead: makeDead(index, worried, finalLength),
+      dead: makeDead(index, scared, finalLength),
     };
     for (const [state, { canvas, size }] of Object.entries(doll)) {
       doll[state] = { base64: await toWebp(canvas, quality), size };

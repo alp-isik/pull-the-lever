@@ -131,7 +131,7 @@ describe("the dolls on a track", () => {
     expect(getCast("top", "A nurse and 2 other passengers", 2)).toEqual(["nurse", "nurse"]);
   });
 
-  test("every doll has its own calm, worried, crying and dead picture, tied up", () => {
+  test("every doll has its own pictures for the track: tied up, and dead with the rope torn", () => {
     const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
     const moreRoles = ["scientist", "old", "pregnant", "you", "mother", "grandma", "baby", "dad"];
     const newerRoles = ["teenager", "homeless", "ceo", "boss", "teacher", "nurse", "firefighter"];
@@ -139,7 +139,7 @@ describe("the dolls on a track", () => {
     const plainDolls = [1, 2, 3, 4, 5, 6].map((number) => `doll-${number}`);
     const otherDolls = ["beggar", "dog", ...influencers, ...plainDolls];
     for (const name of [...roles, ...moreRoles, ...newerRoles, ...otherDolls]) {
-      for (const state of ["calm", "worried", "crying", "dead"]) {
+      for (const state of ["calm", "scared", "relieved", "watching", "crying", "dead"]) {
         expect(sizes.sprites).toHaveProperty(`dolls/tied/${name}/${state}`);
       }
     }
@@ -147,7 +147,7 @@ describe("the dolls on a track", () => {
 
   test("only the player and the passengers also have untied pictures, with the steps of the hands", () => {
     const passengers = getCast("bottom", "5 passengers", 5);
-    const states = ["calm", "quarter", "half", "threequarter", "worried", "crying", "dead"];
+    const states = ["calm", "quarter", "half", "threequarter", "scared", "crying", "dead"];
     const expected = [...passengers, "you"].flatMap((name) =>
       states.map((state) => `dolls/untied/${name}/${state}`),
     );

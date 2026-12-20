@@ -25,15 +25,18 @@ export function toTrack({ label, people }) {
   return { trackLabel: label, peopleOnTrack: people };
 }
 
-// Waits until every picture of the scene is there, also the hidden ones, so the scene may move
-// (usePictureOrder.js).
+// Waits until every picture of the scene is there that can show before a hit, also the hidden ones, so the
+// dolls may react. The ones for after a hit load when the player points at an answer (usePictureOrder.js).
 export async function waitForPictures(page) {
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll(".scene-stage image")];
-    return images.length > 0 && images.every((image) => image.hasAttribute("href"));
+    const isAfterHit = (image) => image.matches('[data-face="crying"], .scene-dead, .scene-blood');
+    return (
+      images.length > 0 && images.every((image) => image.hasAttribute("href") || isAfterHit(image))
+    );
   });
   await page.evaluate(async () => {
-    const images = [...document.querySelectorAll(".scene-stage image")];
+    const images = [...document.querySelectorAll(".scene-stage image[href]")];
     await Promise.all(images.map((image) => image.decode()));
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });

@@ -49,7 +49,7 @@ const PLACES = {
 // The outline of the left side of an item, where the tram hits it, as points ({ x, y }) in the scene.
 // The picture stands on the item's spot (Sprite.jsx).
 export function getItemEdge({ kind, name, folder, x, y }) {
-  const sprite = kind === "doll" ? `${folder}/worried` : `things/${name}`;
+  const sprite = kind === "doll" ? `${folder}/scared` : `things/${name}`;
   const { width, height, middleX } = getSprite(sprite);
   const left = x - (middleX || width / 2);
   const top = y + SPRITE_MARGIN - height;
@@ -80,7 +80,7 @@ export function getLineup(side, { label, people }) {
 export function getReaction(hitLineup) {
   const isCrash = hitLineup.place === "tram" || isThing(hitLineup.items[0].name);
   if (isCrash) {
-    return "worried";
+    return "scared";
   }
   return "crying";
 }

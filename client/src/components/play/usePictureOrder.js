@@ -1,7 +1,8 @@
-// The order in which the pictures of the first scene load: first the ones that show, and then the
-// hidden ones, such as the other faces of the dolls. All at once, the hidden ones would hold up the
-// tram and the tracks on a slow line. Until the hidden ones are there, no doll may change and the
-// tram waits, or a doll would be gone for a moment.
+// The order in which the pictures of the first scene load: first the ones that show, then the hidden ones
+// that can show before a hit, such as the scared faces of the dolls. All at once, the hidden ones would hold
+// up the tram and the tracks on a slow line. The ones that show only after a hit, such as the dead dolls, wait
+// until the player points at an answer, so a visit that stops there is lighter. Until the pictures are there,
+// no doll may change and the tram waits, or a doll would be gone for a moment.
 import { useEffect, useState } from "react";
 import { waitForSprites } from "../scene/sprites.js";
 
@@ -14,40 +15,49 @@ function createSignal() {
   return signal;
 }
 
-// isSceneShown: the scene is on the page. isInUse: the player points at an answer or has picked one,
-// so the hidden pictures load at once.
-// Returns mayLoadHidden, isReady (every picture is there, and it stays true for the next dilemmas),
-// and whenReady, a promise of the time when that was, as performance.now().
+// isSceneShown: the scene is on the page. isInUse: the player points at an answer or has picked one.
+// Returns:
+// - picturesToLoad: "shown", "before a hit" or "all" (sprites.js: PicturesToLoad).
+// - canDollsReact: the pictures from before a hit are there. isReady: all are. Both stay true for the next
+//   dilemmas, which load all their pictures at once.
+// - whenReady: a promise of the time when isReady came, as performance.now().
 export default function usePictureOrder(isSceneShown, isInUse) {
-  // "shown", "hidden" or "ready": which pictures load now.
-  const [step, setStep] = useState("shown");
+  const [picturesToLoad, setPicturesToLoad] = useState("shown");
+  // The last of these steps that is there, or null.
+  const [loaded, setLoaded] = useState(null);
   const [readySignal] = useState(createSignal);
-  if (step === "shown" && isInUse) {
-    setStep("hidden");
+  const isReady = loaded === "all";
+  if (isInUse && picturesToLoad !== "all") {
+    setPicturesToLoad("all");
+  } else if (picturesToLoad === "shown" && loaded === "shown") {
+    setPicturesToLoad("before a hit");
   }
 
   useEffect(() => {
-    if (step === "ready") {
-      readySignal.resolve(performance.now());
-      return;
-    }
     if (!isSceneShown) {
       return;
     }
     let isOver = false;
     waitForSprites().then(() => {
       if (!isOver) {
-        setStep(step === "shown" ? "hidden" : "ready");
+        setLoaded(picturesToLoad);
       }
     });
     return () => {
       isOver = true;
     };
-  }, [step, isSceneShown, readySignal]);
+  }, [picturesToLoad, isSceneShown]);
+
+  useEffect(() => {
+    if (isReady) {
+      readySignal.resolve(performance.now());
+    }
+  }, [isReady, readySignal]);
 
   return {
-    mayLoadHidden: step !== "shown",
-    isReady: step === "ready",
+    picturesToLoad,
+    canDollsReact: loaded === "before a hit" || isReady,
+    isReady,
     whenReady: readySignal.promise,
   };
 }

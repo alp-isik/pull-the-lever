@@ -17,7 +17,7 @@ const LYING_TURN = 90;
 
 // The middle of a doll before the hit, from its soles. folder: its pictures (sprites.js).
 export function getMiddleY(folder) {
-  return SPRITE_MARGIN - getSprite(`${folder}/worried`).height / 2;
+  return SPRITE_MARGIN - getSprite(`${folder}/scared`).height / 2;
 }
 
 // An arc from 0 up to 1 and back to 0, while share goes from 0 to 1.
@@ -38,7 +38,7 @@ function getHeight(share) {
 export function getFlightKeyframes({ folder, side, x, y: solesY, lying, startScale = 1 }) {
   const dx = lying.x - x;
   const dy = lying.y - solesY - getMiddleY(folder);
-  const endScale = getSprite(`${folder}/dead`).width / getSprite(`${folder}/worried`).height;
+  const endScale = getSprite(`${folder}/dead`).width / getSprite(`${folder}/scared`).height;
   return Array.from({ length: SAMPLES + 1 }, (_, step) => {
     const offset = step / SAMPLES;
     // Fast at the hit, then slower. It lies flat when it touches the grass.

@@ -105,7 +105,7 @@ export function getLeaveRailsSeconds() {
 }
 
 // How long until the tram hits an item of a lineup (lineup.js), in seconds, from the vote. Its
-// front touches the hand or the side of a worried doll, or the end of a thing. A derailed tram hits
+// front touches the hand or the side of a doll, or the end of a thing. A derailed tram hits
 // its passengers when it crashes on the grass.
 export function getSecondsUntilHit(side, place, item) {
   if (prefersReducedMotion()) {

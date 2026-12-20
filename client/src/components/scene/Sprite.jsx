@@ -1,12 +1,14 @@
 // The painted sprites of the scene that stand on the ground.
 import { useContext } from "react";
 import { SPRITE_MARGIN } from "./geometry.js";
-import { getSprite, MayLoadHidden } from "./sprites.js";
+import { getSprite, PicturesToLoad } from "./sprites.js";
 
-// One picture. isHidden: nobody sees it yet, so on the Play page it loads after the pictures that show
-// (usePictureOrder.js). rest: more attributes.
-export function Picture({ name, isHidden = false, className = "", ...rest }) {
-  const mayLoad = useContext(MayLoadHidden) || !isHidden;
+// One picture. isHidden: nobody sees it yet, so on the Play page it loads after the pictures that show.
+// isAfterHit: it shows only after a hit, so it loads last (usePictureOrder.js). rest: more attributes.
+export function Picture({ name, isHidden = false, isAfterHit = false, className = "", ...rest }) {
+  const picturesToLoad = useContext(PicturesToLoad);
+  const isLate = isHidden && (isAfterHit || picturesToLoad === "shown");
+  const mayLoad = !isLate || picturesToLoad === "all";
   const { href, width, height } = getSprite(name);
   return (
     <image

@@ -200,10 +200,10 @@ export const JOBS = [
 // lever and the passengers in the tram, who stand. An untied doll also has the steps of its hands.
 // first: where the group starts on a sheet with more dolls, for each picture that does not start at the
 // first one.
-// unitsPerPixel: how many scene units one pixel of the worried sheet is, for all dolls or for each by its
-// name ("all" is for the others). The calm and the crying ones get the length of the worried doll.
+// unitsPerPixel: how many scene units one pixel of the scared sheet is, for all dolls or for each by its
+// name ("all" is for the others). The other living ones get the length of the scared doll.
 // deadUnitsPerPixel: the same for the dead sheet, where a tied doll shows its full length. Without it, the
-// dead doll is as long as the worried one.
+// dead doll is as long as the scared one.
 // paints: when they are not SKIN_PAINTS.
 // gap: how many empty columns lie between two dolls at least, when it is less than 20.
 export const DOLL_GROUPS = [
@@ -260,11 +260,11 @@ export const DOLL_GROUPS = [
       quarter: "round9/plain-quarter",
       half: "round9/plain-half",
       threequarter: "round9/plain-threequarter",
-      worried: "round9/plain-worried",
+      scared: "round9/plain-worried",
       crying: "round9/plain-crying",
       dead: "round9/plain-dead",
     },
-    first: { calm: 1, quarter: 1, half: 1, threequarter: 1, worried: 1, crying: 1, dead: 1 },
+    first: { calm: 1, quarter: 1, half: 1, threequarter: 1, scared: 1, crying: 1, dead: 1 },
     unitsPerPixel: 0.267,
   },
   {
@@ -276,11 +276,11 @@ export const DOLL_GROUPS = [
       quarter: "round9/you-quarter",
       half: "round8/you",
       threequarter: "round9/you-threequarter",
-      worried: "round8/you",
+      scared: "round8/you",
       crying: "round8/you",
       dead: "round8/you",
     },
-    first: { half: 1, worried: 2, crying: 3, dead: 4 },
+    first: { half: 1, scared: 2, crying: 3, dead: 4 },
     unitsPerPixel: 0.285,
   },
 ];
@@ -434,6 +434,12 @@ export function getBox(left, top, right, bottom) {
 }
 
 function getTiedSheets(group) {
-  const states = ["calm", "worried", "crying", "dead"];
-  return Object.fromEntries(states.map((state) => [state, `round14/bound-${group}-${state}`]));
+  return {
+    calm: `round14/bound-${group}-calm`,
+    scared: `round16/bound-${group}-scared`,
+    relieved: `round16/bound-${group}-relieved`,
+    watching: `round14/bound-${group}-worried`,
+    crying: `round14/bound-${group}-crying`,
+    dead: `round16/torn-${group}-dead`,
+  };
 }

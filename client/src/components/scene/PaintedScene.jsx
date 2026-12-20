@@ -4,13 +4,14 @@
 // with the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the current mode's
 // pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
 // and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
-// vote the dolls are calm. When the player points at an option, its dolls get worried and wriggle
-// in their ropes (wriggle.js), and they stay worried after the vote until the tram hits them. After
-// the vote the tram drives over the picked track (drive.js): on a pull, the player throws the lever
-// first, and the turnout swings to the lower track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of
-// the lower one. From the first hit every doll on the other track cries. Two labels change the
-// round: "You" puts the player and the lever on the lower track, and passengers sit in the tram,
-// which derails on a pull.
+// vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
+// player points at an option, its dolls look at the player in fear and wriggle a lot. After the vote
+// they look at the tram and fight with the rope until it hits them. The tram drives over the picked
+// track (drive.js): on a pull, the player throws the lever first, and the turnout swings to the lower
+// track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of the
+// lower one. From the first hit every doll on the other track cries. Two labels change the round: "You"
+// puts the player and the lever on the lower track, and passengers sit in the tram, which derails on a
+// pull.
 // A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
 // its player fades out: the player is only at the current turnout. Passengers who lived fade out
 // too.
@@ -157,7 +158,7 @@ export default function PaintedScene({
   }
   const getFace = (side) => {
     if (side === endangeredSide) {
-      return "worried";
+      return pickedSide ? "watching" : "scared";
     }
     return side === lastAtRiskSide && !pickedSide ? "relieved" : "calm";
   };

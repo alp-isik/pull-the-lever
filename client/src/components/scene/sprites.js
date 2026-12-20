@@ -24,8 +24,9 @@ export function getPictureUrl(name) {
 // so it would decode its image only when it shows, and that frame would be slow.
 export const HIDDEN = 0.004;
 
-// False while only the pictures that show may load (usePictureOrder.js).
-export const MayLoadHidden = createContext(true);
+// Which pictures may load now (usePictureOrder.js): the ones that are "shown", also the hidden ones that can
+// show "before a hit", or "all".
+export const PicturesToLoad = createContext("all");
 
 // The painted views of every tram, from the side to turned toward the viewer.
 export const TRAM_VIEW_NAMES = ["view-0", "view-15", "view-30", "view-45"];
@@ -109,7 +110,7 @@ export function waitForSprites() {
 export const EDGE_STEP = sizes.edgeBand / PX_PER_UNIT;
 
 // The painted outline of one side of a sprite, as points from the top left corner of its image: the
-// front of a view of the tram, or the side of a worried doll or a thing where the tram comes from.
+// front of a view of the tram, or the side of a doll or a thing where the tram comes from.
 export function getEdge(name) {
   return sizes.sprites[name].edge.flatMap((x, band) =>
     x === null ? [] : [{ x: x / PX_PER_UNIT, y: (band + 0.5) * EDGE_STEP }],
