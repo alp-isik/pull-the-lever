@@ -6,15 +6,15 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
-import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
+import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 
 // The server reads its settings at import time.
 process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
-const { default: app } = await import("../server/src/app.js");
-const { sequelize } = await import("../server/src/models/index.js");
-const { createDilemma } = await import("../server/src/services/dilemmas.js");
-const { voteLimit } = await import("../server/src/middleware/rateLimits.js");
+const { default: app } = await import("../../server/src/app.js");
+const { sequelize } = await import("../../server/src/models/index.js");
+const { createDilemma } = await import("../../server/src/services/dilemmas.js");
+const { voteLimit } = await import("../../server/src/middleware/rateLimits.js");
 
 const PHONES = [
   { width: 320, height: 568 },

@@ -8,7 +8,7 @@
 // The track the tram did not take ends at a buffer stop.
 // The ground layer moves down with these steps. The far layer (the hills) does not: it stays far
 // away, and the ground slides under it (index.css).
-// Plain JavaScript without React, so scripts/cut-sprites.js can import it.
+// Plain JavaScript without React, so scripts/art/cut-sprites.js can import it.
 
 export const TILE_WIDTH = 2172;
 export const SCENE_HEIGHT = 724;

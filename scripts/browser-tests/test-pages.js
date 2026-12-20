@@ -13,9 +13,9 @@ process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
 process.env.ADMIN_PASSWORD = ADMIN_PASSWORD;
 process.env.JWT_SECRET = "test-jwt-secret-of-32-characters";
-const { default: app } = await import("../server/src/app.js");
-const { sequelize, Vote } = await import("../server/src/models/index.js");
-const { createDilemma } = await import("../server/src/services/dilemmas.js");
+const { default: app } = await import("../../server/src/app.js");
+const { sequelize, Vote } = await import("../../server/src/models/index.js");
+const { createDilemma } = await import("../../server/src/services/dilemmas.js");
 
 const PHONE = { width: 390, height: 844 };
 const SMALL_PHONE = { width: 320, height: 568 };

@@ -11,7 +11,7 @@ Read the README, and `docs/` for the setup, the commands, the API and the projec
 - What the client and the server both need is in `shared/`: the text limits and the page paths.
 - Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
 - Run `npm run format` and `npm run lint` before you commit.
-- Colors: the page is black, white and gray, and the night is the mirror of the day: what is black by day is white at night. No part has a hue in one mode that it does not have in the other. Red only means danger (delete, error, blood). Other colors are only in the scene and on the toys (the tram, the lever, the sun and the moon). The colors of the pictures are in `scripts/palette.js`: change them there and run the cut scripts, never edit a WebP file. The page colors are in `index.css` and `toy.css`. Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.
+- Colors: the page is black, white and gray, and the night is the mirror of the day: what is black by day is white at night. No part has a hue in one mode that it does not have in the other. Red only means danger (delete, error, blood). Other colors are only in the scene and on the toys (the tram, the lever, the sun and the moon). The colors of the pictures are in `scripts/art/palette.js`: change them there and run the cut scripts, never edit a WebP file. The page colors are in `index.css` and `toy.css`. Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.
 - After a change to the look, run `npm run readme:pictures`, look at the new pictures, and check that the README still says what they show.
 
 ## What makes a good question

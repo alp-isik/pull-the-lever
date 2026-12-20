@@ -1,4 +1,4 @@
-// The painted images of the scene (made by scripts/cut-sprites.js), with their size in scene units.
+// The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
 import { preload } from "react-dom";
 import sizes from "../../assets/scene/sizes.json";
 

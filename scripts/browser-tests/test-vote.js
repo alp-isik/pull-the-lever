@@ -7,9 +7,9 @@ import { chromium } from "playwright-core";
 // The server reads its settings at import time.
 process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
-const { default: app } = await import("../server/src/app.js");
-const { Vote, sequelize } = await import("../server/src/models/index.js");
-const { createDilemma } = await import("../server/src/services/dilemmas.js");
+const { default: app } = await import("../../server/src/app.js");
+const { Vote, sequelize } = await import("../../server/src/models/index.js");
+const { createDilemma } = await import("../../server/src/services/dilemmas.js");
 
 // Votes of other players for one option of a dilemma.
 function otherVotes(dilemma, position, count) {

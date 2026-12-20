@@ -5,7 +5,7 @@
    black, white and gray, and the night is the mirror of the day (index.css). The rim says what a part
    is: black (white at night) is a part to press, gray is a sign to read, and a wide black one is the
    player's pick. The big signs and answer cards show the grain of the wood, so they are painted
-   pictures (scripts/cut-toy-parts.js). The buttons have smooth paint and no grain, so CSS draws
+   pictures (scripts/art/cut-toy-parts.js). The buttons have smooth paint and no grain, so CSS draws
    them. */
 
 /* ---------- What a part is made of ---------- */

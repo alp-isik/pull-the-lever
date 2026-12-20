@@ -5,7 +5,7 @@
 import { readSaved, save } from "../../browser/storage.js";
 
 // The cities the trams come from: the folders in assets/scene/tram/. Their colors are in
-// scripts/palette.js.
+// scripts/art/palette.js.
 export const TRAMS = ["istanbul", "oslo", "lisbon", "melbourne"];
 
 // To get a fixed tram, as in the browser tests, save its city under this key.

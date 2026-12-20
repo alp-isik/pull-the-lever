@@ -2,7 +2,7 @@
 // Writes PNG files in client/public/: the tab icon and the header logo, both see-through, so the
 // lever stands on the color behind it by day and by night, and the Home Screen icon for iPhone.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
-// Run after scripts/cut-sprites.js: node scripts/make-app-icon.js
+// Run after scripts/art/cut-sprites.js: node scripts/art/make-app-icon.js
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";

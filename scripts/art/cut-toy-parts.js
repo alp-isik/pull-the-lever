@@ -5,7 +5,7 @@
 // The browser cuts a sign in 9 parts and stretches them (border-image in client/src/toy.css), so only
 // the corners of a picture matter: the script takes the long middle out.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
-// Run: node scripts/cut-toy-parts.js
+// Run: node scripts/art/cut-toy-parts.js
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";

@@ -7,7 +7,7 @@
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
-// Run: node scripts/cut-sprites.js
+// Run: node scripts/art/cut-sprites.js
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -17,7 +17,7 @@ import {
   STEP,
   TRACK_PIECE_WIDTH,
   TURNOUT,
-} from "../client/src/components/scene/geometry.js";
+} from "../../client/src/components/scene/geometry.js";
 import {
   CAR_PAINTS,
   CLOUD_PAINTS,

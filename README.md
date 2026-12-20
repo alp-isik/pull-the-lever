@@ -24,13 +24,13 @@ The shares in the pictures come from demo votes, not from real players. More abo
 - **The label picks the doll:** a track with the label "Your boss" gets the boss, and "Bag of money" the bag. So a new dilemma from the admin page needs no extra field ([cast.js](client/src/components/scene/cast.js)).
 - **The verdict is a list of rules** in one file without React, so the tests run it without a browser ([verdict.js](client/src/components/play/verdict.js)).
 - **Votes at the same moment are safe:** a unique key in the database blocks a second vote, without a transaction ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
-- **Browser checks that measure:** a script steps through the drive in Chrome and checks that the trolley really touches each doll, on 5 screen sizes ([test-hit.js](scripts/test-hit.js)).
+- **Browser checks that measure:** a script steps through the drive in Chrome and checks that the trolley really touches each doll, on 5 screen sizes ([test-hit.js](scripts/browser-tests/test-hit.js)).
 - **The pictures above come from one command,** with a clock that the script controls, so the animation skips no frame ([make-readme-pictures.js](scripts/make-readme-pictures.js)).
 
 ## Stack
 
 - **Client:** React, Vite, Tailwind CSS, React Router
-- **Scene:** painted WebP images in an SVG, moved with the Web Animations API. `scripts/cut-sprites.js` cuts the source art into the images.
+- **Scene:** painted WebP images in an SVG, moved with the Web Animations API. `scripts/art/cut-sprites.js` cuts the source art into the images.
 - **Server:** Express 5 JSON API, Sequelize, SQLite
 - **Tests:** Vitest and Supertest (the API and the game's rules)
 - **Code checks:** ESLint and Prettier
