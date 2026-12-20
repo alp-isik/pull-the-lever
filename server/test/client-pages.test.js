@@ -62,12 +62,15 @@ describe("the built client", () => {
     expect(response.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
   });
 
-  test("compresses the response when the browser accepts gzip", async () => {
+  test.each([
+    ["gzip", "gzip"],
+    ["gzip, deflate, br, zstd", "br"],
+  ])("compresses the response for a browser that accepts %s with %s", async (accepted, used) => {
     const response = await request(app)
       .get("/assets/index-Ab12Cd34.js")
-      .set("Accept-Encoding", "gzip")
+      .set("Accept-Encoding", accepted)
       .expect(200);
-    expect(response.headers["content-encoding"]).toBe("gzip");
+    expect(response.headers["content-encoding"]).toBe(used);
     expect(response.text).toBe(scriptFile);
   });
 });
