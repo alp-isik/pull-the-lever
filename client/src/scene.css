@@ -1,0 +1,366 @@
+/* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
+   page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
+   least 1040 units across (the lever, every doll and a part of the tram) and the rows from 150 to 640 (the
+   dolls' flight to the blood in front of the lower track), but no more than the images have pixels
+   for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window is as
+   wide and as tall as the room lets it be, up to 2000 by 724 units. The scene runs on past both
+   sides and the bottom, so they fade out instead of ending in a hard cut. At the sides the fade
+   starts and ends slowly, or the dark rails would still look cut off on the light page. */
+.scene-fit {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* The box around the scene, on the front page and the Play page. It takes the free height, but not
+   more than the scene can fill at this width, or there would be a hole above and below it: the 724
+   units of the stage, at the --unit that .scene-window gets below. --scene-width: the width of the
+   box (sceneBox in styles.js). */
+.scene-box {
+  --unit-limit: 0.85px;
+  --scene-width: 100vw;
+  --units-across: 1040;
+  max-height: calc(724 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
+}
+
+@media (min-width: 40rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 54rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 96rem);
+    --units-across: 1340;
+  }
+}
+
+/* Next to the choices, the box is as high as the page. */
+@variant short-wide {
+  .scene-box {
+    max-height: none;
+  }
+}
+
+/* As lengths, the browser works these out once for the window. Without a type it works out the whole
+   formula again in every keyframe of the camera (camera.js: CAMERA_RESTS), about 20 ms for each vote
+   on a slow phone. */
+@property --unit {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --camera-after {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --camera-derail {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.scene-window {
+  --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, 2000 * var(--unit));
+  height: min(100cqh, 724 * var(--unit));
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.16) 1%,
+      rgb(0 0 0 / 0.5) 2%,
+      rgb(0 0 0 / 0.84) 3%,
+      #000 4%,
+      #000 96%,
+      rgb(0 0 0 / 0.84) 97%,
+      rgb(0 0 0 / 0.5) 98%,
+      rgb(0 0 0 / 0.16) 99%,
+      transparent
+    ),
+    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+/* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
+@container (width >= 50rem) {
+  .scene-window {
+    --unit: min(100cqw / 1340, 100cqh / 490, var(--unit-limit));
+  }
+}
+
+/* After a drive, a window that shows 1790 units across has room for the whole player, the tram and
+   the buffer stop (geometry.js: WHOLE_ROUND). When only a little is missing, the scene gets smaller
+   for it, by 4% at most. */
+@container (width >= 50rem) and (aspect-ratio >= 3.4) {
+  .scene-window {
+    --unit: min(100cqw / 1790, 100cqh / 490, var(--unit-limit));
+  }
+}
+
+/* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
+@media (resolution >= 1.5dppx) {
+  .scene-box {
+    --unit-limit: 0.6px;
+  }
+}
+
+/* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 to 640 stay
+   in the middle, as long as the stage still covers the window. */
+.scene-stage {
+  position: absolute;
+  left: 50%;
+  top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 395 * var(--unit)), 0px);
+  width: calc(6516 * var(--unit));
+  height: calc(724 * var(--unit));
+}
+
+/* The ground with the tracks lies under the far hills. It fades in below the hills, in the rows
+   where the hills fade out (geometry.js: HORIZON, 240 to 272), so a track that moves up with a
+   step down goes behind the hills. */
+.scene-near {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(210 * var(--unit)),
+    #000 calc(240 * var(--unit))
+  );
+}
+
+/* The ground and the sprites: drive.js moves them up when the camera steps down. */
+.scene-drop {
+  position: absolute;
+  inset: 0;
+}
+
+/* Felt grass, one painted piece repeated. It is 543 by 170 units: 4 pieces across a tile and one
+   for each step down, so the grass lines up again after a step and on the next tile. It reaches
+   far above and below the stage for the steps. */
+.scene-ground {
+  position: absolute;
+  inset: -50% 0;
+  background-image: url("./assets/scene/ground/day.webp");
+  background-size: calc(543 * var(--unit)) calc(170 * var(--unit));
+}
+
+:root[data-theme="dark"] .scene-ground {
+  background-image: url("./assets/scene/ground/night.webp");
+}
+
+/* A window without room for all rows would cut through the 2 clouds of each tile at its top edge. So
+   there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile.
+   --hide-clouds is 0 or far more than a box is high. --cloud-1, --cloud-2: the left edge of a box
+   and its height.
+   Each tile goes 2 units under the next one, or a thin line shows where they meet. */
+.scene-tile {
+  --hide-clouds: max(0px, (716 * var(--unit) - 100cqh) * 1000);
+  --cloud-width: calc(200 * var(--unit));
+  position: absolute;
+  top: 0;
+  width: calc(100% / 3 + 2 * var(--unit));
+  height: calc(272 * var(--unit));
+  background-size: 100% 100%;
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-position:
+    calc(var(--cloud-1-left) * var(--unit)) 0,
+    calc(var(--cloud-2-left) * var(--unit)) 0,
+    0 0;
+  mask-size:
+    var(--cloud-width) min(var(--hide-clouds), var(--cloud-1-height) * var(--unit)),
+    var(--cloud-width) min(var(--hide-clouds), var(--cloud-2-height) * var(--unit)),
+    100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+}
+
+/* Only the tiles on the stage load, in the current mode: the browser fetches a background image
+   only when a rule that applies uses it. */
+.scene-tile-1 {
+  --cloud-1-left: 595;
+  --cloud-1-height: 100;
+  --cloud-2-left: 1600;
+  --cloud-2-height: 105;
+  background-image: url("./assets/scene/hills/day-1.webp");
+}
+
+.scene-tile-2 {
+  --cloud-1-left: 478;
+  --cloud-1-height: 94;
+  --cloud-2-left: 1430;
+  --cloud-2-height: 119;
+  background-image: url("./assets/scene/hills/day-2.webp");
+}
+
+.scene-tile-3 {
+  --cloud-1-left: 440;
+  --cloud-1-height: 87;
+  --cloud-2-left: 1380;
+  --cloud-2-height: 89;
+  background-image: url("./assets/scene/hills/day-3.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-1 {
+  background-image: url("./assets/scene/hills/night-1.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-2 {
+  background-image: url("./assets/scene/hills/night-2.webp");
+}
+
+:root[data-theme="dark"] .scene-tile-3 {
+  background-image: url("./assets/scene/hills/night-3.webp");
+}
+
+/* A soft band where the ground will be, while the images load. */
+.scene-skeleton {
+  position: absolute;
+  inset: 40% 0 8%;
+  background-color: var(--color-line);
+  opacity: 0.5;
+}
+
+.scene-shadow-color {
+  stop-color: rgb(0 0 0 / 0.38);
+}
+
+/* At night the sprites get the moonlight filter from PaintedScene.jsx. */
+:root[data-theme="dark"] .scene-sprite {
+  filter: var(--scene-moonlight);
+}
+
+:root[data-theme="dark"] .scene-shadow-color {
+  stop-color: rgb(0 0 0 / 0.55);
+}
+
+/* A blood piece pops from its middle (drive.js). */
+.scene-blood {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* A passenger sits behind the glass of a tram window. */
+.scene-window-glass {
+  fill: rgb(70 35 10 / 0.16);
+}
+
+/* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --shown is the
+   number of the one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it says which: calm (0), worried (the
+   last but one) or crying (the last). On the way between calm and worried, the hands show each step
+   for 60 ms, and each doll starts 35 ms after the one before it. The number is whole, so a doll that
+   turns back goes on from the step it is at. */
+@property --picture {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --breath {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene-hands {
+  --picture: 0;
+  --shown: max(var(--picture), var(--breath));
+  transition: --picture calc((var(--pictures) - 2) * 60ms) linear calc(var(--index) * 35ms);
+}
+
+[data-face="worried"] .scene-hands {
+  --picture: calc(var(--pictures) - 2);
+}
+
+[data-face="crying"] .scene-hands {
+  --picture: calc(var(--pictures) - 1);
+}
+
+/* The mouth stays open for as long as the "phew" is heard (voices.js), and closes with the last step of
+   the hands. The voice starts 50 ms after the hands, and each person 15 ms after the one before
+   (sceneSounds.js). */
+[data-face="relieved"] .scene-hands {
+  animation: scene-breathe-out calc(var(--relief) + 50ms + var(--index) * 15ms) step-end;
+}
+
+@keyframes scene-breathe-out {
+  from {
+    --breath: var(--relief-picture);
+  }
+  92%,
+  to {
+    --breath: 1;
+  }
+}
+
+/* --number: the number of this picture. The hidden ones are not fully hidden, so they are ready when
+   they show (sprites.js: HIDDEN). */
+.scene-picture {
+  opacity: clamp(0.004, 1 - max(var(--shown) - var(--number), var(--number) - var(--shown)), 1);
+}
+
+/* The player on the track: from the first step of the hands, another picture shows. After the vote
+   the player is no longer in scene-hands, and the first one shows at once: after a quick tap, the
+   hands are still on their way up. */
+.scene-hands > .scene-hands-down {
+  opacity: calc(1 - var(--shown));
+}
+
+.scene-hands-up {
+  opacity: clamp(0.004, var(--shown), 1);
+}
+
+/* A worried doll trembles from its feet, 3 times, then stands still: motion that runs longer than
+   5 seconds needs a way to pause it (WCAG). */
+.scene-doll,
+.scene-tremble {
+  transform-origin: 0 0;
+}
+
+.scene-tremble,
+.scene-dolls[data-face="worried"] .scene-doll {
+  animation: scene-tremble 0.45s ease-in-out 6 alternate;
+}
+
+@keyframes scene-tremble {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* The waiting tram rocks a little forward and back, 3 times, then stands still. */
+.trolley-wait {
+  animation: trolley-wait 1.6s ease-in-out 3;
+}
+
+@keyframes trolley-wait {
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-hands {
+    transition: none;
+  }
+
+  .trolley-wait {
+    animation: none;
+  }
+
+  .scene-tremble,
+  .scene-dolls[data-face="worried"] .scene-doll {
+    animation: none;
+  }
+}

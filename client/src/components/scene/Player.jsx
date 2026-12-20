@@ -42,7 +42,7 @@ function LeverAlone({ isShown }) {
 }
 
 // The player with the hands on their way up, next to the lever that is still left. It shows from the
-// first step of the hands (index.css).
+// first step of the hands (scene.css).
 function HandsUp() {
   return (
     <g className="scene-hands-up">

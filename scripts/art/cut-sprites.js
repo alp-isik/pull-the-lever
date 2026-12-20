@@ -290,7 +290,7 @@ const TILES = [
   },
 ];
 // The felt grass of the ground: a clean patch of tile 1 (sheet pixels), and its size in scene
-// units (index.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
+// units (scene.css: .scene-ground). The patch is cut a little bigger, so its edges can blend
 // into each other.
 const GROUND = { x: 20, y: 370, width: 543, height: 170, blend: 60 };
 

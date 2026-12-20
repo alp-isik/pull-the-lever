@@ -7,7 +7,7 @@
 // the main track of the next tile, one step lower, so each pull takes the scene one step down.
 // The track the tram did not take ends at a buffer stop.
 // The ground layer moves down with these steps. The far layer (the hills) does not: it stays far
-// away, and the ground slides under it (index.css).
+// away, and the ground slides under it (scene.css).
 // Plain JavaScript without React, so scripts/art/cut-sprites.js can import it.
 
 export const TILE_WIDTH = 2172;
@@ -35,7 +35,7 @@ export const TRACK_END_X = 33 * SLEEPER_STEP;
 // wide, low screen. There the main track starts this much earlier.
 export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
 // The far layer fades out from the first row to the second, above the main track, and the
-// ground layer fades in under it (index.css copies these rows).
+// ground layer fades in under it (scene.css copies these rows).
 export const HORIZON = [240, 272];
 
 // A straight track goes this far under the turnout, or a thin line of grass shows where they meet.
@@ -145,7 +145,7 @@ export const SPRITE_MARGIN = 2;
 export const CAMERA_WAIT_X = 920;
 export const CAMERA_AFTER_X = 1400;
 // After the drive, a window that is at least this many units wide shows everything from the player
-// to the buffer stop, with the camera in the middle of them (index.css copies the width).
+// to the buffer stop, with the camera in the middle of them (scene.css copies the width).
 export const WHOLE_ROUND = { middleX: 1320, width: 1790 };
 // A narrower window shows nothing of the player then, never a half one: it starts here at the
 // earliest, right of the lever.

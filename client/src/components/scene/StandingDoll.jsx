@@ -1,13 +1,13 @@
 // A standing doll, on a track or in a tram window: full pictures of the doll on top of each other,
 // calm, the steps of its hands, worried and crying. data-face on a group around the doll says how it
-// looks, and index.css shows the pictures on the way there one by one.
+// looks, and scene.css shows the pictures on the way there one by one.
 import { StandingSprite } from "./Sprite.jsx";
 import { hasSprite, HIDDEN } from "./sprites.js";
 import { getReliefSeconds } from "./voices.js";
 
 const PICTURES = ["calm", "quarter", "half", "threequarter", "worried", "crying"];
 // At the hit, each step of the hands shows this long, and each doll starts this much after the one
-// before it. index.css has the same times for the steps before the vote.
+// before it. scene.css has the same times for the steps before the vote.
 const STEP_MS = 60;
 const NEXT_DOLL_MS = 35;
 
@@ -16,7 +16,7 @@ function getPictures(name) {
   return PICTURES.filter((picture) => hasSprite(`dolls/${name}/${picture}`));
 }
 
-// For the class scene-hands in index.css. voice: of the doll (voices.js). index: its place in its
+// For the class scene-hands in scene.css. voice: of the doll (voices.js). index: its place in its
 // row, from 0.
 // --relief-picture: the number of the picture with a small open mouth, for as long as the doll
 // breathes out. The dog has only its worried one.

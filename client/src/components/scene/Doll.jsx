@@ -105,7 +105,7 @@ export function animateDollHit(element, item, hitMs) {
       duration: FLIGHT_MS,
       fill: "both",
     }),
-    // It stops to tremble (index.css), so it ends exactly on its dead doll.
+    // It stops to tremble (scene.css), so it ends exactly on its dead doll.
     find("scene-doll").animate([{ rotate: "0deg" }, { rotate: "0deg" }], {
       delay: hitMs,
       duration: 1,

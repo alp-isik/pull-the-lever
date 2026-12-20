@@ -1,4 +1,4 @@
-// The far hills of the scene: painted panorama tiles side by side, as CSS backgrounds (index.css).
+// The far hills of the scene: painted panorama tiles side by side, as CSS backgrounds (scene.css).
 import { STAGE, TILE_WIDTH } from "./geometry.js";
 
 // How many panorama tiles there are. They loop: the last one joins the first.
