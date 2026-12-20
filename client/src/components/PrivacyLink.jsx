@@ -1,0 +1,12 @@
+import { Link } from "react-router";
+import { pagePaths } from "../pagePaths.js";
+import { quietLink } from "./styles.js";
+
+// The small link to the page that says what the game saves.
+export default function PrivacyLink() {
+  return (
+    <Link to={pagePaths.privacy} className={quietLink}>
+      What we save
+    </Link>
+  );
+}

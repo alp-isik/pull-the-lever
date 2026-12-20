@@ -9,9 +9,16 @@ import EndButtons from "./EndButtons.jsx";
 import { ChevronDownIcon } from "./icons.jsx";
 import LoadError from "./LoadError.jsx";
 import Notice from "./Notice.jsx";
+import PrivacyLink from "./PrivacyLink.jsx";
 import ReportLink from "./ReportLink.jsx";
 import ShareVerdict from "./ShareVerdict.jsx";
-import { card, largePrimaryButton, largeSecondaryButton, openingLine } from "./styles.js";
+import {
+  card,
+  largePrimaryButton,
+  largeSecondaryButton,
+  openingLine,
+  quietLinks,
+} from "./styles.js";
 
 const HOT_TAKES_TO_SHOW = 3;
 
@@ -217,7 +224,10 @@ export default function SummaryScreen({ onStartOver }) {
           small links at the bottom. */}
       <div className="flex flex-col items-center gap-4">
         <EndButtons onStartOver={onStartOver} />
-        <ReportLink from="results" />
+        <div className={quietLinks}>
+          <PrivacyLink />
+          <ReportLink from="results" />
+        </div>
       </div>
     </section>
   );

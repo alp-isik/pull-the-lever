@@ -4,5 +4,6 @@ export const pagePaths = {
   play: "/play",
   suggest: "/suggest",
   report: "/report",
+  privacy: "/privacy",
   admin: "/admin",
 };

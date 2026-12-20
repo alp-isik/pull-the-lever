@@ -1,0 +1,54 @@
+import { card } from "../components/styles.js";
+import usePageTitle from "../usePageTitle.js";
+
+// Each text here says what the code does. Change it when the code saves something else: the cookie
+// (server/src/playerCookie.js), the tables (server/src/models/), the log (console calls in server/src/),
+// and the browser's own storage (localStorage and sessionStorage in client/).
+const parts = [
+  {
+    title: "Your answers",
+    text: "Your pick in each dilemma, and when. The server keeps them under a random ID, and a cookie keeps that ID in your browser for a year. The cookie comes with your first answer.",
+  },
+  {
+    title: "Only in your browser",
+    text: "The sound volume, day or night mode, your trolley and, until you close the tab, the last dilemma you saw.",
+  },
+  {
+    title: "Ideas and problem reports",
+    text: "Your text, and when you sent it. A report also has the facts that the page shows you, such as the name of your browser. We do not save your ID with them.",
+  },
+  {
+    title: "The server's log",
+    text: "Errors, with the data they were about. The IP address of the first visitor after each start, and of a wrong admin password. To stop spam, the server counts requests for each IP address, but it does not save that.",
+  },
+  {
+    title: "How to delete your answers",
+    text: 'Press "Play again" at the end of the game: your answers and the cookie go. If you delete only the cookie, your answers stay in the results, and nobody can tell whose they are.',
+  },
+];
+
+export default function PrivacyPage() {
+  usePageTitle("What we save");
+
+  return (
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
+      <header className="flex flex-col gap-2">
+        <h1 tabIndex={-1} className="outline-none text-4xl font-extrabold tracking-tight">
+          What we save
+        </h1>
+        <p className="text-muted">
+          As little as we can: no name, no email, no tracking and no ads.
+        </p>
+      </header>
+
+      <div className={`${card} flex flex-col gap-5`}>
+        {parts.map(({ title, text }) => (
+          <section key={title} className="flex flex-col gap-1">
+            <h2 className="font-semibold">{title}</h2>
+            <p className="text-pretty text-muted">{text}</p>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}

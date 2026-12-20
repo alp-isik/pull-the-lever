@@ -37,9 +37,13 @@ export const iconButton = `toy-second ${smallButton} h-[37px] w-10 shrink-0`;
 // A text button with the same height as iconButton, such as the Admin link in the header.
 export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
 
-// A text link for a side action that must not stand out, such as "Something broken?".
+// A text link for a side action that must not stand out, such as "Something broken?". A row of them is
+// quietLinks.
 export const quietLink =
   "py-1 text-sm text-muted underline decoration-1 underline-offset-4 hover:text-ink";
+
+export const quietLinks =
+  "flex flex-wrap items-baseline justify-center gap-x-4 text-center text-sm text-muted";
 
 // The box of the painted scene, which fills it (PaintedScene.jsx). It gets only the height that is left
 // over on the page. On a phone it uses the whole width of the screen, and on a wide screen it is wider

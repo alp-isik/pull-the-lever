@@ -3,5 +3,6 @@
   { "name": "Play", "path": "/play" },
   { "name": "Suggest", "path": "/suggest" },
   { "name": "Report", "path": "/report" },
+  { "name": "What we save", "path": "/privacy" },
   { "name": "Admin", "path": "/admin" }
 ]

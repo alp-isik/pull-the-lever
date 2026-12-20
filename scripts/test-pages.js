@@ -262,6 +262,18 @@ test("Play again asks first, deletes the answers and starts with another trolley
   assert.equal(await Vote.count(), 1);
 });
 
+test("What we save opens from the front page and from the end screen", async () => {
+  await openEndScreen();
+  await page.getByRole("link", { name: "What we save" }).click();
+  await waitForFocus("What we save");
+  await page.goBack();
+  await playAgain().waitFor();
+
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await page.getByRole("link", { name: "What we save" }).click();
+  await waitForFocus("What we save");
+});
+
 test("a Play again that fails keeps the answers, and works at the next try", async () => {
   await openEndScreen();
   await page.route("**/api/players/me", (route) => route.abort());

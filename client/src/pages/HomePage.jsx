@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getDilemmas } from "../api.js";
+import PrivacyLink from "../components/PrivacyLink.jsx";
 import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
-import { gameButton, largeSecondaryButton, sceneBox } from "../components/styles.js";
+import { gameButton, largeSecondaryButton, quietLinks, sceneBox } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
 
 const steps = [
@@ -89,9 +90,10 @@ export default function HomePage() {
       </ol>
 
       {/* It uses a part of the empty room around it, so the scene gets only a bit smaller. */}
-      <div className="-mt-2 -mb-4">
+      <footer className={`${quietLinks} -mt-2 -mb-4`}>
+        <PrivacyLink />
         <ReportLink from="home" />
-      </div>
+      </footer>
     </section>
   );
 }

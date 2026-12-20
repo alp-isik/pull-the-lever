@@ -38,6 +38,10 @@ A pick counts once its dilemma has at least 5 votes:
 - **Close call:** between 41% and 59% agreed.
 - **Hot take:** 40% or fewer agreed.
 
+## What the game saves
+
+A small “What we save” link on the front page and on the end screen opens a page (`client/src/pages/PrivacyPage.jsx`) that says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Change its text when the code saves something else.
+
 ## Report a problem
 
 A small "Something broken?" link on the home page and on the end screen opens a page with one text box. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
