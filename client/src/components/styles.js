@@ -2,16 +2,17 @@
 // classes draw the painted wood: see toy.css. A new button style goes here, never in a page.
 
 // The primary and secondary button are 52px tall. The thick lower edge is inside the
-// box, so the bottom padding is bigger, and the text sits in the middle of the face.
+// box, so the bottom padding is bigger, and the text sits in the middle of the face. Under 19rem wide
+// (a small phone with a big browser font) the sides need less room.
 const bigButton =
-  "toy-button toy-press inline-flex items-center justify-center gap-2 px-8 pt-[11.5px] pb-[16.5px] font-semibold";
+  "toy-button toy-press inline-flex items-center justify-center gap-2 px-8 pt-[11.5px] pb-[16.5px] font-semibold max-[19rem]:px-4";
 
 export const primaryButton = `toy-main ${bigButton}`;
 
 export const secondaryButton = `toy-second ${bigButton}`;
 
 // Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
-export const largePrimaryButton = `${primaryButton} px-12 text-lg`;
+export const largePrimaryButton = `${primaryButton} px-12 text-lg max-[19rem]:px-8`;
 
 export const largeSecondaryButton = `${secondaryButton} text-lg`;
 
@@ -35,6 +36,12 @@ export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
 // A text link for a side action that must not stand out, such as "Something broken?".
 export const quietLink =
   "py-1 text-sm text-muted underline decoration-1 underline-offset-4 hover:text-ink";
+
+// The box of the painted scene, which fills it (PaintedScene.jsx). It gets only the height that is left
+// over on the page. On a phone it uses the whole width of the screen, and on a wide screen it is wider
+// than the text.
+export const sceneBox =
+  "scene-box relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";
 
 // The light and dark mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
@@ -67,8 +74,9 @@ export const choiceArrow = "pointer-events-none absolute inset-y-0 right-4 flex 
 export const openingLine =
   "flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden group-open:[&>svg]:rotate-180";
 
-// A message under a form field that the user must fix.
-export const fieldError = "text-sm font-semibold text-danger-text";
+// A message under a form field that the user must fix (FieldError.jsx). Its empty line uses a part of
+// the gaps around it.
+export const fieldError = "-mt-1 -mb-4 min-h-5 text-sm font-semibold text-danger-text";
 
 // The tabs of a page, such as the sections of the admin page: pieces in a wooden tray. The selected
 // one stands up, and the others lie flat. On a phone there are two in a row (basis-[49%]).

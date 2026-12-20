@@ -10,7 +10,9 @@ export default function SuggestPage() {
   return (
     <section className="mx-auto flex max-w-xl flex-col gap-6 pt-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-extrabold tracking-tight">Suggest a dilemma</h1>
+        <h1 tabIndex={-1} className="outline-none text-4xl font-extrabold tracking-tight">
+          Suggest a dilemma
+        </h1>
         <p className="text-muted">
           Who is on the tracks? Describe your idea in a few words. If it fits the game, it may show
           up in a later version.

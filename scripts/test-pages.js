@@ -1,0 +1,279 @@
+// Check in Chrome what happens around the game: a link to another page, a server that is slow, down or
+// not ours, a browser without cookies, the forms while they send, and the admin page. It uses a fresh
+// database in memory.
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { after, afterEach, before, test } from "node:test";
+import { chromium } from "playwright-core";
+
+const ADMIN_PASSWORD = "test-admin-password";
+
+// The server reads its settings at import time.
+process.env.DATABASE_FILE = ":memory:";
+process.env.NODE_ENV = "test";
+process.env.ADMIN_PASSWORD = ADMIN_PASSWORD;
+process.env.JWT_SECRET = "test-jwt-secret-of-32-characters";
+const { default: app } = await import("../server/src/app.js");
+const { sequelize } = await import("../server/src/models/index.js");
+const { createDilemma } = await import("../server/src/services/dilemmas.js");
+
+const PHONE = { width: 390, height: 844 };
+const LAPTOP = { width: 1280, height: 800 };
+
+let server;
+let browser;
+let origin;
+let page;
+
+before(async () => {
+  server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ channel: "chrome" });
+});
+
+afterEach(() => page.context().close());
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+  await sequelize.close();
+});
+
+// A new player, with two dilemmas in the game.
+async function openPage(path, viewport = LAPTOP) {
+  await sequelize.sync({ force: true });
+  const tracks = [
+    { trackLabel: "5 people", peopleOnTrack: 5 },
+    { trackLabel: "1 person", peopleOnTrack: 1 },
+  ];
+  await createDilemma("First question?", ...tracks);
+  await createDilemma("Second question?", ...tracks);
+  const context = await browser.newContext({ viewport, colorScheme: "light" });
+  page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(`${origin}${path}`);
+}
+
+// Holds back the answers to a path until the test calls the function that comes back.
+async function holdAnswers(path) {
+  let letGo;
+  const isFree = new Promise((resolve) => {
+    letGo = resolve;
+  });
+  await page.route(path, async (route) => {
+    await isFree;
+    await route.continue();
+  });
+  return letGo;
+}
+
+async function waitForFocus(text) {
+  await page.waitForFunction(
+    (expected) =>
+      document.activeElement.tagName === "H1" && document.activeElement.textContent === expected,
+    text,
+  );
+}
+
+const getScroll = () => page.evaluate(() => document.querySelector("main").scrollTop);
+const card = (name) => page.getByRole("button", { name });
+
+test("a link opens a page at its top, with the focus on its heading", async () => {
+  await openPage("/", { width: 390, height: 500 });
+  await page.getByRole("link", { name: "Something broken?" }).click();
+  await waitForFocus("Something broken?");
+  assert.equal(await getScroll(), 0);
+
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await waitForFocus("Would you pull the lever?");
+  // This page has no heading until the dilemmas have loaded.
+  const letGo = await holdAnswers("**/api/dilemmas");
+  await page.getByRole("link", { name: "Play" }).click();
+  await page.getByText("Loading the tracks…").waitFor();
+  letGo();
+  await waitForFocus("First question?");
+});
+
+test("after a Try again that works, the focus is on the heading", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) => route.abort());
+  await page.goto(`${origin}/play`);
+  await page.getByText("Could not reach the server.").first().waitFor();
+  await page.unroute("**/api/dilemmas");
+  await card("Try again").press("Enter");
+  await waitForFocus("First question?");
+});
+
+test("an answer that is not from our server shows the error, not a white page", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Welcome to our hotel</h1>" }),
+  );
+  await page.goto(`${origin}/play`);
+  await card("Try again").waitFor();
+  assert.match(await page.locator("main").innerText(), /Could not reach the server/);
+});
+
+test("a page that breaks says so, and shows a way on", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) =>
+    route.fulfill({ json: [{ id: 1, pickedOptionId: null, options: [] }] }),
+  );
+  await page.getByRole("link", { name: "Play" }).click();
+  await waitForFocus("The trolley is off the rails.");
+  await page.unroute("**/api/dilemmas");
+  await card("Load it again").click();
+  await page.getByText("First question?").waitFor();
+});
+
+test("a slow vote says that it is being saved, and a vote without an answer ends", async () => {
+  await openPage("/play");
+  const letGo = await holdAnswers("**/votes");
+  await card(/Pull it/).click();
+  await page.getByText("Saving your vote…").first().waitFor();
+  letGo();
+  await card(/Next dilemma/).waitFor({ timeout: 1000 });
+  assert.equal(await page.locator("main").getByText("Saving your vote…").count(), 0);
+
+  await card(/Next dilemma/).click();
+  await page.unroute("**/votes");
+  await page.route("**/votes", () => {});
+  await card(/Leave it/).click();
+  const error = page.locator("main").getByText("Could not reach the server.");
+  await error.waitFor({ timeout: 20000 });
+  assert.equal(await card(/Leave it/).getAttribute("aria-disabled"), "false");
+});
+
+test("a tap on a new dilemma counts at once, and the trolley arrives first", async () => {
+  await openPage("/play", PHONE);
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).click();
+  await page.getByText("Second question?").waitFor();
+  const voteAnswer = page.waitForResponse("**/votes");
+  await card(/Leave it/).click();
+  await page.getByText("Your pick", { exact: true }).waitFor({ timeout: 200 });
+  assert.equal((await voteAnswer).status(), 200);
+  // The drive here takes 1.9 seconds, and the hit comes after it.
+  const dolls = page.locator('.scene-round .scene-dolls[data-side="top"]');
+  assert.equal(await dolls.getAttribute("data-face"), "calm");
+  assert.equal(await card(/See your results/).isVisible(), false);
+  await card(/See your results/).waitFor();
+});
+
+test("without cookies, the end screen says why there is no verdict", async () => {
+  await openPage("/play");
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).click();
+  await card(/Pull it/).click();
+  await card(/See your results/).waitFor();
+  await page.context().clearCookies();
+  await card(/See your results/).press("Enter");
+  await waitForFocus("No verdict this time.");
+  assert.match(await page.locator("main").innerText(), /Allow cookies for this site/);
+});
+
+test("a form takes no typing while it sends", async () => {
+  await openPage("/suggest");
+  const letGo = await holdAnswers("**/api/suggestions");
+  const field = page.getByLabel("Your idea");
+  await field.fill("My cat");
+  await card("Send it").click();
+  await card("Sending…").waitFor();
+  await field.focus();
+  await page.keyboard.type(" and my dog");
+  assert.equal(await field.inputValue(), "My cat");
+  letGo();
+  await page.locator("main").getByText("Thanks! Your idea is on its way.").waitFor();
+});
+
+async function logIn() {
+  await page.getByLabel("Password", { exact: true }).fill(ADMIN_PASSWORD);
+  await card("Log in").click();
+  await page.getByRole("tab", { name: "Add a dilemma" }).waitFor();
+}
+
+test("a message under a field does not move the button below it", async () => {
+  for (const [path, button, message] of [
+    ["/suggest", "Send it", "Write your idea first."],
+    ["/report", "Send it", "Write what went wrong first."],
+    ["/admin", "Log in", "Write the password first."],
+  ]) {
+    await openPage(path, PHONE);
+    const before = await card(button).boundingBox();
+    await card(button).click();
+    await page.getByText(message).waitFor();
+    // The mouse lies on the button, which lifts it.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(200);
+    assert.deepEqual(await card(button).boundingBox(), before, path);
+    if (path !== "/admin") {
+      await page.context().close();
+    }
+  }
+});
+
+test("what the admin writes is still there after the session ends", async () => {
+  await openPage("/admin");
+  await logIn();
+  await page.getByRole("tab", { name: "Add a dilemma" }).click();
+  await page.getByLabel("The dilemma").fill("A long text");
+  await page.getByLabel("Who is on this track?").first().fill("1 cat");
+  await page.getByLabel("Who is on this track?").last().fill("1 dog");
+  await page.context().clearCookies();
+  await card("Add to the game").click();
+  await page.locator("main").getByText("Your session ended. Log in again.").waitFor();
+  assert.equal(await page.getByLabel("The dilemma").isVisible(), false);
+
+  await logIn();
+  assert.equal(await page.getByLabel("The dilemma").inputValue(), "A long text");
+  await card("Add to the game").click();
+  await page.getByText("Added. It is dilemma 3").first().waitFor();
+
+  await card("Log out").click();
+  await page.getByLabel("Password", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("The dilemma").count(), 0);
+});
+
+test("after a failed delete, the admin sees the list as it is now", async () => {
+  await openPage("/admin");
+  await logIn();
+  await card("Delete dilemma 1").click();
+  // Another tab is faster.
+  const [{ id }] = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  const deleted = await page.request.delete(`${origin}/api/admin/dilemmas/${id}`);
+  assert.equal(deleted.status(), 204);
+  await card(/^Delete dilemma$/).click();
+  await page.locator("main").getByText("This dilemma does not exist.").waitFor();
+  await page.getByText("First question?").waitFor({ state: "detached" });
+  await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
+});
+
+test("the admin buttons say which dilemma, and why an edit has to wait", async () => {
+  await openPage("/admin", PHONE);
+  await logIn();
+  await card("Edit dilemma 1").click();
+  const otherEdit = card("Edit dilemma 2");
+  assert.equal(await otherEdit.getAttribute("aria-disabled"), "true");
+  assert.equal(await otherEdit.getAttribute("title"), "Close the open form first");
+  await otherEdit.click({ force: true });
+  assert.equal(await page.getByText("Edit dilemma 2.").count(), 0);
+
+  const save = await card("Save changes").boundingBox();
+  const cancel = await card("Cancel").boundingBox();
+  assert.ok(save.y < cancel.y || (save.y === cancel.y && save.x < cancel.x));
+});
+
+test("the mode follows the system setting until the player picks one", async () => {
+  await openPage("/");
+  const getTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  assert.equal(await getTheme(), "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await card("Switch to light mode").waitFor();
+  assert.equal(await getTheme(), "dark");
+
+  await card("Switch to light mode").click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await getTheme(), "light");
+});

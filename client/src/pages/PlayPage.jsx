@@ -13,17 +13,18 @@ import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
 import { getResultsDelaySeconds } from "../components/scene/timing.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
-import { primaryButton } from "../components/styles.js";
+import { primaryButton, sceneBox } from "../components/styles.js";
 import { formatPercentAtStart, formatSmallPercent } from "../percent.js";
 import { saveLastDilemma } from "../lastDilemma.js";
 import { startMusic, stopMusic } from "../sounds.js";
+import { passFocusToHeading, showPageTop } from "../pageStart.js";
 import usePageTitle from "../usePageTitle.js";
 import { compareWithStart } from "../verdict.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
-// The top track goes straight on: it is where the tram goes if nobody acts.
+// The top track is the main one: it goes straight on, where the tram goes if nobody acts.
 const SIDES = ["top", "bottom"];
-const SIDE_LABELS = { top: "Top", bottom: "Bottom" };
+const SIDE_LABELS = { top: "Main", bottom: "Side" };
 // Each answer card shows the lever in the position of its answer.
 const LEVER_ICONS = { top: "lever/leave", bottom: "lever/pull" };
 
@@ -31,6 +32,10 @@ const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",
   text: "That dilemma was removed. Here is the next one.",
 };
+
+const SAVING_TEXT = "Saving your vote…";
+// The text above waits at least this long, so it does not flash when there is no drive to wait for.
+const SHORTEST_SAVING_WAIT_MS = 500;
 
 const EARLIER_VOTE_NOTE = "You answered this one before, so your first pick counts.";
 
@@ -147,6 +152,8 @@ export default function PlayPage() {
   // The option under the mouse, the finger or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
+  // True when the trolley has hit, and the server has not answered yet.
+  const [isAnswerLate, setIsAnswerLate] = useState(false);
   // The results show when the trolley hits (see the effect below). Until then they are invisible:
   // they take their room, so the scene does not shrink at the hit, but the Next button can not get
   // the focus, so a fast Enter does not skip the results.
@@ -155,8 +162,6 @@ export default function PlayPage() {
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
   // ("info"), for example that the admin removed a dilemma. null when there is none.
   const [message, setMessage] = useState(null);
-  // True once the player has moved on from a dilemma. The end screen then takes the focus.
-  const [hasMovedOn, setHasMovedOn] = useState(false);
   // Goes up when the trolley must start its drive again (see pickOption).
   const [driveCount, setDriveCount] = useState(0);
   // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
@@ -164,11 +169,13 @@ export default function PlayPage() {
   // The round before, as { stakes, pickedSide, tram }, while the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
-  // True while the tram drives on to this dilemma's tile. The answers stay locked until it is
-  // there, so a fast click can not skip the drive.
+  // True while the tram drives on to this dilemma's tile. An answer counts at once, but the tram
+  // takes it only when it is there, so a fast click can not skip the drive.
   const [isArriving, setIsArriving] = useState(false);
+  // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
+  const arrivalTime = useRef(0);
+  const hitTime = useRef(0);
   const questionRef = useRef(null);
-  const sceneBoxRef = useRef(null);
   const nextButtonRef = useRef(null);
 
   const isFinished = dilemmas !== null && dilemmas.length > 0 && currentIndex >= dilemmas.length;
@@ -190,6 +197,13 @@ export default function PlayPage() {
   useEffect(() => {
     loadDilemmasOnMount();
   }, []);
+
+  const isLoaded = dilemmas !== null;
+  useEffect(() => {
+    if (isLoaded) {
+      passFocusToHeading();
+    }
+  }, [isLoaded]);
 
   // The music plays on this page and its end screen.
   useEffect(() => {
@@ -215,16 +229,26 @@ export default function PlayPage() {
     const { sentence, details, comparison, credit } = texts;
     announce([sentence, details, comparison, credit].filter((text) => text !== null).join(" "));
   });
-  const getCurrentResultsDelay = useEffectEvent(() =>
-    getResultsDelay(dilemmas[currentIndex].options),
-  );
   useEffect(() => {
     if (results === null) {
       return;
     }
-    const timer = setTimeout(showResults, getCurrentResultsDelay() * 1000);
+    const timer = setTimeout(showResults, results.delaySeconds * 1000);
     return () => clearTimeout(timer);
   }, [results]);
+
+  const isSaving = pickedOptionId !== null && results === null;
+  useEffect(() => {
+    if (!isSaving) {
+      return;
+    }
+    const waitMs = Math.max(hitTime.current - performance.now(), SHORTEST_SAVING_WAIT_MS);
+    const timer = setTimeout(() => {
+      setIsAnswerLate(true);
+      announce(SAVING_TEXT);
+    }, waitMs);
+    return () => clearTimeout(timer);
+  }, [isSaving]);
 
   useEffect(() => {
     if (!isArriving) {
@@ -253,7 +277,7 @@ export default function PlayPage() {
     );
   }
   if (isFinished) {
-    return <SummaryScreen focusOnLoad={hasMovedOn} />;
+    return <SummaryScreen />;
   }
 
   const dilemma = dilemmas[currentIndex];
@@ -261,7 +285,8 @@ export default function PlayPage() {
   const isLastDilemma = nextIndex === dilemmas.length;
 
   // Show the dilemma at index in list, or the end screen when index is past the end.
-  // flushSync draws the new dilemma at once, so its question can take the focus.
+  // flushSync draws the new dilemma at once, so its question can take the focus. The end screen has
+  // no heading yet: it takes the focus itself when its numbers have loaded.
   // round: the round the tram drives on from, or null.
   function moveTo(list, index, newMessage, round = null) {
     // The game is over: the next one gets another tram, if a derail did not change it just now.
@@ -279,18 +304,18 @@ export default function PlayPage() {
       setResults(null);
       setAreResultsShown(false);
       setMessage(newMessage);
-      setHasMovedOn(true);
     });
-    // The end screen has no question. It moves the focus itself when its numbers have loaded.
-    // On a short screen a plain focus scrolls the scene out of sight, so the page scrolls back to
-    // the scene and each round starts with the tram in view.
-    questionRef.current?.focus({ preventScroll: true });
-    sceneBoxRef.current?.scrollIntoView({ block: "nearest" });
+    const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
+    arrivalTime.current = performance.now() + arrivalMs;
+    showPageTop();
   }
 
   async function pickOption(optionId) {
-    // Start the trolley at once. The results come in while it drives.
+    // Start the trolley at once, or when it has arrived. The results come in while it drives.
+    const resultsDelayMs = getResultsDelay(dilemma.options) * 1000;
+    hitTime.current = Math.max(performance.now(), arrivalTime.current) + resultsDelayMs;
     setPickedOptionId(optionId);
+    setIsAnswerLate(false);
     setMessage(null);
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
@@ -301,6 +326,8 @@ export default function PlayPage() {
       if (isEarlierVote) {
         setDriveCount((count) => count + 1);
         setPreviousRound(null);
+        setIsArriving(false);
+        hitTime.current = performance.now() + resultsDelayMs;
       }
       setPickedOptionId(voteResults.pickedOptionId);
       // The list keeps every pick, as the server sends it after a reload.
@@ -309,7 +336,9 @@ export default function PlayPage() {
           item.id === dilemma.id ? { ...item, pickedOptionId: voteResults.pickedOptionId } : item,
         ),
       );
-      setResults({ ...voteResults, isEarlierVote });
+      // A slow answer used up a part of the wait, or all of it.
+      const delaySeconds = Math.max(0, hitTime.current - performance.now()) / 1000;
+      setResults({ ...voteResults, isEarlierVote, delaySeconds });
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
         preloadTram(changeTram());
@@ -338,39 +367,33 @@ export default function PlayPage() {
   }
 
   const resultTexts = results ? describeResults(results, dilemma, dilemmas) : null;
-  // From the vote until the next dilemma's tram has arrived, the answers take no click.
-  const areCardsLocked = pickedOptionId !== null || isArriving;
-  // Before the vote, the dolls on the track of the pointed option get worried.
-  const atRiskSide = areCardsLocked ? null : getSide(dilemma.options, pointedOptionId);
+  const hasPicked = pickedOptionId !== null;
+  // Before the vote, the dolls on the track of the pointed option get worried, once the tram is there.
+  const atRiskSide = hasPicked || isArriving ? null : getSide(dilemma.options, pointedOptionId);
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
     // other part has a fixed height, so the scene keeps its size: at the vote and on every dilemma.
+    // Height that the scene cannot use is shared above and below the whole game.
     // On a short wide screen (a phone on its side) the scene is on the left and the choices on
     // the right, so both are in view. The two column boxes are "contents" in the other layouts:
     // their children are then laid out as if the boxes were not there.
     // --results-delay: the result bars in index.css wait for the trolley.
     <section
-      className="flex flex-1 flex-col gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
-      style={{ "--results-delay": `${getResultsDelay(dilemma.options)}s` }}
+      className="flex flex-1 flex-col justify-center gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
+      style={{ "--results-delay": `${results?.delaySeconds ?? 0}s` }}
     >
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
         <p className="text-center text-sm font-semibold text-muted">
           Dilemma {currentIndex + 1} of {dilemmas.length}
         </p>
 
-        {/* The scene is taken out of the layout (PaintedScene.jsx). The box then gets its height
-            from the free space only, and the scene shrinks to fit inside it. On a phone it uses
-            the whole width of the screen, and on a wide screen it is wider than the text. */}
-        <div
-          ref={sceneBoxRef}
-          className="relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-1rem,48rem))] short-wide:mx-0"
-        >
+        <div className={`${sceneBox} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}
           <PaintedScene
             key={`${dilemma.id}-${driveCount}`}
-            pickedSide={getSide(dilemma.options, pickedOptionId)}
+            pickedSide={isArriving ? null : getSide(dilemma.options, pickedOptionId)}
             stakes={getStakes(dilemma.options)}
             tram={tram}
             atRiskSide={atRiskSide}
@@ -383,7 +406,7 @@ export default function PlayPage() {
       <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
         <Question text={dilemma.text} ref={questionRef} />
 
-        <div className="toy-answers grid grid-cols-2 gap-3 sm:gap-6">
+        <div className="toy-answers grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6">
           {SIDES.map((side) => {
             const option = findOptionOnSide(dilemma.options, side);
             return (
@@ -393,7 +416,7 @@ export default function PlayPage() {
                 iconSrc={getSprite(LEVER_ICONS[side]).href}
                 option={option}
                 isPicked={option.id === pickedOptionId}
-                isLocked={areCardsLocked}
+                isLocked={hasPicked}
                 result={findOptionResult(results, option.id)}
                 totalVotes={results?.totalVotes}
                 onPick={pickOption}
@@ -409,13 +432,14 @@ export default function PlayPage() {
         <div className="flex h-40 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-32">
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-          {pickedOptionId === null && !message && <p className="text-muted">Pick a track.</p>}
+          {!hasPicked && !message && <p className="text-muted">Pick a track.</p>}
+          {isSaving && isAnswerLate && <p className="text-muted">{SAVING_TEXT}</p>}
 
           {results && (
             <div
               className={`flex flex-col items-center gap-2 short:gap-1.5 ${areResultsShown ? "fade-up" : "invisible"}`}
             >
-              <p className="text-lg leading-snug font-bold text-balance sm:text-2xl sm:leading-8 short-wide:text-base short-wide:leading-snug">
+              <p className="text-lg leading-snug font-bold text-balance sm:text-2xl sm:leading-8 short-wide:text-base short-wide:leading-snug short-wide:max-[52rem]:text-sm">
                 {resultTexts.sentence}
               </p>
               {/* One row on a wide screen. On a phone, the credit gets its own row, and -mx-3 lets the
@@ -426,7 +450,7 @@ export default function PlayPage() {
                   <p className="font-semibold text-ink">{resultTexts.comparison}</p>
                 )}
                 {resultTexts.credit && (
-                  <p className="-mx-3 w-[calc(100%+1.5rem)] shrink-0 text-xs sm:mx-0 sm:w-auto">
+                  <p className="-mx-3 w-[calc(100%+1.5rem)] shrink-0 text-xs max-[19rem]:mx-0 max-[19rem]:w-full sm:mx-0 sm:w-auto">
                     {resultTexts.credit}
                   </p>
                 )}

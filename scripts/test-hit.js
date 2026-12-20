@@ -911,6 +911,16 @@ function getDeadSpots(page, side, round) {
   );
 }
 
+// The answers work before the tram is there, so this waits for the end of the tram's way in.
+function waitForArrival(page) {
+  return page.waitForFunction(() =>
+    document
+      .querySelector(".scene-tram-move")
+      .getAnimations()
+      .every(({ playState }) => playState === "finished"),
+  );
+}
+
 for (const side of ["top", "bottom"]) {
   test(`the dead dolls on the ${side} track stay where they landed`, async () => {
     const hit = { side, label: "5 people", people: 5 };
@@ -922,9 +932,7 @@ for (const side of ["top", "bottom"]) {
     assert.ok(atTheEnd.every(({ opacity }) => opacity === 1));
 
     await page.getByRole("button", { name: /Next dilemma/ }).click();
-    await page.waitForFunction(
-      () => document.querySelector("button[aria-disabled]").ariaDisabled === "false",
-    );
+    await waitForArrival(page);
     assert.deepEqual(await getDeadSpots(page, side, "scene-round-before"), atTheEnd);
     await page.context().close();
 
@@ -954,12 +962,6 @@ function getRestSpots(page, round, selector) {
   );
 }
 
-function waitForAnswers(page) {
-  return page.waitForFunction(
-    () => document.querySelector("button[aria-disabled]").ariaDisabled === "false",
-  );
-}
-
 // label, people: on the lower track. left: what stays behind there, and how many parts it has.
 const LEFT_BEHIND = [
   { label: "Your ex's car", people: 1, left: ".scene-thing-broken", count: 1 },
@@ -986,7 +988,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
 
     const nextButton = page.getByRole("button", { name: /Next dilemma|See your results/ });
     await nextButton.click();
-    await waitForAnswers(page);
+    await waitForArrival(page);
     // The upper track of the round before fades out on the way, but its shadow keeps its place.
     // The lever fades out with the player.
     const stays = left.replace(", .scene-lever-alone", "");
