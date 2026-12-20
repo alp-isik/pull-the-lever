@@ -6,6 +6,12 @@ import sizes from "../../assets/scene/sizes.json" with { type: "json" };
 // How many panorama tiles a backdrop has. They loop: the last one joins the first.
 export const TILE_COUNT = 3;
 
+// The number of the tile at place: -1 the tile before, 0 this dilemma's, 1 the next. tile: this
+// dilemma's, from 0.
+export function getTileNumber(tile, place) {
+  return (tile + place + TILE_COUNT) % TILE_COUNT;
+}
+
 export function getBackdrop(tram) {
   return tram in sizes.backdrops ? tram : "hills";
 }

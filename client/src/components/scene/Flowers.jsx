@@ -1,7 +1,7 @@
 // The flower clumps in the grass of one tile (geometry.js: FLOWER_SPOTS). They lie on the ground under
 // the tracks and the sprites. Like the backdrop, they are CSS backgrounds, so only the pictures of the
 // current mode load (scene.css).
-import { TILE_COUNT } from "./backdrops.js";
+import { getTileNumber } from "./backdrops.js";
 import { FLOWER_SPOTS, STAGE, TILE_WIDTH } from "./geometry.js";
 import { getPictureUrl, getSprite } from "./sprites.js";
 
@@ -13,10 +13,10 @@ function toUnits(units) {
 // place: -1 is the tile before, 0 this dilemma's, 1 the next. tile: this dilemma's, from 0. y: how far
 // the tile lies lower on the stage.
 export default function Flowers({ tile, place, y }) {
-  const number = (tile + place + TILE_COUNT) % TILE_COUNT;
   const tileLeft = place * TILE_WIDTH - STAGE.left;
-  return FLOWER_SPOTS[number].map((spot) => {
-    const { width, height } = getSprite(`flowers/${spot.flower}/day`);
+  return FLOWER_SPOTS[getTileNumber(tile, place)].map((spot) => {
+    const folder = `flowers/${spot.flower}`;
+    const { href, width, height } = getSprite(`${folder}/day`);
     return (
       <div
         key={spot.x}
@@ -27,8 +27,8 @@ export default function Flowers({ tile, place, y }) {
           top: toUnits(y + spot.y - height),
           width: toUnits(width),
           height: toUnits(height),
-          "--day": `url("${getPictureUrl(`flowers/${spot.flower}/day`)}")`,
-          "--night": `url("${getPictureUrl(`flowers/${spot.flower}/night`)}")`,
+          "--day": `url("${href}")`,
+          "--night": `url("${getPictureUrl(`${folder}/night`)}")`,
         }}
       />
     );

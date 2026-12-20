@@ -23,7 +23,7 @@ import {
   findOptionResult,
   getVoteErrorMessage,
 } from "../components/play/voteTexts.js";
-import { TILE_COUNT } from "../components/scene/backdrops.js";
+import { getTileNumber } from "../components/scene/backdrops.js";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
@@ -219,7 +219,7 @@ export default function PlayPage() {
   const dilemma = dilemmas[currentIndex];
   const nextIndex = findUnansweredIndex(dilemmas, currentIndex + 1);
   const isLastDilemma = nextIndex === dilemmas.length;
-  const nextTile = (tile + 1) % TILE_COUNT;
+  const nextTile = getTileNumber(tile, 1);
 
   // Show the dilemma at index in list, or the end screen when index is past the end.
   // flushSync draws the new dilemma at once, so its question can take the focus. The end screen has

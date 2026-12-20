@@ -1,7 +1,7 @@
 // What lies behind the tracks: the city of the tram, or the hills (backdrops.js). Painted panorama tiles
 // side by side, as CSS backgrounds (scene.css).
 import { useState } from "react";
-import { getBackdrop, getClouds, getTilePicture, TILE_COUNT } from "./backdrops.js";
+import { getBackdrop, getClouds, getTileNumber, getTilePicture } from "./backdrops.js";
 import { STAGE, TILE_WIDTH } from "./geometry.js";
 import { getPictureUrl } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
@@ -25,8 +25,9 @@ function getTileStyle(backdrop, tile, place) {
 
 // place: -1 is the tile before, 0 this dilemma's, 1 the next. tile: this dilemma's, from 0.
 function Tile({ backdrop, tile, place }) {
-  const number = (tile + place + TILE_COUNT) % TILE_COUNT;
-  return <div className="scene-tile" style={getTileStyle(backdrop, number, place)} />;
+  return (
+    <div className="scene-tile" style={getTileStyle(backdrop, getTileNumber(tile, place), place)} />
+  );
 }
 
 // In a round with no tile before it, a wide, low window still shows a small part of that place. This
