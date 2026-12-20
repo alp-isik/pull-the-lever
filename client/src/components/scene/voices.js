@@ -4,7 +4,8 @@ import { isThing } from "./cast.js";
 // file: which recordings the doll speaks with (assets/sounds/voices/). pitch: how high it speaks, where
 // 1 is as in the file. The game plays the file faster for a higher voice, as a small person also has a
 // smaller mouth and speaks faster. Dolls that stand together have another file, or a pitch that is
-// easy to tell apart.
+// easy to tell apart. Every grown woman speaks higher than every man, also than a young one, or the
+// player takes her for a man.
 const VOICES = {
   villain: { file: "deep", pitch: 0.86 },
   homeless: { file: "deep", pitch: 0.9 },
@@ -23,23 +24,23 @@ const VOICES = {
   "doll-5": { file: "man", pitch: 1.08 },
   teacher: { file: "man", pitch: 1.15 },
 
-  you: { file: "young", pitch: 0.9 },
-  "influencer-2": { file: "young", pitch: 0.94 },
-  "doll-3": { file: "young", pitch: 0.98 },
-  "influencer-3": { file: "young", pitch: 1.03 },
-  teenager: { file: "young", pitch: 1.1 },
+  "influencer-2": { file: "young", pitch: 0.74 },
+  you: { file: "young", pitch: 0.78 },
+  "doll-3": { file: "young", pitch: 0.82 },
+  "influencer-3": { file: "young", pitch: 0.86 },
+  teenager: { file: "young", pitch: 0.9 },
 
-  beggar: { file: "woman", pitch: 0.86 },
-  mother: { file: "woman", pitch: 0.9 },
-  "doll-4": { file: "woman", pitch: 0.94 },
-  pregnant: { file: "woman", pitch: 0.98 },
-  nurse: { file: "woman", pitch: 1.02 },
-  "doll-2": { file: "woman", pitch: 1.07 },
-  selfie: { file: "woman", pitch: 1.11 },
-  "influencer-1": { file: "woman", pitch: 1.15 },
+  beggar: { file: "woman", pitch: 1.04 },
+  mother: { file: "woman", pitch: 1.075 },
+  "doll-4": { file: "woman", pitch: 1.11 },
+  pregnant: { file: "woman", pitch: 1.145 },
+  nurse: { file: "woman", pitch: 1.18 },
+  "doll-2": { file: "woman", pitch: 1.215 },
+  selfie: { file: "woman", pitch: 1.25 },
+  "influencer-1": { file: "woman", pitch: 1.285 },
 
-  old: { file: "old", pitch: 0.97 },
-  grandma: { file: "old", pitch: 1.06 },
+  old: { file: "old", pitch: 1.16 },
+  grandma: { file: "old", pitch: 1.24 },
 
   child: { file: "child", pitch: 1 },
   baby: { file: "baby", pitch: 1 },

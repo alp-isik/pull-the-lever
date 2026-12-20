@@ -56,6 +56,19 @@ describe("the voice of each person", () => {
     }
   });
 
+  test("every grown woman is heard higher than every man", () => {
+    // The measured pitch of the fright in each file, in Hz.
+    const FRIGHT_HZ = { deep: 183, man: 250, young: 327, woman: 296, old: 286 };
+    const WOMEN = ["woman", "old"];
+    const grownUps = DOLLS.map((doll) => getVoices([doll])[0]).filter(
+      ({ file }) => file in FRIGHT_HZ,
+    );
+    const getHz = ({ file, pitch }) => FRIGHT_HZ[file] * pitch;
+    const women = grownUps.filter(({ file }) => WOMEN.includes(file)).map(getHz);
+    const men = grownUps.filter(({ file }) => !WOMEN.includes(file)).map(getHz);
+    expect(Math.min(...women)).toBeGreaterThan(Math.max(...men));
+  });
+
   test.each([
     ["1 person", 1, ["man"]],
     ["You", 1, ["young"]],

@@ -401,7 +401,7 @@ test("each voice is one unbroken sound: no pause and no second start in it", asy
 test("away in the middle of a fright: it goes softly into the relief, and back into a fright", async () => {
   const page = await openLoudPage({ top: { label: "Your grandma", people: 1 } });
   await getAnswer(page, "top").hover();
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(120);
   await page.mouse.move(5, 5);
   await page.waitForTimeout(250);
   await getAnswer(page, "top").hover();

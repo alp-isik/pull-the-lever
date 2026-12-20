@@ -60,7 +60,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **All of it is soft,** and the top of the slider is the normal level, so the game never gets louder. No limiter, because it makes soft sounds louder.
 - **Music only on the Play page and its end screen.** The other pages are for reading and writing.
 - **The bell rings only after a vote.** Twice for each dilemma gets annoying.
-- **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. They start almost together, because steps of 35 ms sound like a stutter. In a row, only the first hit is loud.
+- **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. They start almost together, because steps of 35 ms sound like a stutter. In a row, only the first hit is loud. Every grown woman speaks higher than every man.
 - **One touch is one fright, and one release is one “phew”:** each starts with the hands and speaks to its end, and the mouth is open for exactly that long.
 
 ## The code
