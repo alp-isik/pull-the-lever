@@ -4,7 +4,9 @@
 import { playLoop, playSound } from "../../sounds.js";
 import { getArrivalSeconds, isDerailed } from "./drive.js";
 import { getLineup } from "./lineup.js";
+import { NEXT_DOLL_MS } from "./StandingDoll.jsx";
 import {
+  DERAIL_FLIGHT_SECONDS,
   getDriveSeconds,
   getLeaveRailsSeconds,
   getSecondsUntilHit,
@@ -14,72 +16,93 @@ import {
 
 // ---------- The people ----------
 
-// The next voice comes at least this long after the last one, so a fast mouse over both answers
-// does not make a row of sounds. Only the last one that waits plays.
-const VOICE_GAP_MS = 400;
+// The next fear comes at least this long after the last one, and relief waits until the fear is over,
+// so a fast mouse over both answers does not make a row of sounds. Only the last one that waits plays.
+const FEAR_GAP_MS = 300;
 // Relief waits a moment: a mouse on its way to the other answer is not away yet, and a finger that
 // taps goes up just before the click.
-const RELIEF_WAIT_MS = 150;
-const VOICE_FADE_SECONDS = 0.1;
+const RELIEF_WAIT_MS = 50;
+const VOICE_FADE_SECONDS = 0.05;
+// Nobody says a thing twice in the same way: the pitch changes by chance, at most this much.
+const PITCH_CHANGE = 0.015;
 
-let waitingVoice = null;
-let lastVoiceTime = -VOICE_GAP_MS;
-let fadeOutVoice = () => {};
-// Who was heard in fear and is not relieved yet, as { side, voice }, or null.
+let waitingVoices = null;
+let lastFearTime = -FEAR_GAP_MS;
+let fadeOutVoices = () => {};
+// Who was heard in fear and is not relieved yet, as { side, voices }, or null.
 let scared = null;
 
-function playVoice(name, waitMs, nextScared) {
-  const gapLeft = lastVoiceTime + VOICE_GAP_MS - performance.now();
-  clearTimeout(waitingVoice);
-  waitingVoice = setTimeout(
+// Everybody on a track speaks at once, each with the own voice and together with the own hands.
+// The more people, the softer each of them, so a row is not louder than one person.
+// mood: "scared" or "relieved". Returns a function that fades them all out.
+function playTogether(voices, mood) {
+  const loudness = voices.length ** -0.6;
+  const fadeOuts = voices.map(({ name, file, pitch }, index) =>
+    playSound(`${file}-${mood}`, {
+      who: name,
+      loudness,
+      speed: pitch * (1 + PITCH_CHANGE * (2 * Math.random() - 1)),
+      delay: (index * NEXT_DOLL_MS) / 1000,
+    }),
+  );
+  return (seconds) => fadeOuts.forEach((fadeOut) => fadeOut(seconds));
+}
+
+// At most one row of people is heard at a time: the voices before it fade out.
+function playVoices(voices, mood, waitMs, nextScared) {
+  const gapLeft = lastFearTime + FEAR_GAP_MS - performance.now();
+  clearTimeout(waitingVoices);
+  waitingVoices = setTimeout(
     () => {
-      fadeOutVoice(VOICE_FADE_SECONDS);
-      fadeOutVoice = playSound(name);
-      lastVoiceTime = performance.now();
+      fadeOutVoices(VOICE_FADE_SECONDS);
+      fadeOutVoices = playTogether(voices, mood);
       scared = nextScared;
+      if (mood === "scared") {
+        lastFearTime = performance.now();
+      }
     },
     Math.max(waitMs, gapLeft),
   );
 }
 
-// The hands on this side go up. voice: see getVoice in cast.js, null for a thing.
-export function scarePeople(side, voice) {
-  if (!voice) {
+// The hands on this side go up. voices: see getVoices in voices.js, empty for a thing.
+export function scarePeople(side, voices) {
+  if (voices.length === 0) {
     return;
   }
   if (scared?.side === side) {
     // They are back in fear before their relief was heard.
-    clearTimeout(waitingVoice);
+    clearTimeout(waitingVoices);
     return;
   }
-  playVoice(`${voice}-scared`, 0, { side, voice });
+  playVoices(voices, "scared", 0, { side, voices });
 }
 
 // The hands go down.
 export function relievePeople() {
-  clearTimeout(waitingVoice);
+  clearTimeout(waitingVoices);
   if (scared) {
-    playVoice(`${scared.voice}-relieved`, RELIEF_WAIT_MS, null);
+    playVoices(scared.voices, "relieved", RELIEF_WAIT_MS, null);
   }
 }
 
 // After an answer nobody is relieved.
 function forgetVoices() {
-  clearTimeout(waitingVoice);
+  clearTimeout(waitingVoices);
   scared = null;
 }
 
 // ---------- The tram ----------
 
-// The hand has the grip of the lever, and the lever starts to move (Player.jsx). Its clank comes
-// when it is over.
-const LEVER_SECONDS = 0.16;
-// The tram first hops off the rails in this sound, and lands this long after.
-const DERAIL_LANDS_SECONDS = 0.2;
+// The hand has the grip of the lever, and the lever starts to move: the fourth of its frames
+// (Player.jsx). The clank comes when it is over.
+const LEVER_SECONDS = 0.18;
 // In a row of people, the first hit is the loud one.
 const NEXT_HIT_VOLUME = 0.35;
 // About as long as the tram speeds up and brakes.
 const RAILS_FADE_SECONDS = 0.5;
+// A tram that derails leaves the rails at full speed.
+const RAILS_CUT_SECONDS = 0.1;
 
 let fadeOutRails = () => {};
 
@@ -87,8 +110,8 @@ function startRails() {
   fadeOutRails = playLoop("rails-loop", RAILS_FADE_SECONDS);
 }
 
-function stopRails() {
-  fadeOutRails(RAILS_FADE_SECONDS);
+function stopRails(seconds) {
+  fadeOutRails(seconds);
 }
 
 // moments: a list of { at, play }, at in seconds from now. Returns a function that stops them.
@@ -96,15 +119,15 @@ function playMoments(moments) {
   const timers = moments.map(({ at, play }) => setTimeout(play, at * 1000));
   return () => {
     timers.forEach(clearTimeout);
-    stopRails();
+    stopRails(RAILS_FADE_SECONDS);
   };
 }
 
-// From the first second of a drive to its last one.
-function getRailsMoments(from, to) {
+// From the first second on the rails to the last one. The sound fades out in the last part.
+function getRailsMoments(from, to, fadeSeconds) {
   return [
     { at: from, play: startRails },
-    { at: to - RAILS_FADE_SECONDS, play: stopRails },
+    { at: to - fadeSeconds, play: () => stopRails(fadeSeconds) },
   ];
 }
 
@@ -125,14 +148,19 @@ export function playDriveSounds(side, stakes) {
   }
   if (!prefersReducedMotion()) {
     const onRailsSeconds = hasCrash ? getLeaveRailsSeconds() : getDriveSeconds(side);
+    const fadeSeconds = hasCrash ? RAILS_CUT_SECONDS : RAILS_FADE_SECONDS;
     moments.push({ at: startsAt, play: () => playSound("bell") });
-    moments.push(...getRailsMoments(startsAt, startsAt + onRailsSeconds));
+    moments.push(...getRailsMoments(startsAt, startsAt + onRailsSeconds, fadeSeconds));
   }
   if (hasCrash) {
-    moments.push({ at: hitTimes[0] - DERAIL_LANDS_SECONDS, play: () => playSound("derail") });
+    // The sound starts when the tram leaves the rails, and has its crash when the tram lands.
+    moments.push({ at: hitTimes[0] - DERAIL_FLIGHT_SECONDS, play: () => playSound("derail") });
   } else {
     hitTimes.forEach((at, index) => {
-      moments.push({ at, play: () => playSound("hit", index === 0 ? 1 : NEXT_HIT_VOLUME) });
+      moments.push({
+        at,
+        play: () => playSound("hit", { loudness: index === 0 ? 1 : NEXT_HIT_VOLUME }),
+      });
     });
   }
   return playMoments(moments);
@@ -143,5 +171,5 @@ export function playArrivalSounds(roundBefore) {
   if (prefersReducedMotion()) {
     return () => {};
   }
-  return playMoments(getRailsMoments(0, getArrivalSeconds(roundBefore)));
+  return playMoments(getRailsMoments(0, getArrivalSeconds(roundBefore), RAILS_FADE_SECONDS));
 }

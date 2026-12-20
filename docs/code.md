@@ -49,9 +49,10 @@ The browser has its own sound tools, the Web Audio API, so the game needs no lib
 3. **The volume:** the slider and the sound button move only the master gain, so they count for everything at once. The gain is the square of the slider, because the ear hears half the gain as only a bit softer. At 100 it is `MAX_GAIN`, the loudest that the game gets.
 4. **Blocked at first:** a browser gives a page no sound before the first click, tap or key. So the `AudioContext`, which runs all of this, starts in that moment (`wakeUp`).
 5. **Loops:** an MP3 has a moment of silence at its ends. So the rails and the music repeat only a part inside the file, and no gap is heard.
-6. **When:** the scene asks `timing.js` when the tram starts and hits, the same times that the motion uses, and plays each sound with a timer.
+6. **When:** the scene asks `timing.js` when the tram starts and hits, the same times that the motion uses, and plays each sound with a timer. Each sound starts with its motion, and is over with it or at most about 0.1 seconds later. `npm run test:sounds` checks this against the real animations.
+7. **The voices:** `client/src/components/scene/voices.js` is a table with the voice of each doll: which files it speaks with, and its pitch. A higher pitch plays the file faster, so the voice also gets shorter and sounds like a smaller person. Five people are five voices at once. Each one starts with the hands of its doll and is softer than a voice alone, so together they are not louder. When one doll fills more places, each place gets its own pitch.
 
-A new version of a sound needs only a file with the next number, such as `hit-4.mp3`. The volume of a file is in the file, and `MAX_GAIN` sets all of them together. A new kind of doll with a woman's voice goes in `WOMAN_VOICES` in `cast.js`.
+A new version of a sound needs only a file with the next number, such as `hit-4.mp3`. The volume of a file is in the file, and `MAX_GAIN` sets all of them together. A new kind of doll needs a line in `voices.js`.
 
 ## Project structure
 
@@ -75,7 +76,7 @@ client/                    React app
   src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
   src/pages/               One file for each page (Home, Play, Suggest, Report, Admin, Not found)
   src/components/          Shared parts: layout, logo, the button that waits for the server, question, option cards, end screen, text form, styles, line icons
-  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing and the moments of the sounds
+  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)

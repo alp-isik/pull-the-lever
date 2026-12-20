@@ -88,32 +88,3 @@ export function getCast(side, label, people) {
   const dolls = findRule(DOLL_RULES, label ?? "")?.dolls ?? PLAIN_DOLLS[side];
   return Array.from({ length: count }, (_, index) => dolls[index % dolls.length]);
 }
-
-// The dolls with a woman's voice. A child has it too: it is the nearest one to a high voice.
-const WOMAN_VOICES = [
-  "beggar",
-  "child",
-  "grandma",
-  "influencer-1",
-  "mother",
-  "nurse",
-  "old",
-  "pregnant",
-  "selfie",
-];
-
-// Whose voice is heard when a track is in danger (assets/sounds/voices/): one "man", "woman",
-// "baby" or "dog", a "group" for more people, and null for a thing. names: what getCast returns.
-export function getVoice(names) {
-  const [name] = names;
-  if (isThing(name)) {
-    return null;
-  }
-  if (name === "baby" || name === "dog") {
-    return name;
-  }
-  if (names.length > 1) {
-    return "group";
-  }
-  return WOMAN_VOICES.includes(name) ? "woman" : "man";
-}

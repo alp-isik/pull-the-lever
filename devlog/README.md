@@ -4,10 +4,10 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-20, the game has sound
 
-- Point at an answer, and the people on its track get a fright. Point away, and they are relieved. One man, one woman, a group, a baby and a dog each have their own voice, and the same one never plays twice in a row.
-- A drive has the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. Buttons click softly. A calm waltz plays on the Play page.
+- Point at an answer, and the people on its track get a fright. Point away, and they are relieved. Each of the 33 dolls has a voice of its own, five people are heard as five voices at once, and nobody says the same thing twice in a row.
+- A drive has the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. Each sound starts and ends with its motion. Buttons click softly. A calm waltz plays on the Play page.
 - A speaker button next to the theme switch turns it all on or off, and a volume slider comes out under it. The browser keeps the volume. The sound is on at the first visit, and starts with the first click, because browsers block it before that.
-- The sounds are our own. They load after the page, 657 KB in total, 456 KB of it the music. With the sound off, they do not load at all.
+- The sounds are our own. They load after the page, 629 KB in total, 456 KB of it the music. With the sound off, they do not load at all.
 - `npm run test:sounds` checks which sound starts and when.
 
 ## 2026-12-19, the same things look and work the same

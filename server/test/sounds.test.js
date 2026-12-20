@@ -1,8 +1,10 @@
-// The sounds of the game (client/src/sounds.js), without a browser: which voice the people on a track
-// have, the versions of a sound, and the saved volume. What plays when in the
+// The sounds of the game (client/src/sounds.js), without a browser: the voices of the people on a
+// track, the versions of a sound, and the saved volume. What plays when in the
 // browser: scripts/test-sounds.js.
+import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getCast, getVoice } from "../../client/src/components/scene/cast.js";
+import { getCast } from "../../client/src/components/scene/cast.js";
+import { getVoices } from "../../client/src/components/scene/voices.js";
 
 // A browser's storage with these values in it.
 function stubStorage(values = {}) {
@@ -26,30 +28,65 @@ beforeEach(() => {
   stubStorage();
 });
 
-test.each([
-  ["5 people", 5, "group"],
-  ["2 passengers", 2, "group"],
-  ["Family of 3", 3, "group"],
-  ["1 person", 1, "man"],
-  ["You", 1, "man"],
-  ["1 teenager", 1, "man"],
-  ["Your mom", 1, "woman"],
-  ["Your grandma", 1, "woman"],
-  ["1 child", 1, "woman"],
-  ["1 baby", 1, "baby"],
-  ["3 babies", 3, "baby"],
-  ["Your dog", 1, "dog"],
-  ["2 dogs", 2, "dog"],
-  ["Bag of money", 1, null],
-  ["Your ex's car", 1, null],
-])("%s (%i): the voice is %s", (label, people, voice) => {
-  expect(getVoice(getCast("bottom", label, people))).toBe(voice);
+function getLabelVoices(label, people) {
+  return getVoices(getCast("bottom", label, people));
+}
+
+const DOLLS = readdirSync(new URL("../../client/src/assets/scene/dolls/", import.meta.url));
+const VOICE_FILES = readdirSync(new URL("../../client/src/assets/sounds/voices/", import.meta.url));
+const MOODS = ["scared", "relieved"];
+
+describe("the voice of each person", () => {
+  test.each(DOLLS)("%s has a voice with files for fear and relief", (doll) => {
+    const [{ file }] = getVoices([doll]);
+    for (const mood of MOODS) {
+      expect(VOICE_FILES).toContain(`${file}-${mood}-1.mp3`);
+      expect(VOICE_FILES).toContain(`${file}-${mood}-2.mp3`);
+    }
+  });
+
+  test("no two dolls sound the same: another file, or a pitch that is at least 3% away", () => {
+    const voices = DOLLS.map((doll) => getVoices([doll])[0]);
+    for (const { name, file, pitch } of voices) {
+      const near = voices.filter(
+        (other) =>
+          other.name !== name && other.file === file && Math.abs(other.pitch - pitch) < 0.03,
+      );
+      expect(near, name).toEqual([]);
+    }
+  });
+
+  test.each([
+    ["1 person", 1, ["man"]],
+    ["You", 1, ["young"]],
+    ["1 teenager", 1, ["young"]],
+    ["Your mom", 1, ["woman"]],
+    ["Your grandma", 1, ["old"]],
+    ["1 child", 1, ["child"]],
+    ["1 baby", 1, ["baby"]],
+    ["Your dog", 1, ["dog"]],
+    ["2 passengers", 2, ["man", "man"]],
+    ["5 people", 5, ["man", "man", "woman", "young", "woman"]],
+    ["3 influencers", 3, ["woman", "young", "young"]],
+    ["Family of 5", 5, ["woman", "child", "deep", "child", "child"]],
+    ["Bag of money", 1, []],
+    ["Your ex's car", 1, []],
+  ])("%s (%i): one voice for each person, %j", (label, people, files) => {
+    expect(getLabelVoices(label, people).map(({ file }) => file)).toEqual(files);
+  });
+
+  test.each(["5 people", "5 workers", "5 babies", "5 influencers", "Family of 5", "5 old women"])(
+    "%s: five people with five voices",
+    (label) => {
+      const voices = getLabelVoices(label, 5).map(({ file, pitch }) => `${file} ${pitch}`);
+      expect(new Set(voices).size).toBe(5);
+    },
+  );
 });
 
 describe("the versions of a sound", () => {
-  const VOICES = ["man", "woman", "baby", "dog", "group"];
-  const MOODS = ["scared", "relieved"];
-  const names = VOICES.flatMap((voice) => MOODS.map((mood) => `${voice}-${mood}`));
+  const voices = new Set(VOICE_FILES.map((file) => file.split("-")[0]));
+  const names = [...voices].flatMap((voice) => MOODS.map((mood) => `${voice}-${mood}`));
 
   test.each([...names, "hit", "lever", "click"])(
     "%s never plays the same file twice",
@@ -64,6 +101,19 @@ describe("the versions of a sound", () => {
       }
     },
   );
+
+  test("two people with the same files each have a row of their own", async () => {
+    const { pickVersion } = await loadPage();
+    const heard = { mother: [], nurse: [] };
+    for (let play = 0; play < 50; play++) {
+      for (const who of ["mother", "nurse"]) {
+        heard[who].push(pickVersion("woman-scared", who));
+      }
+    }
+    for (const files of Object.values(heard)) {
+      expect(files.every((file, index) => file !== files[index - 1])).toBe(true);
+    }
+  });
 
   test.each(["bell", "derail"])("%s has only one file", async (name) => {
     const { pickVersion } = await loadPage();

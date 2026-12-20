@@ -37,7 +37,6 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "./geometry.js";
-import { getVoice } from "./cast.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
@@ -46,6 +45,7 @@ import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "
 import { getSprite } from "./sprites.js";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
+import { getVoices } from "./voices.js";
 import Wreck from "./Wreck.jsx";
 
 // How many panorama tiles there are. They loop: the last one joins the first.
@@ -230,14 +230,16 @@ export default function PaintedScene({
 
   // The voices go with the hands. A layout effect too, so at a vote the relief of the cleanup comes
   // first, and the drive sounds take it back.
-  const voiceAtRisk = atRiskSide && getVoice(lineups[atRiskSide].items.map(({ name }) => name));
+  const scareNow = useEffectEvent(() =>
+    scarePeople(atRiskSide, getVoices(lineups[atRiskSide].items.map(({ name }) => name))),
+  );
   useLayoutEffect(() => {
     if (!atRiskSide) {
       return;
     }
-    scarePeople(atRiskSide, voiceAtRisk);
+    scareNow();
     return relievePeople;
-  }, [atRiskSide, voiceAtRisk]);
+  }, [atRiskSide]);
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;

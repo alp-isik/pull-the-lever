@@ -8,7 +8,7 @@ const PICTURES = ["calm", "quarter", "half", "threequarter", "worried", "crying"
 // At the hit, each step of the hands shows this long, and each doll starts this much after the one
 // before it. index.css has the same times for the steps before the vote.
 const STEP_MS = 60;
-const NEXT_DOLL_MS = 35;
+export const NEXT_DOLL_MS = 35;
 
 // The dog has no steps: it has no hands to raise.
 function getPictures(name) {

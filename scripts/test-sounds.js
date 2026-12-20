@@ -20,9 +20,15 @@ const FIVE_PEOPLE = { label: "5 people", people: 5 };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const MUSIC = "calm-waltz-loop";
 // Every file but the music.
-const SHORT_SOUND_COUNT = 33;
+const SHORT_SOUND_COUNT = 49;
 // How far a sound may be from its moment in the motion: three frames at 60 fps.
 const MAX_LATE_MS = 50;
+// How long a sound may be heard after its motion is over, with the same three frames.
+const MAX_OVER_MS = 100 + MAX_LATE_MS;
+// The shortest time between two voices of fear.
+const FEAR_GAP_MS = 300;
+// The voices of 5 people start with their hands, one after the other, in this time.
+const ROW_MS = 160;
 // A level under this is silence.
 const SILENCE = 0.0001;
 const MUSIC_LEVEL = 0.005;
@@ -54,8 +60,8 @@ after(async () => {
   await sequelize.close();
 });
 
-// Runs in the page before its own scripts. window.started gets each sound that starts, as { name,
-// at }, and window.loaded the name of each file that is ready. window.getLevel() is how loud the page
+// Runs in the page before its own scripts. window.started gets each sound that starts, as { name, at,
+// end, speed, loudness }, at and end in milliseconds, and window.loaded the name of each file that is ready. window.getLevel() is how loud the page
 // is right now, window.audio is its AudioContext, and window.master the gain that everything goes
 // through.
 function watchSounds() {
@@ -78,11 +84,26 @@ function watchSounds() {
   };
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...when) {
-    window.started.push({ name: names.get(this.buffer), at: performance.now() });
+    const speed = this.playbackRate.value;
+    const at = performance.now() + Math.max(0, (when[0] ?? 0) - this.context.currentTime) * 1000;
+    const end = this.loop ? Infinity : at + (this.buffer.duration / speed) * 1000;
+    this.sound = { name: names.get(this.buffer), at, end, speed, loudness: this.loudness };
+    window.started.push(this.sound);
     return start.apply(this, when);
+  };
+  const stop = AudioScheduledSourceNode.prototype.stop;
+  AudioScheduledSourceNode.prototype.stop = function (when) {
+    this.sound.end = Math.min(
+      this.sound.end,
+      performance.now() + (when - this.context.currentTime) * 1000,
+    );
+    return stop.call(this, when);
   };
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (target, ...rest) {
+    if (this instanceof AudioBufferSourceNode) {
+      this.loudness = target.gain.value;
+    }
     if (target instanceof AudioDestinationNode) {
       window.audio = this.context;
       window.master = this;
@@ -182,6 +203,29 @@ async function getKinds(page) {
   return (await getSounds(page)).map(getKind);
 }
 
+// Joins the sounds that start together: the voices of one row of people.
+function getRows(sounds) {
+  const rows = [];
+  for (const sound of sounds) {
+    if (rows.length > 0 && sound.at - rows.at(-1)[0].at < ROW_MS) {
+      rows.at(-1).push(sound);
+    } else {
+      rows.push([sound]);
+    }
+  }
+  return rows;
+}
+
+// "man-scared" is "scared".
+function getMood(sound) {
+  return getKind(sound).split("-")[1];
+}
+
+function assertOver(sound, ms) {
+  const over = Math.round(sound.end - ms);
+  assert.ok(over <= MAX_OVER_MS, `${sound.name} is heard ${over} ms after its motion`);
+}
+
 function findSounds(sounds, kind) {
   return sounds.filter((sound) => getKind(sound) === kind);
 }
@@ -204,17 +248,34 @@ async function vote(page, side) {
         effect.target.matches(`.scene-doll[data-side="${side}"]`) &&
         effect.getTiming().duration === 1,
     );
+    // When the animations of these parts are over.
+    const getEnds = (selector) =>
+      animations
+        .filter(({ effect }) => effect.target.matches(selector))
+        .map(({ effect }) => effect.getComputedTiming().endTime);
     await tram.ready;
     return {
       startTime: tram.startTime,
       tramStart: tram.effect.getTiming().delay,
+      tramEnd: tram.effect.getComputedTiming().endTime,
+      leverEnd: Math.max(...getEnds(".scene-round .scene-player-frame")),
+      wreckEnd: Math.max(...getEnds(".scene-round .scene-wreck")),
+      // The dead doll shows when the doll lies still.
+      lyingTimes: getEnds(`.scene-round .scene-dead[data-side="${side}"]`).sort((a, b) => a - b),
       hitTimes: hits.map(({ effect }) => effect.getTiming().delay).sort((a, b) => a - b),
     };
   }, side);
   await getNextButton(page).waitFor();
   await page.waitForTimeout(2500);
   const sounds = await getSounds(page);
-  return { ...motion, sounds: sounds.map(({ name, at }) => ({ name, at: at - motion.startTime })) };
+  return {
+    ...motion,
+    sounds: sounds.map((sound) => ({
+      ...sound,
+      at: sound.at - motion.startTime,
+      end: sound.end - motion.startTime,
+    })),
+  };
 }
 
 test("no sound and no warning before the first click, then the music from the Play button", async () => {
@@ -241,31 +302,94 @@ test("the mouse on an answer and away: fear, then relief, never the same file tw
     await page.mouse.move(5, 5);
     await page.waitForTimeout(700);
   }
-  const sounds = await getSounds(page);
-  const oneRound = ["group-scared", "group-relieved"];
-  assert.deepEqual(sounds.map(getKind), [...oneRound, ...oneRound, ...oneRound, ...oneRound]);
-  for (const kind of oneRound) {
-    const files = findSounds(sounds, kind).map(({ name }) => name);
-    assert.ok(files.every((file, index) => file !== files[index - 1]));
+  const rows = getRows(await getSounds(page));
+  const oneRound = ["scared", "relieved"];
+  const moods = rows.map(([first]) => getMood(first));
+  assert.deepEqual(moods, [...oneRound, ...oneRound, ...oneRound, ...oneRound]);
+  for (const row of rows) {
+    // Five people, each with the own voice, and together not louder than one person alone.
+    assert.deepEqual(
+      row.map((sound) => getKind(sound).split("-")[0]),
+      ["man", "woman", "young", "woman", "man"],
+    );
+    assert.ok(row.every((sound) => getMood(sound) === getMood(row[0])));
+    const power = row.reduce((sum, { loudness }) => sum + loudness ** 2, 0);
+    assert.ok(power <= 1, "five people are louder than one");
+  }
+  for (const mood of oneRound) {
+    for (let person = 0; person < 5; person++) {
+      const heard = rows.filter(([first]) => getMood(first) === mood).map((row) => row[person]);
+      assert.ok(heard.every(({ name }, index) => name !== heard[index - 1]?.name));
+      // The same person: almost the same pitch each time, and never exactly.
+      const speeds = heard.map(({ speed }) => speed);
+      assert.ok(Math.max(...speeds) / Math.min(...speeds) < 1.04);
+      assert.ok(new Set(speeds).size > 1);
+    }
   }
   await closePage(page);
 });
 
-test("the voice starts with the hands", async () => {
-  const page = await openLoudPage({ top: { label: "Your mom", people: 1 } });
-  await page.evaluate(() => {
-    const group = document.querySelector('.scene-round .scene-dolls[data-side="top"]');
-    const watcher = new MutationObserver(() => {
-      window.handsAt = performance.now();
-    });
-    watcher.observe(group, { attributeFilter: ["data-face"] });
-  });
+test("five workers: five voices at once, each with its own pitch", async () => {
+  const page = await openLoudPage({ top: { label: "5 workers", people: 5 } });
   await getAnswer(page, "top").hover();
-  await waitForSound(page, "woman-scared");
-  const [voice] = await getSounds(page);
-  assertAt(voice, await page.evaluate(() => window.handsAt));
+  await waitForSound(page, "deep-scared");
+  const [row] = getRows(await getSounds(page));
+  assert.equal(row.length, 5);
+  const speeds = row.map(({ speed }) => speed).sort((a, b) => a - b);
+  assert.ok(speeds.every((speed, index) => index === 0 || speed / speeds[index - 1] > 1.005));
   await closePage(page);
 });
+
+// Points at "Leave it" and away. Each voice starts with the hands of its doll, and is over with them.
+async function checkVoicesAndHands(page, people) {
+  const readHands = () =>
+    page.evaluate(async () => {
+      const hands = document
+        .getAnimations()
+        .filter(({ effect }) =>
+          effect.target.matches('.scene-round [data-side="top"] .scene-hands'),
+        )
+        .sort((a, b) => a.effect.target.dataset.index - b.effect.target.dataset.index);
+      await Promise.all(hands.map(({ ready }) => ready));
+      return hands.map(({ startTime, effect }) => ({
+        start: startTime + effect.getTiming().delay,
+        end: startTime + effect.getComputedTiming().endTime,
+      }));
+    });
+  const checkVoices = async (mood, waitMs) => {
+    const hands = await readHands();
+    await page.waitForTimeout(700);
+    const voices = await getSounds(page);
+    assert.equal(hands.length, people);
+    assert.deepEqual(voices.map(getMood), Array(people).fill(mood));
+    voices.forEach((voice, index) => {
+      assertAt(voice, hands[index].start + waitMs);
+      assertOver(voice, hands[index].end);
+    });
+    await forgetSounds(page);
+  };
+  await forgetSounds(page);
+  await getAnswer(page, "top").hover();
+  await checkVoices("scared", 0);
+  await page.mouse.move(5, 5);
+  // Relief waits 50 ms, so a mouse on its way to the other answer does not start it.
+  await checkVoices("relieved", 50);
+}
+
+// Five people, people with slow and with fast voices, and labels that fill the row with one doll.
+for (const top of [
+  FIVE_PEOPLE,
+  { label: "Your mom", people: 1 },
+  { label: "5 old women", people: 5 },
+  { label: "3 babies", people: 3 },
+  { label: "1 teenager", people: 1 },
+]) {
+  test(`${top.label}: each voice starts with the hands of its doll, and is over with them`, async () => {
+    const page = await openLoudPage({ top });
+    await checkVoicesAndHands(page, top.people);
+    await closePage(page);
+  });
+}
 
 test("a fast mouse over both answers makes only a few sounds", async () => {
   const page = await openLoudPage();
@@ -278,10 +402,20 @@ test("a fast mouse over both answers makes only a few sounds", async () => {
   }
   await page.waitForTimeout(800);
   const sounds = await getSounds(page);
-  assert.ok(sounds.length >= 2);
-  assert.ok(sounds.every(({ at }, index) => index === 0 || at - sounds[index - 1].at >= 390));
+  const fears = getRows(sounds.filter((sound) => getMood(sound) === "scared"));
+  assert.ok(fears.length >= 1);
+  assert.ok(
+    fears.every(
+      ([{ at }], index) => index === 0 || at - fears[index - 1][0].at >= FEAR_GAP_MS - 10,
+    ),
+  );
   // The mouse is away, so the last one is relief.
-  assert.equal(getKind(sounds.at(-1)), "group-relieved");
+  const last = sounds.slice(-5);
+  assert.ok(last.every((sound) => getMood(sound) === "relieved"));
+  // One row of people at a time: the one before it fades out when the next one starts.
+  for (const { at, end } of sounds.slice(0, -5)) {
+    assert.ok(end <= Math.max(at, last[0].at) + 60);
+  }
   await closePage(page);
 });
 
@@ -311,12 +445,14 @@ test("a finger on an answer: one voice of fear, and no relief at the tap", async
   await devTools.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [finger] });
   // Longer than the shortest time between two voices.
   await page.waitForTimeout(450);
-  assert.deepEqual(await getKinds(page), ["group-scared"]);
+  const row = (await getSounds(page)).map(getMood);
+  assert.deepEqual(row, Array(5).fill("scared"));
   await devTools.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.getByText("Your pick").waitFor();
   await page.waitForTimeout(600);
-  const voices = (await getKinds(page)).filter((kind) => kind.startsWith("group"));
-  assert.deepEqual(voices, ["group-scared"]);
+  const sounds = await getSounds(page);
+  assert.equal(sounds.filter((sound) => getMood(sound) === "scared").length, 5);
+  assert.equal(sounds.filter((sound) => getMood(sound) === "relieved").length, 0);
   await closePage(page);
 });
 
@@ -330,22 +466,59 @@ test("a thing has no voice", async () => {
 
 test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", async () => {
   const page = await openLoudPage();
-  const { sounds, tramStart, hitTimes } = await vote(page, "bottom");
+  const motion = await vote(page, "bottom");
+  const { sounds, tramStart, tramEnd, leverEnd, hitTimes, lyingTimes } = motion;
   const [lever] = findSounds(sounds, "lever");
-  assert.ok(lever.at > 100 && lever.at < tramStart);
-  assertAt(findSounds(sounds, "bell")[0], tramStart);
-  assertAt(findSounds(sounds, "rails-loop")[0], tramStart);
+  // The lever starts to move in the middle of its frames, when the hand has it.
+  assertAt(lever, leverEnd / 2);
+  assertOver(lever, leverEnd);
+  const [bell] = findSounds(sounds, "bell");
+  assertAt(bell, tramStart);
+  // The tram speeds up for half a second.
+  assertOver(bell, tramStart + 500);
+  const [rails] = findSounds(sounds, "rails-loop");
+  assertAt(rails, tramStart);
+  assertAt({ name: "the end of the rails", at: rails.end }, tramEnd);
   const hits = findSounds(sounds, "hit");
   assert.equal(hits.length, 5);
-  hits.forEach((hit, index) => assertAt(hit, hitTimes[index]));
+  hits.forEach((hit, index) => {
+    assertAt(hit, hitTimes[index]);
+    assertOver(hit, lyingTimes[index]);
+  });
   assert.ok(hits.every(({ name }, index) => name !== hits[index - 1]?.name));
-  assert.equal(findSounds(sounds, "group-relieved").length, 0);
+  assert.ok(sounds.every((sound) => getMood(sound) !== "relieved"));
 
   // The tram drives on: the rails again, with no second bell.
   await forgetSounds(page);
   await getNextButton(page).click();
   await page.waitForTimeout(600);
   assert.deepEqual(await getKinds(page), ["click", "rails-loop"]);
+
+  // At the next switch, the voices are still with the hands.
+  await page.mouse.move(5, 5);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter(({ effect }) => effect.target.matches(".scene-tram-move"))
+      .every(({ playState }) => playState === "finished"),
+  );
+  await checkVoicesAndHands(page, 5);
+  await closePage(page);
+});
+
+test("the loudest moment stays under the limit: a fast answer over five voices", async () => {
+  const page = await openLoudPage({ top: { label: "5 teenagers", people: 5 } });
+  await page.evaluate(() => {
+    window.loudest = 0;
+    setInterval(() => {
+      window.loudest = Math.max(window.loudest, window.getLevel());
+    }, 10);
+  });
+  await getAnswer(page, "top").hover();
+  await page.waitForTimeout(100);
+  await vote(page, "top");
+  const loudest = await page.evaluate(() => window.loudest);
+  assert.ok(loudest > 0.1 && loudest < 0.95, `the loudest moment is ${loudest}`);
   await closePage(page);
 });
 
@@ -361,11 +534,17 @@ test("a leave has no lever", async () => {
 
 test("the derail: one crash, and no hits", async () => {
   const page = await openLoudPage({ bottom: { label: "2 passengers", people: 2 } });
-  const { sounds, hitTimes } = await vote(page, "bottom");
+  const { sounds, hitTimes, wreckEnd } = await vote(page, "bottom");
   const crashes = findSounds(sounds, "derail");
   assert.equal(crashes.length, 1);
-  // The sound starts with the hop off the rails, 0.2 seconds before the tram lands.
-  assertAt(crashes[0], hitTimes[0] - 200);
+  // The sound starts when the tram leaves the rails, 0.42 seconds before it lands.
+  const leavesRails = hitTimes[0] - 420;
+  assertAt(crashes[0], leavesRails);
+  assertOver(crashes[0], wreckEnd);
+  assertAt(
+    { name: "the end of the rails", at: findSounds(sounds, "rails-loop")[0].end },
+    leavesRails,
+  );
   assert.equal(findSounds(sounds, "hit").length, 0);
   await closePage(page);
 });

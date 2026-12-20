@@ -76,7 +76,7 @@ async function loadShortSounds() {
 // ---------- Playing ----------
 
 // The master gain when the player's volume is 100: the loudest that the game gets. The files have the
-// right volume next to each other. At 0.75 the loudest moment, a voice, a click, the bell, the rails
+// right volume next to each other. At 0.75 the loudest moment, the voices, a click, the bell, the rails
 // and the music at once, stays under the limit of 1, where sound starts to crack.
 const MAX_GAIN = 0.75;
 
@@ -95,13 +95,15 @@ function fadeTo(gain, value, seconds) {
 }
 
 // Plays a file and returns a function that fades it out: fadeOut(seconds).
-function playFile(file, loudness, fadeInSeconds = 0) {
+// loudness: 1 is as loud as the file. speed: 1 is as in the file, and a faster sound is also higher and
+// shorter. delay: how many seconds from now it starts.
+function playFile(file, { loudness = 1, speed = 1, delay = 0, fadeInSeconds = 0 } = {}) {
   const buffer = buffers[file];
   if (!buffer || !canPlay()) {
     return () => {};
   }
   // A source plays only once, so each play gets a new one. The buffer stays the same.
-  const source = new AudioBufferSourceNode(context, { buffer });
+  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: speed });
   const gain = new GainNode(context, { gain: fadeInSeconds > 0 ? 0 : loudness });
   source.connect(gain).connect(master);
   if (fadeInSeconds > 0) {
@@ -113,7 +115,7 @@ function playFile(file, loudness, fadeInSeconds = 0) {
     source.loopEnd = LOOP_START + LOOP_SECONDS[file];
     source.start(0, LOOP_START);
   } else {
-    source.start();
+    source.start(context.currentTime + delay);
   }
   return (seconds) => {
     fadeTo(gain, 0, seconds);
@@ -124,21 +126,23 @@ function playFile(file, loudness, fadeInSeconds = 0) {
 const lastPlayed = {};
 
 // Some sounds have more than one version: "hit" has hit-1, hit-2 and hit-3. Picks one by chance,
-// but never the same one twice in a row.
-export function pickVersion(name) {
+// but never the same one twice in a row. who: two people who share their files each have a row of
+// their own.
+export function pickVersion(name, who = "") {
+  const row = `${who} ${name}`;
   const versions = Object.keys(files).filter((file) => file.replace(/-\d$/, "") === name);
-  const others = versions.filter((file) => file !== lastPlayed[name]);
-  lastPlayed[name] = others[Math.floor(Math.random() * others.length)] ?? versions[0];
-  return lastPlayed[name];
+  const others = versions.filter((file) => file !== lastPlayed[row]);
+  lastPlayed[row] = others[Math.floor(Math.random() * others.length)] ?? versions[0];
+  return lastPlayed[row];
 }
 
-// playSound("lever") plays a lever. loudness: 1 is as loud as the file.
-export function playSound(name, loudness = 1) {
-  return playFile(pickVersion(name), loudness);
+// playSound("lever") plays a lever. options: who (see pickVersion), and those of playFile.
+export function playSound(name, { who, ...options } = {}) {
+  return playFile(pickVersion(name, who), options);
 }
 
 export function playLoop(name, fadeInSeconds) {
-  return playFile(name, 1, fadeInSeconds);
+  return playFile(name, { fadeInSeconds });
 }
 
 // ---------- The music ----------

@@ -40,7 +40,7 @@ A small "Something broken?" link on the home page and on the end screen opens a 
 
 ## The sound
 
-Point at an answer, and the people on its track get a fright, together with their hands. Point away, and they are relieved. The voice fits who stands there: one man, one woman, a group, a baby or a dog. A car and a bag of money have no voice. After an answer come the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. On the Play page a calm waltz plays under it.
+Point at an answer, and the people on its track get a fright, together with their hands. Point away, and they are relieved. Each person has a voice of their own: a deep one for the boss, a shaky one for a grandma, a young one for a teenager, and a baby cries. Five people are heard as five people at once. A car and a bag of money have no voice. After an answer come the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. On the Play page a calm waltz plays under it.
 
 The speaker button next to the theme switch turns all of it on or off. A volume slider comes out under it while the mouse or the focus is there, and on a phone after a tap. At 0 the sound is off. The first visit starts at the top of the slider, which is still soft, and the browser keeps the volume. Browsers let a page make sound only after the first click, tap or key, so the game is silent until then. A hidden tab is silent too.
 
