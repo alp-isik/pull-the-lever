@@ -500,6 +500,25 @@ async function logIn() {
   await page.getByRole("tab", { name: "Add a dilemma" }).waitFor();
 }
 
+test("the code of the admin page loads only there, and says so when it does not", async () => {
+  await openPage("/");
+  const urls = [];
+  page.on("request", (request) => urls.push(request.url()));
+  await page.goto(`${origin}/play`);
+  await page.getByText("First question?").waitFor();
+  assert.deepEqual(
+    urls.filter((url) => url.includes("AdminPage")),
+    [],
+  );
+
+  await page.route("**/AdminPage-*.js", (route) => route.abort());
+  await page.goto(`${origin}/admin`);
+  await page.getByText("The trolley is off the rails.").waitFor();
+  await page.unroute("**/AdminPage-*.js");
+  await card("Load it again").click();
+  await page.getByLabel("Password", { exact: true }).waitFor();
+});
+
 test("a message under a field does not move the button below it", async () => {
   for (const [path, button, message] of [
     ["/suggest", "Send it", "Write your idea first."],
