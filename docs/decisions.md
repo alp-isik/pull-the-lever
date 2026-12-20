@@ -19,7 +19,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A vote is a plain `create`, not `findOrCreate`.** The unique key on player and dilemma blocks a second vote, and the server returns the first one. Why: on SQLite, `findOrCreate` opens a transaction on a connection of its own, so votes at the same moment locked each other and froze the server. If a transaction comes back, run `server/test/parallel-votes.test.js`.
 - **A new dilemma is saved without a transaction too:** the dilemma, then both options in one insert, and the dilemma goes again when they fail. Players never see a dilemma without 2 options. Only the seed uses a transaction, because nobody votes then.
 - **The cookie with the player's ID comes with the first vote.** Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player.
-- **“Play again” deletes the player's answers and the cookie.** Why: one person has one vote on each dilemma. It is also how a player deletes their data.
+- **“Play again” deletes the player's answers and the cookie.** Why: one person has one vote on each dilemma. A player who stops halfway does it with the button on “What we save”.
 - **60 votes a minute and 300 an hour for each IP address.** Why: a script without a cookie is a new player on each request. A school class behind one address shares the limit, so raise it if one ever hits it.
 - **20 wrong admin passwords in 15 minutes,** for each address, or for each browser that logged in before. Why: without the second part, others could lock the admin out.
 - **A logout ends the admin session on every device.** The server keeps the last logout time in memory, so after a restart an old token works until it expires. Accepted.

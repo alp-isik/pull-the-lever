@@ -88,7 +88,7 @@ client/                    React app
     storage.js             Keeps small things in the browser: the theme, the volume, the tram, the last dilemma
     usePageTitle.js        Sets the browser tab title for each page
   src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
-  src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, text form, styles, line icons
+  src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, the delete of the player's answers (useDeleteAnswers.js), text form, styles, line icons
   src/components/play/     The parts of the Play page: the question, the answer cards and their tracks (sides.js), the results in words (voteTexts.js, percent.js), the order in which the pictures load (usePictureOrder.js), the end screen and its verdict (verdict.js)
   src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm

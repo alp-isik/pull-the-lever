@@ -27,6 +27,7 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-20, a round of fixes before the game goes live
 
+- A button on the page “What we save” deletes your answers, also in the middle of a game.
 - A grandma sounds like a woman: every grown woman speaks higher than every man. Before, the young men were the highest.
 - The empty space between the scene and the buttons is gone: on the front page, "Play" stands right under the scene, and the scene is as big there as in the game.
 - A quick tap on a new dilemma counts at once. The answer cards say "Main" and "Side", as in the questions.

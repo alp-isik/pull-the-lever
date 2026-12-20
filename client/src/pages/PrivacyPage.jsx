@@ -1,3 +1,4 @@
+import DeleteMyAnswers from "../components/DeleteMyAnswers.jsx";
 import { card } from "../components/styles.js";
 import usePageTitle from "../browser/usePageTitle.js";
 
@@ -23,7 +24,7 @@ const parts = [
   },
   {
     title: "How to delete your answers",
-    text: 'Press "Play again" at the end of the game: your answers and the cookie go. If you delete only the cookie, your answers stay in the results, and nobody can tell whose they are.',
+    text: 'Press the button here, or "Play again" at the end of the game: your answers and the cookie go. If you delete only the cookie, your answers stay in the results, and nobody can tell whose they are.',
   },
 ];
 
@@ -48,6 +49,7 @@ export default function PrivacyPage() {
             <p className="text-pretty text-muted">{text}</p>
           </section>
         ))}
+        <DeleteMyAnswers />
       </div>
     </section>
   );

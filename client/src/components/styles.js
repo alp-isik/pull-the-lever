@@ -73,6 +73,9 @@ export const rowQuestion = "flex min-w-0 flex-wrap items-center justify-end gap-
 export const endQuestion =
   "flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-4 text-center";
 
+// The same question on a wooden sign (DeleteMyAnswers.jsx): the text on its own line, the buttons under it.
+export const signQuestion = "flex flex-wrap items-center gap-x-2 gap-y-3 [&>p]:w-full";
+
 export const textField = "toy-field w-full px-4 py-3 text-base placeholder:text-muted";
 
 // An icon button inside the right end of a text field, such as Show on the password field.

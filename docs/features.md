@@ -24,7 +24,7 @@ In one question you stand on the track yourself, and in another a pull derails t
 
 The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button shares it: the title, its first line and the address of the game. It opens the share menu of the device, and where there is none, such as in some browsers on a computer, it copies the text to paste in a chat.
 
-“Play again” on the end screen starts a new game with another trolley. One person has one vote on each dilemma, so it first deletes your answers from the server, and it asks before it does. This is also the way to delete your data.
+“Play again” on the end screen starts a new game with another trolley. One person has one vote on each dilemma, so it first deletes your answers from the server, and it asks before it does.
 
 ## Results
 
@@ -44,7 +44,7 @@ The links at the bottom of the front page say who made the game, where its code 
 
 ## What the game saves
 
-A small “What we save” link on the front page and on the end screen opens a page (`client/src/pages/PrivacyPage.jsx`) that says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Change its text when the code saves something else.
+A small “What we save” link on the front page and on the end screen opens a page (`client/src/pages/PrivacyPage.jsx`) that says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Its button “Delete my answers” deletes the answers and the cookie at any moment, also in the middle of a game, and it asks first. Change its text when the code saves something else.
 
 ## Report a problem
 

@@ -430,6 +430,47 @@ test("What we save opens from the front page and from the end screen", async () 
   await waitForFocus("What we save");
 });
 
+const deleteMyAnswers = () => page.getByRole("button", { name: "Delete my answers" });
+
+test("What we save deletes the answers of a player in the middle of a game", async () => {
+  await openPage("/");
+  const [{ id, options }] = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  const data = { optionId: options[0].id };
+  await page.request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
+  await page.reload();
+  await page.getByRole("link", { name: "Continue (1 of 2)" }).waitFor();
+  await page.getByRole("link", { name: "What we save" }).click();
+
+  await deleteMyAnswers().press("Enter");
+  assert.equal(await getFocusedText(), "Cancel");
+  await page.keyboard.press("Escape");
+  assert.equal(await getFocusedText(), "Delete my answers");
+  assert.equal(await Vote.count(), 1);
+
+  await page.route("**/api/players/me", (route) => route.abort());
+  await page.keyboard.press("Enter");
+  await card("Delete them").click();
+  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  assert.equal(await Vote.count(), 1);
+
+  await page.unroute("**/api/players/me");
+  await card("Delete them").click();
+  await page.locator("main").getByText("Your answers are deleted.").waitFor();
+  assert.equal(await getFocusedText(), "Delete my answers");
+  assert.equal(await Vote.count(), 0);
+  assert.deepEqual(await page.context().cookies(), []);
+
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await page.getByRole("link", { name: "Play", exact: true }).waitFor();
+});
+
+test("What we save: a player without answers can press the button too", async () => {
+  await openPage("/privacy", PHONE);
+  await deleteMyAnswers().click();
+  await card("Delete them").click();
+  await page.locator("main").getByText("Your answers are deleted.").waitFor();
+});
+
 test("a Play again that fails keeps the answers, and works at the next try", async () => {
   await openEndScreen();
   await page.route("**/api/players/me", (route) => route.abort());
