@@ -46,6 +46,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A new shape** changes `TRAM_VIEWS_JOB` and `WRECK_JOB` in `sheet-map.js`, `TRAM_VIEWS`, `WHEEL_BASE` and `NEAR_RAIL` in `tram-pose.js`, the shadows in `Tram.jsx` and `Wreck.jsx`, and the places in `geometry.js`.
 - **The tracks are a staircase.** The lower track never joins the main one again: after a pull it is the main track of the next dilemma, one step lower. The track not taken ends at a buffer stop.
 - **A pull swings a whole piece of track,** from the main track to the lower one, in step with the arm of the lever. Why: the blades of a real turnout would move 2 px on a screen, and the player must see what the lever does. The track that is not set has a clear gap. There is no overhead wire, which would have to follow both tracks.
+- **The felt grass comes from a painted swatch with soft tufts,** mild, so the toys on it stay what you see first. It is sharper than the backdrop (1.5 pixels a unit), because the eye is close to the ground, and its finest grain is soft, so all scene images of the first dilemma by day stay under 350 KB.
 - **A derailed trolley lands on the grass,** so the lower track stays free for the next one.
 - **After a vote, the player shows whole or not at all.** On a narrow window the camera stops past the player. Why: showing everything on a phone makes the faces too small. A window that would cut through a cloud shows none.
 
