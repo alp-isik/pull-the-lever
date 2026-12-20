@@ -23,7 +23,8 @@ import {
   getVoteErrorMessage,
 } from "../components/play/voteTexts.js";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
-import PaintedScene, { TILE_COUNT } from "../components/scene/PaintedScene.jsx";
+import { TILE_COUNT } from "../components/scene/Hills.jsx";
+import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getSprite, preloadScene, preloadTram } from "../components/scene/sprites.js";
 import { changeTram, getTram } from "../components/scene/trams.js";
 import { sceneBox } from "../components/styles.js";

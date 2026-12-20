@@ -20,74 +20,23 @@ import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
-  getStraightTracks,
-  getTrackY,
   SCENE_HEIGHT,
   STAGE,
   STEP,
   TILE_WIDTH,
-  TRACK_END_X,
-  TRACK_PIECE_WIDTH,
-  TURNOUT,
 } from "./geometry.js";
+import Hills from "./Hills.jsx";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
-import { getSprite } from "./sprites.js";
+import { TileTracks, TrackPattern } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
 import { getTramPose } from "./tram-pose.js";
 import Wreck from "./Wreck.jsx";
 
-// How many panorama tiles there are. They loop: the last one joins the first.
-export const TILE_COUNT = 3;
-
 const WAITING_POSE = getTramPose("top", 0);
-
-// A painted track part with its left edge at x, and its rails' middle line at railsY.
-function TrackPart({ name, x, railsY }) {
-  const sprite = getSprite(name);
-  return (
-    <image
-      className="scene-sprite"
-      href={sprite.href}
-      x={x}
-      y={railsY - sprite.railsY}
-      width={sprite.width}
-      height={sprite.height}
-    />
-  );
-}
-
-// The tracks of one tile: the straight tracks (one repeated image), the turnout, and after the
-// vote the buffer stop at the end of the track the tram did not take. endSide: the track the tram
-// took, or null before the vote. x, y: where the tile lies on the stage. startX: where the main track
-// starts on it.
-function TileTracks({ x, y, endSide, startX, patternId }) {
-  const piece = getSprite("tracks/straight");
-  const endedSide = { top: "bottom", bottom: "top" }[endSide];
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      {getStraightTracks(endSide, startX).map((track) => (
-        // The pattern starts at x 0 of the tile, so the sleepers of every track line up.
-        <g key={`${track.y}-${track.from}`} transform={`translate(0 ${track.y - piece.railsY})`}>
-          <rect
-            className="scene-sprite"
-            x={track.from}
-            width={track.to - track.from}
-            height={piece.height}
-            fill={`url(#${patternId})`}
-          />
-        </g>
-      ))}
-      <TrackPart name="tracks/turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
-      {endedSide && (
-        <TrackPart name="tracks/buffer-stop" x={TRACK_END_X} railsY={getTrackY(endedSide)} />
-      )}
-    </g>
-  );
-}
 
 // The people and things of one round on one track. lineup: see lineup.js.
 // state: "waiting" in the current round, or the end of a round: "left" (standing) or "dead".
@@ -137,29 +86,6 @@ function getRoundEnd({ stakes, pickedSide }) {
   };
 }
 
-// A tile of the far hills, as a CSS background. place: -1 is the tile before, 0 this dilemma's,
-// 1 the next.
-function Tile({ tile, place }) {
-  const number = (((tile + place) % TILE_COUNT) + TILE_COUNT) % TILE_COUNT;
-  return (
-    <div
-      className={`scene-tile scene-tile-${number + 1}`}
-      style={{ left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
-    />
-  );
-}
-
-// In a round with no tile before it, a wide, low window still shows a small part of that place. This
-// tile's own picture lies there, mirrored, so the hills run on and no other picture loads.
-function MirroredTile({ tile }) {
-  return (
-    <div
-      className={`scene-tile scene-tile-${tile + 1} -scale-x-100`}
-      style={{ left: `${((-TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%` }}
-    />
-  );
-}
-
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
@@ -180,7 +106,6 @@ export default function PaintedScene({
   const shadowId = `${baseId}-shadow`;
   const shadowFill = `url(#${shadowId})`;
   const trackPatternId = `${baseId}-track`;
-  const trackPiece = getSprite("tracks/straight");
 
   // useLayoutEffect starts each motion before the browser paints, so nothing shows a frame in the
   // wrong place. The cleanup cancels it when the scene goes away.
@@ -276,19 +201,7 @@ export default function PaintedScene({
               <div className="scene-ground" />
               <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
                 <defs>
-                  <pattern
-                    id={trackPatternId}
-                    patternUnits="userSpaceOnUse"
-                    width={TRACK_PIECE_WIDTH}
-                    height={trackPiece.height}
-                  >
-                    <image
-                      href={trackPiece.href}
-                      width={TRACK_PIECE_WIDTH}
-                      height={trackPiece.height}
-                      preserveAspectRatio="none"
-                    />
-                  </pattern>
+                  <TrackPattern id={trackPatternId} />
                 </defs>
                 {isArriving && (
                   <TileTracks
@@ -312,10 +225,7 @@ export default function PaintedScene({
             </div>
           </div>
 
-          {isArriving ? <Tile tile={tile} place={-1} /> : <MirroredTile tile={tile} />}
-          <Tile tile={tile} place={0} />
-          {/* The next tile loads only after the vote, while the tram drives. */}
-          {pickedSide && <Tile tile={tile} place={1} />}
+          <Hills tile={tile} hasTileBefore={isArriving} hasNextTile={pickedSide !== null} />
 
           <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
             <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
