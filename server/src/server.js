@@ -1,10 +1,13 @@
 import config, { checkRequiredSettings } from "./config.js";
 import { sequelize } from "./models/index.js";
+import { setFastWrites } from "./db/connection.js";
 import app from "./app.js";
 
 checkRequiredSettings();
 
-// Create the tables if they do not exist yet.
+await setFastWrites();
+
+// Create the tables and the indexes that do not exist yet.
 await sequelize.sync();
 
 // Express 5 passes a failed listen, like a port in use, to this callback.

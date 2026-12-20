@@ -10,8 +10,12 @@ const Vote = sequelize.define(
   },
   {
     updatedAt: false,
-    // A player can vote only once on each dilemma.
-    indexes: [{ unique: true, fields: ["playerId", "dilemmaId"] }],
+    indexes: [
+      // A player can vote only once on each dilemma.
+      { unique: true, fields: ["playerId", "dilemmaId"] },
+      // Counts the votes of one dilemma without a look at all the others.
+      { fields: ["dilemmaId", "optionId"] },
+    ],
   },
 );
 

@@ -108,7 +108,7 @@ server/                    Express API
   src/models/              Dilemma, Option, Vote, Suggestion and Report tables
   src/routes/              One file for each group of endpoints
   src/services/            Game logic: dilemmas, votes and results, suggestions, reports
-  src/db/connection.js     The SQLite connection
+  src/db/connection.js     The SQLite connection, and the settings that make a vote fast to save
   src/db/dilemmas.json     The starter dilemmas, each with its key and sometimes a credit
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
   src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)

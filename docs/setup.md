@@ -85,14 +85,20 @@ Then check it once, because a wrong number is not visible in the game:
 
 If the number is too low, all players share one limit. If it is too high, a player can make up a new address for each request, and the limits stop nobody.
 
+## The files of the database
+
+While the server runs, the newest votes are in a second file next to the database, `game.db-wal`, with a small helper file, `game.db-shm`. SQLite moves the votes into `game.db` by itself now and then. This makes a vote much cheaper to save. A server that stops loses nothing, but after a power cut the votes of the last moments can be gone. The database itself does not break.
+
+So the three files belong together. To copy or move the database, stop the server first, and take every file whose name starts with `game.db`.
+
 ## A new database
 
-The server creates missing tables at start-up, but it does not add new columns to tables that already exist. So after a change to a model in `server/src/models/`, an old database file does not work: the server starts, but the game shows “Something went wrong on the server” and the log says `no such column`. `npm run seed` does not change a database that has dilemmas.
+The server creates missing tables and indexes at start-up, but it does not add new columns to tables that already exist. So after a change to a model in `server/src/models/`, an old database file does not work: the server starts, but the game shows “Something went wrong on the server” and the log says `no such column`. `npm run seed` does not change a database that has dilemmas.
 
 To get a new database with the newest starter dilemmas:
 
 1. Stop the server.
-2. Rename `server/data/game.db`, for example to `game-old.db`. It keeps the old votes, suggestions, reports and your own dilemmas, and the game does not use it.
+2. Move `server/data/game.db`, with `game.db-wal` and `game.db-shm` when they are there, to another folder. They keep the old votes, suggestions, reports and your own dilemmas, and the game does not use them.
 3. Run `npm run seed`, and start the server again.
 
 ## Security

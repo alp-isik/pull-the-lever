@@ -22,4 +22,14 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
+// Saves a vote about ten times faster. server.js calls this once at the start.
+// WAL: SQLite writes each change at the end of a second file (game.db-wal) and moves the changes into
+// the database now and then. NORMAL: it waits for the disk only at that move, not at each vote. A power
+// cut can lose the votes of the last moments, but it can not break the database, and a server that
+// stops loses nothing. A database in memory has no file, so both change nothing there.
+export async function setFastWrites() {
+  await sequelize.query("PRAGMA journal_mode = WAL");
+  await sequelize.query("PRAGMA synchronous = NORMAL");
+}
+
 export default sequelize;
