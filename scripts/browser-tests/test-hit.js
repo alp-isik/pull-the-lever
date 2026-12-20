@@ -7,17 +7,18 @@
 // How it measures in the page: hit-measures.js. All sizes are scene units: one unit is 1/724 of the
 // stage's height.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
+import {
+  ANSWERS,
+  createDilemma,
+  FIVE_PEOPLE,
+  OTHER_SIDE,
+  startGame,
+  stopGame,
+  toTrack,
+  updateDilemma,
+} from "../start-game.js";
 import { addMeasures } from "./hit-measures.js";
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../../server/src/app.js");
-const { sequelize } = await import("../../server/src/models/index.js");
-const { createDilemma, updateDilemma } = await import("../../server/src/services/dilemmas.js");
 
 const LAPTOP = { width: 1280, height: 800 };
 const SCREENS = [
@@ -27,10 +28,7 @@ const SCREENS = [
   LAPTOP,
   { width: 1920, height: 1080 },
 ];
-const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
-const OTHER_SIDE = { top: "bottom", bottom: "top" };
 
-const FIVE_PEOPLE = { label: "5 people", people: 5 };
 // Every player has this tram from the start (trams.js).
 const TRAM = "oslo";
 
@@ -79,31 +77,18 @@ const MIN_DISTANCE = 140;
 const EDGE = { x: 0.02, y: 0.015 };
 const FRAME_MS = 25;
 
-let server;
 let browser;
 let origin;
 let firstDilemma;
 
-function toTrack({ label, people }) {
-  return { trackLabel: label, peopleOnTrack: people };
-}
-
 before(async () => {
-  await sequelize.sync();
+  ({ browser, origin } = await startGame());
   const track = toTrack(FIVE_PEOPLE);
   firstDilemma = await createDilemma("First?", track, track);
   await createDilemma("Second?", track, track);
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome" });
 });
 
-after(async () => {
-  await browser?.close();
-  server?.close();
-  await sequelize.close();
-});
+after(stopGame);
 
 // A new player on the first dilemma, with these dolls on the picked track, and others ({ label,
 // people }) on the other track.

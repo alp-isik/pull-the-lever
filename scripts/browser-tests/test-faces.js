@@ -5,24 +5,22 @@
 // that a doll does not jump when its face changes, that children and animals get no blood, and that a
 // dilemma loads only the pictures of its own dolls and its own tram. It uses a database in memory.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../../server/src/app.js");
-const { sequelize } = await import("../../server/src/models/index.js");
-const { createDilemma, updateDilemma } = await import("../../server/src/services/dilemmas.js");
+import {
+  ANSWERS,
+  createDilemma,
+  FIVE_PEOPLE,
+  OTHER_SIDE,
+  startGame,
+  stopGame,
+  toTrack,
+  updateDilemma,
+} from "../start-game.js";
 
 const LAPTOP = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 // Its page is taller than the screen, so a finger can scroll it.
 const SMALL_PHONE = { viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true };
-const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
-const OTHER_SIDE = { top: "bottom", bottom: "top" };
-const FIVE_PEOPLE = { label: "5 people", people: 5 };
 // 24 roles, and the plain dolls of "5 people": 1 to 5 on the top track, 2 to 6 on the bottom one.
 const ROLE_LABELS = [
   "The man who tied them",
@@ -59,29 +57,16 @@ const PICTURE_COUNT = { dog: 3 };
 // After the first hit, the hands of 5 dolls are up after this long.
 const ALL_HANDS_UP_MS = 400;
 
-let server;
 let browser;
 let origin;
 let dilemma;
 
-function toTrack({ label, people }) {
-  return { trackLabel: label, peopleOnTrack: people };
-}
-
 before(async () => {
-  await sequelize.sync();
+  ({ browser, origin } = await startGame());
   dilemma = await createDilemma("First?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome" });
 });
 
-after(async () => {
-  await browser?.close();
-  server?.close();
-  await sequelize.close();
-});
+after(stopGame);
 
 // A new player on the dilemma. top, bottom: what stands on each track, as { label, people }.
 async function openPlayPage({

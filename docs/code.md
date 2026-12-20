@@ -119,6 +119,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-sounds.js           The sounds (npm run test:sounds)
+scripts/start-game.js      Starts the built game and Chrome for the checks and the README pictures
 scripts/measure-speed.js   The speed check (npm run speed)
 scripts/make-readme-pictures.js Takes the pictures of the README (npm run readme:pictures)
 docs/                      This file, and how the game, the setup and the API work

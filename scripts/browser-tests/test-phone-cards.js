@@ -3,18 +3,9 @@
 // every window, also a small one or with a big browser font, every word of the answers fits. Here and
 // on the front page there is no hole under the scene. It uses a fresh database in memory.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../../server/src/app.js");
-const { sequelize } = await import("../../server/src/models/index.js");
-const { createDilemma } = await import("../../server/src/services/dilemmas.js");
-const { voteLimit } = await import("../../server/src/middleware/rateLimits.js");
+import { createDilemma, startGame, stopGame, Vote, voteLimit } from "../start-game.js";
 
 const PHONES = [
   { width: 320, height: 568 },
@@ -55,26 +46,17 @@ const BIGGEST_GAP = 60;
 // The first starter dilemma has the longest credit, the third one has none.
 const CREDIT_DILEMMAS = [0, 2];
 
-let server;
 let browser;
 let origin;
 
 before(async () => {
-  await sequelize.sync();
+  ({ browser, origin } = await startGame());
   for (const { text, doNothing, pullTheLever, key, credit } of starterDilemmas) {
     await createDilemma(text, doNothing, pullTheLever, { key, credit });
   }
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome" });
 });
 
-after(async () => {
-  await browser?.close();
-  server?.close();
-  await sequelize.close();
-});
+after(stopGame);
 
 // skippedCount: how many dilemmas from the start the player has answered already.
 async function openPlayPage({ width, height, font }, skippedCount = 0) {
@@ -121,7 +103,6 @@ function getSceneBox(page) {
 
 // 1 of 5 votes: "Only 20% of people agree with you. Hot take." takes 2 rows on a phone.
 async function addOtherVotes(dilemma) {
-  const { Vote } = sequelize.models;
   await Vote.destroy({ where: {} });
   await Vote.bulkCreate(
     Array.from({ length: 4 }, (unused, index) => ({
@@ -169,7 +150,7 @@ for (const phone of PHONES) {
       const page = await openPlayPage(phone);
       const boxesBefore = await getCardBoxes(page);
       // Only this vote counts, so each answer gets its 100%.
-      await sequelize.models.Vote.destroy({ where: {} });
+      await Vote.destroy({ where: {} });
       await page.getByRole("button", { name: answer }).tap();
       await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
       assert.match(await page.getByRole("button", { name: answer }).innerText(), /100%/);
@@ -232,7 +213,7 @@ for (const window of [...PHONES, ...SMALL_WINDOWS]) {
     }, labels);
     assert.deepEqual(cutLabels, []);
 
-    await sequelize.models.Vote.destroy({ where: {} });
+    await Vote.destroy({ where: {} });
     await page.getByRole("button", { name: /Pull it/ }).click();
     await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
     assert.deepEqual(await findCutTexts(page), [], "after the vote");

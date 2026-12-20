@@ -2,44 +2,31 @@
 // not ours, a browser without cookies, the button of the front page, playing again, sharing the verdict,
 // the forms while they send, and the admin page. It uses a fresh database in memory.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { after, afterEach, before, test } from "node:test";
-import { chromium } from "playwright-core";
-
-const ADMIN_PASSWORD = "test-admin-password";
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-process.env.ADMIN_PASSWORD = ADMIN_PASSWORD;
-process.env.JWT_SECRET = "test-jwt-secret-of-32-characters";
-const { default: app } = await import("../../server/src/app.js");
-const { sequelize, Vote } = await import("../../server/src/models/index.js");
-const { createDilemma } = await import("../../server/src/services/dilemmas.js");
+import {
+  ADMIN_PASSWORD,
+  createDilemma,
+  sequelize,
+  startGame,
+  stopGame,
+  Vote,
+} from "../start-game.js";
 
 const PHONE = { width: 390, height: 844 };
 const SMALL_PHONE = { width: 320, height: 568 };
 const LAPTOP = { width: 1280, height: 800 };
 
-let server;
 let browser;
 let origin;
 let page;
 
 before(async () => {
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome" });
+  ({ browser, origin } = await startGame());
 });
 
 afterEach(() => page.context().close());
 
-after(async () => {
-  await browser?.close();
-  server?.close();
-  await sequelize.close();
-});
+after(stopGame);
 
 // A new player, with two dilemmas in the game.
 async function openPage(path, viewport = LAPTOP) {

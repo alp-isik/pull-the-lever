@@ -1,15 +1,7 @@
 // Check the built game in Chrome with three dilemmas and a fresh database in memory.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { test } from "node:test";
-import { chromium } from "playwright-core";
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../../server/src/app.js");
-const { Vote, sequelize } = await import("../../server/src/models/index.js");
-const { createDilemma } = await import("../../server/src/services/dilemmas.js");
+import { createDilemma, startGame, stopGame, Vote } from "../start-game.js";
 
 // Votes of other players for one option of a dilemma.
 function otherVotes(dilemma, position, count) {
@@ -21,8 +13,8 @@ function otherVotes(dilemma, position, count) {
 }
 
 test("keyboard votes and rare vote shares", async (t) => {
-  t.after(() => sequelize.close());
-  await sequelize.sync();
+  t.after(stopGame);
+  const { browser, origin } = await startGame();
   const tracks = [
     { trackLabel: "2 people", peopleOnTrack: 2 },
     { trackLabel: "1 person", peopleOnTrack: 1 },
@@ -39,12 +31,6 @@ test("keyboard votes and rare vote shares", async (t) => {
     ...otherVotes(third, 0, 5),
   ]);
 
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  t.after(() => server.close());
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ channel: "chrome" });
-  t.after(() => browser.close());
   const page = await browser.newPage({ serviceWorkers: "block" });
   page.setDefaultTimeout(5000);
   await page.route("**/*", (route) => {

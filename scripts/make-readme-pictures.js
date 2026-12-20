@@ -3,22 +3,13 @@
 // memory, so the pictures never depend on the dev database. It needs Google Chrome and ffmpeg.
 // Run: npm run readme:pictures (it builds the game first)
 import { spawnSync } from "node:child_process";
-import { once } from "node:events";
 import { mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { pickFakeVoteCounts } from "../server/src/db/fake-vote-counts.js";
 import voteTargets from "../server/src/db/fake-vote-targets.json" with { type: "json" };
 import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
-
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../server/src/app.js");
-const { sequelize, Vote } = await import("../server/src/models/index.js");
-const { createDilemma } = await import("../server/src/services/dilemmas.js");
-const { voteLimit } = await import("../server/src/middleware/rateLimits.js");
+import { createDilemma, startGame, stopGame, Vote, voteLimit } from "./start-game.js";
 
 const PICTURES_FOLDER = path.resolve(import.meta.dirname, "..", "docs", "screenshots");
 // On a higher page the scene shows less to the sides, and its edge cuts the tram or the player.
@@ -69,7 +60,6 @@ function makeDemoVotes(dilemma, index) {
 }
 
 async function fillDatabase() {
-  await sequelize.sync();
   for (const [index, starter] of starterDilemmas.entries()) {
     const { text, doNothing, pullTheLever, key, credit } = starter;
     const dilemma = await createDilemma(text, doNothing, pullTheLever, { key, credit });
@@ -266,20 +256,13 @@ async function main() {
   runFfmpeg(["-version"]);
   mkdirSync(PICTURES_FOLDER, { recursive: true });
   const tempFolder = mkdtempSync(path.join(tmpdir(), "pull-the-lever-pictures-"));
-  let server;
-  let browser;
   try {
+    const { browser, origin } = await startGame();
     await fillDatabase();
-    server = app.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const baseURL = `http://127.0.0.1:${server.address().port}`;
-    browser = await chromium.launch({ channel: "chrome" });
-    await takeStills(browser, baseURL, tempFolder);
-    await makeAnimation(browser, baseURL, tempFolder);
+    await takeStills(browser, origin, tempFolder);
+    await makeAnimation(browser, origin, tempFolder);
   } finally {
-    await browser?.close();
-    server?.close();
-    await sequelize.close();
+    await stopGame();
     rmSync(tempFolder, { recursive: true, force: true });
   }
   for (const name of ["vote", "home", "play", "results"]) {

@@ -4,19 +4,17 @@
 // button, the volume slider, a hidden tab, and a game without its sound files. Chrome is muted, and
 // the script notes each sound that the page starts. It uses a database in memory.
 import assert from "node:assert/strict";
-import { once } from "node:events";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
+import {
+  ANSWERS,
+  createDilemma,
+  FIVE_PEOPLE,
+  startGame,
+  stopGame,
+  toTrack,
+  updateDilemma,
+} from "../start-game.js";
 
-// The server reads its settings at import time.
-process.env.DATABASE_FILE = ":memory:";
-process.env.NODE_ENV = "test";
-const { default: app } = await import("../../server/src/app.js");
-const { sequelize } = await import("../../server/src/models/index.js");
-const { createDilemma, updateDilemma } = await import("../../server/src/services/dilemmas.js");
-
-const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
-const FIVE_PEOPLE = { label: "5 people", people: 5 };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const MUSIC = "calm-waltz-loop";
 // Every file but the music.
@@ -40,30 +38,17 @@ const MUSIC_LEVEL = 0.005;
 // The master gain with the slider at the top: the loudest that the game may get.
 const MAX_GAIN = 0.75;
 
-let server;
 let browser;
 let origin;
 let dilemma;
 
-function toTrack({ label, people }) {
-  return { trackLabel: label, peopleOnTrack: people };
-}
-
 before(async () => {
-  await sequelize.sync();
+  ({ browser, origin } = await startGame(["--mute-audio"]));
   dilemma = await createDilemma("First?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
   await createDilemma("Second?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio"] });
 });
 
-after(async () => {
-  await browser?.close();
-  server?.close();
-  await sequelize.close();
-});
+after(stopGame);
 
 // Runs in the page before its own scripts. window.started gets each sound that starts, as { name, at,
 // end, speed, loudness }, at and end in milliseconds, and window.loaded the name of each file that is ready. window.getLevel() is how loud the page
