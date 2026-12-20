@@ -1,6 +1,6 @@
 // Who or what stands on a track, from its label. A label that names a kind of person, such as
 // "1 railway worker" or "Your mom", gets that doll. Any other label, also one the admin adds, gets
-// the plain dolls. Plain JavaScript without React, so the server tests can run it.
+// the plain dolls. Plain JavaScript without React, so the tests can run it without a browser.
 
 // Things, not people: one on the track, without a face. A person in a car is not a car.
 const THING_RULES = [

@@ -23,9 +23,9 @@ export default [
     ...reactHooks.configs.flat.recommended,
   },
 
-  // The API and the config files run in Node.
+  // The API, the tests and the config files run in Node.
   {
-    files: ["server/**/*.js", "*.js", "client/vite.config.js"],
+    files: ["server/**/*.js", "client/test/*.js", "*.js", "client/vite.config.js"],
     languageOptions: { globals: globals.node },
   },
 

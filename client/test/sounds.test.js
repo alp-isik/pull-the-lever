@@ -3,8 +3,8 @@
 // browser: scripts/test-sounds.js.
 import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getCast } from "../../client/src/components/scene/cast.js";
-import { getVoices } from "../../client/src/components/scene/voices.js";
+import { getCast } from "../src/components/scene/cast.js";
+import { getVoices } from "../src/components/scene/voices.js";
 
 // A browser's storage with these values in it.
 function stubStorage(values = {}) {
@@ -18,7 +18,7 @@ function stubStorage(values = {}) {
 // The module as a page has it after a load: it knows nothing of the page before.
 async function loadPage() {
   vi.resetModules();
-  return import("../../client/src/sounds.js");
+  return import("../src/sounds.js");
 }
 
 beforeEach(() => {
@@ -32,8 +32,8 @@ function getLabelVoices(label, people) {
   return getVoices(getCast("bottom", label, people));
 }
 
-const DOLLS = readdirSync(new URL("../../client/src/assets/scene/dolls/", import.meta.url));
-const VOICE_FILES = readdirSync(new URL("../../client/src/assets/sounds/voices/", import.meta.url));
+const DOLLS = readdirSync(new URL("../src/assets/scene/dolls/", import.meta.url));
+const VOICE_FILES = readdirSync(new URL("../src/assets/sounds/voices/", import.meta.url));
 const MOODS = ["scared", "relieved"];
 
 describe("the voice of each person", () => {

@@ -22,7 +22,7 @@ The shares in the pictures come from demo votes, not from real players. More abo
 
 - **Smooth motion:** the trolley's whole drive is worked out when the page loads, and plays with the Web Animations API. It moves only `transform` and `opacity`, so the browser can play it off the main thread ([drive.js](client/src/components/scene/drive.js), [timing.js](client/src/components/scene/timing.js)).
 - **The label picks the doll:** a track with the label "Your boss" gets the boss, and "Bag of money" the bag. So a new dilemma from the admin page needs no extra field ([cast.js](client/src/components/scene/cast.js)).
-- **The verdict is a list of rules** in one file without React, so the server tests run it too ([verdict.js](client/src/components/play/verdict.js)).
+- **The verdict is a list of rules** in one file without React, so the tests run it without a browser ([verdict.js](client/src/components/play/verdict.js)).
 - **Votes at the same moment are safe:** a unique key in the database blocks a second vote, without a transaction ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
 - **Browser checks that measure:** a script steps through the drive in Chrome and checks that the trolley really touches each doll, on 5 screen sizes ([test-hit.js](scripts/test-hit.js)).
 - **The pictures above come from one command,** with a clock that the script controls, so the animation skips no frame ([make-readme-pictures.js](scripts/make-readme-pictures.js)).
@@ -32,7 +32,7 @@ The shares in the pictures come from demo votes, not from real players. More abo
 - **Client:** React, Vite, Tailwind CSS, React Router
 - **Scene:** painted WebP images in an SVG, moved with the Web Animations API. `scripts/cut-sprites.js` cuts the source art into the images.
 - **Server:** Express 5 JSON API, Sequelize, SQLite
-- **Tests:** Vitest and Supertest (API tests)
+- **Tests:** Vitest and Supertest (the API and the game's rules)
 - **Code checks:** ESLint and Prettier
 
 ## Run it
@@ -46,7 +46,7 @@ npm run seed           # adds the starter dilemmas
 npm run dev
 ```
 
-Open http://localhost:5173. `npm test` runs the API tests. All settings, commands and the admin page: [Setup, commands and security](docs/setup.md).
+Open http://localhost:5173. `npm test` runs the tests. All settings, commands and the admin page: [Setup, commands and security](docs/setup.md).
 
 ## More
 

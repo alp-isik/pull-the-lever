@@ -15,7 +15,7 @@
     "start": "npm run start -w server",
     "seed": "npm run seed -w server",
     "seed:votes": "npm run seed:votes -w server --",
-    "test": "npm test -w server",
+    "test": "vitest run",
     "test:vote": "node scripts/test-vote.js",
     "test:pages": "node --test scripts/test-pages.js",
     "test:cards": "node --test scripts/test-phone-cards.js",
@@ -34,7 +34,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "playwright-core": "^1.66.0",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "node-gyp": "^13.2.0",

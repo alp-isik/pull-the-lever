@@ -2,7 +2,7 @@
 import { once } from "node:events";
 import http from "node:http";
 import { afterEach, expect, test, vi } from "vitest";
-import { deleteDilemma, getDilemmas } from "../../client/src/api.js";
+import { deleteDilemma, getDilemmas } from "../src/api.js";
 
 const SERVER_DOWN = "Could not reach the server. Check your connection and try again.";
 

@@ -79,6 +79,7 @@ client/                    React app
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)
+  test/                    Tests of the client files without React: the sounds, the dolls, the trams, the verdict
 server/                    Express API
   src/app.js               Routes and middleware
   src/server.js            Starts the server
@@ -96,7 +97,7 @@ server/                    Express API
   src/db/seed.js           Adds the starter dilemmas (npm run seed)
   src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)
   src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
-  test/                    API tests, and tests of the client files without React
+  test/                    Tests of the API and the server
 shared/                    What the client and the server both need
   pagePaths.js             The paths of the pages
   limits.js                The text limits, and how many people fit on a track

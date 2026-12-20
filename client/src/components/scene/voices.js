@@ -1,4 +1,4 @@
-// The voice of each doll. Plain JavaScript without React, so the server tests can run it.
+// The voice of each doll. Plain JavaScript without React, so the tests can run it without a browser.
 import { isThing } from "./cast.js";
 
 // file: which recordings the doll speaks with (assets/sounds/voices/). pitch: how high it speaks, where

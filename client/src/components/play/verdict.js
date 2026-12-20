@@ -1,7 +1,7 @@
 // The personal verdict at the end of the game: a title and a few lines about the player's own
 // answers. It finds the answers by the key of each starter dilemma (server/src/db/dilemmas.json).
 // A line needs its answers: when one is missing, the line is left out or says less.
-// Plain JavaScript without React, so the server tests can run it.
+// Plain JavaScript without React, so the tests can run it without a browser.
 
 // The position of the picked option: 0 is "Leave it", 1 is "Pull it".
 const LEAVE = 0;

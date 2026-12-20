@@ -1,5 +1,5 @@
 // A short name for the player's browser, such as "Chrome 142 on Windows", from its User-Agent text.
-// Plain JavaScript without React, so the server tests can run it.
+// Plain JavaScript without React, so the tests can run it without a browser.
 
 // The first match counts. Most browsers also say "Chrome" or "Safari", so those two come last.
 const BROWSERS = [
