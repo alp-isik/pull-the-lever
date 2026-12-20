@@ -116,10 +116,16 @@ async function openPath(page, pagePath, text) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-// Waits until nothing on the page moves, then takes the picture.
+// Waits for every motion that ends, then takes the picture. The wriggle of the people on the tracks
+// never ends.
 async function takeStill(page, name, tempFolder) {
   await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished)),
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect.getComputedTiming().endTime < Infinity)
+        .map((animation) => animation.finished),
+    ),
   );
   const pngFile = path.join(tempFolder, `${name}.png`);
   await page.screenshot({ path: pngFile });
