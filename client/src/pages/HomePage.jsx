@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { getDilemmas } from "../api.js";
 import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
-import { largePrimaryButton, largeSecondaryButton, sceneBox } from "../components/styles.js";
+import { gameButton, largeSecondaryButton, sceneBox } from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
 
 const steps = [
@@ -22,11 +23,31 @@ const classicStakes = {
   bottom: { label: "", people: 1 },
 };
 
+// The text of the main button, from the dilemma list with the player's answers.
+function describeGame(dilemmas) {
+  const answered = dilemmas.filter((dilemma) => dilemma.pickedOptionId !== null).length;
+  if (answered === 0) {
+    return "Play";
+  }
+  if (answered === dilemmas.length) {
+    return "See your verdict";
+  }
+  return `Continue (${answered} of ${dilemmas.length})`;
+}
+
 export default function HomePage() {
   // The front page has only the app name as its title.
   usePageTitle(null);
   // The tram of the game that "Play" starts or goes on with.
   const [tram] = useState(getTram);
+  const [gameText, setGameText] = useState("Play");
+
+  useEffect(() => {
+    getDilemmas()
+      .then((dilemmas) => setGameText(describeGame(dilemmas)))
+      // Without an answer it stays "Play", which goes on with the game too.
+      .catch(() => {});
+  }, []);
 
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center sm:pt-8 short:gap-3 short:pt-0">
@@ -47,8 +68,8 @@ export default function HomePage() {
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to={pagePaths.play} className={largePrimaryButton}>
-          Play
+        <Link to={pagePaths.play} className={gameButton}>
+          {gameText}
         </Link>
         <Link to={pagePaths.suggest} className={largeSecondaryButton}>
           Suggest a dilemma

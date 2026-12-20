@@ -96,6 +96,41 @@ test("a link opens a page at its top, with the focus on its heading", async () =
   await waitForFocus("First question?");
 });
 
+test("the front page knows the player's game, and its button keeps its place", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    await openPage("/", viewport);
+    const button = page.locator('main a[href="/play"]');
+    await page.waitForLoadState("networkidle");
+    assert.equal(await button.innerText(), "Play");
+    assert.deepEqual(await page.context().cookies(), []);
+    const place = await button.boundingBox();
+
+    const dilemmas = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+    for (const [index, text] of ["Continue (1 of 2)", "See your verdict"].entries()) {
+      const { id, options } = dilemmas[index];
+      const data = { optionId: options[0].id };
+      await page.request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
+      const letGo = await holdAnswers("**/api/dilemmas");
+      await page.reload();
+      assert.equal(await button.innerText(), "Play", "while the server is slow");
+      letGo();
+      await page.getByRole("link", { name: text }).waitFor();
+      assert.deepEqual(await button.boundingBox(), place, `${text} at ${viewport.width}px`);
+      await page.unroute("**/api/dilemmas");
+    }
+    await button.click();
+    await page.getByText("End of the line").waitFor();
+
+    await page.route("**/api/dilemmas", (route) => route.abort());
+    await page.goto(origin);
+    await page.waitForLoadState("networkidle");
+    assert.equal(await button.innerText(), "Play", "while the server is down");
+    if (viewport !== SMALL_PHONE) {
+      await page.context().close();
+    }
+  }
+});
+
 test("after a Try again that works, the focus is on the heading", async () => {
   await openPage("/");
   await page.route("**/api/dilemmas", (route) => route.abort());

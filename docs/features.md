@@ -10,6 +10,8 @@ The starter set has 21 dilemmas. It starts with the classic, five people or one 
 
 Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the trolley goes straight on. If you pull it, the trolley takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. A label can also be a thing: a car, or a bag of money. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, one after the other, so you see who would die.
 
+You can stop at any time: the game goes on where you were. The main button of the front page says where that is: “Play”, then “Continue (12 of 21)”, and “See your verdict” when you answered them all.
+
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
 
 ## The vote

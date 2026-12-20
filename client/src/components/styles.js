@@ -16,6 +16,10 @@ export const largePrimaryButton = `${primaryButton} px-12 text-lg max-[19rem]:px
 
 export const largeSecondaryButton = `${secondaryButton} text-lg`;
 
+// The main button of the front page. Its text changes with the player's game, so it has the width of the
+// longest one, and nothing moves.
+export const gameButton = `${primaryButton} min-w-[14.5rem] text-lg`;
+
 // The small buttons are 36px or 40px tall with their lower edge (3px, a margin in toy.css).
 const smallButton =
   "toy-small toy-press inline-flex items-center justify-center text-sm font-semibold";
