@@ -11,10 +11,15 @@ await setFastWrites();
 await sequelize.sync();
 
 // Express 5 passes a failed listen, like a port in use, to this callback.
-app.listen(config.port, (error) => {
+const server = app.listen(config.port, (error) => {
   if (error) {
     console.error(`Could not listen on port ${config.port}: ${error.message}`);
     process.exit(1); // 1 tells the shell or a process manager that the start failed
   }
   console.log(`Server runs on http://localhost:${config.port}`);
 });
+
+// A hosting proxy keeps its connections to the server open, often for 60 seconds, and sends the next
+// request over one of them. With the 5 seconds of Node.js, the server can close one at the moment that
+// a vote arrives on it, and the vote is lost. So the server waits longer than the proxy.
+server.keepAliveTimeout = 65_000;
