@@ -66,9 +66,9 @@ export default function PlayPage() {
   // The option under the mouse, the finger or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
-  // True when the trolley has hit, and the server has not answered yet.
+  // True when the tram has hit, and the server has not answered yet.
   const [isAnswerLate, setIsAnswerLate] = useState(false);
-  // The results show when the trolley hits (see the effect below). Until then they are invisible:
+  // The results show when the tram hits (see the effect below). Until then they are invisible:
   // they take their room, so the scene does not shrink at the hit, but the Next button can not get
   // the focus, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
@@ -76,7 +76,7 @@ export default function PlayPage() {
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
   // ("info"), for example that the admin removed a dilemma. null when there is none.
   const [message, setMessage] = useState(null);
-  // Goes up when the trolley must start its drive again (see pickOption).
+  // Goes up when the tram must start its drive again (see pickOption).
   const [driveCount, setDriveCount] = useState(0);
   // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
   const [tile, setTile] = useState(0);
@@ -133,7 +133,7 @@ export default function PlayPage() {
     }
   }, [shownDilemmaId, currentIndex]);
 
-  // When the trolley hits: show the results, give the Next button the focus, and let screen
+  // When the tram hits: show the results, give the Next button the focus, and let screen
   // readers read the result out (see announce.js). A timer, not the end of the fade-in, so a
   // missing animation can never keep the player from going on.
   const showResults = useEffectEvent(() => {
@@ -229,7 +229,7 @@ export default function PlayPage() {
   }
 
   async function pickOption(optionId) {
-    // Start the trolley at once, or when it has arrived. The results come in while it drives.
+    // Start the tram at once, or when it has arrived. The results come in while it drives.
     const resultsDelayMs = getResultsDelay(dilemma.options) * 1000;
     hitTime.current = Math.max(performance.now(), arrivalTime.current) + resultsDelayMs;
     setPickedOptionId(optionId);
@@ -237,7 +237,7 @@ export default function PlayPage() {
     setMessage(null);
     try {
       const voteResults = await sendVote(dilemma.id, optionId);
-      // The server keeps the first vote, for example one from another tab. The trolley then
+      // The server keeps the first vote, for example one from another tab. The tram then
       // starts again on the track of that vote, so it never jumps to the other track mid-drive,
       // and the results get a note.
       const isEarlierVote = voteResults.pickedOptionId !== optionId;
@@ -295,7 +295,7 @@ export default function PlayPage() {
     // On a short wide screen (a phone on its side) the scene is on the left and the choices on
     // the right, so both are in view. The two column boxes are "contents" in the other layouts:
     // their children are then laid out as if the boxes were not there.
-    // --results-delay: the result bars in index.css wait for the trolley.
+    // --results-delay: the result bars in index.css wait for the tram.
     <section
       className="flex flex-1 flex-col justify-center gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
       style={{ "--results-delay": `${results?.delaySeconds ?? 0}s` }}

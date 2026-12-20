@@ -517,7 +517,7 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   await page.waitForTimeout(600);
   assert.deepEqual(await getKinds(page), ["click", "rails-loop"]);
 
-  // At the next switch, the voices are still with the hands.
+  // At the next turnout, the voices are still with the hands.
   await page.mouse.move(5, 5);
   await page.waitForFunction(() =>
     document

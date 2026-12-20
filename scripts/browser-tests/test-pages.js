@@ -183,7 +183,7 @@ test("a slow vote says that it is being saved, and a vote without an answer ends
   assert.equal(await card(/Leave it/).getAttribute("aria-disabled"), "false");
 });
 
-test("a tap on a new dilemma counts at once, and the trolley arrives first", async () => {
+test("a tap on a new dilemma counts at once, and the tram arrives first", async () => {
   await openPage("/play", PHONE);
   await card(/Pull it/).click();
   await card(/Next dilemma/).click();
@@ -230,7 +230,7 @@ async function openEndScreen(viewport) {
 const playAgain = () => page.getByRole("button", { name: "Play again", exact: true });
 const getFocusedText = () => page.evaluate(() => document.activeElement.textContent);
 
-test("Play again asks first, deletes the answers and starts with another trolley", async () => {
+test("Play again asks first, deletes the answers and starts with another tram", async () => {
   await openEndScreen();
   const getTram = () => page.evaluate(() => localStorage.getItem("tram"));
   const oldTram = await getTram();

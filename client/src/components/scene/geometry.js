@@ -1,8 +1,8 @@
 // Where things are in the painted scene. All numbers are scene units: one unit is one pixel of a
 // painted panorama tile (2172 x 724). Each dilemma has its own tile, and the tiles join side by
-// side: the tram waits before the tile's switch, and "Next dilemma" drives it on to the next tile.
+// side: the tram waits before the tile's turnout, and "Next dilemma" drives it on to the next tile.
 // Every tile has the same tracks: a main track straight across, and a lower track that leaves it
-// at the switch (a painted turnout) and runs on straight below it.
+// at the turnout and runs on straight below it.
 // The tracks are a staircase: the tram never backs up. After a pull, the lower track runs on as
 // the main track of the next tile, one step lower, so each pull takes the scene one step down.
 // The track the tram did not take ends at a buffer stop.
@@ -63,7 +63,7 @@ export function getTrackY(side) {
   return LOWER_Y;
 }
 
-// Where the lower track leaves the main track (the tips of the painted switch blades), and its
+// Where the lower track leaves the main track (the blade tips of the painted turnout), and its
 // curve down to the lower track as a cubic Bézier curve (start, two control points, end), fitted
 // to the middle of the painted rails.
 const BRANCH_X = TURNOUT.left + 89;
@@ -77,7 +77,7 @@ const BRANCH_CURVE = [
 // The dolls' feet touch the track this far below the rails' middle line.
 const FEET_BELOW_RAILS = 14;
 
-// The tram waits here, before the switch, and stops here, past the dead dolls.
+// The tram waits here, before the turnout, and stops here, past the dead dolls.
 const WAIT_X = 470;
 const STOP_X = 1972;
 
@@ -127,7 +127,7 @@ export const THING_REST = {
 // main track.
 export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
 
-// The player stands at the lever on the grass below the main track, left of the switch.
+// The player stands at the lever on the grass below the main track, left of the turnout.
 // x, y: the middle of the player's base.
 export const PLAYER = { x: 546, y: 579 };
 // For the label "You" the player stands with the lever on the lower track: the player's body on

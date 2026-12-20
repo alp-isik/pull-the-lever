@@ -24,7 +24,7 @@ const FADE_PART = [0.05, 0.35];
 // The camera moves to the crash from this many seconds before the tram lands until this many after.
 export const DERAIL_CAMERA = [0.5, 0.9];
 // The next tram after a crash comes from out of sight. The camera waits for it, and moves to the
-// next switch in this part of the drive (shares of its time).
+// next turnout in this part of the drive (shares of its time).
 const FRESH_CAMERA_PART = [0.12, 0.95];
 
 // Where the camera stands after a drive, as a CSS length from x 0. A window that is wide enough

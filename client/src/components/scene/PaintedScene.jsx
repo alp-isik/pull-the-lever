@@ -1,5 +1,5 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at a railway
-// lever with a switch, and peg dolls on two tracks. Each dilemma has its own tile (geometry.js),
+// lever with a turnout, and peg dolls on two tracks. Each dilemma has its own tile (geometry.js),
 // and a camera window shows part of the stage. The stage has 3 layers: the ground with the tracks,
 // the far hills (panorama tiles, CSS backgrounds, so only the current mode's pictures load), and an
 // SVG of sprites on top. The ground and the sprites step down after a pull, and the far hills stay.
@@ -11,7 +11,7 @@
 // cries. Two labels change the round: "You" puts the player and the lever on the lower track, and
 // passengers sit in the tram, which derails on a pull.
 // A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
-// its player fades out: the player is only at the current switch. Passengers who lived fade out too.
+// its player fades out: the player is only at the current turnout. Passengers who lived fade out too.
 // After a crash the wreck stays and the next tram comes.
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";

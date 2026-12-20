@@ -339,11 +339,11 @@
 }
 
 /* The waiting tram rocks a little forward and back, 3 times, then stands still. */
-.trolley-wait {
-  animation: trolley-wait 1.6s ease-in-out 3;
+.tram-wait {
+  animation: tram-wait 1.6s ease-in-out 3;
 }
 
-@keyframes trolley-wait {
+@keyframes tram-wait {
   50% {
     transform: translateX(14px);
   }
@@ -354,7 +354,7 @@
     transition: none;
   }
 
-  .trolley-wait {
+  .tram-wait {
     animation: none;
   }
 

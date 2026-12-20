@@ -687,7 +687,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     const stays = left.replace(", .scene-lever-alone", "");
     const stayed = await getRestSpots(page, "scene-round-before", stays);
     assert.deepEqual(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
-    // A tram waits before the next switch, and the player is there once.
+    // A tram waits before the next turnout, and the player is there once.
     const nextTram = await getTram(page);
     for (const edge of ["left", "right", "top", "bottom"]) {
       assert.ok(Math.abs(nextTram[edge] - waitingTram[edge]) < 4, `the tram's ${edge}`);

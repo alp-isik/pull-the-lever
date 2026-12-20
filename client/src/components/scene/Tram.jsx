@@ -68,7 +68,7 @@ function Passengers({ passengers, face, windows, clipId, ...group }) {
 
 // tram: the city whose colors it has (trams.js).
 // pose: where the tram stands when the scene shows (tram-pose.js).
-// isWaiting: the tram rocks a little ("trolley-wait" in scene.css), after waitDelaySeconds.
+// isWaiting: the tram rocks a little ("tram-wait" in scene.css), after waitDelaySeconds.
 // passengers: the dolls in the tram, as items of a lineup (lineup.js). face: the face they show.
 // passengersBefore, faceBefore: those of the round before, who fade out when the tram drives on
 // (drive.js). The tram drives straight then, so they sit only in that view.
@@ -86,7 +86,7 @@ export default function Tram({
   const clipId = useId();
   return (
     <g
-      className={isWaiting ? "trolley-wait" : undefined}
+      className={isWaiting ? "tram-wait" : undefined}
       style={{ animationDelay: `${waitDelaySeconds}s` }}
     >
       <g className="scene-tram-move" style={{ transform: getTramTransform(pose) }}>

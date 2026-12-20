@@ -1,5 +1,5 @@
 // The player next to the lever: painted frames on top of each other, from the arms down to the lever
-// pulled over. The player stands on the grass at the switch, or for the label "You" on the lower
+// pulled over. The player stands on the grass at the turnout, or for the label "You" on the lower
 // track. There the player raises the hands while the player points at "Pull it". The tram hits the
 // player there: the doll flies off (Doll.jsx) and only the lever stays.
 import { swapOpacity } from "./effects.js";

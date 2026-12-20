@@ -37,8 +37,8 @@ import { animateCrash } from "./Wreck.jsx";
 
 // A drive is sampled this many times. The browser draws straight steps between them.
 const SAMPLES = 90;
-// The player at the switch the tram leaves, and the passengers of that round, fade out this fast:
-// they are only at their own switch.
+// The player at the turnout the tram leaves, and the passengers of that round, fade out this fast:
+// they are only at their own turnout.
 const FADE_OUT_MS = 250;
 // A derailed tram flies this high above the straight way from the rails to the grass, and its nose
 // goes down by this many degrees.
@@ -248,7 +248,7 @@ export function startDrive(root, side, stakes) {
 }
 
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
-// stopped to its wait before this tile's switch, and the camera follows. After a crash, a fresh
+// stopped to its wait before this tile's turnout, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
 // there fade out. The player there and its passengers fade out too. Returns the animations. With
 // reduced motion, the scene cuts to the end at once.

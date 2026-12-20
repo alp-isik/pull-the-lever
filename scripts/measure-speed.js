@@ -19,7 +19,7 @@ const VOTES = 3;
 // The time for one frame at 60 fps. A slower frame is under 60 fps. On a faster screen (120 Hz), a
 // frame of 9 ms or more misses a refresh already, so the count is a floor.
 const FRAME_BUDGET_MS = 17;
-// After the results show, the train drives on a little: measure this long more.
+// After the results show, the tram drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
 // The drive on to the next scene takes about 1.3 seconds after either vote, and about 2.6 seconds
 // after the derail: measure this long after the click.
@@ -82,7 +82,7 @@ async function getFrameReport(page) {
   };
 }
 
-// From the click until the train has driven past the people.
+// From the click until the tram has driven past the people.
 async function measureVote(page, card, nextButton) {
   // The mouse goes onto the card first, so the hover look is not part of the click frame.
   await card.hover();
