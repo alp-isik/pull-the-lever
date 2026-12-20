@@ -20,18 +20,18 @@ export function addMeasures() {
 
   // The painted body in a doll's picture, in the units of the picture: its middle, its length from
   // the top of its head or hat to its soles, and how thick it is. The middle line runs through the
-  // middle of the head. isLying: the head is on the left and there is blood at the lower edge, so
-  // the head is as wide as the one of the standing doll.
+  // middle of the head. isDead: the head is on the left and there is blood at the lower edge, so
+  // the head is as wide as the one of the living doll.
   const bodies = new Map();
-  function findPaintedBody(image, isLying) {
+  function findPaintedBody(image, isDead) {
     const href = image.href.baseVal;
     if (!bodies.has(href)) {
-      bodies.set(href, measurePaintedBody(image, isLying));
+      bodies.set(href, measurePaintedBody(image, isDead));
     }
     return bodies.get(href);
   }
 
-  function measurePaintedBody(image, isLying) {
+  function measurePaintedBody(image, isDead) {
     const { width, height } = getSize(image);
     const scale = 2;
     const canvas = document.createElement("canvas");
@@ -43,10 +43,10 @@ export function addMeasures() {
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     const range = (from, to) => Array.from({ length: to - from }, (_, index) => from + index);
     // Along the body from the head, and across it.
-    const along = range(0, isLying ? canvas.width : canvas.height);
-    const across = range(0, isLying ? canvas.height : canvas.width);
+    const along = range(0, isDead ? canvas.width : canvas.height);
+    const across = range(0, isDead ? canvas.height : canvas.width);
     const hasPaint = (atAlong, atAcross) => {
-      const [x, y] = isLying ? [atAlong, atAcross] : [atAcross, atAlong];
+      const [x, y] = isDead ? [atAlong, atAcross] : [atAcross, atAlong];
       return data[(y * canvas.width + x) * 4 + 3] > 128;
     };
     const body = along.filter((a) => across.some((b) => hasPaint(a, b)));
@@ -55,8 +55,8 @@ export function addMeasures() {
     const headLines = across.filter(
       (b) => headPart.filter((a) => hasPaint(a, b)).length > headPart.length * 0.25,
     );
-    const headWidth = isLying
-      ? findPaintedBody(findStandingImage(image), false).headWidth
+    const headWidth = isDead
+      ? findPaintedBody(findLivingImage(image), false).headWidth
       : (headLines.at(-1) - headLines[0]) / scale;
     const middleAlong = (head + soles) / 2 / scale;
     const middleAcross = headLines[0] / scale + headWidth / 2;
@@ -64,34 +64,38 @@ export function addMeasures() {
     const above = middleAcross - sides[0] / scale;
     const below = sides.at(-1) / scale - middleAcross;
     return {
-      middle: isLying ? { x: middleAlong, y: middleAcross } : { x: middleAcross, y: middleAlong },
+      middle: isDead ? { x: middleAlong, y: middleAcross } : { x: middleAcross, y: middleAlong },
       length: (soles - head) / scale,
       headWidth,
       // The blood does not count.
-      thickness: 2 * (isLying ? above : Math.max(above, below)),
+      thickness: 2 * (isDead ? above : Math.max(above, below)),
     };
   }
 
-  // The doll a picture shows, such as "robber" for "dolls/robber/dead-B1x2.webp".
+  // The doll a picture shows, such as "tied/robber" for "dolls/tied/robber/dead-B1x2.webp".
   function getPictureName(image) {
-    return image.href.baseVal.match(/\/dolls\/([^/]+)\//)[1];
+    return image.href.baseVal.match(/\/dolls\/([^/]+\/[^/]+)\//)[1];
   }
 
-  // A picture of the same doll on its feet.
-  function findStandingImage(deadImage) {
+  // A picture of the same doll before the hit.
+  function findLivingImage(deadImage) {
     const name = getPictureName(deadImage);
-    const faces = [...document.querySelectorAll(".scene-doll image")];
+    const faces = [...document.querySelectorAll(".scene-doll-knock image")];
     return faces.find((face) => getPictureName(face) === name);
   }
 
-  // Where a doll's body is: its middle, the angle from its feet to its head, and its box.
-  // middle: the body's middle in the picture. up: the way to the head in the picture.
-  function getBody(image, middle, up, length, width) {
+  // Where a doll's body is: its middle, the angle from its feet to its head, its length and its box.
+  // middle: the body's middle in the picture. up: the way to the head in the picture, 1 unit long.
+  // paintedLength, paintedWidth: the size of the body in the picture.
+  function getBody(image, middle, up, paintedLength, paintedWidth) {
     const origin = document.querySelector(".scene-window").getBoundingClientRect();
     const toScreen = image.getScreenCTM();
     const at = new DOMPoint(middle.x, middle.y).matrixTransform(toScreen);
     const head = new DOMPoint(middle.x + up.x, middle.y + up.y).matrixTransform(toScreen);
     const turn = Math.atan2(head.y - at.y, head.x - at.x);
+    // A doll that flies changes its size.
+    const scale = Math.hypot(head.x - at.x, head.y - at.y) / unit;
+    const [length, width] = [paintedLength * scale, paintedWidth * scale];
     const x = (at.x - origin.left) / unit;
     const y = (at.y - origin.top) / unit;
     // A doll is about a round bar: a line through its middle, half its width thick.
@@ -101,6 +105,7 @@ export function addMeasures() {
       x,
       y,
       degrees: (turn * 180) / Math.PI,
+      length,
       box: { left: x - reachX, right: x + reachX, top: y - reachY, bottom: y + reachY },
     };
   }
@@ -187,7 +192,7 @@ export function addMeasures() {
     return items.sort((a, b) => a.dataset.index - b.dataset.index);
   }
 
-  // Each standing or flying doll of a round on one track, left to right.
+  // Each doll of a round on one track that lies there tied up or flies, left to right.
   function getDolls(side, round = "scene-round") {
     return findAll(`.${round} .scene-doll-knock[data-side="${side}"]`).map((doll) => {
       const image = doll.querySelector('[data-face="worried"], [data-face="crying"]');
@@ -197,7 +202,6 @@ export function addMeasures() {
       return {
         ...getBody(image, at, { x: 0, y: -1 }, length, thickness),
         name: getPictureName(image),
-        length,
         opacity: Number(getComputedStyle(doll).opacity),
       };
     });
@@ -212,7 +216,6 @@ export function addMeasures() {
       return {
         ...getBody(image, at, { x: -1, y: 0 }, length, thickness),
         name: getPictureName(image),
-        length,
         opacity: Number(getComputedStyle(image).opacity),
       };
     });
@@ -240,6 +243,14 @@ export function addMeasures() {
     return [...document.querySelectorAll(selector)].filter(isShown).map(getBox);
   }
 
+  // The spot of the first doll of a round on one track. It stays there while the doll wriggles.
+  function getFirstSpot(side, round) {
+    const item = `.${round} .scene-item[data-side="${side}"][data-index="0"]`;
+    const { e, f } = document.querySelector(`${item} .scene-doll-spot`).getScreenCTM();
+    const origin = document.querySelector(".scene-window").getBoundingClientRect();
+    return { x: (e - origin.left) / unit, y: (f - origin.top) / unit };
+  }
+
   function getWindowSize() {
     const { right, bottom } = getBox(document.querySelector(".scene-window"));
     return { width: right, height: bottom };
@@ -262,6 +273,7 @@ export function addMeasures() {
     getShownTram,
     getTouchGap,
     getShownBoxes,
+    getFirstSpot,
     getWindowSize,
     getTrackRows,
     // Stops the drive, so showTime can move it.

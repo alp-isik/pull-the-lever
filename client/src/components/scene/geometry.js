@@ -74,14 +74,17 @@ const BRANCH_CURVE = [
   [BRANCH_X + 355, LOWER_Y],
 ];
 
-// The dolls' feet touch the track this far below the rails' middle line.
-const FEET_BELOW_RAILS = 14;
+// A thing on a track touches it this far below the rails' middle line.
+const BASE_BELOW_RAILS = 14;
+// The people lie on their back across the rails: the head at the far rail, most of the body between the
+// rails, and the legs over the near rail. The soles are this far below the rails' middle line.
+const SOLES_BELOW_RAILS = 37.5;
 
 // The tram waits here, before the turnout, and stops here, past the dead dolls.
 const WAIT_X = 470;
 const STOP_X = 1972;
 
-// The dolls stand on each track in a row around the same middle, so a smaller group stands under
+// The dolls lie on each track in a row around the same middle, so a smaller group lies under
 // the middle of a bigger one. A track has 1 to 5 dolls.
 export const DOLL_MIDDLE_X = 1210;
 const DOLL_GAP = 83;
@@ -90,7 +93,7 @@ export function getDollX(count, index) {
   return DOLL_MIDDLE_X + (index - (count - 1) / 2) * DOLL_GAP;
 }
 
-// The dolls the tram hits come to rest further on, in a looser row: a lying doll is about 140 long.
+// The dolls the tram hits come to rest further on, in a looser row: a dead doll is about 140 long.
 // The row is on the grass, away from the other track: behind the main track, in front of the lower
 // track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
 // dolls look thrown.
@@ -253,7 +256,12 @@ export function getPointAt(route, distance) {
   };
 }
 
-// The dolls' feet on a track.
-export function getFeetY(side) {
-  return getTrackY(side) + FEET_BELOW_RAILS;
+// The base of a thing on a track.
+export function getBaseY(side) {
+  return getTrackY(side) + BASE_BELOW_RAILS;
+}
+
+// The soles of the people on a track.
+export function getSolesY(side) {
+  return getTrackY(side) + SOLES_BELOW_RAILS;
 }

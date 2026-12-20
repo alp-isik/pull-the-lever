@@ -67,11 +67,11 @@ const THINGS = [
   ["Bag of money", "bag"],
 ];
 
-// The dead doll is another picture than the standing one, so its body fits to a few units.
+// The dead doll is another picture than the living one, so its body fits to a few units.
 const MAX_JUMP = 4;
 const MAX_TURN = 3;
 const MAX_TOUCH_GAP = 6;
-// A lying plain doll is about 150 units long. Closer than this, two of them lie on a pile.
+// A dead plain doll is about 140 units long. Closer than this, two of them lie on a pile.
 const MIN_DISTANCE = 140;
 // The scene fades out over 3% of its height and 4% of its width. A doll may reach into the outer
 // end of the fade by half of it.
@@ -230,7 +230,7 @@ function findPlaceProblems({ flights, deadDolls, windowSize, trackRows, others }
       problems.push(`${name} lies on the track`);
     }
     if (!others.every((other) => areApart(box, other))) {
-      problems.push(`${name} lies on a standing doll, the player or the tram`);
+      problems.push(`${name} lies on a living doll, the player or the tram`);
     }
     const next = deadDolls[index + 1];
     const distance = next ? Math.hypot(x - next.x, y - next.y) : Infinity;
@@ -273,7 +273,10 @@ async function checkRoles({ roles, ...options }) {
   await page.context().close();
 
   const names = hit.deadDolls.map(({ name }) => name);
-  assert.deepEqual(names, roles);
+  assert.deepEqual(
+    names,
+    roles.map((role) => `tied/${role}`),
+  );
   const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit)];
   assert.deepEqual(problems, [], `${roles.length} on the ${options.side} track`);
 }
@@ -409,7 +412,7 @@ test('"You": the player at the lever is the one the tram hits', async () => {
 
     assert.deepEqual(
       hit.deadDolls.map(({ name }) => name),
-      ["you"],
+      ["untied/you"],
     );
     assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
   }
@@ -502,7 +505,7 @@ test("passengers: a pull derails the tram, and only they die", async () => {
 
     assert.deepEqual(
       hit.deadDolls.map(({ name }) => name),
-      ["doll-6", "doll-5"],
+      ["untied/doll-6", "untied/doll-5"],
     );
     // They fly out of the tram, so nothing touches them.
     const landings = hit.landings.map((landing) => ({ ...landing, touchGap: 0 }));
@@ -581,18 +584,14 @@ test("after a derail, a tram of another city comes and stays, and the wreck keep
   await page.context().close();
 });
 
-// The dead dolls' places, from the shadow of the first doll on the other track, which stays where
-// it is.
+// The dead dolls' places, from the spot of the first doll on the other track, which stays where it is.
 function getDeadSpots(page, side, round) {
   return page.evaluate(
     ([side, otherSide, round]) => {
       const { scene } = window;
-      const shadow = document.querySelector(
-        `.${round} .scene-doll-shadow[data-side="${otherSide}"][data-index="0"]`,
-      );
-      const { left, top } = scene.getBox(shadow);
+      const start = scene.getFirstSpot(otherSide, round);
       return scene.getDeadDolls(side, round).map(({ x, y, degrees, opacity }) => ({
-        spot: [x - left, y - top, degrees].map(Math.round),
+        spot: [x - start.x, y - start.y, degrees].map(Math.round),
         opacity,
       }));
     },
@@ -633,19 +632,16 @@ for (const side of ["top", "bottom"]) {
   });
 }
 
-// Where everything that shows and matches the selector lies in a round, from the shadow of the
-// first doll on the main track.
+// Where everything that shows and matches the selector lies in a round, from the spot of the first
+// doll on the main track.
 function getRestSpots(page, round, selector) {
   return page.evaluate(
     ([round, selector]) => {
       const { scene } = window;
-      const shadow = document.querySelector(
-        `.${round} .scene-doll-shadow[data-side="top"][data-index="0"]`,
-      );
-      const { left, top } = scene.getBox(shadow);
+      const start = scene.getFirstSpot("top", round);
       const parts = selector.split(", ").map((part) => `.${round} ${part}`);
       const boxes = scene.getShownBoxes(parts.join(", "));
-      return boxes.map((box) => [box.left - left, box.top - top].map(Math.round));
+      return boxes.map((box) => [box.left - start.x, box.top - start.y].map(Math.round));
     },
     [round, selector],
   );
@@ -678,7 +674,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     const nextButton = page.getByRole("button", { name: /Next dilemma|See your results/ });
     await nextButton.click();
     await waitForArrival(page);
-    // The upper track of the round before fades out on the way, but its shadow keeps its place.
+    // The upper track of the round before fades out on the way, but its dolls keep their place.
     // The lever fades out with the player.
     const stays = left.replace(", .scene-lever-alone", "");
     const stayed = await getRestSpots(page, "scene-round-before", stays);

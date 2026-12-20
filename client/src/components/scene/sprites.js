@@ -91,7 +91,13 @@ export function hasSprite(name) {
   return name in sizes.sprites;
 }
 
-// name: the folder and the file, such as "dolls/robber/calm". Some images have more measures:
+// The folder with the pictures of a doll. A person on a track is tied up. The player at the lever and the
+// passengers in the tram are not.
+export function getDollFolder(name, isTied) {
+  return `dolls/${isTied ? "tied" : "untied"}/${name}`;
+}
+
+// name: the folder and the file, such as "dolls/tied/robber/calm". Some images have more measures:
 // - railsY: for the track parts, how far below the image's top edge the rails' middle line is.
 // - middleX: for a thing on a track, where its middle is in the image.
 // - middleX, middleY: for a dead doll, where the middle of its body is in the image.

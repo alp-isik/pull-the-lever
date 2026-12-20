@@ -1,10 +1,14 @@
-// A doll on a track: how it looks, and what happens when the tram hits it. It stands calm, gets
-// worried when the player points at its answer, flies off at the hit, and lies dead in its blood.
+// A doll that the tram can hit: how it looks, and what happens at the hit. On a track it lies tied up
+// across the rails, wriggles in its rope (wriggle.js) and gets worried when the player points at its
+// answer. It flies off at the hit and lies dead in its blood, still tied. The player on the track and a
+// passenger are not tied, and show only from the hit on.
+import DollPictures from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
-import { GroundShadow, Picture } from "./Sprite.jsx";
+import { Picture } from "./Sprite.jsx";
 import { getSprite, HIDDEN } from "./sprites.js";
-import StandingDoll from "./StandingDoll.jsx";
+import { prefersReducedMotion } from "./timing.js";
+import { animateStruggle, getWriggleStyle } from "./wriggle.js";
 
 const FLIGHT_MS = 650;
 // When a hit doll lies still, its dead doll shows on top of it this fast, and then it is gone.
@@ -20,11 +24,11 @@ const BLOOD_SCALE = 0.0039;
 const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
 
 // item: see lineup.js. state: "waiting" in the current round, or the end of a round: "left"
-// (standing) or "dead". leftFace: how the dolls that are left look.
-// The outer groups place the doll and knock it off. The inner group trembles it while it is
-// worried. The blood and the dead doll lie hidden where it comes to rest, until the hit shows them.
-export default function Doll({ item, state, leftFace, shadowFill }) {
-  const { name, side, index, voice, lying, isHiddenUntilHit } = item;
+// (not hit) or "dead". leftFace: how the dolls that are left look.
+// The outer groups place the doll and knock it off. The inner ones wriggle it. The blood and the dead
+// doll lie hidden where it comes to rest, until the hit shows them.
+export default function Doll({ item, state, leftFace }) {
+  const { name, folder, side, index, voice, lying, isTied, isHiddenUntilHit } = item;
   if (state === "left" && isHiddenUntilHit) {
     return null;
   }
@@ -36,7 +40,10 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
   const bloodName = BLOOD_PIECES[index % BLOOD_PIECES.length];
   const blood = getSprite(bloodName);
   const bloodShare = BLOOD_SHARES[name] ?? 1;
-  const dead = getSprite(`dolls/${name}/dead`);
+  const pictures = (
+    <DollPictures folder={folder} voice={voice} index={index} onlyPicture={onlyPicture} />
+  );
+  const dead = getSprite(`${folder}/dead`);
   return (
     <>
       {/* The body lies along the top edge of the dead doll's picture, so it is as thick as two
@@ -58,20 +65,25 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
       )}
       {!isDead && (
         <g
-          className="scene-doll-spot"
+          className={isTied ? "scene-doll-spot scene-tied" : "scene-doll-spot"}
           transform={`translate(${item.x} ${item.y})`}
           style={isHiddenUntilHit ? { opacity: HIDDEN } : undefined}
         >
-          <GroundShadow className="scene-doll-shadow" rx={36} ry={10} fill={shadowFill} {...data} />
           <g
             className="scene-doll-knock"
             data-name={name}
-            style={{ transformOrigin: `0px ${getMiddleY(name)}px` }}
+            style={{ transformOrigin: `0px ${getMiddleY(folder)}px` }}
             {...data}
           >
-            <g className="scene-doll" style={{ animationDelay: `${-index * 0.23}s` }} {...data}>
-              <StandingDoll voice={voice} index={index} onlyPicture={onlyPicture} />
-            </g>
+            {isTied && state === "waiting" ? (
+              <g className="scene-fidget" style={getWriggleStyle(item)}>
+                <g className="scene-lean">
+                  <g className="scene-twist">{pictures}</g>
+                </g>
+              </g>
+            ) : (
+              pictures
+            )}
           </g>
         </g>
       )}
@@ -79,7 +91,7 @@ export default function Doll({ item, state, leftFace, shadowFill }) {
           flight turns it. */}
       <g transform={`translate(${lying.x} ${lying.y}) rotate(${lying.tilt}) scale(-1 1)`}>
         <Picture
-          name={`dolls/${name}/dead`}
+          name={`${folder}/dead`}
           isHidden={!isDead}
           className="scene-dead"
           x={-dead.middleX}
@@ -104,20 +116,9 @@ export function animateDollHit(element, item, hitMs) {
       duration: FLIGHT_MS,
       fill: "both",
     }),
-    // It stops to tremble (scene.css), so it ends exactly on its dead doll.
-    find("scene-doll").animate([{ rotate: "0deg" }, { rotate: "0deg" }], {
-      delay: hitMs,
-      duration: 1,
-      fill: "forwards",
-    }),
     find("scene-doll-knock").animate([{ opacity: 1 }, { opacity: 0 }], {
       delay: landedMs + SWAP_MS,
       duration: SWAP_MS,
-      fill: "both",
-    }),
-    find("scene-doll-shadow").animate([{ opacity: 1 }, { opacity: 0 }], {
-      delay: hitMs,
-      duration: 150,
       fill: "both",
     }),
     find("scene-dead").animate([{ opacity: HIDDEN }, { opacity: 1 }], {
@@ -126,6 +127,9 @@ export function animateDollHit(element, item, hitMs) {
       fill: "both",
     }),
   ];
+  if (item.isTied && !prefersReducedMotion()) {
+    animations.push(...animateStruggle(element, item, hitMs));
+  }
   if (item.isHiddenUntilHit) {
     animations.push(swapOpacity(find("scene-doll-spot"), 1, hitMs));
   }

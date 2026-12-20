@@ -76,7 +76,7 @@ export function getPlace(side, label) {
 }
 
 // The names of the dolls on a track, left to right: one for each person, at most MAX_DOLLS. A
-// thing is always alone, and so is the player at the lever.
+// thing is always alone, and so is the player at the lever. Passengers are always plain people.
 export function getCast(side, label, people) {
   const thingRule = findRule(THING_RULES, label ?? "");
   if (thingRule) {
@@ -86,6 +86,7 @@ export function getCast(side, label, people) {
     return ["you"];
   }
   const count = Math.min(Math.max(people, 1), MAX_DOLLS);
-  const dolls = findRule(DOLL_RULES, label ?? "")?.dolls ?? PLAIN_DOLLS[side];
+  const hasRole = getPlace(side, label) === "track";
+  const dolls = (hasRole && findRule(DOLL_RULES, label ?? "")?.dolls) || PLAIN_DOLLS[side];
   return Array.from({ length: count }, (_, index) => dolls[index % dolls.length]);
 }

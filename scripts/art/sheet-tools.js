@@ -157,7 +157,7 @@ function pageHelpers() {
   // The box of paint of each sprite on a sheet, in reading order. isSolid(x, y): the pixel has
   // paint. Rows of sprites are split by 50 or more empty rows, and the sprites in a row by 20 or
   // more empty columns.
-  function findBoxes(width, height, isSolid) {
+  function findBoxes(width, height, isSolid, columnGap = 20) {
     const rowHasPaint = (y) => {
       for (let x = 0; x < width; x += 2) {
         if (isSolid(x, y)) return true;
@@ -172,7 +172,7 @@ function pageHelpers() {
         }
         return false;
       };
-      for (const [x0, x1] of findRuns(width, columnHasPaint, 20)) {
+      for (const [x0, x1] of findRuns(width, columnHasPaint, columnGap)) {
         let top = rowBottom;
         let bottom = rowTop;
         for (let y = rowTop; y <= rowBottom; y++) {

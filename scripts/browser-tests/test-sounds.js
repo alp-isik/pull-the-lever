@@ -174,12 +174,12 @@ async function vote(page, side) {
   const motion = await page.evaluate(async (side) => {
     const animations = document.getAnimations();
     const tram = animations.find(({ effect }) => effect.target.matches(".scene-tram-move"));
-    // A hit doll stops to tremble at the touch.
-    const hits = animations.filter(
-      ({ effect }) =>
-        effect.target.matches(`.scene-doll[data-side="${side}"]`) &&
-        effect.getTiming().duration === 1,
-    );
+    // A hit doll starts to fly at the touch: the first motion of its outer group.
+    const hitDolls = [
+      ...document.querySelectorAll(`.scene-round .scene-doll-knock[data-side="${side}"]`),
+    ];
+    const getHitTime = (doll) =>
+      Math.min(...doll.getAnimations().map(({ effect }) => effect.getTiming().delay));
     // When the animations of these parts are over.
     const getEnds = (selector) =>
       animations
@@ -194,7 +194,7 @@ async function vote(page, side) {
       wreckEnd: Math.max(...getEnds(".scene-round .scene-wreck")),
       // The dead doll shows when the doll lies still.
       lyingTimes: getEnds(`.scene-round .scene-dead[data-side="${side}"]`).sort((a, b) => a - b),
-      hitTimes: hits.map(({ effect }) => effect.getTiming().delay).sort((a, b) => a - b),
+      hitTimes: hitDolls.map(getHitTime).sort((a, b) => a - b),
     };
   }, side);
   await getNextButton(page).waitFor();
@@ -273,22 +273,22 @@ test("five workers: five voices at once, each with its own pitch", async () => {
   await closePage(page);
 });
 
-// Points at "Leave it" and away. The voices start with the first hands, and speak to their end.
-async function checkVoicesAndHands(page, people) {
-  const readHandsStart = () =>
+// Points at "Leave it" and away. The voices start with the first face, and speak to their end.
+async function checkVoicesAndFaces(page, people) {
+  const readFacesStart = () =>
     page.evaluate(async () => {
-      const hands = document
+      const faces = document
         .getAnimations()
         .filter(({ effect }) =>
-          effect.target.matches('.scene-round [data-side="top"] .scene-hands'),
+          effect.target.matches('.scene-round [data-side="top"] .scene-steps'),
         );
-      await Promise.all(hands.map(({ ready }) => ready));
+      await Promise.all(faces.map(({ ready }) => ready));
       return Math.min(
-        ...hands.map(({ startTime, effect }) => startTime + effect.getTiming().delay),
+        ...faces.map(({ startTime, effect }) => startTime + effect.getTiming().delay),
       );
     });
   const checkVoices = async (mood, waitMs, [shortest, longest]) => {
-    const start = await readHandsStart();
+    const start = await readFacesStart();
     await page.waitForTimeout(1100);
     const voices = await getSounds(page);
     assert.deepEqual(voices.map(getMood), Array(people).fill(mood));
@@ -315,24 +315,25 @@ for (const top of [
   { label: "3 babies", people: 3 },
   { label: "1 teenager", people: 1 },
 ]) {
-  test(`${top.label}: one fright with the hands, and one relief`, async () => {
+  test(`${top.label}: one fright with the faces, and one relief`, async () => {
     const page = await openLoudPage({ top });
-    await checkVoicesAndHands(page, top.people);
+    await checkVoicesAndFaces(page, top.people);
     await closePage(page);
   });
 }
 
 // The moments when the mouth of each doll on "Leave it" closes: the last frame with a picture that has
-// an open mouth. The calm picture and the first step of the hands have a closed one.
+// an open mouth. Only the calm one is closed.
 function watchMouths() {
-  const dolls = [...document.querySelectorAll('.scene-round [data-side="top"] g.scene-doll')];
+  const dolls = [
+    ...document.querySelectorAll('.scene-round [data-side="top"] .scene-doll-pictures'),
+  ];
   dolls.sort((a, b) => a.dataset.index - b.dataset.index);
   window.mouthsClosed = dolls.map(() => null);
   (function look() {
     dolls.forEach((doll, index) => {
       const isOpen = [...doll.querySelectorAll("image")].some(
-        (image) =>
-          getComputedStyle(image).opacity > 0.01 && !/\/(calm|quarter)-/.test(image.href.baseVal),
+        (image) => getComputedStyle(image).opacity > 0.01 && !/\/calm-/.test(image.href.baseVal),
       );
       if (isOpen) {
         window.mouthsClosed[index] = performance.now();
@@ -518,7 +519,7 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   await page.waitForTimeout(600);
   assert.deepEqual(await getKinds(page), ["click", "rails-loop"]);
 
-  // At the next turnout, the voices are still with the hands.
+  // At the next turnout, the voices are still with the faces.
   await page.mouse.move(5, 5);
   await page.waitForFunction(() =>
     document
@@ -526,7 +527,7 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
       .filter(({ effect }) => effect.target.matches(".scene-tram-move"))
       .every(({ playState }) => playState === "finished"),
   );
-  await checkVoicesAndHands(page, 5);
+  await checkVoicesAndFaces(page, 5);
   await closePage(page);
 });
 

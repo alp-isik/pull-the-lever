@@ -1,11 +1,11 @@
 // The tram: the 4 painted views on top of each other, and only the one that fits the direction
-// shows (drive.js changes them on the way). Passengers look out of its windows: the same
-// dolls as on the tracks, cut to the shape of a window.
+// shows (drive.js changes them on the way). Passengers look out of its windows: plain
+// people who are not tied, cut to the shape of a window.
 import { useId } from "react";
+import DollPictures from "./DollPictures.jsx";
 import { getTramTransform, getViewStyle } from "./drive.js";
 import { GroundShadow, Picture } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
-import StandingDoll from "./StandingDoll.jsx";
 import { PASSENGER_SCALE } from "./geometry.js";
 import { getViewLayout, getViewWindows, TRAM_VIEWS } from "./tram-pose.js";
 
@@ -30,8 +30,8 @@ function getWindowPath({ width, height, drop }) {
 }
 
 // seat: the place in the row, from 0.
-function Passenger({ voice, seat, window, clipId }) {
-  const { height } = getSprite(`dolls/${voice.name}/calm`);
+function Passenger({ folder, voice, seat, window, clipId }) {
+  const { height } = getSprite(`${folder}/calm`);
   const path = getWindowPath(window);
   const faceY = height * (1 - FACE_SHARE) * PASSENGER_SCALE;
   return (
@@ -41,7 +41,7 @@ function Passenger({ voice, seat, window, clipId }) {
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <g transform={`translate(0 ${faceY}) scale(${PASSENGER_SCALE})`}>
-          <StandingDoll voice={voice} index={seat} />
+          <DollPictures folder={folder} voice={voice} index={seat} />
         </g>
       </g>
       <path d={path} className="scene-window-glass" />
@@ -53,9 +53,10 @@ function Passenger({ voice, seat, window, clipId }) {
 function Passengers({ passengers, face, windows, clipId, ...group }) {
   return (
     <g data-face={face} {...group}>
-      {passengers.map(({ voice }, seat) => (
+      {passengers.map(({ folder, voice }, seat) => (
         <Passenger
           key={seat}
+          folder={folder}
           voice={voice}
           seat={seat}
           window={windows[seat]}

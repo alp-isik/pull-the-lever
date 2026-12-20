@@ -10,14 +10,14 @@ const SAMPLES = 12;
 // share of the first arc.
 const TOUCHDOWN = 0.75;
 const HOP_HEIGHT = 0.12;
-// A doll that starts smaller has its full size after this share of the flight.
+// A doll has its full size after this share of the flight.
 const GROWN = 0.4;
-// From standing to lying on its side, its head toward the tram's way.
+// From head up in the picture to its head toward the tram's way.
 const LYING_TURN = 90;
 
-// The middle of a standing doll, from its feet.
-export function getMiddleY(name) {
-  return SPRITE_MARGIN - getSprite(`dolls/${name}/worried`).height / 2;
+// The middle of a doll before the hit, from its soles. folder: its pictures (sprites.js).
+export function getMiddleY(folder) {
+  return SPRITE_MARGIN - getSprite(`${folder}/worried`).height / 2;
 }
 
 // An arc from 0 up to 1 and back to 0, while share goes from 0 to 1.
@@ -33,10 +33,12 @@ function getHeight(share) {
 }
 
 // The keyframes of one doll, from its spot (item: lineup.js). The doll turns around its middle, so
-// its element needs that as its transform-origin (getMiddleY).
-export function getFlightKeyframes({ name, side, x, y: feetY, lying, startScale = 1 }) {
+// its element needs that as its transform-origin (getMiddleY). A tied doll lies with its feet toward the
+// viewer, so it looks shorter than it is: on the way it gets as long as its dead doll.
+export function getFlightKeyframes({ folder, side, x, y: solesY, lying, startScale = 1 }) {
   const dx = lying.x - x;
-  const dy = lying.y - feetY - getMiddleY(name);
+  const dy = lying.y - solesY - getMiddleY(folder);
+  const endScale = getSprite(`${folder}/dead`).width / getSprite(`${folder}/worried`).height;
   return Array.from({ length: SAMPLES + 1 }, (_, step) => {
     const offset = step / SAMPLES;
     // Fast at the hit, then slower. It lies flat when it touches the grass.
@@ -44,7 +46,7 @@ export function getFlightKeyframes({ name, side, x, y: feetY, lying, startScale 
     const turn = Math.sin((Math.min(1, offset / TOUCHDOWN) * Math.PI) / 2);
     const y = dy * way - FLIGHT_HEIGHT[side] * getHeight(offset);
     const angle = (LYING_TURN + lying.tilt) * turn;
-    const scale = startScale + (1 - startScale) * Math.min(1, offset / GROWN);
+    const scale = startScale + (endScale - startScale) * Math.min(1, offset / GROWN);
     const transform = `translate(${dx * way}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
     return { transform, offset };
   });

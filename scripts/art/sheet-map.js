@@ -10,13 +10,13 @@ export const PX_PER_UNIT = 0.9;
 
 export const BACKDROP_QUALITY = 0.78;
 export const SPRITE_QUALITY = 0.85;
-// For the dolls and the player: a question loads up to 10 dolls with 7 pictures each. This looks the
+// For the dolls and the player: a question loads up to 10 dolls with 4 pictures each. This looks the
 // same as SPRITE_QUALITY, also on a phone screen at 3x density, and is almost a quarter smaller.
 export const DOLL_QUALITY = 0.65;
 
 // The edge of a sprite is its outline on one side: one x for each band of this many rows. With the
 // edges, the drive finds when the tram touches a doll or a thing (tram-pose.js).
-export const EDGE_BAND = 5;
+export const EDGE_BAND = 2;
 
 // The lever of the player on its sheets (repaintLever in paint-tools.js).
 const PLAYER_LEVER_SIZE = {
@@ -178,49 +178,81 @@ export const JOBS = [
   },
 ];
 
-// The pictures of a doll. It stands in all but the last: the hands go up from calm to worried (StandingDoll.jsx).
-const DOLL_STATES = ["calm", "quarter", "half", "threequarter", "worried", "crying", "dead"];
-
-// The dolls: for each group one sheet for each state, with the same dolls in reading order.
-// first: where the group starts on a sheet with more dolls, for each state that does not start at
-// the first one. The steps of the hands can be missing.
-// unitsPerPixel: how many scene units one pixel of the worried sheet is. The other states get the
-// length of the worried doll. The groups differ a little, so the dolls have about the same height.
-// ownUnitsPerPixel: for a doll that needs another size than its group.
+// The dolls: for each group one sheet for each picture, with the same dolls in reading order.
+// folder: "tied" for the people on a track, who lie across the rails, or "untied" for the player at the
+// lever and the passengers in the tram, who stand. An untied doll also has the steps of its hands.
+// first: where the group starts on a sheet with more dolls, for each picture that does not start at the
+// first one.
+// unitsPerPixel: how many scene units one pixel of the worried sheet is, for all dolls or for each by its
+// name ("all" is for the others). The calm and the crying ones get the length of the worried doll.
+// deadUnitsPerPixel: the same for the dead sheet, where a tied doll shows its full length. Without it, the
+// dead doll is as long as the worried one.
+// paints: when they are not SKIN_PAINTS.
+// gap: how many empty columns lie between two dolls at least, when it is less than 20.
 export const DOLL_GROUPS = [
   {
+    folder: "tied",
+    names: ["mother", "child", "dad", "baby", "dog"],
+    sheets: getTiedSheets("family"),
+    unitsPerPixel: 0.213,
+    deadUnitsPerPixel: 0.228,
+    paints: [],
+    gap: 10,
+  },
+  {
+    folder: "tied",
     names: ["doll-1", "doll-2", "doll-3", "doll-4", "doll-5", "doll-6"],
-    sheets: groupSheets("round9/plain"),
+    sheets: getTiedSheets("plain"),
+    unitsPerPixel: 0.225,
+    deadUnitsPerPixel: 0.25,
+  },
+  {
+    folder: "tied",
+    names: ["prisoner", "robber", "surgeon", "scientist", "old"],
+    sheets: getTiedSheets("roles-1"),
+    unitsPerPixel: 0.192,
+    deadUnitsPerPixel: 0.25,
+  },
+  {
+    folder: "tied",
+    names: ["teacher", "nurse", "firefighter", "grandma", "beggar"],
+    sheets: getTiedSheets("roles-2"),
+    unitsPerPixel: 0.192,
+    deadUnitsPerPixel: 0.25,
+  },
+  {
+    folder: "tied",
+    names: ["villain", "worker", "selfie", "pregnant", "homeless", "ceo"],
+    sheets: getTiedSheets("roles-3"),
+    unitsPerPixel: 0.21,
+    deadUnitsPerPixel: 0.25,
+  },
+  {
+    folder: "tied",
+    names: ["boss", "teenager", "influencer-1", "influencer-2", "influencer-3", "you"],
+    sheets: getTiedSheets("roles-4"),
+    unitsPerPixel: 0.192,
+    deadUnitsPerPixel: 0.25,
+  },
+  {
+    // The passengers: the plain people of the lower track (cast.js). doll-1 is never one of them.
+    folder: "untied",
+    names: ["doll-2", "doll-3", "doll-4", "doll-5", "doll-6"],
+    sheets: {
+      calm: "round9/plain-calm",
+      quarter: "round9/plain-quarter",
+      half: "round9/plain-half",
+      threequarter: "round9/plain-threequarter",
+      worried: "round9/plain-worried",
+      crying: "round9/plain-crying",
+      dead: "round9/plain-dead",
+    },
+    first: { calm: 1, quarter: 1, half: 1, threequarter: 1, worried: 1, crying: 1, dead: 1 },
     unitsPerPixel: 0.267,
   },
   {
-    names: ["villain", "worker", "selfie", "child", "pregnant"],
-    sheets: groupSheets("round9/roles-1"),
-    unitsPerPixel: 0.262,
-  },
-  {
-    names: ["prisoner", "robber", "surgeon", "scientist", "old", "mother"],
-    sheets: groupSheets("round9/roles-2"),
-    unitsPerPixel: 0.26,
-  },
-  {
-    names: ["homeless", "ceo", "boss", "teenager", "dad"],
-    sheets: groupSheets("round9/dolls-a"),
-    unitsPerPixel: 0.2575,
-  },
-  {
-    names: ["teacher", "nurse", "firefighter", "grandma", "baby", "beggar"],
-    sheets: groupSheets("round9/dolls-b"),
-    unitsPerPixel: 0.2735,
-    ownUnitsPerPixel: { baby: 0.285 },
-  },
-  {
-    names: ["influencer-1", "influencer-2", "influencer-3"],
-    sheets: groupSheets("round11/influencers"),
-    unitsPerPixel: 0.244,
-  },
-  {
     // The player without the lever, as tall as in the player frames.
+    folder: "untied",
     names: ["you"],
     sheets: {
       calm: "round8/you",
@@ -233,13 +265,6 @@ export const DOLL_GROUPS = [
     },
     first: { half: 1, worried: 2, crying: 3, dead: 4 },
     unitsPerPixel: 0.285,
-  },
-  {
-    // The dog has no hands to raise.
-    names: ["dog"],
-    sheets: { calm: "round7/dog", worried: "round7/dog", crying: "round7/dog", dead: "round7/dog" },
-    first: { worried: 1, crying: 2, dead: 3 },
-    unitsPerPixel: 0.2575,
   },
 ];
 
@@ -304,7 +329,7 @@ function getBox(left, top, right, bottom) {
   return { left, top, right, bottom };
 }
 
-// The sheets of a group that has one for every state.
-function groupSheets(group) {
-  return Object.fromEntries(DOLL_STATES.map((state) => [state, `${group}-${state}`]));
+function getTiedSheets(group) {
+  const states = ["calm", "worried", "crying", "dead"];
+  return Object.fromEntries(states.map((state) => [state, `round14/bound-${group}-${state}`]));
 }

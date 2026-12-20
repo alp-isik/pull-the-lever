@@ -20,6 +20,7 @@
     "test:pages": "node --test scripts/browser-tests/test-pages.js",
     "test:cards": "node --test scripts/browser-tests/test-phone-cards.js",
     "test:hit": "node --test scripts/browser-tests/test-hit.js",
+    "test:tied": "node --test scripts/browser-tests/test-tied.js",
     "test:faces": "node --test scripts/browser-tests/test-faces.js",
     "test:sounds": "node --test scripts/browser-tests/test-sounds.js",
     "format": "prettier --write .",

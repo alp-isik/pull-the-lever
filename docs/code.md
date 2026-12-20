@@ -24,7 +24,8 @@ The scene images in `client/src/assets/scene/` are in git. Their source art is n
 The files lie in folders by what they show, and the code finds a picture by its folder and its name, such as `getSprite("dolls/robber/calm")`:
 
 ```
-dolls/<name>/   the 7 pictures of one doll
+dolls/tied/     the 33 dolls on the tracks, a folder with 4 pictures each
+dolls/untied/   the player and the 5 passengers, a folder with 7 pictures each
 player/         the player from rest to the pulled lever, and that lever alone
 lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
@@ -35,7 +36,7 @@ things/         the car, the bag of money and its notes
 effects/        the blood and the dust
 ```
 
-Each of the 33 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/scene.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
+Each of the 33 dolls on the tracks lies on its back, tied up with rope, and has 4 pictures: calm, worried, crying and dead. They are painted from the feet, as the camera sees them, so most of a body is between the rails and the soles are over the near one. The player at the lever and the passengers of the derailed tram have their hands free, and 7 pictures: also 3 steps of the hands on their way up (a quarter, half, three quarters). The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. A new doll needs a place in a sheet for each of its 4 pictures (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `DollPictures.jsx` in the same folder and `client/src/scene.css` show the faces and the hands, and `wriggle.js` moves the body: a little fidget now and then, more while the doll is afraid, and a fight with the rope that grows until the hit. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
 
@@ -137,6 +138,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   test-hit.js              The hit and the dead dolls (npm run test:hit)
   hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
+  test-tied.js             The people tied up on the tracks, and how they wriggle (npm run test:tied)
   test-sounds.js           The sounds (npm run test:sounds)
   watch-sounds.js          How test-sounds.js notes each sound, in the page
 scripts/start-game.js      Starts the built game and Chrome for the checks and the README pictures

@@ -1,7 +1,6 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
-// cuts each green-screen sheet into sprites, puts the standing pictures of each doll (calm, the
-// steps of its hands, worried and crying) on the same spot at one size, makes its dead picture just as
-// long, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated
+// cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
+// worried, crying and the steps of its hands) on the same spot at one size, cuts the far hills off each panorama tile and keys out their plain sky, makes the repeated
 // felt grass of the ground, makes the night version of both by turning the light off, cuts the track
 // parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
@@ -172,11 +171,12 @@ async function cutSheets({
   return sheets;
 }
 
-// Runs in the browser. Cuts the pictures of each doll of a group. A doll has the same length in
-// every state, from its top to its soles. The standing ones share one box, with the doll's middle
-// line (the middle of its head) in the middle and its soles at the bottom, so they swap in place.
+// Runs in the browser. Cuts the pictures of each doll of a group. The living ones share one box, with
+// the doll's middle line (the middle of its head) in the middle and its soles at the bottom, and all of
+// them are equally long from top to soles, so they swap in place.
 // urls: the sheet of each state. first: where the group starts on it. unitsPerPixel: one for each
-// doll.
+// doll. deadUnitsPerPixel: the same for the dead sheet, or null when the dead doll is as long as the
+// living one.
 // Returns for each doll its pictures by state, each as { base64, size }. A size has the width, the
 // height, and:
 // - edge (worried): the outline of its left side (EDGE_BAND).
@@ -184,7 +184,9 @@ async function cutSheets({
 async function cutDolls({
   urls,
   first,
+  gap,
   unitsPerPixel,
+  deadUnitsPerPixel,
   pxPerUnit,
   edgeBand,
   paints,
@@ -201,21 +203,21 @@ async function cutDolls({
   // The light spots on the green clothes have a green lead of up to about 100 (keyGreen).
   const CLOTHES_LEAD = 110;
 
-  // Where the head starts and ends across the doll: in columns for a standing doll, in rows for a
-  // lying one.
-  function findHead(sheet, box, isLying) {
-    const [top, soles] = isLying ? [box.x0, box.x1] : [box.y0, box.y1];
+  // Where the head starts and ends across the doll: in columns for a living doll, in rows for a dead
+  // one, whose head is on the left.
+  function findHead(sheet, box, isDead) {
+    const [top, soles] = isDead ? [box.x0, box.x1] : [box.y0, box.y1];
     const headEnd = top + (soles - top) * HEAD_SHARE;
     const isHead = (across) => {
       let count = 0;
       for (let along = top; along < headEnd; along++) {
-        const [x, y] = isLying ? [along, across] : [across, along];
+        const [x, y] = isDead ? [along, across] : [across, along];
         if (sheet.pixels[(y * sheet.width + x) * 4 + 3] > 128) count++;
       }
       // Less than this can also be a hand.
       return count >= (headEnd - top) * 0.25;
     };
-    let [first, last] = isLying ? [box.y0, box.y1] : [box.x0, box.x1];
+    let [first, last] = isDead ? [box.y0, box.y1] : [box.x0, box.x1];
     while (!isHead(first)) first++;
     while (!isHead(last)) last--;
     return { first, last };
@@ -247,15 +249,15 @@ async function cutDolls({
     repaint(sheet, paints);
     const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
     const start = first[state] ?? 0;
-    const boxes = findBoxes(sheet.width, sheet.height, isSolid).slice(start, start + count);
+    const boxes = findBoxes(sheet.width, sheet.height, isSolid, gap).slice(start, start + count);
     if (boxes.length !== count) {
       throw new Error(`${state}: found ${boxes.length} dolls, expected ${count}.`);
     }
     sheets[state] = { sheet, boxes };
   }
 
-  // The standing doll at index on the sheet of a state. middle: its middle line on the sheet.
-  function findStandingDoll(state, index) {
+  // The living doll at index on the sheet of a state. middle: its middle line on the sheet.
+  function findLivingDoll(state, index) {
     const { sheet, boxes } = sheets[state];
     const box = boxes[index];
     const head = findHead(sheet, box, false);
@@ -269,12 +271,12 @@ async function cutDolls({
     };
   }
 
-  // The standing pictures of a doll by state. finalLength: how long the doll is in image pixels.
-  function makeStanding(index, finalLength) {
+  // The living pictures of a doll by state. finalLength: how long the doll is in image pixels.
+  function makeLiving(index, finalLength) {
     const placed = Object.keys(sheets)
       .filter((state) => state !== "dead")
       .map((state) => {
-        const doll = findStandingDoll(state, index);
+        const doll = findLivingDoll(state, index);
         const scale = finalLength / doll.length;
         const reachLeft = (doll.middle - doll.box.x0) * scale;
         const reachRight = (doll.box.x1 - doll.middle) * scale;
@@ -294,14 +296,16 @@ async function cutDolls({
     return Object.fromEntries(pictures);
   }
 
-  function makeDead(index, worried, finalLength) {
+  function makeDead(index, worried, livingLength) {
     const { sheet, boxes } = sheets.dead;
     const box = boxes[index];
     const length = box.x1 - box.x0;
-    const scale = finalLength / length;
+    const scale = deadUnitsPerPixel ? deadUnitsPerPixel[index] * pxPerUnit : livingLength / length;
+    const finalLength = length * scale;
     const head = findHead(sheet, box, true);
-    // The blood hides where the lying head ends, so it is as wide as the standing one.
-    const middle = head.first + (worried.headWidth * length) / worried.length / 2;
+    // The blood hides where the dead head ends, so it is as wide as the living one.
+    const headWidth = (worried.headWidth * livingLength) / worried.length / scale;
+    const middle = head.first + headWidth / 2;
     const width = Math.ceil(finalLength) + 2 * MARGIN;
     const height = Math.ceil((box.y1 - box.y0) * scale) + 2 * MARGIN;
     return {
@@ -318,10 +322,10 @@ async function cutDolls({
   const round = (value) => Math.round(value * 10) / 10;
   const results = [];
   for (let index = 0; index < count; index++) {
-    const worried = findStandingDoll("worried", index);
+    const worried = findLivingDoll("worried", index);
     const finalLength = worried.length * unitsPerPixel[index] * pxPerUnit;
     const doll = {
-      ...makeStanding(index, finalLength),
+      ...makeLiving(index, finalLength),
       dead: makeDead(index, worried, finalLength),
     };
     for (const [state, { canvas, size }] of Object.entries(doll)) {
@@ -677,23 +681,27 @@ try {
   }
 
   for (const group of DOLL_GROUPS) {
-    const { names, sheets, first = {}, unitsPerPixel, ownUnitsPerPixel = {} } = group;
+    const { folder, names, sheets, first = {}, gap, unitsPerPixel, deadUnitsPerPixel } = group;
+    const { paints = SKIN_PAINTS } = group;
+    const forEachDoll = (size) => names.map((name) => size[name] ?? size.all ?? size);
     const dolls = await page.evaluate(cutDolls, {
       urls: Object.fromEntries(
         Object.entries(sheets).map(([state, sheet]) => [state, readSheet(sheet)]),
       ),
       first,
-      unitsPerPixel: names.map((name) => ownUnitsPerPixel[name] ?? unitsPerPixel),
+      gap,
+      unitsPerPixel: forEachDoll(unitsPerPixel),
+      deadUnitsPerPixel: deadUnitsPerPixel ? forEachDoll(deadUnitsPerPixel) : null,
       pxPerUnit: PX_PER_UNIT,
       edgeBand: EDGE_BAND,
-      paints: SKIN_PAINTS,
+      paints,
       quality: DOLL_QUALITY,
       helpers,
     });
     names.forEach((name, index) => {
       for (const [state, { base64, size }] of Object.entries(dolls[index])) {
-        saveImage(`dolls/${name}/${state}`, base64);
-        sizes.sprites[`dolls/${name}/${state}`] = size;
+        saveImage(`dolls/${folder}/${name}/${state}`, base64);
+        sizes.sprites[`dolls/${folder}/${name}/${state}`] = size;
       }
     });
   }

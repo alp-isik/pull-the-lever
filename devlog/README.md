@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-20, everyone on the tracks is tied up
+
+- With free legs, the people on the tracks could walk away. Now they lie on their back across the rails, tied up with rope from the shoulders to the ankles. All 33 dolls have new pictures, also the baby and the dog.
+- They fidget, and they fight with the rope when you point at their answer. From the vote until the hit, they fight harder and harder. With reduced motion they lie still.
+- The trolley throws them off the track with the rope still around them. The others stay on the rails and cry.
+- You at the lever and the passengers of the trolley are not tied.
+- The pictures of the first dilemma are lighter: 4 for each doll, not 7.
+- `npm run test:tied` checks how they lie and how they move.
+
+![The people on the tracks by day, and after a pull by night](images/2026-12-20-tied-up.webp)
+
 ## 2026-12-20, the game is faster
 
 - On a slow phone line the Play page shows its scene after 2.6 seconds, not 5.2, and all that shows in it is there after 3.6, not 5.6. The hidden pictures, such as the scared faces, load after that. A vote before they are there waits with the trolley, so no doll is ever gone. The first vote stutters less, because the sound starts just after it. The server answers 5 times as many players at once, and it stays quick with 200,000 votes. The numbers: [Speed](../docs/speed.md).

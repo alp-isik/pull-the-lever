@@ -1,7 +1,8 @@
 // Check the faces of the dolls in the built game in Chrome: calm, worried when the player points at
 // the answer that hits them (mouse, keyboard or finger), calm again when the player points away,
-// and crying after the first hit, or in shock when the tram hit a thing or derailed. On the way, the
-// hands go up and down in steps, one doll after the other, and turn back halfway. It also checks
+// and crying after the first hit, or in shock when the tram hit a thing or derailed. The tied dolls
+// change one after the other. The passengers are not tied: their hands go up and down in steps, and
+// turn back halfway. It also checks
 // that a doll does not jump when its face changes, that children and animals get no blood, that a
 // dilemma loads only the pictures of its own dolls and its own tram, the ones that show first, and
 // that an early point or vote waits for the others. It uses a database in memory.
@@ -53,11 +54,13 @@ const ROLE_LABELS = [
 // How far the head, the soles and the middle line may move at a change of face, in scene units.
 // One unit is about 0.6 pixels on a laptop.
 const MAX_FACE_JUMP = 2;
-// The pictures of a doll while its hands go up, in order. The dog has no hands to raise.
+// The pictures of an untied doll while its hands go up, in order.
 const HANDS_UP = ["calm", "quarter", "half", "threequarter", "worried"];
-const PICTURE_COUNT = { dog: 3 };
-// After the first hit, the hands of 5 dolls are up after this long.
-const ALL_HANDS_UP_MS = 400;
+// A tied doll before the hit is calm, worried or crying.
+const TIED_PICTURE_COUNT = 3;
+const PASSENGERS = { label: "2 passengers", people: 2 };
+// After the first hit, all the others have changed their face after this long.
+const ALL_CHANGED_MS = 400;
 
 let browser;
 let origin;
@@ -94,7 +97,7 @@ async function startPlayPage({
   page.pictures = [];
   page.on("request", (request) => {
     page.pictures.push(request.url().split("/scene/").at(-1));
-    const picture = request.url().match(/\/dolls\/([a-z]+(-\d)?\/[a-z]+)-[^/]*\.webp/);
+    const picture = request.url().match(/\/dolls\/([a-z]+\/[a-z]+(-\d)?\/[a-z]+)-[^/]*\.webp/);
     if (picture) {
       page.dollPictures.add(picture[1]);
     }
@@ -106,16 +109,19 @@ async function startPlayPage({
 }
 
 // The picture that each doll on a track shows now, left to right, or all that it shows ("calm and
-// half"), if there are more than one. Runs in the page.
+// half"), if there are more than one. side: "top", "bottom" or "tram", for the passengers in the view of
+// the tram from the side. Runs in the page.
 function getPicturesInPage(side) {
-  const dolls = [
-    ...document.querySelectorAll(`.scene-round .scene-dolls[data-side="${side}"] g.scene-doll`),
-  ];
+  const place =
+    side === "tram"
+      ? '.scene-tram-view[data-view="0"]'
+      : `.scene-round .scene-item[data-side="${side}"]`;
+  const dolls = [...document.querySelectorAll(`${place} .scene-doll-pictures`)];
   dolls.sort((a, b) => a.dataset.index - b.dataset.index);
   return dolls.map((doll) =>
     [...doll.querySelectorAll("image")]
       .filter((image) => getComputedStyle(image).opacity > 0.01)
-      .map((image) => image.href.baseVal.match(/\/dolls\/[^/]+\/([a-z]+)/)[1])
+      .map((image) => image.href.baseVal.match(/\/dolls\/[^/]+\/[^/]+\/([a-z]+)/)[1])
       .join(" and "),
   );
 }
@@ -136,8 +142,8 @@ async function waitForFrame(page) {
   );
 }
 
-// Waits until no hands go up or down, and nobody breathes out.
-async function waitForHands(page) {
+// Waits until no face changes, no hands go up or down, and nobody breathes out.
+async function waitForFaces(page) {
   await waitForFrame(page);
   await page.waitForFunction(() =>
     document
@@ -156,51 +162,71 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     test(`the mouse on the ${side} answer, motion: ${reducedMotion}`, async () => {
       const page = await openPlayPage({ reducedMotion });
       // With reduced motion the faces change at once.
-      const waitForFaces = reducedMotion === "reduce" ? waitForFrame : waitForHands;
+      const waitForChange = reducedMotion === "reduce" ? waitForFrame : waitForFaces;
       assert.deepEqual(await getFaces(page), CALM);
       const textBefore = await page.locator("main").ariaSnapshot();
 
       await page.getByRole("button", { name: ANSWERS[side] }).hover();
-      await waitForFaces(page);
+      await waitForChange(page);
       assert.deepEqual(await getFaces(page), { ...CALM, [side]: "worried" });
       // Nothing new for a screen reader.
       assert.equal(await page.locator("main").ariaSnapshot(), textBefore);
 
       await page.mouse.move(5, 5);
-      await waitForHands(page);
+      await waitForFaces(page);
       assert.deepEqual(await getFaces(page), CALM);
       await page.context().close();
     });
   }
 }
 
-// Notes the pictures of the dolls on the main track in every frame, as one line for each change.
-async function recordHands(page) {
-  await page.evaluate((source) => {
-    const getPictures = new Function(`return ${source}`)();
-    window.seenHands = [getPictures("top")];
-    (function look() {
-      const now = getPictures("top");
-      if (now.join() !== window.seenHands.at(-1).join()) {
-        window.seenHands.push(now);
-      }
-      requestAnimationFrame(look);
-    })();
-  }, getPicturesInPage.toString());
+// Notes the pictures of the dolls on a side in every frame, as one line for each change.
+async function recordPictures(page, side) {
+  await page.evaluate(
+    ([source, side]) => {
+      const getPictures = new Function(`return ${source}`)();
+      window.seenPictures = [getPictures(side)];
+      (function look() {
+        const now = getPictures(side);
+        if (now.join() !== window.seenPictures.at(-1).join()) {
+          window.seenPictures.push(now);
+        }
+        requestAnimationFrame(look);
+      })();
+    },
+    [getPicturesInPage.toString(), side],
+  );
 }
+
+test("the faces of tied dolls change one after the other, with no other picture between", async () => {
+  const page = await openPlayPage();
+  await recordPictures(page, "top");
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await waitForFaces(page);
+  const seen = await page.evaluate(() => window.seenPictures);
+  await page.context().close();
+  assert.deepEqual(seen[0], Array(5).fill("calm"));
+  assert.deepEqual(seen.at(-1), Array(5).fill("worried"));
+  assert.ok(seen.length > 2, "all of them change in one frame");
+  for (const faces of seen) {
+    const firstCalm = faces.includes("calm") ? faces.indexOf("calm") : 5;
+    const expected = faces.map((_, index) => (index < firstCalm ? "worried" : "calm"));
+    assert.deepEqual(faces, expected);
+  }
+});
 
 // The recorded steps as numbers: 0 is calm and 4 is worried. A list of moments, each with the step
 // of every doll.
 async function getRecordedSteps(page) {
-  const seen = await page.evaluate(() => window.seenHands);
+  const seen = await page.evaluate(() => window.seenPictures);
   return seen.map((dolls) => dolls.map((picture) => HANDS_UP.indexOf(picture)));
 }
 
-test("the hands go up and down step by step, one doll after the other", async () => {
-  const page = await openPlayPage();
-  await recordHands(page);
-  await page.getByRole("button", { name: ANSWERS.top }).hover();
-  await waitForHands(page);
+test("the hands of the passengers go up and down step by step, one after the other", async () => {
+  const page = await openPlayPage({ bottom: { label: "5 passengers", people: 5 } });
+  await recordPictures(page, "tram");
+  await page.getByRole("button", { name: ANSWERS.bottom }).hover();
+  await waitForFaces(page);
   const up = await getRecordedSteps(page);
   assert.deepEqual(up[0], [0, 0, 0, 0, 0]);
   assert.deepEqual(up.at(-1), [4, 4, 4, 4, 4]);
@@ -211,7 +237,7 @@ test("the hands go up and down step by step, one doll after the other", async ()
   );
 
   await page.mouse.move(5, 5);
-  await waitForHands(page);
+  await waitForFaces(page);
   const down = (await getRecordedSteps(page)).slice(up.length);
   assert.deepEqual(down.at(-1), [0, 0, 0, 0, 0]);
   assert.ok(down.some((steps) => steps[4] - steps[0] >= 2));
@@ -229,12 +255,12 @@ test("the hands go up and down step by step, one doll after the other", async ()
 });
 
 test("hands that are halfway up go down from there", async () => {
-  const page = await openPlayPage();
-  await recordHands(page);
-  await page.getByRole("button", { name: ANSWERS.top }).hover();
-  await page.waitForFunction(() => window.seenHands.at(-1)[0] === "half");
+  const page = await openPlayPage({ bottom: PASSENGERS });
+  await recordPictures(page, "tram");
+  await page.getByRole("button", { name: ANSWERS.bottom }).hover();
+  await page.waitForFunction(() => window.seenPictures.at(-1)[0] === "half");
   await page.mouse.move(5, 5);
-  await waitForHands(page);
+  await waitForFaces(page);
   const steps = (await getRecordedSteps(page)).map((dolls) => dolls[0]);
   const highest = Math.max(...steps);
   assert.ok(highest === 2 || highest === 3, `the first doll went up to step ${highest}`);
@@ -255,14 +281,14 @@ test("the keyboard focus on each answer", async () => {
   while (!(await isFocused("top"))) {
     await page.keyboard.press("Tab");
   }
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getFaces(page), { top: "worried", bottom: "calm" });
   await page.keyboard.press("Tab");
   assert.ok(await isFocused("bottom"));
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getFaces(page), { top: "calm", bottom: "worried" });
   await page.keyboard.press("Tab");
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getFaces(page), CALM);
   await page.context().close();
 });
@@ -275,7 +301,7 @@ async function touchAnswer(page, side) {
   const send = (type, touchPoints) =>
     devTools.send("Input.dispatchTouchEvent", { type, touchPoints });
   await send("touchStart", [finger]);
-  await waitForHands(page);
+  await waitForFaces(page);
   return { finger, send };
 }
 
@@ -286,10 +312,10 @@ test("a finger that goes down on an answer, and then scrolls", async () => {
   for (let moved = 15; moved <= 90; moved += 15) {
     await send("touchMove", [{ x: finger.x, y: finger.y - moved }]);
   }
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getFaces(page), CALM);
   await send("touchEnd", []);
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getFaces(page), CALM);
   assert.equal(await page.getByText("Your pick").count(), 0);
   await page.context().close();
@@ -308,7 +334,7 @@ test("a tap: the dolls stay worried from the finger to the drive", async () => {
   });
   await send("touchEnd", []);
   await page.getByText("Your pick").waitFor();
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await page.evaluate(() => [...window.seenFaces]), ["worried"]);
   await page.context().close();
 });
@@ -319,7 +345,7 @@ async function voteAndFindHit(page, side) {
   await page.waitForFunction(() =>
     document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
   );
-  await waitForHands(page);
+  await waitForFaces(page);
   return page.evaluate((side) => {
     const stage = document.querySelector(".scene-stage");
     window.drive = document
@@ -330,7 +356,9 @@ async function voteAndFindHit(page, side) {
     const hits = window.drive.filter(({ effect }) =>
       effect.target.closest(`.scene-item[data-side="${side}"]`),
     );
-    return Math.min(...hits.map(({ effect }) => effect.getTiming().delay));
+    // A tied doll wriggles harder from the vote on (delay 0). What the hit starts comes later.
+    const delays = hits.map(({ effect }) => effect.getTiming().delay);
+    return Math.min(...delays.filter((delay) => delay > 0));
   }, side);
 }
 
@@ -348,11 +376,11 @@ for (const side of ["top", "bottom"]) {
       [side]: "worried",
       [standing]: "calm",
     });
-    // The first of the others raises its hands at once, and a moment later all of them cry.
+    // The first of the others cries at once, and a moment later all of them.
     await getFacesAt(page, firstHitMs + 10);
     const reaction = await getPictures(page, standing);
-    assert.deepEqual(reaction, ["quarter", "calm", "calm", "calm", "calm"]);
-    assert.deepEqual(await getFacesAt(page, firstHitMs + ALL_HANDS_UP_MS), {
+    assert.deepEqual(reaction, ["crying", "calm", "calm", "calm", "calm"]);
+    assert.deepEqual(await getFacesAt(page, firstHitMs + ALL_CHANGED_MS), {
       [side]: "worried",
       [standing]: "crying",
     });
@@ -360,7 +388,6 @@ for (const side of ["top", "bottom"]) {
   });
 }
 
-const PASSENGERS = { label: "2 passengers", people: 2 };
 // Who or what the tram hits after "Pull it", and the face of the people on the main track then.
 const REACTIONS = [
   [{ label: "Your ex's car", people: 1 }, "worried"],
@@ -375,7 +402,7 @@ for (const [bottom, face] of REACTIONS) {
     const page = await openPlayPage({ bottom });
     const firstHitMs = await voteAndFindHit(page, "bottom");
     assert.equal((await getFacesAt(page, firstHitMs - 10)).top, "calm");
-    assert.equal((await getFacesAt(page, firstHitMs + ALL_HANDS_UP_MS)).top, face);
+    assert.equal((await getFacesAt(page, firstHitMs + ALL_CHANGED_MS)).top, face);
     assert.equal((await getFacesAt(page, 60_000)).top, face);
     await page.context().close();
   });
@@ -395,13 +422,13 @@ test("the passengers in the tram are worried when the player points at the derai
   // 2 passengers in each of the 4 painted views of the tram.
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["calm"] });
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["worried"] });
   await page.getByRole("button", { name: ANSWERS.top }).hover();
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["calm"] });
   const firstHitMs = await voteAndFindHit(page, "top");
-  await getFacesAt(page, firstHitMs + ALL_HANDS_UP_MS);
+  await getFacesAt(page, firstHitMs + ALL_CHANGED_MS);
   assert.deepEqual(await getPassengerFaces(page), { count: 8, faces: ["crying"] });
   await page.context().close();
 });
@@ -425,19 +452,19 @@ test("the player on the track raises the hands when the player points at the pul
   const page = await openPlayPage({ bottom: { label: "You", people: 1 } });
   assert.deepEqual(await getPlayerOnTrack(page), atEase);
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getPlayerOnTrack(page), inFear);
-  const { shown } = await page.locator(".scene-hands-up .scene-standing").evaluate((doll) => ({
+  const { shown } = await page.locator(".scene-hands-up .scene-doll-pictures").evaluate((doll) => ({
     shown: [...doll.children].filter((image) => getComputedStyle(image).opacity > 0.01).length,
   }));
   assert.equal(shown, 1);
   await page.getByRole("button", { name: ANSWERS.top }).hover();
-  await waitForHands(page);
+  await waitForFaces(page);
   assert.deepEqual(await getPlayerOnTrack(page), atEase);
 
   // The vote needs a hand for the lever at once.
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
-  await waitForHands(page);
+  await waitForFaces(page);
   await voteAndFindHit(page, "bottom");
   const parts = await page.locator(".scene-round .scene-player").evaluate((player) => ({
     handsDown: getComputedStyle(player.querySelector(".scene-hands-down")).opacity,
@@ -461,10 +488,10 @@ test("children and animals get no blood", async () => {
 // Where the paint of each face of every doll is, in scene units: the top of the head, the soles and
 // the middle line, which runs through the middle of the head. Runs in the page.
 function measureFaces() {
-  // The doll of "You" on the lower track has one face only: the player at the lever shows before it.
-  const dolls = [...document.querySelectorAll(".scene-round g.scene-doll")];
-  return dolls
-    .filter((doll) => doll.querySelector(".scene-standing"))
+  const view = '.scene-tram-view[data-view="0"]';
+  const places = [".scene-item", ".scene-hands-up", view].map((place) => `.scene-round ${place}`);
+  return places
+    .flatMap((place) => [...document.querySelectorAll(`${place} .scene-doll-pictures`)])
     .map((doll) =>
       [...doll.querySelectorAll("image")].map((image) => {
         const [width, height] = ["width", "height"].map((name) => Number(image.getAttribute(name)));
@@ -483,7 +510,7 @@ function measureFaces() {
         const headRows = bodyRows.slice(0, Math.round(bodyRows.length * 0.25));
         const headColumns = columns.filter((x) => headRows.some((y) => hasPaint(x, y)));
         return {
-          picture: image.href.baseVal.match(/\/dolls\/([^/]+\/[a-z]+)/)[1],
+          picture: image.href.baseVal.match(/\/dolls\/([^/]+\/[^/]+\/[a-z]+)/)[1],
           top: bodyRows[0] / scale,
           soles: bodyRows.at(-1) / scale,
           middle: (headColumns[0] + headColumns.at(-1)) / 2 / scale,
@@ -496,12 +523,17 @@ function measureFaces() {
 test("no doll jumps when its face changes", async () => {
   const problems = [];
   const measured = new Set();
-  const casts = [FIVE_PEOPLE, ...ROLE_LABELS.map((label) => ({ label, people: 1 }))];
+  const casts = [
+    FIVE_PEOPLE,
+    { label: "3 influencers", people: 3 },
+    { label: "5 passengers", people: 5 },
+    ...ROLE_LABELS.map((label) => ({ label, people: 1 })),
+  ];
   for (const cast of casts) {
     const page = await openPlayPage({ top: cast, bottom: cast });
     for (const faces of await page.evaluate(measureFaces)) {
       const name = faces[0].picture.replace("/calm", "");
-      assert.equal(faces.length, PICTURE_COUNT[name] ?? 6, name);
+      assert.equal(faces.length, name.startsWith("tied/") ? TIED_PICTURE_COUNT : 6, name);
       measured.add(name);
       for (const face of faces) {
         for (const part of ["top", "soles", "middle"]) {
@@ -515,7 +547,8 @@ test("no doll jumps when its face changes", async () => {
     }
     await page.context().close();
   }
-  assert.equal(measured.size, 30);
+  // 33 tied dolls, and the untied ones: the player and 5 passengers.
+  assert.equal(measured.size, 39);
   assert.deepEqual(problems, []);
 });
 
@@ -552,7 +585,15 @@ test("the hidden pictures load after the ones that show, or when the player poin
       await letGo("continue");
     }
     await page.waitForTimeout(500);
-    assert.ok(getHidden().length > 30, `${getHidden().length} hidden pictures`);
+    // Every picture of the scene is asked for now.
+    const inScene = await page.evaluate(() =>
+      [...document.querySelectorAll(".scene-stage image")].map(
+        (image) => image.href.baseVal.split("/scene/")[1] ?? "a picture without an address",
+      ),
+    );
+    const missing = inScene.filter((name) => !page.pictures.includes(name));
+    assert.deepEqual(missing, []);
+    assert.ok(getHidden().length > 0);
     await page.context().close();
   }
 });
@@ -603,7 +644,7 @@ for (const way of ["continue", "abort", "no answer"]) {
     }
     // Longer than PICTURES_LIMIT_MS in sprites.js.
     await page.waitForFunction(() => window.changes > 0, undefined, { timeout: 15000 });
-    await waitForHands(page);
+    await waitForFaces(page);
     assert.equal((await getFaces(page)).top, "worried");
     await next.waitFor();
     await page.context().close();
@@ -615,13 +656,10 @@ test("a dilemma loads only the pictures of its own dolls and its own tram", asyn
   const page = await openPlayPage({ top: robbers, bottom: robbers });
   await page.waitForLoadState("networkidle");
   assert.deepEqual([...page.dollPictures].sort(), [
-    "robber/calm",
-    "robber/crying",
-    "robber/dead",
-    "robber/half",
-    "robber/quarter",
-    "robber/threequarter",
-    "robber/worried",
+    "tied/robber/calm",
+    "tied/robber/crying",
+    "tied/robber/dead",
+    "tied/robber/worried",
   ]);
   const things = page.pictures.filter((name) =>
     /^(things|effects\/dust|tram\/[a-z]+\/wreck|player\/lever)/.test(name),

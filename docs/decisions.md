@@ -50,8 +50,11 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 ## The dolls
 
-- **One standard for every doll:** real clothes and shoes, short arms with hands, and all 7 pictures. Only the dog has no steps of the hands. A change to one doll goes to all.
-- **They react before the vote:** the hands go up in 3 steps while the player points at the answer that hits them. Why hands: a doll is about 90 px tall, and hands show fear better than a face.
+- **Everyone on a track is tied up.** Why: with free legs, each of them could walk away. The rope goes around the body and the ankles, not around the rail, so the trolley can throw them off the track. No chains and no locks: nothing that does not fly off with the doll makes sense. The player at the lever and the passengers are free, because nobody tied them.
+- **The hands are under the rope too, and hold nothing.** Why: a free hand could untie the rope. What a doll wears says who it is, such as a hat, headphones or a chain.
+- **They lie on their back across the rails,** the head at the far one and the soles over the near one, seen from the feet. Why: so the camera sees every face, and five of them fit next to each other.
+- **One standard for every doll on a track:** real clothes and shoes, the same rope, and all 4 pictures. A change to one doll goes to all.
+- **They react before the vote:** a scared face and a fight with the rope while the player points at the answer that hits them. Why the fight: a doll is small on a phone, and a move shows fear better than a face. Each one has a rhythm of its own, and with reduced motion they lie still.
 - **Every doll dies as itself.** The others cry, and nobody is ever happy. Children and animals get no blood. A crash without a death only shocks them.
 - **The player is one person** in a light gray hoodie, at the lever and on the track. A dark one fades into the track at night, and a red one looks like blood. The player takes the lever only for a pull: to leave it is to do nothing, and the picture shows that.
 
@@ -61,7 +64,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **Music only on the Play page and its end screen.** The other pages are for reading and writing.
 - **The bell rings only after a vote.** Twice for each dilemma gets annoying.
 - **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. They start almost together, because steps of 35 ms sound like a stutter. In a row, only the first hit is loud. Every grown woman speaks higher than every man.
-- **One touch is one fright, and one release is one “phew”:** each starts with the hands and speaks to its end, and the mouth is open for exactly that long.
+- **One touch is one fright, and one release is one “phew”:** each starts with the scared face and speaks to its end, and the mouth is open for exactly that long.
 
 ## The code
 

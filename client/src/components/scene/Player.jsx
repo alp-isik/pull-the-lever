@@ -2,17 +2,18 @@
 // pulled over. The player stands on the grass at the turnout, or for the label "You" on the lower
 // track. There the player raises the hands while the player points at "Pull it". The tram hits the
 // player there: the doll flies off (Doll.jsx) and only the lever stays.
+import DollPictures, { getStepsStyle } from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER, PLAYER_ON_TRACK } from "./geometry.js";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
-import { HIDDEN, PLAYER_FRAMES } from "./sprites.js";
-import StandingDoll, { getHandsStyle } from "./StandingDoll.jsx";
+import { getDollFolder, HIDDEN, PLAYER_FRAMES } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
 import { getVoices } from "./voices.js";
 
 // The frames play this fast, one after the other. All of them fit in the time that the tram waits
 // for the lever (timing.js: SWITCH_SECONDS).
 const FRAME_MS = 60;
+const FOLDER = getDollFolder("you", false);
 const [VOICE] = getVoices(["you"]);
 const PULL_MS = (PLAYER_FRAMES.length - 1) * FRAME_MS;
 
@@ -52,7 +53,7 @@ function HandsUp() {
         <StandingSprite name="player/lever-left" isHidden />
       </g>
       <g transform={`translate(${DOLL_MIDDLE_X - PLAYER_ON_TRACK.x} 0)`}>
-        <StandingDoll voice={VOICE} index={0} />
+        <DollPictures folder={FOLDER} voice={VOICE} index={0} />
       </g>
     </g>
   );
@@ -75,7 +76,10 @@ export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill
           data-face={face}
         >
           {/* It takes the same steps as the doll in HandsUp. */}
-          <g className={canRaiseHands ? "scene-hands" : undefined} style={getHandsStyle(VOICE, 0)}>
+          <g
+            className={canRaiseHands ? "scene-steps" : undefined}
+            style={getStepsStyle(FOLDER, VOICE, 0)}
+          >
             <g className="scene-hands-down">
               <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : 0} />
             </g>

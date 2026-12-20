@@ -16,13 +16,13 @@ import {
   getShare,
   makeStepDown,
 } from "./camera.js";
+import { animateFace } from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getArc } from "./flight.js";
 import { DERAIL } from "./geometry.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { animateLever, animateLeverLeftAlone } from "./Player.jsx";
-import { animateHandsUp } from "./StandingDoll.jsx";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDistanceAt,
@@ -207,13 +207,12 @@ function animateHits(root, lineup, hitTimes) {
   });
 }
 
-// At the first hit, every doll left standing raises its hands, and cries or gets a shock
-// (lineup.js: getReaction).
+// At the first hit, every doll on the other track cries or gets a shock (lineup.js: getReaction).
 function animateReaction(root, side, face, hitMs) {
   const dolls = root.querySelectorAll(
-    `.scene-round .scene-dolls:not([data-side="${side}"]) .scene-standing`,
+    `.scene-round .scene-dolls:not([data-side="${side}"]) .scene-doll-pictures`,
   );
-  return [...dolls].flatMap((doll) => animateHandsUp(doll, face, hitMs));
+  return [...dolls].flatMap((doll) => animateFace(doll, face, hitMs));
 }
 
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the

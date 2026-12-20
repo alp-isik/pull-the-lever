@@ -17,7 +17,7 @@ import { NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
 // ---------- The people ----------
 
 // One touch gives one fright and one release gives one "phew", each as one unbroken sound. Only the
-// start of a voice belongs to the hands: it speaks to its end, also when the hands are there before.
+// start of a voice belongs to the scared face: it speaks to its end, also when the face is there before.
 // The next fright comes at least this long after the last one, so a fast mouse over both answers does
 // not make a row of sounds.
 const FEAR_GAP_MS = 200;
@@ -53,7 +53,7 @@ function playVoices(voices, mood) {
   fadeOutVoices = playTogether(voices, mood);
 }
 
-// The hands on this side go up. voices: see getVoices in voices.js, empty for a thing.
+// The people on this side get scared. voices: see getVoices in voices.js, empty for a thing.
 export function scarePeople(side, voices) {
   if (voices.length === 0) {
     return;
@@ -74,7 +74,7 @@ export function scarePeople(side, voices) {
   );
 }
 
-// The hands go down.
+// The player points away.
 export function relievePeople() {
   clearTimeout(waitingVoices);
   if (!scared) {

@@ -120,7 +120,18 @@ describe("the dolls on a track", () => {
     expect(getCast("top", "", 0)).toHaveLength(1);
   });
 
-  test("every doll has its own calm, worried, crying and dead picture", () => {
+  test("passengers are always plain people, also with a role in the label", () => {
+    expect(getCast("bottom", "2 passengers", 2)).toEqual(["doll-6", "doll-5"]);
+    expect(getCast("bottom", "A nurse and 2 other passengers", 3)).toEqual([
+      "doll-6",
+      "doll-5",
+      "doll-4",
+    ]);
+    // On the main track nobody sits in a tram.
+    expect(getCast("top", "A nurse and 2 other passengers", 2)).toEqual(["nurse", "nurse"]);
+  });
+
+  test("every doll has its own calm, worried, crying and dead picture, tied up", () => {
     const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
     const moreRoles = ["scientist", "old", "pregnant", "you", "mother", "grandma", "baby", "dad"];
     const newerRoles = ["teenager", "homeless", "ceo", "boss", "teacher", "nurse", "firefighter"];
@@ -129,22 +140,19 @@ describe("the dolls on a track", () => {
     const otherDolls = ["beggar", "dog", ...influencers, ...plainDolls];
     for (const name of [...roles, ...moreRoles, ...newerRoles, ...otherDolls]) {
       for (const state of ["calm", "worried", "crying", "dead"]) {
-        expect(sizes.sprites).toHaveProperty(`dolls/${name}/${state}`);
+        expect(sizes.sprites).toHaveProperty(`dolls/tied/${name}/${state}`);
       }
     }
   });
 
-  test("every doll that raises its hands has a picture for each step", () => {
-    const standingDolls = Object.keys(sizes.sprites)
-      .filter((sprite) => sprite.endsWith("/worried"))
-      .map((sprite) => sprite.split("/")[1])
-      .filter((name) => name !== "dog");
-    expect(standingDolls).toHaveLength(32);
-    for (const name of standingDolls) {
-      for (const step of ["quarter", "half", "threequarter"]) {
-        expect(sizes.sprites).toHaveProperty(`dolls/${name}/${step}`);
-      }
-    }
+  test("only the player and the passengers also have untied pictures, with the steps of the hands", () => {
+    const passengers = getCast("bottom", "5 passengers", 5);
+    const states = ["calm", "quarter", "half", "threequarter", "worried", "crying", "dead"];
+    const expected = [...passengers, "you"].flatMap((name) =>
+      states.map((state) => `dolls/untied/${name}/${state}`),
+    );
+    const untied = Object.keys(sizes.sprites).filter((name) => name.startsWith("dolls/untied/"));
+    expect(untied.sort()).toEqual(expected.sort());
   });
 
   test("every thing has a whole and a broken picture, and the lever a left and a pulled one", () => {

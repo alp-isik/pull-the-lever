@@ -32,7 +32,7 @@ function getLabelVoices(label, people) {
   return getVoices(getCast("bottom", label, people));
 }
 
-const DOLLS = readdirSync(new URL("../src/assets/scene/dolls/", import.meta.url));
+const DOLLS = readdirSync(new URL("../src/assets/scene/dolls/tied/", import.meta.url));
 const VOICE_FILES = readdirSync(new URL("../src/assets/sounds/voices/", import.meta.url));
 const MOODS = ["scared", "relieved"];
 

@@ -1,17 +1,19 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
-// turnout, and peg dolls on two tracks. Each dilemma has its own tile (geometry.js),
-// and a camera window shows part of the stage. The stage has 3 layers: the ground with the tracks,
-// the far hills (panorama tiles, CSS backgrounds, so only the current mode's pictures load), and an
-// SVG of sprites on top. The ground and the sprites step down after a pull, and the far hills stay.
-// What stands on each track comes from its label (lineup.js). Before the vote the dolls stand calm.
-// When the player points at an option, its dolls get worried, and they stay worried after the vote
-// until the tram hits them. After the vote the tram drives over the picked track (drive.js): on a
-// pull, the player throws the lever first. What the tram touches flies off (kinds.js) and lies
-// behind the main track, or in front of the lower one. From the first hit every doll left standing
-// cries. Two labels change the round: "You" puts the player and the lever on the lower track, and
-// passengers sit in the tram, which derails on a pull.
+// turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
+// (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
+// with the tracks, the far hills (panorama tiles, CSS backgrounds, so only the current mode's
+// pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
+// and the far hills stay. Who or what is on each track comes from its label (lineup.js). Before the
+// vote the dolls are calm. When the player points at an option, its dolls get worried and wriggle
+// in their ropes (wriggle.js), and they stay worried after the vote until the tram hits them. After
+// the vote the tram drives over the picked track (drive.js): on a pull, the player throws the lever
+// first. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of
+// the lower one. From the first hit every doll on the other track cries. Two labels change the
+// round: "You" puts the player and the lever on the lower track, and passengers sit in the tram,
+// which derails on a pull.
 // A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
-// its player fades out: the player is only at the current turnout. Passengers who lived fade out too.
+// its player fades out: the player is only at the current turnout. Passengers who lived fade out
+// too.
 // After a crash the wreck stays and the next tram comes.
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
@@ -39,8 +41,8 @@ import Wreck from "./Wreck.jsx";
 const WAITING_POSE = getTramPose("top", 0);
 
 // The people and things of one round on one track. lineup: see lineup.js.
-// state: "waiting" in the current round, or the end of a round: "left" (standing) or "dead".
-// face: the face the dolls show now. After the vote, drive.js changes the ones left standing.
+// state: "waiting" in the current round, or the end of a round: "left" (not hit) or "dead".
+// face: the face the dolls show now. After the vote, drive.js changes the ones that are left.
 function TrackItems({ side, lineup, state, face, shadowFill }) {
   const items = lineup.items.map((item) => {
     const { Component } = KINDS[item.kind];
@@ -156,7 +158,7 @@ export default function PaintedScene({
   };
   const lineups = getLineups(stakes);
 
-  // The voices go with the hands. A layout effect too, so at a vote the relief of the cleanup comes
+  // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
   // first, and the drive sounds take it back.
   const scareNow = useEffectEvent(() =>
     scarePeople(

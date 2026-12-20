@@ -253,11 +253,11 @@
   fill: rgb(70 35 10 / 0.16);
 }
 
-/* The pictures of a standing doll lie on top of each other (StandingDoll.jsx), and --shown is the
-   number of the one that shows: --picture, or --breath while the doll breathes out. data-face on a
-   group around it says which: calm (0), worried (the last but one) or crying (the last). On the way
-   between calm and worried, the hands show each step for a moment, one doll after the other. The
-   number is whole, so a doll that turns back goes on from the step it is at. */
+/* The pictures of a doll lie on top of each other (DollPictures.jsx), and --shown is the number of the
+   one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it
+   says which: calm (0), worried (the last but one) or crying (the last). On the way between calm and
+   worried, the hands of an untied doll show each step for a moment. In a row, one doll starts after the
+   other. The number is whole, so a doll that turns back goes on from the step it is at. */
 @property --picture {
   syntax: "<integer>";
   inherits: true;
@@ -270,23 +270,23 @@
   initial-value: 0;
 }
 
-.scene-hands {
+.scene-steps {
   --picture: 0;
   --shown: max(var(--picture), var(--breath));
-  transition: --picture var(--hands-time) linear var(--hands-delay);
+  transition: --picture var(--steps-time) linear var(--steps-delay);
 }
 
-[data-face="worried"] .scene-hands {
+[data-face="worried"] .scene-steps {
   --picture: calc(var(--pictures) - 2);
 }
 
-[data-face="crying"] .scene-hands {
+[data-face="crying"] .scene-steps {
   --picture: calc(var(--pictures) - 1);
 }
 
-/* The mouth stays open for as long as the "phew" is heard (voices.js), and closes with the last step of
-   the hands. */
-[data-face="relieved"] .scene-hands {
+/* The mouth stays open for as long as the "phew" is heard (voices.js). An untied doll closes it with the
+   last step of the hands. */
+[data-face="relieved"] .scene-steps {
   animation: scene-breathe-out calc(var(--relief) + var(--relief-delay)) step-end;
 }
 
@@ -307,9 +307,9 @@
 }
 
 /* The player on the track: from the first step of the hands, another picture shows. After the vote
-   the player is no longer in scene-hands, and the first one shows at once: after a quick tap, the
+   the player is no longer in scene-steps, and the first one shows at once: after a quick tap, the
    hands are still on their way up. */
-.scene-hands > .scene-hands-down {
+.scene-steps > .scene-hands-down {
   opacity: calc(1 - var(--shown));
 }
 
@@ -317,15 +317,9 @@
   opacity: clamp(0.004, var(--shown), 1);
 }
 
-/* A worried doll trembles from its feet, 3 times, then stands still: motion that runs longer than
-   5 seconds needs a way to pause it (WCAG). */
-.scene-doll,
+/* The worried player on the track trembles from the feet, 3 times, then stands still. */
 .scene-tremble {
   transform-origin: 0 0;
-}
-
-.scene-tremble,
-.scene-dolls[data-face="worried"] .scene-doll {
   animation: scene-tremble 0.45s ease-in-out 6 alternate;
 }
 
@@ -335,6 +329,122 @@
   }
   to {
     rotate: 1.5deg;
+  }
+}
+
+/* A small shadow right under a tied doll, so it lies on the rails and does not float over them. */
+.scene-tied .scene-sprite {
+  filter: drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
+}
+
+:root[data-theme="dark"] .scene-tied .scene-sprite {
+  filter: var(--scene-moonlight) drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
+}
+
+/* A tied doll wriggles in its rope (wriggle.js gives it its own rhythm). Calm, it only fidgets: a short,
+   tiny turn and then a long rest. Scared, it also leans and twists from side to side, until the player
+   points away: then --struggle goes back to 0 and it goes limp. */
+@property --struggle {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene-fidget,
+.scene-lean,
+.scene-twist {
+  transform-origin: 0 var(--middle);
+}
+
+.scene-fidget {
+  transition: --struggle 0.25s ease-out;
+  animation: scene-fidget var(--fidget-time) ease-in-out var(--fidget-delay) infinite;
+}
+
+.scene-lean {
+  animation: scene-lean var(--lean-time) ease-in-out infinite paused;
+}
+
+.scene-twist {
+  animation: scene-twist var(--twist-time) ease-in-out infinite paused;
+}
+
+[data-face="worried"] .scene-fidget {
+  --struggle: 1;
+}
+
+[data-face="worried"] :is(.scene-lean, .scene-twist) {
+  animation-play-state: running;
+}
+
+@keyframes scene-fidget {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  82% {
+    transform: translateX(calc(var(--way) * -0.6px)) rotate(calc(var(--way) * -1.2deg));
+  }
+  87% {
+    transform: translateX(calc(var(--way) * 1px)) rotate(calc(var(--way) * 1.6deg));
+  }
+  91% {
+    transform: translateX(calc(var(--way) * 0.6px)) rotate(calc(var(--way) * 0.6deg));
+  }
+  95% {
+    transform: translateX(calc(var(--way) * 0.8px)) rotate(calc(var(--way) * 1.2deg));
+  }
+}
+
+@keyframes scene-lean {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -3deg));
+  }
+  32% {
+    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 5deg));
+  }
+  44% {
+    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), calc(var(--struggle) * -3px))
+      rotate(calc(var(--struggle) * var(--way) * 3.5deg));
+  }
+  52% {
+    transform: translate(calc(var(--struggle) * var(--way) * 1.3px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 4.5deg));
+  }
+  70% {
+    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -4deg));
+  }
+  78% {
+    transform: translate(calc(var(--struggle) * var(--way) * -0.7px), calc(var(--struggle) * -2px))
+      rotate(calc(var(--struggle) * var(--way) * -2.5deg));
+  }
+  86% {
+    transform: translate(0, 0) rotate(calc(var(--struggle) * var(--way) * -3deg));
+  }
+}
+
+@keyframes scene-twist {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: skewX(calc(var(--struggle) * var(--way) * 3.5deg));
+  }
+  40% {
+    transform: skewX(calc(var(--struggle) * var(--way) * -3.5deg));
+  }
+  80% {
+    transform: skewX(calc(var(--struggle) * var(--way) * -2.5deg));
   }
 }
 
@@ -350,7 +460,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-hands {
+  .scene-steps {
     transition: none;
   }
 
@@ -359,7 +469,9 @@
   }
 
   .scene-tremble,
-  .scene-dolls[data-face="worried"] .scene-doll {
+  .scene-fidget,
+  .scene-lean,
+  .scene-twist {
     animation: none;
   }
 }
