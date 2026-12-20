@@ -488,12 +488,22 @@
     background: Canvas;
   }
 
+  /* The main buttons are filled, like on the page. A text on a system color gets no box behind it. */
+  .toy-main,
+  .toy-danger {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonText;
+    color: ButtonFace;
+  }
+
   .toy-picked {
     border-color: Highlight;
   }
 
   .toy-press:is(:disabled, [aria-disabled="true"]) {
     border-color: GrayText;
+    background: Canvas;
     color: GrayText;
     opacity: 1;
   }

@@ -41,6 +41,10 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
   // The ID of the dilemma the admin is changing, or null.
   const [editingId, setEditingId] = useState(null);
 
+  // One form at a time. Else a save that returns late would close another row's form. The other Edit
+  // buttons are aria-disabled, not disabled, so a keyboard can reach them and hear why.
+  const canEdit = editingId === null;
+
   // Close the form now, so the row's Edit button is back and can take the focus.
   function closeEdit(dilemmaId) {
     flushSync(() => setEditingId(null));
@@ -102,17 +106,17 @@ export default function DilemmaList({ dilemmas, onEdited, onDelete, onSessionEnd
                 id={editButtonId(dilemma.id)}
                 type="button"
                 className={iconButton}
-                aria-label="Edit"
-                title="Edit"
-                // One form at a time. Else a save that returns late would close another row's form.
-                disabled={editingId !== null}
-                onClick={() => setEditingId(dilemma.id)}
+                aria-label={`Edit dilemma ${index + 1}`}
+                title={canEdit ? "Edit" : "Close the open form first"}
+                aria-disabled={!canEdit}
+                onClick={() => canEdit && setEditingId(dilemma.id)}
               >
                 <PencilIcon />
               </button>
               <ConfirmDelete
                 question="Delete this dilemma and its votes?"
                 itemKind="dilemma"
+                number={index + 1}
                 onConfirm={() => handleDelete(dilemma.id)}
               />
             </div>

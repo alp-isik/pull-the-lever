@@ -89,6 +89,7 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
             ref={passwordField}
             type={isPasswordShown ? "text" : "password"}
             required
+            readOnly={isSending}
             autoComplete="current-password"
             aria-invalid={passwordError !== null || loginError?.status === 401}
             aria-describedby={`${passwordErrorId} ${loginErrorId}`}
