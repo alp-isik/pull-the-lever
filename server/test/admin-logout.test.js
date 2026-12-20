@@ -16,7 +16,7 @@ async function login() {
     .post("/api/admin/login")
     .send({ password: process.env.ADMIN_PASSWORD })
     .expect(200);
-  // The response also sets the player cookie. Keep only the admin cookie.
+  // The response can set more cookies. Keep only the admin cookie.
   const adminCookie = response.headers["set-cookie"].find((cookie) =>
     cookie.startsWith("adminToken="),
   );

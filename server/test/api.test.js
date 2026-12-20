@@ -65,6 +65,15 @@ describe("GET /api/dilemmas", () => {
     expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
   });
 
+  test("is the only first request that gives a player ID, not the ones next to it", async () => {
+    const session = await request(app).get("/api/admin/session").expect(200);
+    const suggestion = await request(app).post("/api/suggestions").send({ text: "My cat" });
+
+    expect(suggestion.status).toBe(201);
+    expect(session.headers["set-cookie"]).toBeUndefined();
+    expect(suggestion.headers["set-cookie"]).toBeUndefined();
+  });
+
   test("returns the player's pick after a vote, so a reload resumes the game", async () => {
     const player = newPlayer();
     const [, pullTheLever] = firstDilemma.Options;

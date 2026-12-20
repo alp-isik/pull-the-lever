@@ -55,9 +55,10 @@ app.use(compression());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-app.use("/api", identifyPlayer);
-app.use("/api/dilemmas", dilemmasRouter);
-app.use("/api/players", playersRouter);
+// Only these two need to know the player. A page sends other requests at the same moment, and if those
+// answers had a player ID too, the last one would win and the votes under the first one would be lost.
+app.use("/api/dilemmas", identifyPlayer, dilemmasRouter);
+app.use("/api/players", identifyPlayer, playersRouter);
 app.use("/api/suggestions", suggestionsRouter);
 app.use("/api/reports", reportsRouter);
 app.use("/api/admin", adminRouter);
