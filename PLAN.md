@@ -27,6 +27,7 @@ The game goes live. In this order:
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
 - **Sets to pick:** the classics, or the questions that players sent in.
 - **Both tracks at once:** pull the lever at the last moment, and the trolley goes sideways and hits everyone.
+- **A car:** the player drives a car whose brakes fail, and people cross the road. Nobody needs a reason to stand still.
 - **Zoom out:** the real number of people on a track, also 100.
 - A lever that feels good (a buzz on a phone), a few painted daisies, a second crash with the trolley on its side.
 
