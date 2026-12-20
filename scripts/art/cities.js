@@ -25,11 +25,41 @@ export const CITY_LAND = {
 export const CITY_GROUND = 232;
 
 // The rows by how far away they are.
-const getFarRow = (toys) => ({ kind: "land", left: 44, base: 168, far: 0.42, gap: 2, toys });
-const getMiddleRow = (toys) => ({ kind: "land", left: 40, base: 200, far: 0.2, toys });
-const getFrontRow = (left, toys) => ({ kind: "land", left, base: CITY_GROUND, gap: 3, toys });
+// fillEnds: the rows whose free ends get trees up to the edges of the tile, at this share of their size.
+const getFarRow = (toys) => ({
+  kind: "land",
+  left: 44,
+  base: 168,
+  far: 0.42,
+  gap: 2,
+  fillEnds: 0.7,
+  toys,
+});
+const getMiddleRow = (toys) => ({
+  kind: "land",
+  left: 40,
+  base: 200,
+  far: 0.2,
+  fillEnds: 0.85,
+  toys,
+});
+const getFrontRow = (left, toys) => ({
+  kind: "land",
+  left,
+  base: CITY_GROUND,
+  gap: 3,
+  fillEnds: 1,
+  toys,
+});
 // A row of near land that ends where a bridge starts.
-const getLandBefore = (right, toys) => ({ kind: "land", right, base: CITY_GROUND, gap: 3, toys });
+const getLandBefore = (right, toys) => ({
+  kind: "land",
+  right,
+  base: CITY_GROUND,
+  gap: 3,
+  fillEnds: 1,
+  toys,
+});
 // A bridge over the water that starts at left. deck: see placeBridge in city-layout.js.
 const getBridge = (left, name, deck) => ({ kind: "bridge", left, toys: [[name, 0, { deck }]] });
 const getBoat = (left, name, height, options) => ({
@@ -52,6 +82,31 @@ export const TOY_FACTS = {
 
 // The trees that grow in each city: round trees everywhere, spruces in Oslo, cypresses in Istanbul and
 // Lisbon. Melbourne has its own gum trees (melbourne-2/6) too.
+// The trees at the ends of the rows of each city, at their size in a near row, used in turn.
+export const EDGE_TREES = {
+  oslo: [
+    ["nature/3", 50],
+    ["nature/1", 44],
+    ["nature/4", 48],
+    ["nature/2", 42],
+  ],
+  istanbul: [
+    ["nature/6", 52],
+    ["nature/1", 44],
+    ["nature/2", 42],
+  ],
+  lisbon: [
+    ["nature/1", 44],
+    ["nature/6", 52],
+    ["nature/2", 42],
+  ],
+  melbourne: [
+    ["melbourne-2/6", 50],
+    ["nature/1", 44],
+    ["nature/2", 42],
+  ],
+};
+
 export const CITY_PLANTS = {
   oslo: ["nature/1", "nature/2", "nature/3", "nature/4"],
   istanbul: ["nature/1", "nature/2", "nature/6"],

@@ -5,8 +5,8 @@
 import { readFileSync } from "node:fs";
 
 const TILE_WIDTH = 2172;
-// The edges of a tile belong to the land that joins the next tile.
-const FREE_EDGE = 36;
+// A toy stays this far inside its tile, so the next tile never cuts it.
+const FREE_EDGE = 2;
 // How many units of a toy a nearer one may cover at the bottom, when both are near.
 const MAX_COVERED = 6;
 // How far apart the end of a bridge and the land may be, and how much higher or lower, in scene units.
@@ -124,6 +124,53 @@ function placeBridge({ toys: [[name, , { deck }]] }, water, ground) {
   };
 }
 
+// Trees fill the free ends of the rows that ask for it (fillEnds), up to the edges of the tile, so no
+// tile ends in empty grass. The rows on one line count as one: a gap between them is water or a bridge.
+// trees: [name, height] of the city, used in turn. The rows get their trees in place.
+function fillEnds(placed, rows, trees) {
+  const lines = Map.groupBy(
+    rows.flatMap((row, index) => (row.fillEnds ? [{ row, toys: placed[index] }] : [])),
+    ({ row }) => row.base,
+  );
+  for (const [base, line] of lines) {
+    const { row } = line[0];
+    const getTree = (count, side) => {
+      const [name, height] = trees[count % trees.length];
+      const box = getBox(name, "land", {
+        left: 0,
+        base,
+        height: height * row.fillEnds,
+        far: row.far,
+      });
+      return { ...box, flip: (count + side) % 2 === 1 };
+    };
+    const first = line.reduce((a, b) => (b.toys[0].left < a.toys[0].left ? b : a)).toys;
+    const last = line.reduce((a, b) => (b.toys.at(-1).right > a.toys.at(-1).right ? b : a)).toys;
+    const gap = row.gap ?? 0;
+    // The next tree in turn that fits in room and is not the toy next to it, or it looks copied.
+    // null when none fits.
+    const getFittingTree = (count, side, room, neighbor) => {
+      for (let step = 0; step < trees.length; step++) {
+        const tree = getTree(count + step, side);
+        if (tree.name !== neighbor.name && tree.right - tree.left <= room) return tree;
+      }
+      return null;
+    };
+    for (let count = 0; ; count++) {
+      const right = first[0].left - gap;
+      const tree = getFittingTree(count, 0, right - FREE_EDGE, first[0]);
+      if (tree === null) break;
+      first.unshift({ ...tree, left: right - (tree.right - tree.left), right });
+    }
+    for (let count = 0; ; count++) {
+      const left = last.at(-1).right + gap;
+      const tree = getFittingTree(count, 1, TILE_WIDTH - FREE_EDGE - left, last.at(-1));
+      if (tree === null) break;
+      last.push({ ...tree, left, right: left + (tree.right - tree.left) });
+    }
+  }
+}
+
 const isBeside = (a, b) => a.right <= b.left || b.right <= a.left;
 
 // The land of a row, or its water without the shores at its ends, from its first toy to its last.
@@ -235,8 +282,8 @@ function findMistakes(rows, { facts, plants }) {
 
 // The toys of a tile in drawing order. ground: the line on which the near houses stand, where the deck of a
 // bridge lies. facts: what each toy needs (its ground, if it may be mirrored). plants: the nature toys that
-// grow in this city.
-export function layOutTile(rows, { ground, facts, plants }) {
+// grow in this city. trees: the trees at the free ends of its rows.
+export function layOutTile(rows, { ground, facts, plants, trees }) {
   const placed = rows.map((row) =>
     row.kind === "bridge" ? [] : placeRow(row).map((toy) => ({ ...toy, shore: row.shore })),
   );
@@ -250,6 +297,7 @@ export function layOutTile(rows, { ground, facts, plants }) {
       placed[index] = [placeBridge(row, getSpan(water), ground)];
     }
   });
+  fillEnds(placed, rows, trees);
   const mistakes = findMistakes(placed, { facts, plants });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
   return placed.flat();

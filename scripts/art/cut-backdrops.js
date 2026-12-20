@@ -2,7 +2,15 @@
 // city out of single painted toys on an empty land (cities.js). cut-sprites.js runs it.
 // The pixel work runs in the browser.
 import { HORIZON } from "../../client/src/components/scene/geometry.js";
-import { CITIES, CITY_GROUND, CITY_LAND, CITY_PLANTS, CITY_QUALITY, TOY_FACTS } from "./cities.js";
+import {
+  CITIES,
+  CITY_GROUND,
+  CITY_LAND,
+  CITY_PLANTS,
+  CITY_QUALITY,
+  EDGE_TREES,
+  TOY_FACTS,
+} from "./cities.js";
 import { layOutTile } from "./city-layout.js";
 import {
   CLOUD_PAINTS,
@@ -18,7 +26,7 @@ import { helpers, readSheet } from "./sheet-tools.js";
 // Runs in the browser. Cuts the far land off a panorama tile: the rows above the horizon, which
 // fade out from horizon[0] to horizon[1], with the plain sky keyed out. A city's tile first gets the
 // outer edges of a hills tile (edgeUrl), up to the columns of edge. Makes the night version from it.
-// Returns both, for placeToys and finishPanorama.
+// Returns both, for blendSeams, placeToys and saveTiles.
 async function cutFarTile({
   url,
   edgeUrl,
@@ -257,14 +265,12 @@ async function placeToys(
 
 // Runs in the browser. The tiles were painted one by one, so where two meet, the grass can be a
 // little lighter on one side. Near each seam, every row moves toward the colors both tiles have
-// there, so the seam does not show. The last tile meets the first, so the track can loop. Then
-// each tile shrinks to PX_PER_UNIT and returns as WebP, in the order they were painted.
-async function finishPanorama(tiles, { pxPerUnit, quality, helpers }) {
-  const { resize, toWebp } = new Function(`return (${helpers})()`)();
+// there, so the seam does not show. The last tile meets the first, so the track can loop. It runs on
+// the land before the toys, so a toy at the edge keeps its colors.
+function blendSeams(tiles) {
   // How many columns at an edge give its color, and how far in from the seam the change fades.
   const EDGE_COLUMNS = 24;
   const BLEND_WIDTH = 260;
-  const results = tiles.map(() => ({}));
   for (const mode of ["day", "night"]) {
     const canvases = tiles.map((tile) => tile[mode]);
     const { width, height } = canvases[0];
@@ -321,10 +327,25 @@ async function finishPanorama(tiles, { pxPerUnit, quality, helpers }) {
       }
       canvases[index].getContext("2d").putImageData(data, 0, 0);
     });
-    for (const [index, canvas] of canvases.entries()) {
-      const small = resize(canvas, Math.round(width * pxPerUnit), Math.round(height * pxPerUnit));
-      results[index][mode] = await toWebp(small, quality);
+  }
+}
+
+// Runs in the browser. Shrinks each tile to PX_PER_UNIT and returns it as WebP, by day and by night.
+async function saveTiles(tiles, { pxPerUnit, quality, helpers }) {
+  const { resize, toWebp } = new Function(`return (${helpers})()`)();
+  const results = [];
+  for (const tile of tiles) {
+    const modes = {};
+    for (const mode of ["day", "night"]) {
+      const { width, height } = tile[mode];
+      const small = resize(
+        tile[mode],
+        Math.round(width * pxPerUnit),
+        Math.round(height * pxPerUnit),
+      );
+      modes[mode] = await toWebp(small, quality);
     }
+    results.push(modes);
   }
   return results;
 }
@@ -353,27 +374,30 @@ export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.
         nightLand: NIGHT_LAND,
         helpers,
       });
-      if (city) {
-        const toys = layOutTile(city[index], {
-          ground: CITY_GROUND,
-          facts: TOY_FACTS,
-          plants: CITY_PLANTS[name],
-        });
-        await tile.evaluate(placeToys, {
-          toys,
-          urls: getUrls(toys),
-          horizon: HORIZON,
-          landPaints: LAND_PAINTS,
-          whitePaints: WHITE_PAINTS,
-          nightLand: NIGHT_LAND,
-          haze: HAZE,
-          shadow: TOY_SHADOW,
-          helpers,
-        });
-      }
       await tiles.evaluate((list, tile) => list.push(tile), tile);
     }
-    const results = await tiles.evaluate(finishPanorama, {
+    await tiles.evaluate(blendSeams);
+    for (const [index, rows] of (city ?? []).entries()) {
+      const toys = layOutTile(rows, {
+        ground: CITY_GROUND,
+        facts: TOY_FACTS,
+        plants: CITY_PLANTS[name],
+        trees: EDGE_TREES[name],
+      });
+      const tile = await tiles.evaluateHandle((list, place) => list[place], index);
+      await tile.evaluate(placeToys, {
+        toys,
+        urls: getUrls(toys),
+        horizon: HORIZON,
+        landPaints: LAND_PAINTS,
+        whitePaints: WHITE_PAINTS,
+        nightLand: NIGHT_LAND,
+        haze: HAZE,
+        shadow: TOY_SHADOW,
+        helpers,
+      });
+    }
+    const results = await tiles.evaluate(saveTiles, {
       pxPerUnit: PX_PER_UNIT,
       quality: city ? CITY_QUALITY : BACKDROP_QUALITY,
       helpers,

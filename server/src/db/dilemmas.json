@@ -1,7 +1,7 @@
 [
   {
     "key": "classic",
-    "text": "A trolley is heading for five people. Pull the lever, and it hits one person on the side track instead.",
+    "text": "A trolley is heading for five people tied to the track. Pull the lever, and it hits one person tied to the side track instead.",
     "doNothing": {
       "trackLabel": "5 people",
       "peopleOnTrack": 5
@@ -51,7 +51,7 @@
   },
   {
     "key": "workers-or-prisoners",
-    "text": "Three railway workers are fixing the main track. Three prisoners on a work crew are fixing the side track.",
+    "text": "Three railway workers are tied to the main track. Three prisoners from a work crew are tied to the side track.",
     "doNothing": {
       "trackLabel": "3 workers",
       "peopleOnTrack": 3
@@ -76,7 +76,7 @@
   },
   {
     "key": "workers-or-teenager",
-    "text": "Two workers are doing their job. On the side track, a teenager on his phone ignored every warning sign.",
+    "text": "A teenager tied two workers to the main track for a prank video. Then he got caught in his own rope on the side track.",
     "doNothing": {
       "trackLabel": "2 workers",
       "peopleOnTrack": 2
@@ -113,7 +113,7 @@
   },
   {
     "key": "influencers-or-worker",
-    "text": "Three influencers film a video on the main track. One worker is fixing the side track.",
+    "text": "Three influencers tied themselves to the main track for views. One worker is tied to the side track.",
     "doNothing": {
       "trackLabel": "3 influencers",
       "peopleOnTrack": 3
@@ -186,7 +186,7 @@
   },
   {
     "key": "one-begs",
-    "text": "Four people do not see the trolley. On the side track, one person looks right at you and begs.",
+    "text": "Four people are tied to the main track. On the side track, one person looks right at you and begs.",
     "doNothing": {
       "trackLabel": "4 people",
       "peopleOnTrack": 4
@@ -235,7 +235,7 @@
   },
   {
     "key": "you-on-the-track",
-    "text": "Five strangers. The lever is on the side track, and so are you. Pull it, and the trolley hits you.",
+    "text": "Five strangers. The lever is on the side track, and your foot is stuck in its rail. Pull it, and the trolley hits you.",
     "doNothing": {
       "trackLabel": "5 strangers",
       "peopleOnTrack": 5

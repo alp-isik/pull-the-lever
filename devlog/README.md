@@ -6,6 +6,8 @@ One short entry per work session, newest first, with a picture when the look cha
 
 - Each trolley drives through its own city now, built from single painted toys: Oslo with the Opera House, the Munch museum, the City Hall and Holmenkollen; Istanbul with Hagia Sophia, the Blue Mosque, the Bosphorus bridge and the Galata Tower; Lisbon with the Belem Tower, the red bridge and Alfama; Melbourne with Flinders Street Station, the bridge over the Yarra and the bathing boxes. Between them stand the ordinary houses of each city, and smaller houses and forest on the hills behind. At night the windows glow.
 - The script that places the toys stops on a city that could not be real, such as a house in the water or a bridge that ends in the air. Water always ends in rocks, a beach or a quay, never in a straight cut.
+- Trees of the city fill the ends of every row, so no tile ends in bare grass.
+- The questions fit the people tied to the tracks: nobody is fixing a track or filming any more, and "You" has a foot stuck in the rail.
 - The speed check now loads the first dilemma with each trolley, by day and by night, as each city has its own backdrop.
 - The backdrop changes with the trolley. On the front page it blends in while no trolley is in sight, and after a derail the next trolley drives from the old land into its own.
 

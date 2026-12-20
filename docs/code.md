@@ -53,7 +53,7 @@ A city is not one painting. Each thing in it is a painted toy of its own: the la
 
 The rows of each city are in `scripts/art/cities.js`. `scripts/art/city-layout.js` places them and stops the script when a city could not be real: a house in the water, a boat on land, a bridge whose deck does not meet the land at both ends, water that ends in a straight cut, sand that runs past its water, a mirrored landmark, a tree that does not grow in the city, the same toy twice side by side, two toys in one spot, or a near toy that hides the one behind it. Its message names the toy and its place.
 
-Water always ends in a shore: rocks, a beach or a quay, cut from `shore-ends`. Where an end lies over the water, its own painted water is cleared, so the water of the strip shows with no seam, and its grass fades into the land. A strip of sand gets round ends.
+Water always ends in a shore: rocks, a beach or a quay, cut from `shore-ends`. Where an end lies over the water, its own painted water is cleared, so the water of the strip shows with no seam, and its grass fades into the land. A strip of sand gets round ends. Trees of the city (`EDGE_TREES`) fill the free ends of the rows up to the edges of the tile. The seams of the land are blended before the toys are drawn, so a toy at an edge keeps its colors.
 
 To add a city:
 
