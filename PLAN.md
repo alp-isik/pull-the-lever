@@ -24,6 +24,7 @@ The game goes live. In this order:
 
 ## Ideas
 
+- **More backgrounds:** each trolley brings its own city behind the tracks, by day and by night: Oslo, Istanbul, Lisbon and Melbourne. The green hills stay as one of them. One city first, to see if it fits, then the rest. The pictures load only for the city that shows.
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
 - **Sets to pick:** the classics, or the questions that players sent in.
 - **Both tracks at once:** pull the lever at the last moment, and the trolley goes sideways and hits everyone.
