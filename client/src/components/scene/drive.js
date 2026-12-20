@@ -17,6 +17,7 @@ import {
   makeStepDown,
 } from "./camera.js";
 import { swapOpacity } from "./effects.js";
+import { getArc } from "./flight.js";
 import { DERAIL } from "./geometry.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
@@ -138,7 +139,7 @@ function makeDerail() {
       return { ...getTramPose("bottom", getDistanceAt("bottom", time)), offset };
     }
     const share = getShare(time, [leaveSeconds, landSeconds]);
-    const hop = DERAIL_HOP * 4 * share * (1 - share);
+    const hop = DERAIL_HOP * getArc(share);
     return {
       ...leavePose,
       x: leavePose.x + (land.x - leavePose.x) * share,

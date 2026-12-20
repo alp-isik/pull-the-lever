@@ -21,7 +21,7 @@ export function getMiddleY(name) {
 }
 
 // An arc from 0 up to 1 and back to 0, while share goes from 0 to 1.
-function getArc(share) {
+export function getArc(share) {
   return 4 * share * (1 - share);
 }
 
