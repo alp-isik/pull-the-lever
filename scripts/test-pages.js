@@ -131,6 +131,21 @@ test("the front page knows the player's game, and its button keeps its place", a
   }
 });
 
+test("the front page says who made it, and the links leave the scene its size", async () => {
+  await openPage("/", PHONE);
+  const footer = page.locator("main footer");
+  assert.match(await footer.innerText(), /Made by Alp Işık/);
+  const links = await footer.getByRole("link").evaluateAll((all) => all.map(({ href }) => href));
+  assert.deepEqual(links, [
+    "https://github.com/alp-isik/pull-the-lever",
+    "https://neal.fun/absurd-trolley-problems/",
+    `${origin}/privacy`,
+    `${origin}/report`,
+  ]);
+  const { height } = await page.locator(".scene-box").boundingBox();
+  assert.ok(height >= 168, `the scene is ${height}px high`);
+});
+
 test("after a Try again that works, the focus is on the heading", async () => {
   await openPage("/");
   await page.route("**/api/dilemmas", (route) => route.abort());

@@ -6,8 +6,17 @@ import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/trams.js";
 import { pagePaths } from "../pagePaths.js";
-import { gameButton, largeSecondaryButton, quietLinks, sceneBox } from "../components/styles.js";
+import {
+  gameButton,
+  largeSecondaryButton,
+  quietLink,
+  quietLinks,
+  sceneBox,
+} from "../components/styles.js";
 import usePageTitle from "../usePageTitle.js";
+
+const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
+const INSPIRATION_URL = "https://neal.fun/absurd-trolley-problems/";
 
 const steps = [
   { title: "Pick a track", text: "Leave it, or pull it. No right answers." },
@@ -64,7 +73,9 @@ export default function HomePage() {
         </h1>
       </div>
 
-      <div className={`${sceneBox} self-stretch`}>
+      {/* On a phone the links at the bottom take 3 rows. The scene does not shrink for them: the page
+          scrolls. */}
+      <div className={`${sceneBox} self-stretch not-short:max-sm:min-h-42`}>
         <PaintedScene stakes={classicStakes} tram={tram} />
       </div>
 
@@ -90,7 +101,17 @@ export default function HomePage() {
       </ol>
 
       {/* It uses a part of the empty room around it, so the scene gets only a bit smaller. */}
-      <footer className={`${quietLinks} -mt-2 -mb-4`}>
+      <footer className={`${quietLinks} -mt-2 -mb-4 short:mt-0`}>
+        <span className="py-1">Made by Alp Işık</span>
+        <a href={CODE_URL} className={quietLink}>
+          Code on GitHub
+        </a>
+        <span className="py-1">
+          Inspired by{" "}
+          <a href={INSPIRATION_URL} className={quietLink}>
+            Absurd Trolley Problems
+          </a>
+        </span>
         <PrivacyLink />
         <ReportLink from="home" />
       </footer>

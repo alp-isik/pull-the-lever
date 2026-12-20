@@ -38,6 +38,8 @@ A pick counts once its dilemma has at least 5 votes:
 - **Close call:** between 41% and 59% agreed.
 - **Hot take:** 40% or fewer agreed.
 
+The links at the bottom of the front page say who made the game, where its code is, and which game inspired it.
+
 ## What the game saves
 
 A small “What we save” link on the front page and on the end screen opens a page (`client/src/pages/PrivacyPage.jsx`) that says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Change its text when the code saves something else.
