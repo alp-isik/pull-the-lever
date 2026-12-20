@@ -70,14 +70,17 @@ const getBoat = (left, name, height, options) => ({
 });
 
 // What some toys need. ground: what they must stand on. noFlip: a picture that may not be mirrored,
-// because it has letters, a clock, or the known shape of a real building.
+// because it has letters, a clock, or the known shape of a real building. landmark: never behind the
+// waiting tram.
 const LANDMARKS = ["oslo", "istanbul", "lisbon", "melbourne"].flatMap((city) =>
   [1, 2, 3, 4, 5, 6].map((number) => `${city}-1/${number}`),
 );
 export const TOY_FACTS = {
-  ...Object.fromEntries(LANDMARKS.map((name) => [name, { noFlip: true }])),
+  ...Object.fromEntries(LANDMARKS.map((name) => [name, { noFlip: true, landmark: true }])),
   "melbourne-2/2": { ground: "sand" },
   "melbourne-2/3": { noFlip: true },
+  // The towers of the city centre fill the far rows: not one landmark.
+  "melbourne-1/6": { noFlip: true },
 };
 
 // The trees that grow in each city: round trees everywhere, spruces in Oslo, cypresses in Istanbul and
@@ -189,7 +192,7 @@ export const CITIES = {
       getFarRow([["nature/4", 42], ["oslo-2/2", 38], ["nature/4", 46], ["oslo-3/6", 36], ["nature/4", 48], ["nature/3", 44]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/3", 66], ["oslo-3/1", 70], ["oslo-3/2", 66], ["oslo-2/3", 66], ["oslo-3/3", 60], ["oslo-3/1", 72], ["nature/2", 42], ["oslo-3/2", 68]]),
       QUAY,
-      getFrontRow(44, [["nature/3", 56], ["nature/2", 44], ["oslo-3/2", 78], ["oslo-2/3", 78], ["oslo-3/4", 76], ["nature/1", 46], ["oslo-1/1", 88, { white: true, before: 4 }], ["nature/1", 44, { before: 4 }], ["oslo-2/1", 90], ["oslo-1/6", 88], ["nature/2", 44], ["oslo-2/4", 70], ["oslo-3/4", 76], ["oslo-2/4", 70], ["nature/4", 56], ["oslo-2/2", 64], ["nature/1", 46], ["oslo-3/2", 78], ["oslo-2/3", 78], ["nature/4", 58], ["oslo-3/6", 60], ["nature/1", 40]]),
+      getFrontRow(44, [["nature/3", 56], ["nature/2", 44], ["oslo-3/2", 78], ["oslo-2/3", 78], ["oslo-3/4", 76], ["nature/1", 46], ["oslo-2/4", 70], ["oslo-3/2", 76], ["oslo-1/1", 88, { white: true, before: 4 }], ["nature/1", 44, { before: 4 }], ["oslo-2/1", 90], ["oslo-1/6", 88], ["nature/2", 44], ["oslo-2/4", 70], ["nature/4", 56], ["oslo-2/2", 64], ["nature/1", 46], ["oslo-3/2", 78], ["oslo-2/3", 78], ["nature/4", 58], ["oslo-3/6", 60], ["nature/1", 40]]),
       getBoat(1010, "oslo-2/7", 30),
       getBoat(1420, "oslo-2/6", 32),
       getBoat(1700, "oslo-2/6", 30, { flip: true }),
@@ -213,7 +216,7 @@ export const CITIES = {
       getFarRow([["istanbul-3/6", 46], ["nature/6", 44], ["istanbul-3/3", 50], ["istanbul-3/6", 44], ["istanbul-2/2", 46], ["nature/6", 42], ["istanbul-3/2", 46]]),
       getMiddleRow([["nature/6", 48], ["istanbul-3/1", 66], ["istanbul-3/6", 62], ["istanbul-3/2", 68], ["nature/2", 42], ["istanbul-3/3", 66], ["istanbul-2/2", 60], ["istanbul-3/1", 68]]),
       QUAY,
-      getFrontRow(44, [["nature/6", 52], ["istanbul-3/6", 70], ["nature/1", 44], ["istanbul-2/1", 66], ["istanbul-3/5", 60], ["nature/6", 54], ["istanbul-1/1", 98], ["nature/2", 46], ["istanbul-1/2", 96], ["nature/6", 54], ["istanbul-3/4", 70], ["nature/1", 46], ["istanbul-2/1", 68], ["istanbul-3/3", 78], ["istanbul-3/1", 78], ["nature/6", 52], ["istanbul-3/6", 72], ["istanbul-2/1", 66], ["nature/2", 46], ["istanbul-3/4", 68], ["istanbul-3/2", 78], ["nature/1", 46], ["istanbul-2/2", 68], ["nature/6", 52]]),
+      getFrontRow(44, [["nature/6", 52], ["istanbul-3/6", 70], ["nature/1", 44], ["istanbul-2/1", 66], ["istanbul-3/5", 60], ["nature/6", 54], ["istanbul-3/4", 70], ["istanbul-2/1", 68], ["istanbul-1/1", 98], ["nature/2", 46], ["istanbul-1/2", 96], ["nature/6", 54], ["nature/1", 46], ["istanbul-3/3", 78], ["istanbul-3/1", 78], ["nature/6", 52], ["istanbul-3/6", 72], ["istanbul-2/1", 66], ["nature/2", 46], ["istanbul-3/4", 68], ["istanbul-3/2", 78], ["nature/1", 46], ["istanbul-2/2", 68], ["nature/6", 52]]),
       getBoat(1010, "istanbul-2/6", 30),
       getBoat(1580, "istanbul-2/6", 30, { flip: true }),
     ],
@@ -235,7 +238,7 @@ export const CITIES = {
     [
       getFarRow([["istanbul-2/5", 62], ["istanbul-3/2", 48], ["nature/2", 38], ["istanbul-2/5", 60], ["istanbul-3/6", 44], ["nature/6", 42]]),
       getMiddleRow([["nature/6", 48], ["istanbul-3/1", 68], ["istanbul-2/2", 62], ["istanbul-3/2", 68], ["istanbul-3/6", 62], ["nature/2", 44], ["istanbul-3/1", 70]]),
-      getFrontRow(44, [["nature/2", 46], ["istanbul-3/1", 82], ["istanbul-3/4", 70], ["nature/6", 54], ["istanbul-3/2", 82], ["nature/1", 46], ["istanbul-2/2", 70], ["istanbul-1/3", 112], ["istanbul-3/6", 74], ["nature/6", 54], ["istanbul-3/1", 84], ["istanbul-2/2", 70], ["istanbul-3/1", 84], ["nature/1", 46], ["istanbul-2/1", 68], ["istanbul-3/3", 80], ["nature/2", 46], ["istanbul-3/2", 80], ["istanbul-3/6", 72], ["nature/6", 54], ["istanbul-2/1", 66], ["istanbul-3/4", 70], ["nature/1", 46]]),
+      getFrontRow(44, [["nature/2", 46], ["istanbul-3/1", 82], ["istanbul-3/4", 70], ["nature/6", 54], ["istanbul-3/2", 82], ["nature/1", 46], ["istanbul-2/2", 70], ["istanbul-3/6", 74], ["nature/6", 54], ["istanbul-1/3", 112], ["istanbul-3/1", 84], ["istanbul-2/2", 70], ["istanbul-3/1", 84], ["nature/1", 46], ["istanbul-2/1", 68], ["istanbul-3/3", 80], ["nature/2", 46], ["istanbul-3/2", 80], ["istanbul-3/6", 72], ["nature/6", 54], ["istanbul-2/1", 66], ["istanbul-3/4", 70], ["nature/1", 46]]),
     ],
   ],
   lisbon: [
@@ -244,7 +247,7 @@ export const CITIES = {
       getFarRow([["lisbon-3/6", 46], ["nature/6", 42], ["lisbon-2/2", 50], ["lisbon-3/1", 44], ["nature/2", 38], ["lisbon-2/1", 46]]),
       getMiddleRow([["nature/6", 48], ["lisbon-2/1", 62], ["lisbon-3/1", 64], ["lisbon-3/6", 60], ["lisbon-3/2", 66], ["nature/2", 42], ["lisbon-2/2", 64]]),
       QUAY,
-      getFrontRow(44, [["nature/6", 52], ["lisbon-3/3", 68], ["nature/1", 44], ["lisbon-2/4", 66], ["lisbon-3/6", 70], ["nature/2", 46], ["lisbon-1/1", 94], ["lisbon-2/5", 62], ["lisbon-3/5", 58], ["nature/1", 44], ["lisbon-2/1", 74], ["lisbon-3/4", 74], ["lisbon-3/5", 58], ["nature/6", 52], ["lisbon-3/3", 68], ["nature/2", 46], ["lisbon-3/2", 76], ["lisbon-2/4", 66], ["nature/6", 50], ["lisbon-3/6", 70], ["lisbon-2/1", 74], ["nature/1", 44], ["lisbon-3/3", 68], ["lisbon-2/4", 66], ["nature/2", 44]]),
+      getFrontRow(44, [["nature/6", 52], ["lisbon-3/3", 68], ["nature/1", 44], ["lisbon-2/4", 66], ["lisbon-3/6", 70], ["nature/2", 46], ["lisbon-2/1", 74], ["lisbon-3/4", 74], ["lisbon-1/1", 94], ["lisbon-2/5", 62], ["lisbon-3/5", 58], ["nature/1", 44], ["lisbon-3/5", 58], ["nature/6", 52], ["lisbon-3/3", 68], ["nature/2", 46], ["lisbon-3/2", 76], ["lisbon-2/4", 66], ["nature/6", 50], ["lisbon-3/6", 70], ["lisbon-2/1", 74], ["nature/1", 44], ["lisbon-3/3", 68], ["lisbon-2/4", 66], ["nature/2", 44]]),
       getBoat(1010, "lisbon-2/6", 32),
       getBoat(1400, "lisbon-2/6", 32, { flip: true }),
       getBoat(1740, "lisbon-2/6", 30),
@@ -253,7 +256,7 @@ export const CITIES = {
     [
       getFarRow([["lisbon-2/1", 48], ["lisbon-3/1", 46], ["lisbon-3/6", 46], ["nature/6", 42], ["lisbon-2/2", 52]]),
       getMiddleRow([["nature/2", 42], ["lisbon-3/1", 66], ["lisbon-2/1", 66], ["lisbon-3/2", 68], ["lisbon-3/6", 62], ["lisbon-3/1", 66], ["nature/6", 48]]),
-      getFrontRow(44, [["nature/2", 46], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/1", 46], ["lisbon-3/3", 70], ["lisbon-2/4", 68], ["nature/6", 52], ["lisbon-1/6", 100], ["lisbon-3/1", 76], ["nature/1", 46], ["lisbon-1/4", 102], ["lisbon-2/1", 80], ["nature/2", 46], ["lisbon-1/5", 88], ["nature/6", 54], ["lisbon-3/2", 78], ["lisbon-2/4", 68], ["nature/1", 46], ["lisbon-3/1", 76], ["lisbon-3/6", 72], ["nature/2", 44], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/6", 52], ["lisbon-3/3", 68]]),
+      getFrontRow(44, [["nature/2", 46], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/1", 46], ["lisbon-3/3", 70], ["lisbon-2/4", 68], ["nature/6", 52], ["lisbon-3/1", 76], ["nature/1", 46], ["lisbon-1/6", 100], ["lisbon-1/4", 102], ["lisbon-2/1", 80], ["nature/2", 46], ["lisbon-1/5", 88], ["nature/6", 54], ["lisbon-3/2", 78], ["lisbon-2/4", 68], ["nature/1", 46], ["lisbon-3/1", 76], ["lisbon-3/6", 72], ["nature/2", 44], ["lisbon-2/1", 76], ["lisbon-3/2", 76], ["nature/6", 52], ["lisbon-3/3", 68]]),
     ],
     // The red bridge over the river, and Alfama with its castle and the Pantheon.
     [
@@ -270,16 +273,16 @@ export const CITIES = {
     [
       getFarRow([["melbourne-1/6", 68], ["nature/2", 38], ["melbourne-3/4", 54], ["melbourne-3/3", 54], ["melbourne-1/6", 66], ["nature/2", 36]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-3/3", 72], ["melbourne-2/4", 66], ["melbourne-3/4", 72], ["melbourne-1/6", 80], ["melbourne-2/4", 64], ["melbourne-3/2", 54]]),
-      getBay(700, 3),
-      getLandBefore(700, [["melbourne-2/6", 52], ["melbourne-3/2", 62], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-1/1", 92]]),
-      getFrontRow(994, [["melbourne-2/6", 52], ["melbourne-1/3", 102], ["melbourne-2/6", 50], ["melbourne-1/4", 66], ["melbourne-3/2", 62], ["melbourne-2/4", 74], ["melbourne-2/6", 52], ["melbourne-3/1", 72], ["melbourne-2/3", 78], ["melbourne-2/6", 50], ["melbourne-3/2", 62], ["melbourne-2/4", 72]]),
-      getBridge(700, "melbourne-2/5", 0.57),
+      getBay(790, 3),
+      getLandBefore(790, [["melbourne-2/6", 52], ["melbourne-3/2", 62], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-1/1", 92]]),
+      getFrontRow(1084, [["melbourne-2/6", 52], ["melbourne-1/3", 102], ["melbourne-2/6", 50], ["melbourne-1/4", 66], ["melbourne-3/2", 62], ["melbourne-2/4", 74], ["melbourne-2/6", 52], ["melbourne-3/1", 72], ["melbourne-2/3", 78], ["melbourne-2/6", 50], ["melbourne-3/2", 62]]),
+      getBridge(790, "melbourne-2/5", 0.57),
     ],
     // The centre: the Exhibition Building in its garden, the cathedral and the shops.
     [
       getFarRow([["melbourne-1/6", 70], ["melbourne-3/3", 56], ["melbourne-3/4", 56], ["melbourne-1/6", 66], ["nature/2", 38]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-2/4", 66], ["melbourne-3/3", 72], ["melbourne-1/6", 82], ["melbourne-3/4", 72], ["melbourne-2/4", 66]]),
-      getFrontRow(44, [["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/1", 72], ["melbourne-2/6", 50], ["melbourne-3/2", 64], ["melbourne-2/6", 52], ["melbourne-1/2", 88], ["melbourne-2/6", 52], ["melbourne-1/5", 98], ["melbourne-3/2", 64], ["melbourne-2/4", 76], ["melbourne-2/6", 50], ["melbourne-2/3", 84], ["melbourne-3/3", 84], ["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-3/2", 62], ["melbourne-3/1", 72], ["melbourne-2/4", 74], ["melbourne-2/6", 50]]),
+      getFrontRow(44, [["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/1", 72], ["melbourne-2/6", 50], ["melbourne-3/2", 64], ["melbourne-2/6", 52], ["melbourne-3/2", 64], ["melbourne-2/4", 76], ["melbourne-1/2", 88], ["melbourne-2/6", 52], ["melbourne-1/5", 98], ["melbourne-2/6", 50], ["melbourne-2/3", 84], ["melbourne-3/3", 84], ["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-3/2", 62], ["melbourne-3/1", 72], ["melbourne-2/4", 74], ["melbourne-2/6", 50]]),
     ],
     // The beach: the bathing boxes of Brighton, bungalows and terraces with the towers far away.
     [

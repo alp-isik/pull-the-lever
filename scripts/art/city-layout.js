@@ -13,6 +13,10 @@ const MAX_COVERED = 6;
 const JOIN = 4;
 // The same toy may stand twice in a row only this far apart, or it looks copied.
 const COPY_GAP = 40;
+// The tram waits here at the start of each dilemma (WAIT_X in geometry.js, and the size of the tram). A
+// landmark may show above its roof, but not more than this share of it may be behind the tram.
+const WAITING_TRAM = { left: 298, right: 642, top: 165 };
+const MAX_LANDMARK_HIDDEN = 0.25;
 // The pieces that close a strip of water at its left and right end, by the kind of shore. land: where the
 // land of the left piece ends, as a share of its width from its outer side; the right piece is its mirror.
 // top: the share at its top that is left out, such as bushes that would stand in the grass of the city.
@@ -253,6 +257,10 @@ function findMistakes(rows, { facts, plants }) {
       if (!isOnSand) say(toy, "needs sand under it");
     }
     if (fact.noFlip && toy.flip) say(toy, "mirrored, but it has letters, a clock or a known shape");
+    const hiddenShare = (toy.base - WAITING_TRAM.top) / (toy.base - toy.top);
+    if (fact.landmark && !isBeside(toy, WAITING_TRAM) && hiddenShare > MAX_LANDMARK_HIDDEN) {
+      say(toy, "a landmark behind the waiting tram");
+    }
     if (toy.name.startsWith("nature/") && !plants.includes(toy.name)) {
       say(toy, "a plant that does not grow in this city");
     }
