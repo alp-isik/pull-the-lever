@@ -73,9 +73,11 @@ async function loadShortSounds() {
 // and the music at once, stays under the limit of 1, where sound starts to crack.
 const MAX_GAIN = 0.75;
 
-// Both are null until just after the first click (see wakeUp).
+// All are null until just after the first click (see wakeUp). The music goes through a gain of its own on
+// its way to the master, so it can fade away while the rest plays on.
 let context = null;
 let master = null;
+let musicGain = null;
 
 // A hidden tab makes no sound, and a sound that it missed does not come later.
 function canPlay() {
@@ -106,7 +108,7 @@ function playFile(file, { loudness = 1, speed = 1, delay = 0, fadeInSeconds = 0 
   // A source plays only once, so each play gets a new one. The buffer stays the same.
   const source = new AudioBufferSourceNode(context, { buffer, playbackRate: speed });
   const gain = new GainNode(context, { gain: fadeInSeconds > 0 ? 0 : loudness });
-  source.connect(gain).connect(master);
+  source.connect(gain).connect(file === MUSIC ? musicGain : master);
   if (fadeInSeconds > 0) {
     fadeTo(gain, loudness, fadeInSeconds);
   }
@@ -150,10 +152,15 @@ export function playLoop(name, fadeInSeconds) {
 
 const MUSIC_FADE_IN = 3;
 const MUSIC_FADE_OUT = 1;
+// Around a drive. It goes fast, so the bell is heard alone, and comes back slowly.
+const MUSIC_HUSH_SECONDS = 0.4;
+const MUSIC_RETURN_SECONDS = 2;
 
 // The page wants music. It can wait for the file, for the first click, or for the sound to go on.
 let isMusicWanted = false;
 let fadeOutMusic = null;
+// Away during a drive. It runs on without a sound, so it comes back further on.
+let isMusicHushed = false;
 
 async function playMusic() {
   if (volume === 0 || !isMusicWanted || fadeOutMusic) {
@@ -176,6 +183,20 @@ export function stopMusic() {
   isMusicWanted = false;
   fadeOutMusic?.(MUSIC_FADE_OUT);
   fadeOutMusic = null;
+}
+
+export function hushMusic() {
+  isMusicHushed = true;
+  if (context) {
+    fadeTo(musicGain, 0, MUSIC_HUSH_SECONDS);
+  }
+}
+
+export function returnMusic() {
+  isMusicHushed = false;
+  if (context) {
+    fadeTo(musicGain, 1, MUSIC_RETURN_SECONDS);
+  }
 }
 
 // ---------- The volume ----------
@@ -265,6 +286,8 @@ function startContext() {
   context = new AudioContext({ sampleRate: SAMPLE_RATE });
   master = new GainNode(context, { gain: getMasterGain() });
   master.connect(context.destination);
+  musicGain = new GainNode(context, { gain: isMusicHushed ? 0 : 1 });
+  musicGain.connect(master);
   context.resume();
   playMusic();
 }

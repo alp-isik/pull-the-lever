@@ -1,7 +1,7 @@
 // When the scene makes which sound: the voices of the people while the player points at an answer,
-// and the lever, the bell, the rails and the hits of a drive. The times come from timing.js, like
-// those of the motion. How a sound plays: sounds.js.
-import { playLoop, playSound } from "../../sounds.js";
+// the lever, the bell, the rails and the hits of a drive, and the silence of the music around them. The
+// times come from timing.js, like those of the motion. How a sound plays: sounds.js.
+import { hushMusic, playLoop, playSound, returnMusic } from "../../sounds.js";
 import { getArrivalSeconds, isDerailed } from "./drive.js";
 import { getLineup } from "./lineup.js";
 import {
@@ -103,6 +103,9 @@ const NEXT_HIT_VOLUME = 0.35;
 const RAILS_FADE_SECONDS = 0.5;
 // A tram that derails leaves the rails at full speed.
 const RAILS_CUT_SECONDS = 0.1;
+// The hit is heard alone: the music comes back this long after the last one. A crash rings longer.
+const MUSIC_WAIT_SECONDS = 0.8;
+const MUSIC_WAIT_AFTER_CRASH_SECONDS = 1.6;
 
 let fadeOutRails = () => {};
 
@@ -131,8 +134,9 @@ function getRailsMoments(from, to, fadeSeconds) {
   ];
 }
 
-// The sounds of the drive after a vote (drive.js: startDrive). With reduced motion there is no
-// drive, so only the lever and the hit sound. Returns a function that stops them.
+// The sounds of the drive after a vote (drive.js: startDrive). The music is away from the vote until after
+// the last hit. With reduced motion there is no drive, so only the lever and the hit sound, and the music
+// plays on. Returns a function that stops them.
 export function playDriveSounds(side, stakes) {
   forgetVoices();
   const { place, items } = getLineup(side, stakes[side]);
@@ -151,6 +155,9 @@ export function playDriveSounds(side, stakes) {
     const fadeSeconds = hasCrash ? RAILS_CUT_SECONDS : RAILS_FADE_SECONDS;
     moments.push({ at: startsAt, play: () => playSound("bell") });
     moments.push(...getRailsMoments(startsAt, startsAt + onRailsSeconds, fadeSeconds));
+    const musicWait = hasCrash ? MUSIC_WAIT_AFTER_CRASH_SECONDS : MUSIC_WAIT_SECONDS;
+    hushMusic();
+    moments.push({ at: Math.max(...hitTimes) + musicWait, play: returnMusic });
   }
   if (hasCrash) {
     // The sound starts when the tram leaves the rails, and has its crash when the tram lands.
@@ -163,7 +170,11 @@ export function playDriveSounds(side, stakes) {
       });
     });
   }
-  return playMoments(moments);
+  const stopMoments = playMoments(moments);
+  return () => {
+    stopMoments();
+    returnMusic();
+  };
 }
 
 // The tram drives on from the round before (drive.js: startArrival).
