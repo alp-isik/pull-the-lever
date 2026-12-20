@@ -53,7 +53,7 @@ function adminCookie(payload, options) {
 }
 
 describe("GET /api/dilemmas", () => {
-  test("returns every dilemma with its tracks and gives the player a cookie", async () => {
+  test("returns every dilemma with its tracks", async () => {
     const response = await newPlayer().get("/api/dilemmas").expect(200);
 
     expect(response.body).toHaveLength(2);
@@ -63,16 +63,6 @@ describe("GET /api/dilemmas", () => {
       { text: "Leave it", position: 0, trackLabel: "5 people", peopleOnTrack: 5 },
       { text: "Pull it", position: 1, trackLabel: "1 person", peopleOnTrack: 1 },
     ]);
-    expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
-  });
-
-  test("is the only first request that gives a player ID, not the ones next to it", async () => {
-    const session = await request(app).get("/api/admin/session").expect(200);
-    const suggestion = await request(app).post("/api/suggestions").send({ text: "My cat" });
-
-    expect(suggestion.status).toBe(201);
-    expect(session.headers["set-cookie"]).toBeUndefined();
-    expect(suggestion.headers["set-cookie"]).toBeUndefined();
   });
 
   test("returns the player's pick after a vote, so a reload resumes the game", async () => {
@@ -287,6 +277,44 @@ describe("POST /api/dilemmas/:id/votes", () => {
       .expect(200);
 
     expect(response.body.pickedOptionId).toBe(doNothing.id);
+  });
+});
+
+describe("the player cookie", () => {
+  test("does not come before the first vote", async () => {
+    const visitor = newPlayer();
+    const responses = [
+      await visitor.get("/api/dilemmas").expect(200),
+      await visitor.get("/api/players/me/summary").expect(200),
+      await visitor.get("/api/admin/session").expect(200),
+      await visitor.post("/api/suggestions").send({ text: "My cat" }).expect(201),
+      await visitor.post("/api/reports").send({ text: "It stopped." }).expect(201),
+    ];
+
+    for (const response of responses) {
+      expect(response.headers["set-cookie"]).toBeUndefined();
+    }
+  });
+
+  test("comes with the first vote, for a year, and the next votes keep it", async () => {
+    const player = newPlayer();
+    const first = await sendVote(player, firstDilemma, firstDilemma.Options[0]).expect(200);
+    const second = await sendVote(player, secondDilemma, secondDilemma.Options[0]).expect(200);
+
+    expect(first.headers["set-cookie"]).toHaveLength(1);
+    expect(first.headers["set-cookie"][0]).toMatch(/^playerId=.*Max-Age=31536000;.*HttpOnly/);
+    expect(second.headers["set-cookie"]).toBeUndefined();
+    expect(await Vote.count({ distinct: true, col: "playerId" })).toBe(1);
+  });
+
+  test("gets a new ID when its value is not one of ours", async () => {
+    const response = await request(app)
+      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
+      .set("Cookie", "playerId=me")
+      .send({ optionId: firstDilemma.Options[0].id })
+      .expect(200);
+
+    expect(response.headers["set-cookie"][0]).toMatch(/^playerId=[0-9a-f-]{36};/);
   });
 });
 

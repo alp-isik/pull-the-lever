@@ -6,7 +6,6 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import config from "./config.js";
 import { handleErrors, httpError } from "./errors.js";
-import { identifyPlayer } from "./middleware/player.js";
 import { apiLimit } from "./middleware/rateLimits.js";
 import dilemmasRouter from "./routes/dilemmas.js";
 import playersRouter from "./routes/players.js";
@@ -85,10 +84,8 @@ function forbidStoring(req, res, next) {
 }
 
 app.use("/api", logFirstAddress, apiLimit, refuseOtherSites, forbidStoring);
-// Only these two need to know the player. A page sends other requests at the same moment, and if those
-// answers had a player ID too, the last one would win and the votes under the first one would be lost.
-app.use("/api/dilemmas", identifyPlayer, dilemmasRouter);
-app.use("/api/players", identifyPlayer, playersRouter);
+app.use("/api/dilemmas", dilemmasRouter);
+app.use("/api/players", playersRouter);
 app.use("/api/suggestions", suggestionsRouter);
 app.use("/api/reports", reportsRouter);
 app.use("/api/admin", adminRouter);

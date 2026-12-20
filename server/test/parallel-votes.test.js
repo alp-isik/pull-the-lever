@@ -15,10 +15,11 @@ const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
 const { createFiveOrOneDilemma } = await import("./helpers.js");
 
-// Every request here comes from one IP address. Keep the votes in this file (now 40) under the
+// Every request here comes from one IP address. Keep the votes in this file (now 41) under the
 // vote limit of 60 a minute, or the last ones get 429.
 let server;
 let dilemma;
+let otherDilemma;
 
 beforeAll(async () => {
   await sequelize.sync({ force: true });
@@ -26,6 +27,7 @@ beforeAll(async () => {
   server = app.listen(0);
   await once(server, "listening");
   dilemma = await createFiveOrOneDilemma();
+  otherDilemma = await createFiveOrOneDilemma();
 });
 
 afterAll(async () => {
@@ -53,9 +55,12 @@ describe("votes at the same moment", () => {
   test("keeps one vote when one player sends many", async () => {
     const [doNothing, pullTheLever] = dilemma.Options;
     const player = request.agent(server);
-    // Get the player cookie first, so every vote below comes from the same player.
-    const firstResponse = await player.get("/api/dilemmas").expect(200);
-    const playerId = firstResponse.headers["set-cookie"][0].split(";")[0].split("=")[1];
+    // A player who voted before, so every vote below comes with the same cookie.
+    const firstVote = await player
+      .post(`/api/dilemmas/${otherDilemma.id}/votes`)
+      .send({ optionId: otherDilemma.Options[0].id })
+      .expect(200);
+    const playerId = firstVote.headers["set-cookie"][0].split(";")[0].split("=")[1];
 
     const optionIds = Array.from({ length: 10 }, (_, index) =>
       index % 2 === 0 ? doNothing.id : pullTheLever.id,

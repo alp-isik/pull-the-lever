@@ -97,7 +97,7 @@ To get a new database with the newest starter dilemmas:
 
 ## Security
 
-Players do not log in. Each browser gets a random player ID in a cookie, and votes are saved under that ID. Only the admin logs in, with a password from `.env`.
+Players do not log in. At its first vote, each browser gets a random player ID in a cookie for a year, and votes are saved under that ID. Who only looks around gets no cookie. Only the admin logs in, with a password from `.env`.
 
 - The admin password and the JWT secret come from `.env`. The server does not start without them, or when they are too short (12 and 32 characters).
 - The admin login token is kept in an httpOnly cookie, so page scripts cannot read it. It expires after 8 hours. A new admin password or a new JWT secret ends every session. A logout ends every admin session at once, also a copied token, until the server restarts: the logout time is kept in memory.

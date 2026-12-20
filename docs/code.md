@@ -87,9 +87,10 @@ server/                    Express API
   src/server.js            Starts the server
   src/config.js            Every setting from .env
   src/cookies.js           Cookie settings
+  src/playerCookie.js      The random ID of a player, in a cookie from the first vote on
   src/errors.js            httpError and the error handler
   src/validation.js        Text limits and input checks
-  src/middleware/          Player cookie, admin login check, rate limits
+  src/middleware/          Admin login check, rate limits
   src/models/              Dilemma, Option, Vote, Suggestion and Report tables
   src/routes/              One file for each group of endpoints
   src/services/            Game logic: dilemmas, votes and results, suggestions, reports

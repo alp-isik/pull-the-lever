@@ -26,6 +26,8 @@ Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 f
 
 Each dilemma also has a `key` and a `credit`. The `key` is the fixed name of a starter dilemma, such as `"strangers-or-mom"`. The `credit` says who thought of the question first, such as `"Based on the Moral Machine, 2018"`. The seed sets them. Both are `null` for a dilemma from the admin page. A new text keeps them. A new track label or number of people sets both to `null`, because it is then another question.
 
+The first vote gives the browser a cookie with a random player ID. Before it, the dilemmas have no picks and the summary is empty.
+
 A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
 
 A page path that the game does not have gets the Not found page with HTTP status 404.
