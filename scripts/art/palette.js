@@ -68,6 +68,17 @@ export const CAR_PAINTS = [
   },
 ];
 
+// The notes in the bag and in the air: a cool green like a dollar, darker than the grass they land on.
+export const MONEY_PAINTS = [
+  {
+    hues: [130, 165, 250, 270],
+    colorful: [0.01, 0.035],
+    from: "#7a959d",
+    to: "#3f7d58",
+    keepHue: 0.1,
+  },
+];
+
 // The far hills, the trees and the grass.
 export const LAND_PAINTS = [
   {

@@ -30,7 +30,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 ## The look
 
 - **A realistic miniature of painted wood:** a toy, but with real weight, and everything touches the ground. Painted pictures beat a flat drawing and a 3D scene on feel. Every part follows this look.
-- **The page is white and black,** real white and not cream. The colors of the scene are the only ones on the page. The car is purple, because no trolley has that color.
+- **The page is white and black,** real white and not cream. The colors of the scene are the only ones on the page. The car is purple, because no trolley has that color. The notes are green like dollars, but cooler and darker than the grass they land on.
 - **Day and night are one design:** what is black by day is white at night. The night pictures of the hills and the grass come from the day ones, so no hue can drift. Red only means danger, and toys may be red.
 - **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
 - **CSS draws the buttons, and only the signs and the theme switch are pictures.** A part sinks at once on a press, and lifts 2 px on a hover.

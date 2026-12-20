@@ -9,7 +9,7 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../../client/src/components/scene/geometry.js";
-import { CAR_PAINTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
+import { CAR_PAINTS, MONEY_PAINTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
 
 // Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
 // The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
@@ -61,6 +61,14 @@ const WRECK_JOB = {
   sheets: ["round12/wreck-final"],
   unitsPerPixel: 0.3527,
   despillAll: true,
+};
+
+// The car and the money lie on one sheet, and each has its own paint.
+const THINGS_JOB = {
+  sheets: ["round7/things"],
+  unitsPerPixel: 0.33,
+  despillAll: true,
+  middles: [460, 1327, null, null, null, null, null],
 };
 
 // The 4 views and the wreck of the tram of one city. Every city has the same sheets in its own paint.
@@ -164,13 +172,18 @@ export const JOBS = [
     ],
     leverSize: PLAYER_LEVER_SIZE,
   },
+  // The things on a track, whole and after the hit, and the loose notes that fly off.
   {
-    // The things on a track, whole and after the hit, and the loose notes that fly off.
-    sheets: ["round7/things"],
+    ...THINGS_JOB,
+    names: [["things/car", "things/car-wreck", null, null, null, null, null]],
+    paints: CAR_PAINTS,
+  },
+  {
+    ...THINGS_JOB,
     names: [
       [
-        "things/car",
-        "things/car-wreck",
+        null,
+        null,
         "things/bag",
         "things/bag-burst",
         "things/note-1",
@@ -178,10 +191,7 @@ export const JOBS = [
         "things/note-3",
       ],
     ],
-    unitsPerPixel: 0.33,
-    despillAll: true,
-    paints: CAR_PAINTS,
-    middles: [460, 1327, null, null, null, null, null],
+    paints: MONEY_PAINTS,
   },
 ];
 
