@@ -10,10 +10,12 @@ const existingCount = await Dilemma.count();
 if (existingCount > 0) {
   console.log(`The database already has ${existingCount} dilemmas. Nothing was added.`);
 } else {
-  for (const dilemma of starterDilemmas) {
-    const { text, doNothing, pullTheLever, key, credit } = dilemma;
-    await createDilemma(text, doNothing, pullTheLever, { key, credit });
-  }
+  // All or none: after a stop halfway, the next run starts again from an empty database.
+  await sequelize.transaction(async (transaction) => {
+    for (const { text, doNothing, pullTheLever, key, credit } of starterDilemmas) {
+      await createDilemma(text, doNothing, pullTheLever, { key, credit, transaction });
+    }
+  });
   console.log(`Added ${starterDilemmas.length} dilemmas.`);
 }
 

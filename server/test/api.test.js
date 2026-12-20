@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../src/app.js";
-import { sequelize, Vote } from "../src/models/index.js";
+import { Dilemma, Option, sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
 import { adminLoginLimit, suggestionLimit, voteLimit } from "../src/middleware/rateLimits.js";
@@ -73,6 +73,28 @@ describe("GET /api/dilemmas", () => {
     const response = await player.get("/api/dilemmas").expect(200);
 
     expect(response.body.map((dilemma) => dilemma.pickedOptionId)).toEqual([pullTheLever.id, null]);
+  });
+});
+
+describe("a dilemma that is not whole", () => {
+  test("is not saved when one of its tracks fails", async () => {
+    const goodTrack = { trackLabel: "1 person", peopleOnTrack: 1 };
+    await expect(
+      createDilemma("Half?", goodTrack, { trackLabel: null, peopleOnTrack: 1 }),
+    ).rejects.toThrow();
+
+    expect(await Dilemma.count({ where: { text: "Half?" } })).toBe(0);
+  });
+
+  test("is not in the player's list when the database has one", async () => {
+    await Dilemma.create({ text: "No options" });
+    const { id } = await Dilemma.create({ text: "One option" });
+    const option = { text: "Leave it", position: 0, trackLabel: "1 person", peopleOnTrack: 1 };
+    await Option.create({ ...option, dilemmaId: id });
+
+    const response = await newPlayer().get("/api/dilemmas").expect(200);
+
+    expect(response.body.map(({ text }) => text)).toEqual(["Five or one?", "Two or one?"]);
   });
 });
 
