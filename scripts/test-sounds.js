@@ -743,6 +743,8 @@ test("the volume with the keyboard, and after a reload", async () => {
   await waitForSlider(page, false);
   // A screen reader finds it before it shows.
   assert.equal(await getSlider(page).count(), 1);
+  // A key first: after a click, the browser does not show the focus that a script sets.
+  await page.keyboard.press("Tab");
   await turnOff.focus();
   await waitForSlider(page, true);
   await page.keyboard.press("Tab");

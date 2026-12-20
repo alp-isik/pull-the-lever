@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../src/app.js";
-import { sequelize, Vote } from "../src/models/index.js";
+import { Dilemma, Option, sequelize, Vote } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
 import { classifyPick } from "../src/services/results.js";
+import { getSigningKey } from "../src/middleware/admin.js";
 import { adminLoginLimit, suggestionLimit, voteLimit } from "../src/middleware/rateLimits.js";
 import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
@@ -45,9 +46,9 @@ function sendVote(player, dilemma, option) {
   return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
 }
 
-// An admin cookie with a token signed with the test secret, like the server's own tokens.
+// An admin cookie with a token signed like the server's own tokens.
 function adminCookie(payload, options) {
-  const token = jwt.sign(payload, process.env.JWT_SECRET, options);
+  const token = jwt.sign(payload, getSigningKey(), options);
   return `adminToken=${token}`;
 }
 
@@ -65,6 +66,15 @@ describe("GET /api/dilemmas", () => {
     expect(response.headers["set-cookie"][0]).toMatch(/^playerId=.*HttpOnly/);
   });
 
+  test("is the only first request that gives a player ID, not the ones next to it", async () => {
+    const session = await request(app).get("/api/admin/session").expect(200);
+    const suggestion = await request(app).post("/api/suggestions").send({ text: "My cat" });
+
+    expect(suggestion.status).toBe(201);
+    expect(session.headers["set-cookie"]).toBeUndefined();
+    expect(suggestion.headers["set-cookie"]).toBeUndefined();
+  });
+
   test("returns the player's pick after a vote, so a reload resumes the game", async () => {
     const player = newPlayer();
     const [, pullTheLever] = firstDilemma.Options;
@@ -73,6 +83,28 @@ describe("GET /api/dilemmas", () => {
     const response = await player.get("/api/dilemmas").expect(200);
 
     expect(response.body.map((dilemma) => dilemma.pickedOptionId)).toEqual([pullTheLever.id, null]);
+  });
+});
+
+describe("a dilemma that is not whole", () => {
+  test("is not saved when one of its tracks fails", async () => {
+    const goodTrack = { trackLabel: "1 person", peopleOnTrack: 1 };
+    await expect(
+      createDilemma("Half?", goodTrack, { trackLabel: null, peopleOnTrack: 1 }),
+    ).rejects.toThrow();
+
+    expect(await Dilemma.count({ where: { text: "Half?" } })).toBe(0);
+  });
+
+  test("is not in the player's list when the database has one", async () => {
+    await Dilemma.create({ text: "No options" });
+    const { id } = await Dilemma.create({ text: "One option" });
+    const option = { text: "Leave it", position: 0, trackLabel: "1 person", peopleOnTrack: 1 };
+    await Option.create({ ...option, dilemmaId: id });
+
+    const response = await newPlayer().get("/api/dilemmas").expect(200);
+
+    expect(response.body.map(({ text }) => text)).toEqual(["Five or one?", "Two or one?"]);
   });
 });
 
@@ -292,6 +324,23 @@ describe("POST /api/suggestions", () => {
 
   test("rejects a suggestion of only control and text-direction characters", async () => {
     await newPlayer().post("/api/suggestions").send({ text: "\u202E\u0000\u2066" }).expect(400);
+  });
+
+  test.each([
+    ["zero-width spaces", "\u200B\u200B"],
+    ["a byte order mark and a soft hyphen", "\uFEFF\u00AD"],
+    ["blank letters of Hangul and braille", "\u3164\u2800"],
+  ])("rejects a suggestion of only characters that nobody can see: %s", async (name, text) => {
+    await newPlayer().post("/api/suggestions").send({ text }).expect(400);
+  });
+
+  test("keeps an emoji that is joined from others", async () => {
+    const text = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    await newPlayer().post("/api/suggestions").send({ text }).expect(201);
+
+    const admin = await loginAsAdmin(app);
+    const suggestions = await admin.get("/api/admin/suggestions").expect(200);
+    expect(suggestions.body[0].text).toBe(text);
   });
 
   test("rejects a suggestion that is too long", async () => {
@@ -612,6 +661,27 @@ describe("GET /api/players/me/summary", () => {
   });
 });
 
+describe("the shares of a dilemma", () => {
+  test("add up to 100, also when both end on a half", async () => {
+    const [doNothing, pullTheLever] = firstDilemma.Options;
+    // With the player's vote, 199 of 200 do nothing (99.5%) and 1 of 200 pulls (0.5%).
+    await Vote.bulkCreate(
+      Array.from({ length: 199 }, (unused, index) => ({
+        playerId: `other-player-${index}`,
+        dilemmaId: firstDilemma.id,
+        optionId: index === 0 ? pullTheLever.id : doNothing.id,
+      })),
+    );
+    const player = newPlayer();
+
+    const vote = await sendVote(player, firstDilemma, doNothing).expect(200);
+    expect(vote.body.options.map(({ percent }) => percent)).toEqual([99, 1]);
+
+    const summary = await player.get("/api/players/me/summary").expect(200);
+    expect(summary.body.picks[0].agreePercent).toBe(99);
+  });
+});
+
 describe("classifyPick", () => {
   test("sorts picks by how many players agreed", () => {
     expect(classifyPick(100, 4)).toBe("notEnoughData");
@@ -626,6 +696,27 @@ describe("classifyPick", () => {
 test("unknown API paths return JSON 404", async () => {
   const response = await request(app).get("/api/nope").expect(404);
   expect(response.body.error).toBeTruthy();
+});
+
+test("no browser or proxy may keep an answer of the API", async () => {
+  const response = await newPlayer().get("/api/dilemmas").expect(200);
+  expect(response.headers["cache-control"]).toBe("no-store");
+});
+
+describe("a change that comes from another site", () => {
+  function sendFrom(site) {
+    const post = request(app).post("/api/suggestions").send({ text: "My cat" });
+    return site ? post.set("Sec-Fetch-Site", site) : post;
+  }
+
+  test.each(["cross-site", "same-site", "none"])("is refused: %s", async (site) => {
+    await sendFrom(site).expect(403);
+  });
+
+  test("but the game's own page, and a browser that does not say it, can send", async () => {
+    await sendFrom("same-origin").expect(201);
+    await sendFrom(null).expect(201);
+  });
 });
 
 // The JSON parser's own messages are for developers, such as "Expected property name or '}' in

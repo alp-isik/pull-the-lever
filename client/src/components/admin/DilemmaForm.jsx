@@ -64,15 +64,15 @@ function toTrack(form, answer) {
 
 // The fields for one track: what stands on it and how many people to draw.
 // answer is "doNothing" or "pullTheLever".
-function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
+function TrackFields({ answer, title, hint, form, fieldErrors, isSending, onChange }) {
   const labelName = `${answer}Label`;
   const labelFieldId = useId();
   const labelErrorId = useId();
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex flex-col gap-4">
       <legend className="font-semibold">{title}</legend>
       <p className="text-sm text-muted">{hint}</p>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <label htmlFor={labelFieldId} className="text-sm">
           Who is on this track?
         </label>
@@ -80,6 +80,7 @@ function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
           id={labelFieldId}
           name={labelName}
           required
+          readOnly={isSending}
           maxLength={MAX_TRACK_LABEL_LENGTH}
           placeholder={answer === "doNothing" ? "5 people" : "1 person"}
           aria-invalid={Boolean(fieldErrors[labelName])}
@@ -90,13 +91,15 @@ function TrackFields({ answer, title, hint, form, fieldErrors, onChange }) {
         />
         <FieldError id={labelErrorId} message={fieldErrors[labelName]} />
       </div>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-2">
         <span className="text-sm">People to draw</span>
         <span className="relative">
           <select
             name={`${answer}People`}
             className={`${textField} appearance-none pr-12`}
             value={form[`${answer}People`]}
+            // A select cannot be read-only.
+            disabled={isSending}
             onChange={onChange}
           >
             {peopleChoices.map((count) => (
@@ -176,7 +179,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
   return (
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <label htmlFor={textFieldId} className="font-semibold">
             The dilemma
           </label>
@@ -190,6 +193,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
           name="text"
           rows="3"
           required
+          readOnly={isSending}
           // An edit opens in the list, so the focus goes to its first field.
           autoFocus={isEdit}
           maxLength={MAX_DILEMMA_LENGTH}
@@ -210,6 +214,7 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
           hint="The main track: who the trolley hits if nobody acts."
           form={form}
           fieldErrors={fieldErrors}
+          isSending={isSending}
           onChange={updateField}
         />
         <TrackFields
@@ -218,13 +223,15 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
           hint="The side track: who the trolley hits if the player pulls."
           form={form}
           fieldErrors={fieldErrors}
+          isSending={isSending}
           onChange={updateField}
         />
       </div>
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <div className="flex flex-wrap justify-end gap-3">
+      {/* Cancel is on the left, but on a phone the order turns around: the main button comes first. */}
+      <div className="flex flex-wrap justify-end gap-3 max-sm:flex-row-reverse max-sm:flex-wrap-reverse max-sm:justify-start">
         {isEdit && (
           <button type="button" className={secondaryButton} disabled={isSending} onClick={onCancel}>
             Cancel

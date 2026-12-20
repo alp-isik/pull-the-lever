@@ -32,7 +32,7 @@ The tram has one painted sheet, and the script paints it once for each city (`TR
 
 The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
 
-The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
+The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `index.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
 
 ## The toy parts
 
@@ -68,6 +68,7 @@ client/                    React app
   src/reportFacts.js       What a problem report adds to the player's text
   src/browserName.js       A short name for the player's browser, for a report
   src/lastDilemma.js       Keeps the last dilemma the player saw, for a report
+  src/pageStart.js         Where the keyboard focus and the scroll go when another page shows
   src/usePageTitle.js      Sets the browser tab title for each page
   src/announce.js          Reads messages out to screen readers
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
@@ -75,7 +76,7 @@ client/                    React app
   src/index.css            The colors of both modes, the font and the motion of the scene
   src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
   src/pages/               One file for each page (Home, Play, Suggest, Report, Admin, Not found)
-  src/components/          Shared parts: layout, logo, the button that waits for the server, question, option cards, end screen, text form, styles, line icons
+  src/components/          Shared parts: layout, logo, the message for a page that broke, the button that waits for the server, question, option cards, end screen, text form, styles, line icons
   src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/cut-toy-parts.js
@@ -110,6 +111,7 @@ scripts/test-faces.js      The check of the dolls' faces (npm run test:faces)
 scripts/test-sounds.js     The check of the sounds (npm run test:sounds)
 scripts/test-hit.js        The check of the hit and the dead dolls (npm run test:hit)
 scripts/test-phone-cards.js The check of the answer cards and the scene size (npm run test:cards)
+scripts/test-pages.js      The check of the pages around the game (npm run test:pages)
 scripts/test-vote.js       The keyboard vote check (npm run test:vote)
 scripts/make-readme-pictures.js Takes the pictures of the README (npm run readme:pictures)
 docs/                      This file, and how the game, the setup and the API work

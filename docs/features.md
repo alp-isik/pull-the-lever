@@ -8,25 +8,25 @@ Back to the [README](../README.md).
 
 The starter set has 21 dilemmas. It starts with the classic, five people or one person, and then makes it personal: your grandma, your dog, your boss, your mom, and you. The last one is the first one again, and the game tells you if you changed your mind. After the vote, some questions show who thought of them first.
 
-Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the tram goes straight on. If you pull it, the tram takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. A label can also be a thing: a car, or a bag of money. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, one after the other, so you see who would die.
+Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the trolley goes straight on. If you pull it, the trolley takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. A label can also be a thing: a car, or a bag of money. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, one after the other, so you see who would die.
 
 The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
 
 ## The vote
 
-The scene is a painted wooden toy world, with a day and a night version. The tram has the colors of Istanbul, Oslo, Lisbon or Melbourne: each new game gets another one. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the tram takes the turnout onto the lower track. Pick "Leave it", and it does not move. The tram drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
+The scene is a painted wooden toy world, with a day and a night version. The trolley has the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne: each new game gets another one. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the trolley takes the turnout onto the lower track. Pick "Leave it", and it does not move. The trolley drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
 
-In one question you stand on the track yourself, and in another a pull derails the tram with its passengers. After that, a tram of another city takes over. After each vote you see what share of players chose the same.
+In one question you stand on the track yourself, and in another a pull derails the trolley with its passengers. After that, a trolley in the colors of another city takes over. After each vote you see what share of players chose the same. If the server is slow, the game says that it saves your vote, and after 15 seconds you can pick again.
 
-"Next dilemma" drives the tram on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the tram. The track it did not take ends at a buffer stop. The answers stay locked until the tram waits at the next switch.
+"Next dilemma" drives the trolley on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the trolley. The track it did not take ends at a buffer stop. You can answer at once: the trolley drives there first, and then takes your track.
 
 The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button copies it to paste in a chat.
 
 ## Results
 
-The end screen starts with a verdict from the player's own answers (`client/src/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. With no title, the screen says how many decisions the player made.
+The end screen starts with a verdict from the player's own answers (`client/src/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. With no title, the screen says how many decisions the player made. Without any answer it says why: the browser blocks the cookie that the answers are saved under.
 
-The results include your own vote. The API rounds each share to a whole percent. If a share rounds to zero but has votes, the card shows “<1%” and the text says “less than 1%”. If a share rounds to 100 while another option has votes, the card shows “>99%” and the text says “more than 99%”.
+The results include your own vote. The API rounds each share to a whole percent, and the two always add up to 100. If a share rounds to zero but has votes, the card shows “<1%” and the text says “less than 1%”. If a share rounds to 100 while another option has votes, the card shows “>99%” and the text says “more than 99%”.
 
 A pick counts once its dilemma has at least 5 votes:
 
@@ -46,7 +46,7 @@ The speaker button next to the theme switch turns all of it on or off. A volume 
 
 ## The look
 
-The game has a light and a dark mode. It follows the device setting, and the wooden slide in the top corner switches it: the sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
+The game has a light and a dark mode. It follows the device setting, also when that changes while the game is open, until you pick a mode: the wooden slide in the top corner switches it. The sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
 
 The page around the scene is painted wood too, in black and white. The night is the mirror of the day: what is black by day is white at night, and the scene is the same world with the light off. The rim of a part says what it is: black (white at night) is a part you can press, gray is a sign to read, and a wide black one (white at night) is your pick. Red only means danger: a delete button or an error.
 

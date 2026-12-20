@@ -48,6 +48,15 @@ describe("the built client", () => {
     expect(response.text).not.toBe(indexPage);
   });
 
+  test("does not say where its files are when the page itself is missing", async () => {
+    const indexFile = path.join(buildFolder, "index.html");
+    fs.renameSync(indexFile, `${indexFile}.away`);
+    const response = await request(app).get("/play").expect(404);
+    fs.renameSync(`${indexFile}.away`, indexFile);
+
+    expect(response.body.error).toBe("The server could not find this.");
+  });
+
   test("caches the hashed files in assets for a year", async () => {
     const response = await request(app).get("/assets/index-Ab12Cd34.js").expect(200);
     expect(response.headers["cache-control"]).toBe("public, max-age=31536000, immutable");

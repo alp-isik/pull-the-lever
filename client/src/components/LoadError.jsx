@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { focusHeading } from "../pageStart.js";
 import ActionButton from "./ActionButton.jsx";
 import Notice from "./Notice.jsx";
 import { secondaryButton } from "./styles.js";
@@ -9,9 +10,21 @@ import { secondaryButton } from "./styles.js";
 export default function LoadError({ message, onTryAgain }) {
   const [isTrying, setIsTrying] = useState(false);
   const [failedTries, setFailedTries] = useState(0);
+  const hasTried = useRef(false);
+
+  // After a try that works, this part leaves the page together with the button that has the focus.
+  useEffect(
+    () => () => {
+      if (hasTried.current) {
+        focusHeading();
+      }
+    },
+    [],
+  );
 
   async function handleTryAgain() {
     setIsTrying(true);
+    hasTried.current = true;
     await onTryAgain();
     setIsTrying(false);
     setFailedTries((count) => count + 1);

@@ -23,7 +23,7 @@ export default function MessageList({ messages, itemKind, emptyNote, onDelete })
 
   return (
     <ul className="flex flex-col gap-3">
-      {messages.map(({ id, text, createdAt, facts = [] }) => (
+      {messages.map(({ id, text, createdAt, facts = [] }, index) => (
         <li
           key={id}
           className={`${card} flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between`}
@@ -45,6 +45,7 @@ export default function MessageList({ messages, itemKind, emptyNote, onDelete })
             <ConfirmDelete
               question={`Delete this ${itemKind}?`}
               itemKind={itemKind}
+              number={index + 1}
               onConfirm={() => onDelete(id)}
             />
           </div>

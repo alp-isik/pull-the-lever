@@ -2,25 +2,25 @@
 
 Back to the [README](../README.md).
 
-All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
+All endpoints start with `/api`. Errors come back as `{ "error": "message" }`. Too many requests from one address get a 429 (the limits: [Security](setup.md#security)). A change that a browser sends from another website gets a 403.
 
-| Method | Path                     | What it does                                                              |
-| ------ | ------------------------ | ------------------------------------------------------------------------- |
-| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                  |
-| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                   |
-| GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.  |
-| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.        |
-| POST   | `/reports`               | Reports a problem: a text and some facts. See the body below.             |
-| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                |
-| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.  |
-| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                  |
-| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                           |
-| PUT    | `/admin/dilemmas/:id`    | Admin only. Changes a dilemma, with the same body as the add. Votes stay. |
-| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                              |
-| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                 |
-| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.          |
-| GET    | `/admin/reports`         | Admin only. Lists the players' problem reports, oldest first.             |
-| DELETE | `/admin/reports/:id`     | Admin only. Deletes a report when the admin is done with it.              |
+| Method | Path                     | What it does                                                               |
+| ------ | ------------------------ | -------------------------------------------------------------------------- |
+| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                   |
+| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                    |
+| GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.   |
+| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.         |
+| POST   | `/reports`               | Reports a problem: a text and some facts. See the body below.              |
+| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                 |
+| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.   |
+| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                   |
+| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                            |
+| PUT    | `/admin/dilemmas/:id`    | Admin only. Changes a dilemma, with the same body as the add. Votes stay.  |
+| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                               |
+| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first, 500 at most.     |
+| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.           |
+| GET    | `/admin/reports`         | Admin only. Lists the players' problem reports, oldest first, 500 at most. |
+| DELETE | `/admin/reports/:id`     | Admin only. Deletes a report when the admin is done with it.               |
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
@@ -30,7 +30,7 @@ A player can vote only once on each dilemma. A second vote keeps the first answe
 
 A page path that the game does not have gets the Not found page with HTTP status 404.
 
-An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
+An ID must be a whole number from 1 to 2147483647, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
 
 A new or changed dilemma has its text (up to 200 characters) and who is on each track. Each track needs a `trackLabel` (up to 30 characters) and `peopleOnTrack` (1 to 5). The server adds the two answers itself.
 
@@ -62,4 +62,4 @@ A report has its text (up to 300 characters) and facts that help to find the pro
 
 ## Shares
 
-The results include the player's own vote. The API rounds each share to a whole percent. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`). What the game shows for them, and when a pick is mainstream, a close call or a hot take: [Results](features.md#results).
+The results include the player's own vote. The API rounds each share to a whole percent, and the two shares of a dilemma always add up to 100. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`). What the game shows for them, and when a pick is mainstream, a close call or a hot take: [Results](features.md#results).

@@ -1,33 +1,31 @@
 // Every call to the Express API goes through this file.
 
-async function readJson(response) {
-  const text = await response.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    // The server sent no JSON, for example when it is not running.
-    return {};
-  }
-}
-
+// After this long without the whole answer, a page stops waiting.
+const ANSWER_LIMIT_MS = 15000;
 const SERVER_DOWN_MESSAGE = "Could not reach the server. Check your connection and try again.";
 
 async function request(path, options = {}) {
   let response;
+  let data = null;
   try {
     response = await fetch(`/api${path}`, {
       ...options,
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(ANSWER_LIMIT_MS),
     });
+    // 204: it worked, and there is nothing to send back, for example after a delete.
+    if (response.status !== 204) {
+      data = await response.json();
+    }
   } catch {
-    // fetch fails when there is no answer at all, for example when the server is down.
+    // No answer, one that came too late or broke off, or one that is not from our server, such as
+    // the login page of a hotel's Wi-Fi.
     throw new Error(SERVER_DOWN_MESSAGE);
   }
-  const data = await readJson(response);
 
   if (!response.ok) {
     // The status lets a page act on the kind of error, for example show the login form on a 401.
-    const error = new Error(data.error || SERVER_DOWN_MESSAGE);
+    const error = new Error(data.error);
     error.status = response.status;
     throw error;
   }

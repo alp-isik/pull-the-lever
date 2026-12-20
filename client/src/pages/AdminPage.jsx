@@ -17,6 +17,7 @@ import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import MessageList from "../components/admin/MessageList.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
+import { passFocusToHeading } from "../pageStart.js";
 import { describeReportFacts } from "../reportFacts.js";
 import usePageTitle from "../usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
@@ -43,26 +44,21 @@ export default function AdminPage() {
   const [addedDilemmaId, setAddedDilemmaId] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  // The heading of the login form, or of the admin page. It takes the focus when one takes the
-  // place of the other, because the button with the focus is then gone.
-  // It is empty when the admin left the page during the call to the server.
-  const headingRef = useRef(null);
+  // The headings of the login form and of the admin page. One takes the focus when its part takes
+  // the place of the other, because the button with the focus is then gone.
+  // They are empty when the admin left the page during the call to the server.
+  const loginHeadingRef = useRef(null);
+  const adminHeadingRef = useRef(null);
 
   usePageTitle("Admin");
 
   function showLoginForm() {
-    flushSync(() => {
-      setIsAdmin(false);
-      setDilemmas(null);
-      setSuggestions(null);
-      setReports(null);
-      setActiveTab("dilemmas");
-      setAddedDilemmaId(null);
-    });
-    headingRef.current?.focus();
+    flushSync(() => setIsAdmin(false));
+    loginHeadingRef.current?.focus();
   }
 
-  // Show the error. If the session ended, show the login form again.
+  // Show the error. If the session ended, show the login form. The lists and the forms stay on the
+  // page, out of sight, so what the admin was writing is still there after the login.
   function showError(error) {
     if (isSessionEnded(error)) {
       setErrorMessage("Your session ended. Log in again.");
@@ -72,17 +68,21 @@ export default function AdminPage() {
     setErrorMessage(error.message);
   }
 
+  async function loadLists() {
+    const [suggestionList, reportList, dilemmaList] = await Promise.all([
+      getSuggestions(),
+      getReports(),
+      getDilemmas(),
+    ]);
+    setSuggestions(suggestionList);
+    setReports(reportList);
+    setDilemmas(dilemmaList);
+  }
+
   async function loadAdminData() {
     try {
-      const [suggestionList, reportList, dilemmaList] = await Promise.all([
-        getSuggestions(),
-        getReports(),
-        getDilemmas(),
-      ]);
+      await loadLists();
       setErrorMessage(null);
-      setSuggestions(suggestionList);
-      setReports(reportList);
-      setDilemmas(dilemmaList);
     } catch (error) {
       showError(error);
     }
@@ -107,12 +107,19 @@ export default function AdminPage() {
     checkSessionOnLoad();
   }, []);
 
+  const isSessionChecked = isAdmin !== null;
+  useEffect(() => {
+    if (isSessionChecked) {
+      passFocusToHeading();
+    }
+  }, [isSessionChecked]);
+
   function handleLogin() {
     flushSync(() => {
       setErrorMessage(null);
       setIsAdmin(true);
     });
-    headingRef.current?.focus();
+    adminHeadingRef.current?.focus();
     loadAdminData();
   }
 
@@ -121,6 +128,11 @@ export default function AdminPage() {
     setIsLoggingOut(true);
     try {
       await logoutAdmin();
+      setDilemmas(null);
+      setSuggestions(null);
+      setReports(null);
+      setActiveTab("dilemmas");
+      setAddedDilemmaId(null);
       showLoginForm();
     } catch (error) {
       setErrorMessage(error.message);
@@ -165,7 +177,7 @@ export default function AdminPage() {
   }
 
   // Delete one item on the server with sendDelete, then take it out of its list with setItems.
-  // Return true if it worked.
+  // Return true if the item is gone.
   async function deleteItem(itemId, sendDelete, setItems) {
     setErrorMessage(null);
     try {
@@ -182,7 +194,13 @@ export default function AdminPage() {
       return true;
     } catch (error) {
       showError(error);
-      return false;
+      if (isSessionEnded(error)) {
+        return false;
+      }
+      // The list on screen may be old, for example after a delete in another tab. The message above
+      // stays, also when this fails too.
+      loadLists().catch(() => {});
+      return error.status === 404;
     }
   }
 
@@ -192,14 +210,6 @@ export default function AdminPage() {
       setAddedDilemmaId(null);
     }
     return isDeleted;
-  }
-
-  if (isAdmin === false) {
-    return (
-      <section className="flex flex-1 items-center justify-center py-6">
-        <LoginForm notice={errorMessage} headingRef={headingRef} onLogin={handleLogin} />
-      </section>
-    );
   }
 
   const isLoaded = dilemmas !== null;
@@ -223,91 +233,98 @@ export default function AdminPage() {
   }
 
   return (
-    <section className="flex flex-col gap-5 pt-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-4xl font-extrabold tracking-tight outline-none"
-        >
-          Admin
-        </h1>
-        <ActionButton
-          type="button"
-          className={secondaryButton}
-          isBusy={isLoggingOut}
-          label="Log out"
-          busyLabel="Logging out…"
-          onClick={handleLogout}
-        />
-      </header>
-
-      {canTryAgain && <LoadError message={errorMessage} onTryAgain={loadAdminData} />}
-      {/* It stays in view: a delete can fail far down the list. */}
-      {errorMessage && !canTryAgain && (
-        <div className="sticky top-2 z-10">
-          <Notice tone="error">{errorMessage}</Notice>
-        </div>
+    <>
+      {!isAdmin && (
+        <section className="flex flex-1 items-center justify-center py-6">
+          <LoginForm notice={errorMessage} headingRef={loginHeadingRef} onLogin={handleLogin} />
+        </section>
       )}
-
-      {!isLoaded && !errorMessage && <p className="text-muted">Loading…</p>}
-
-      {isLoaded && (
-        <div className="flex flex-col gap-3.5">
-          <AdminTabs
-            tabs={[
-              { key: "dilemmas", label: `Dilemmas (${dilemmas.length})` },
-              { key: "suggestions", label: `Suggestions (${suggestions.length})` },
-              { key: "reports", label: `Reports (${reports.length})` },
-              { key: "add", label: "Add a dilemma" },
-            ]}
-            activeTab={activeTab}
-            onSelect={handleSelectTab}
+      <section hidden={!isAdmin} className="flex flex-col gap-5 pt-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1
+            ref={adminHeadingRef}
+            tabIndex={-1}
+            className="text-4xl font-extrabold tracking-tight outline-none"
+          >
+            Admin
+          </h1>
+          <ActionButton
+            type="button"
+            className={secondaryButton}
+            isBusy={isLoggingOut}
+            label="Log out"
+            busyLabel="Logging out…"
+            onClick={handleLogout}
           />
+        </header>
 
-          <TabPanel tabKey="dilemmas" activeTab={activeTab}>
-            {addedNumber > 0 && (
-              <Notice>Added. It is dilemma {addedNumber}, the last one in the list.</Notice>
-            )}
-            <p className="text-sm text-muted">In play order. Players get them from the top.</p>
-            <DilemmaList
-              dilemmas={dilemmas}
-              onEdited={handleEdited}
-              onDelete={handleDeleteDilemma}
-              onSessionEnded={showError}
+        {isAdmin && canTryAgain && <LoadError message={errorMessage} onTryAgain={loadAdminData} />}
+        {/* It stays in view: a delete can fail far down the list. */}
+        {isAdmin && errorMessage && !canTryAgain && (
+          <div className="sticky top-2 z-10">
+            <Notice tone="error">{errorMessage}</Notice>
+          </div>
+        )}
+
+        {!isLoaded && !errorMessage && <p className="text-muted">Loading…</p>}
+
+        {isLoaded && (
+          <div className="flex flex-col gap-3.5">
+            <AdminTabs
+              tabs={[
+                { key: "dilemmas", label: `Dilemmas (${dilemmas.length})` },
+                { key: "suggestions", label: `Suggestions (${suggestions.length})` },
+                { key: "reports", label: `Reports (${reports.length})` },
+                { key: "add", label: "Add a dilemma" },
+              ]}
+              activeTab={activeTab}
+              onSelect={handleSelectTab}
             />
-          </TabPanel>
 
-          <TabPanel tabKey="suggestions" activeTab={activeTab}>
-            <p className="text-sm text-muted">
-              Ideas from players, oldest first. Delete one when you are done with it.
-            </p>
-            <MessageList
-              messages={suggestions}
-              itemKind="suggestion"
-              emptyNote='No suggestions yet. Players send them from the "Suggest a dilemma" page.'
-              onDelete={(id) => deleteItem(id, deleteSuggestion, setSuggestions)}
-            />
-          </TabPanel>
+            <TabPanel tabKey="dilemmas" activeTab={activeTab}>
+              {addedNumber > 0 && (
+                <Notice>Added. It is dilemma {addedNumber}, the last one in the list.</Notice>
+              )}
+              <p className="text-sm text-muted">In play order. Players get them from the top.</p>
+              <DilemmaList
+                dilemmas={dilemmas}
+                onEdited={handleEdited}
+                onDelete={handleDeleteDilemma}
+                onSessionEnded={showError}
+              />
+            </TabPanel>
 
-          <TabPanel tabKey="reports" activeTab={activeTab}>
-            <p className="text-sm text-muted">
-              Problems from players, oldest first. Delete one when you are done with it.
-            </p>
-            <MessageList
-              messages={reports.map((report) => toReportMessage(report, dilemmas))}
-              itemKind="report"
-              emptyNote='No reports yet. Players send them from the "Something broken?" link.'
-              onDelete={(id) => deleteItem(id, deleteReport, setReports)}
-            />
-          </TabPanel>
+            <TabPanel tabKey="suggestions" activeTab={activeTab}>
+              <p className="text-sm text-muted">
+                Ideas from players, oldest first. Delete one when you are done with it.
+              </p>
+              <MessageList
+                messages={suggestions}
+                itemKind="suggestion"
+                emptyNote='No suggestions yet. Players send them from the "Suggest a dilemma" page.'
+                onDelete={(id) => deleteItem(id, deleteSuggestion, setSuggestions)}
+              />
+            </TabPanel>
 
-          <TabPanel tabKey="add" activeTab={activeTab}>
-            <p className="text-sm text-muted">A new dilemma goes to the end of the play order.</p>
-            <DilemmaForm onSaved={handleAdded} onSessionEnded={showError} />
-          </TabPanel>
-        </div>
-      )}
-    </section>
+            <TabPanel tabKey="reports" activeTab={activeTab}>
+              <p className="text-sm text-muted">
+                Problems from players, oldest first. Delete one when you are done with it.
+              </p>
+              <MessageList
+                messages={reports.map((report) => toReportMessage(report, dilemmas))}
+                itemKind="report"
+                emptyNote='No reports yet. Players send them from the "Something broken?" link.'
+                onDelete={(id) => deleteItem(id, deleteReport, setReports)}
+              />
+            </TabPanel>
+
+            <TabPanel tabKey="add" activeTab={activeTab}>
+              <p className="text-sm text-muted">A new dilemma goes to the end of the play order.</p>
+              <DilemmaForm onSaved={handleAdded} onSessionEnded={showError} />
+            </TabPanel>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

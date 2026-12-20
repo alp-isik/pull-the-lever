@@ -61,7 +61,7 @@ export default function TextForm({
     // noValidate: the form shows its own message under the field, not the browser's bubble.
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <label htmlFor={textFieldId} className="font-semibold">
             {label}
           </label>
@@ -75,6 +75,8 @@ export default function TextForm({
           name="text"
           rows="4"
           required
+          // What the player types now would not be in what is on its way.
+          readOnly={isSending}
           maxLength={maxLength}
           placeholder={placeholder}
           className={textField}

@@ -16,6 +16,19 @@ describe("checkRequiredSettings", () => {
     expect(() => checkRequiredSettings()).not.toThrow();
   });
 
+  test("stops in production without the number of proxies, and takes 0 and 1", () => {
+    vi.stubEnv("ADMIN_PASSWORD", strongPassword);
+    vi.stubEnv("JWT_SECRET", strongSecret);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("TRUST_PROXY", "");
+    expect(() => checkRequiredSettings()).toThrow("Missing setting: TRUST_PROXY");
+
+    for (const hops of ["0", "1"]) {
+      vi.stubEnv("TRUST_PROXY", hops);
+      expect(() => checkRequiredSettings()).not.toThrow();
+    }
+  });
+
   test("stops when a setting is missing", () => {
     vi.stubEnv("ADMIN_PASSWORD", "");
     vi.stubEnv("JWT_SECRET", strongSecret);

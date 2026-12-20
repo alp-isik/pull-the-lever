@@ -30,9 +30,10 @@ function findFocusAfterDelete(nearRows, panelTab) {
 
 // A Delete button (a trash can) at the end of a list row (<li>) in a tab panel. It asks first, in
 // the same place, with words: the red "Delete dilemma" and Cancel.
-// itemKind names what the row holds, for example "dilemma", for the confirm button.
+// itemKind names what the row holds, for example "dilemma", for the confirm button, and number is
+// its place in the list, so a screen reader can tell the Delete buttons apart.
 // onConfirm runs the delete and returns true if it worked. It handles its own errors.
-export default function ConfirmDelete({ question, itemKind, onConfirm }) {
+export default function ConfirmDelete({ question, itemKind, number, onConfirm }) {
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteButton = useRef(null);
@@ -79,7 +80,7 @@ export default function ConfirmDelete({ question, itemKind, onConfirm }) {
         ref={deleteButton}
         type="button"
         className={iconButton}
-        aria-label="Delete"
+        aria-label={`Delete ${itemKind} ${number}`}
         title="Delete"
         onClick={() => setIsAsking(true)}
       >

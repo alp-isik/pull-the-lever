@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
+import config from "../src/config.js";
 
 // Logout has its own test file. Vitest gives each file its own copy of the app, so the
 // logout time kept in memory here does not log out the admin in other test files.
 
+const { adminPassword } = config;
+
 afterEach(() => {
   vi.useRealTimers();
+  config.adminPassword = adminPassword;
 });
 
 // Return the admin cookie as text, so a test can send it again after the logout.
@@ -16,7 +20,7 @@ async function login() {
     .post("/api/admin/login")
     .send({ password: process.env.ADMIN_PASSWORD })
     .expect(200);
-  // The response also sets the player cookie. Keep only the admin cookie.
+  // The response can set more cookies. Keep only the admin cookie.
   const adminCookie = response.headers["set-cookie"].find((cookie) =>
     cookie.startsWith("adminToken="),
   );
@@ -31,6 +35,15 @@ async function isAdmin(cookie) {
   const response = await request(app).get("/api/admin/session").set("Cookie", cookie).expect(200);
   return response.body.isAdmin;
 }
+
+test("a new admin password ends the old sessions", async () => {
+  const cookie = await login();
+  expect(await isAdmin(cookie)).toBe(true);
+
+  config.adminPassword = "another-admin-password";
+
+  expect(await isAdmin(cookie)).toBe(false);
+});
 
 describe("POST /api/admin/logout", () => {
   test("refuses the old token after logout, also when a new login comes in the same second", async () => {

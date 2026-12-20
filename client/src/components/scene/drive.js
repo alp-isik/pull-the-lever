@@ -371,7 +371,7 @@ export function startArrival(root, roundBefore) {
 }
 
 // How long the drive on from the round before takes, in seconds: the tram rocks in its wait, and
-// the answers unlock, only after it.
+// takes the track of an answer, only after it.
 export function getArrivalSeconds(roundBefore) {
   if (prefersReducedMotion()) {
     return 0;

@@ -7,34 +7,37 @@ const TOP_TRACK_FIRST = [Option, "position", "ASC"];
 const ANSWERS = ["Leave it", "Pull it"];
 
 // One dilemma with the top track's option first, or null.
-async function findDilemma(dilemmaId) {
-  return Dilemma.findByPk(dilemmaId, { include: Option, order: [TOP_TRACK_FIRST] });
+async function findDilemma(dilemmaId, transaction) {
+  return Dilemma.findByPk(dilemmaId, { include: Option, order: [TOP_TRACK_FIRST], transaction });
 }
 
 // doNothing and pullTheLever: what stands on each track, as { trackLabel, peopleOnTrack }.
 // The text and the labels must be clean already (parseText and parseTrack in validation.js).
 // Only the starter dilemmas have a key and a credit (see models/dilemma.js).
+// Both options go in with one insert, so a dilemma has two options or none. When they fail, the
+// dilemma goes too. Only the seed passes a transaction: the server must not use one (see
+// updateDilemma).
 export async function createDilemma(
   text,
   doNothing,
   pullTheLever,
-  { key = null, credit = null } = {},
+  { key = null, credit = null, transaction } = {},
 ) {
-  const tracks = [doNothing, pullTheLever];
-  return Dilemma.create(
-    {
-      text,
-      key,
-      credit,
-      Options: tracks.map((track, position) => ({
-        text: ANSWERS[position],
-        trackLabel: track.trackLabel,
-        peopleOnTrack: track.peopleOnTrack,
-        position,
-      })),
-    },
-    { include: Option },
-  );
+  const { id } = await Dilemma.create({ text, key, credit }, { transaction });
+  const options = [doNothing, pullTheLever].map((track, position) => ({
+    dilemmaId: id,
+    text: ANSWERS[position],
+    trackLabel: track.trackLabel,
+    peopleOnTrack: track.peopleOnTrack,
+    position,
+  }));
+  try {
+    await Option.bulkCreate(options, { transaction });
+  } catch (error) {
+    await Dilemma.destroy({ where: { id }, transaction });
+    throw error;
+  }
+  return findDilemma(id, transaction);
 }
 
 function isSameTrack(option, track) {
@@ -91,11 +94,14 @@ export function toDilemmaJson(dilemma) {
 }
 
 // Every dilemma in play order, with the top track's option first.
+// A dilemma without its two options is left out: the server stopped while it saved it, and the game
+// cannot show it.
 export async function findAllDilemmas() {
-  return Dilemma.findAll({
+  const dilemmas = await Dilemma.findAll({
     include: Option,
     order: [["id", "ASC"], TOP_TRACK_FIRST],
   });
+  return dilemmas.filter((dilemma) => dilemma.Options.length === ANSWERS.length);
 }
 
 // Delete a dilemma. The database deletes its options and votes too (CASCADE).

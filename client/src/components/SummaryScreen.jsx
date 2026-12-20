@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../api.js";
 import { pagePaths } from "../pagePaths.js";
+import { passFocusToHeading } from "../pageStart.js";
 import { formatPercent, formatSmallPercent } from "../percent.js";
 import { getVerdict } from "../verdict.js";
 import { ChevronDownIcon } from "./icons.jsx";
@@ -64,12 +65,9 @@ function VerdictLines({ lines }) {
 }
 
 // The end screen: what the player's own answers say, and how often they agreed with everyone else.
-// focusOnLoad: the player came here with "See your results", so the focus goes to the heading
-// once the numbers have loaded. Without it, the focus would be lost on the page.
-export default function SummaryScreen({ focusOnLoad = false }) {
+export default function SummaryScreen() {
   const [summary, setSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
-  const headingRef = useRef(null);
 
   function loadSummary() {
     return getPlayerSummary()
@@ -88,10 +86,10 @@ export default function SummaryScreen({ focusOnLoad = false }) {
   }, []);
 
   useEffect(() => {
-    if (summary && focusOnLoad) {
-      headingRef.current.focus();
+    if (summary) {
+      passFocusToHeading();
     }
-  }, [summary, focusOnLoad]);
+  }, [summary]);
 
   if (errorMessage) {
     return (
@@ -104,6 +102,28 @@ export default function SummaryScreen({ focusOnLoad = false }) {
     return <p className="pt-6 text-muted">Counting your votes…</p>;
   }
 
+  // The player comes here after an answer to every dilemma, so without answers the browser did not
+  // send the cookie back.
+  if (summary.answered === 0) {
+    return (
+      <section className="flex flex-col items-start gap-4 pt-6">
+        <h1
+          tabIndex={-1}
+          className="text-4xl font-extrabold tracking-tight text-balance outline-none"
+        >
+          No verdict this time.
+        </h1>
+        <p className="text-pretty text-muted">
+          Your votes count, but the game does not know which ones are yours. Your browser blocks its
+          cookie. Allow cookies for this site and play again to get your verdict.
+        </p>
+        <Link to={pagePaths.home} className={largePrimaryButton}>
+          Back to the start
+        </Link>
+      </section>
+    );
+  }
+
   const hottestTakes = findHottestTakes(summary.picks);
   const verdict = getVerdict(summary.picks);
   const decisions = `You made ${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}.`;
@@ -113,7 +133,6 @@ export default function SummaryScreen({ focusOnLoad = false }) {
       <header className="flex flex-col gap-3">
         <p className="text-sm font-bold tracking-widest text-muted uppercase">End of the line</p>
         <h1
-          ref={headingRef}
           tabIndex={-1}
           className="text-4xl font-extrabold tracking-tight text-balance outline-none sm:text-5xl"
         >

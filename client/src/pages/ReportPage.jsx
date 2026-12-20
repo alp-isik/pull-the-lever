@@ -18,7 +18,9 @@ export default function ReportPage() {
   return (
     <section className="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-extrabold tracking-tight">Something broken?</h1>
+        <h1 tabIndex={-1} className="outline-none text-4xl font-extrabold tracking-tight">
+          Something broken?
+        </h1>
         <p className="text-muted">What went wrong, and what did you do just before it?</p>
       </header>
 
