@@ -225,9 +225,10 @@ test("a new game has the backdrop of its new tram", async () => {
 });
 
 // How much the outer columns of two pictures differ on the average, for each color and for how solid they
-// are, from 0 to 255. Runs in the page.
+// are, from 0 to 255. Only the columns where two tiles touch: the toys of a city stand right next to
+// them. Runs in the page.
 async function compareEdges(urls) {
-  const COLUMNS = 25;
+  const COLUMNS = 2;
   const readEdges = async (url) => {
     const image = new Image();
     image.src = url;
