@@ -116,6 +116,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   test-pages.js            The pages around the game (npm run test:pages)
   test-phone-cards.js      The answer cards and the size of the scene (npm run test:cards)
   test-hit.js              The hit and the dead dolls (npm run test:hit)
+  hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-sounds.js           The sounds (npm run test:sounds)
 scripts/measure-speed.js   The speed check (npm run speed)
