@@ -20,6 +20,7 @@ const CITY_NAMES = {
   oslo: "Oslo",
   lisbon: "Lisbon",
   melbourne: "Melbourne",
+  countryside: "the countryside",
 };
 
 // Loads all that the next tram brings. Returns false when a part of it fails.

@@ -26,18 +26,18 @@ beforeEach(() => {
 describe("the tram of a game", () => {
   test("a new player gets one of the trams", async () => {
     const { getTram } = await loadPage();
-    expect(["istanbul", "oslo", "lisbon", "melbourne"]).toContain(getTram());
+    expect(["istanbul", "oslo", "lisbon", "melbourne", "countryside"]).toContain(getTram());
   });
 
   test("every tram can come", async () => {
     const seen = new Set();
-    for (const random of [0, 0.3, 0.6, 0.99]) {
+    for (const random of [0, 0.2, 0.4, 0.6, 0.99]) {
       stubStorage();
       vi.spyOn(Math, "random").mockReturnValueOnce(random);
       const { getTram } = await loadPage();
       seen.add(getTram());
     }
-    expect([...seen].sort()).toEqual(["istanbul", "lisbon", "melbourne", "oslo"]);
+    expect([...seen].sort()).toEqual(["countryside", "istanbul", "lisbon", "melbourne", "oslo"]);
   });
 
   test("it stays after a reload", async () => {
@@ -62,7 +62,7 @@ describe("the tram of a game", () => {
   test("the next one goes through the list and around, and stays after a reload", async () => {
     stubStorage({ tram: "oslo" });
     const { getNextTram, getTram, takeNextTram } = await loadPage();
-    for (const city of ["lisbon", "melbourne", "istanbul", "oslo"]) {
+    for (const city of ["lisbon", "melbourne", "countryside", "istanbul", "oslo"]) {
       expect(getNextTram()).toBe(city);
       expect(takeNextTram()).toBe(city);
       expect(getTram()).toBe(city);

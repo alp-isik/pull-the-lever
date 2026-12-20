@@ -49,11 +49,13 @@ function getTramPaints(body, band) {
 // - oslo: the light blue and white trams of the city.
 // - lisbon: the yellow and white Remodelado of line 28.
 // - melbourne: the dark green and cream W-class.
+// - countryside: dark blue and cream, a country line through the green hills. No city tram has it.
 export const TRAM_PAINTS = {
   istanbul: getTramPaints("#cf2320", "#f4f4f2"),
   oslo: getTramPaints("#58aee6", "#f4f4f2"),
   lisbon: getTramPaints("#f2b51c", "#f4f4f2"),
   melbourne: getTramPaints("#0b5a45", "#f4e4b8"),
+  countryside: getTramPaints("#1f3f7a", "#f4e4b8"),
 };
 
 // Purple, because no tram has it. Its bow stays red.

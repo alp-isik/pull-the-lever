@@ -22,7 +22,7 @@ const SCREENS = [
   { width: 320, height: 568 },
   { width: 844, height: 390 },
 ];
-const CITIES = ["istanbul", "oslo", "lisbon", "melbourne"];
+const CITIES = ["istanbul", "oslo", "lisbon", "melbourne", "countryside"];
 // The whole change is one quick move.
 const CHANGE_MS = { least: 1500, most: 2100 };
 // How far the tram may come forward when it leans, before it backs out, in CSS px.
@@ -107,7 +107,7 @@ const waitForDrive = () => waitForMotion(true);
 // For a tram that is on its way in.
 const waitForStop = () => waitForMotion(false);
 
-test("four clicks show the trams of all four cities, in the order of the list", async () => {
+test("five clicks show all five trams, in the order of the list", async () => {
   assert.deepEqual(TRAMS, CITIES);
   await openFrontPage();
   for (const city of [...CITIES.slice(1), CITIES[0]]) {
