@@ -13,6 +13,14 @@ The game goes live. In this order:
    - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
 3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
+## The grass edges (before the live steps)
+
+The blade strips along the gravel of the tracks read as a line, not as grass, and break the illusion. Make them uneven and soft.
+
+## A real turnout (before the live steps)
+
+The track looks like a real track, like the painted turnout sheet of round 4: fixed rails, switch blades and a frog. A pull of the lever moves the blades, so they make the connection, and the tram changes course. The blades move farther than real ones, so a player sees it at game size. This replaces the swinging piece of track (`docs/decisions.md`).
+
 ## Next
 
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
@@ -23,6 +31,8 @@ The game goes live. In this order:
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM. `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
 
 ## Ideas
+
+- **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
 - **Sets to pick:** the classics, or the questions that players sent in.
