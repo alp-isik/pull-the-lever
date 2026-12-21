@@ -76,6 +76,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, it is funny and not gross, and it is a picture that people want to share. Up to 61 bodies in blood would be gross, and living faces would look as if they were saved.
 - **The board counts, and says who was spared only when no thing was hit:** “You hit 52 people. The money is fine.” One dry line is enough.
+- **You on the track is the last question,** after the first one came back. Why: it is the strongest one, and a player who dies in it would else stand at the lever again in the next.
 - **Yourself counts apart, and so does the dog,** because they are not “people” like the others: “39 people, a dog and yourself”.
 - **It is always in the hills, with the countryside trolley,** also after a game in a city. Why: the end of the line lies out of town, and behind up to 61 dolls a city looks crowded.
 - **The strangers are the same few dolls many times,** as on the tracks. They stand apart, so it does not look like a mistake.

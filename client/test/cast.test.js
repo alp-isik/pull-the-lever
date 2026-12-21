@@ -38,8 +38,8 @@ const STARTER_CASTS = {
     ["doll-1", "doll-2", "doll-3"],
     ["doll-6", "doll-5"],
   ],
-  "you-on-the-track": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["you"]],
   "classic-again": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["doll-6"]],
+  "you-on-the-track": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["you"]],
 };
 
 describe("the dolls on a track", () => {

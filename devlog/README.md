@@ -2,6 +2,10 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, the last question is you
+
+- The question with you on the side track is the last one now, with a new text: “Last stop.” Before, a player could die in it and stood at the lever again in the next. The first question comes back right before it.
+
 ## 2026-12-21, everyone you hit on one photo
 
 - The end screen starts with a group photo now: everyone the player hit stands in rows, tied up and with X eyes, behind a wooden board that counts them. “You hit 39 people, a dog and yourself. Also your ex's car and a million dollars.” The broken car and the burst bag lie next to them. A player who was hit too stands in front. Any other player stands next to the lever, alive.

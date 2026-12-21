@@ -119,7 +119,7 @@ test("keyboard votes and rare vote shares", async (t) => {
   await page.keyboard.press("Enter");
   await page.getByText("All your answers").click();
   await t.test("the end screen shows the line about the first dilemma", async () => {
-    assert.match(await body.innerText(), /The first dilemma came back at the end/);
+    assert.match(await body.innerText(), /The first dilemma came back near the end/);
   });
   await t.test("the end screen shows the rare shares", async () => {
     assert.match(await body.innerText(), /Less than 1% agreed/);
