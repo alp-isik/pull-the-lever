@@ -1,6 +1,7 @@
 // Makes the backdrops of the scene, 3 tiles each: cuts the far land off the painted hills, and builds each
 // city out of single painted toys on an empty land (cities.js). Also the quay end that closes the water
-// where a tile of a city with water meets one without, after a derail. cut-sprites.js runs it.
+// where a tile of a city with water meets one without, after a derail, and the border between each
+// backdrop and the grass band (cut-borders.js). cut-sprites.js runs it.
 // The pixel work runs in the browser.
 import { HORIZON, SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 import {
@@ -13,14 +14,17 @@ import {
   TOY_FACTS,
 } from "./cities.js";
 import { getJoinEnd, isSameWater, layOutCity } from "./city-layout.js";
+import { cutBorders } from "./cut-borders.js";
 import {
   CLOUD_PAINTS,
+  FAR_AIR,
   HAZE,
   LAND_GRASS,
   LAND_PAINTS,
   NIGHT_LAND,
   TOY_SHADOW,
   WHITE_PAINTS,
+  WINDOW_PAINTS,
 } from "./palette.js";
 import { BACKDROP_EDGE, BACKDROP_QUALITY, GROUND, HILLS, PX_PER_UNIT } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
@@ -44,7 +48,9 @@ async function cutFarTile({
   landPaints,
   cloudPaints,
   clouds,
+  hasClouds = true,
   windows,
+  windowPaints,
   skyHoles,
   nightLand,
   helpers,
@@ -103,7 +109,9 @@ async function cutFarTile({
     const alphas = new Uint8ClampedArray(width * height).fill(255);
     for (let i = 0; i < width * height; i++) {
       if (isInBoxes(clouds, i % width, Math.floor(i / width))) {
-        alphas[i] = 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudChromas);
+        alphas[i] = hasClouds
+          ? 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudChromas)
+          : 0;
       } else if (sky[i]) {
         alphas[i] = 255 * ramp(distance(i), [18, 30]);
       }
@@ -130,16 +138,19 @@ async function cutFarTile({
   cleanEdges(sheet, skyHoles);
   repaint(sheet, landPaints);
   repaint(sheet, cloudPaints, clouds);
+  const lit = pixels.slice();
+  repaint(sheet, windowPaints, windows);
   const day = drawFaded(pixels);
+  pixels.set(lit);
   turnLightOff(sheet, nightLand, windows);
   return { day, night: drawFaded(pixels) };
 }
 
-// Runs in the browser. Builds a city on a land tile: draws each toy on both versions of it, from far to
-// near, and then fades the land out at the horizon. urls: the picture of each toy by its name.
+// Runs in the browser. Builds a city on a land tile: fades the land out at the horizon, and draws each toy
+// on both versions of it, from far to near. urls: the picture of each toy by its name.
 async function placeToys(
   tile,
-  { toys, urls, horizon, landPaints, whitePaints, nightLand, haze, shadow, helpers },
+  { toys, urls, horizon, landPaints, whitePaints, windowPaints, nightLand, haze, shadow, helpers },
 ) {
   const { load, resize, ramp, repaint, turnLightOff } = new Function(`return (${helpers})()`)();
 
@@ -207,9 +218,23 @@ async function placeToys(
   // what is around it. clearWater: the side where its own water is cleared.
   function getPictures(
     image,
-    { name, left, right, top, base, far, white, crop, flip, round, fades = {}, clearWater: water },
+    {
+      name,
+      left,
+      right,
+      top,
+      base,
+      far,
+      white,
+      crop,
+      flip,
+      round,
+      stretch,
+      fades = {},
+      clearWater: water,
+    },
   ) {
-    const [width, height] = [right - left, base - top];
+    const [width, height] = [right - left, stretch?.painted ?? base - top];
     const [cropLeft, cropRight, cropTop, cropBottom] = crop;
     const source = new OffscreenCanvas(
       Math.round(image.width * (cropRight - cropLeft)),
@@ -229,6 +254,7 @@ async function placeToys(
     if (water) clearWater(sheet, water);
     const night = new OffscreenCanvas(width, height);
     turnLightOff({ canvas: night, pixels: data.slice(), width, height }, nightLand, [], getGlow);
+    if (!/^(nature|shore)/.test(name)) repaint(sheet, windowPaints);
     for (const [canvas, color] of [
       [day, haze.day],
       [night, haze.night],
@@ -245,6 +271,35 @@ async function placeToys(
     return { day, night };
   }
 
+  // Draws a toy on the tile. The part of a stretched one below stretch.from reaches down to its base.
+  function drawToy(context, picture, { left, top, base, stretch }) {
+    if (!stretch) {
+      context.drawImage(picture, left, top);
+      return;
+    }
+    const { width, height } = picture;
+    const { from } = stretch;
+    if (from > 0) context.drawImage(picture, 0, 0, width, from, left, top, width, from);
+    context.drawImage(
+      ...[picture, 0, from, width, height - from],
+      ...[left, top + from, width, base - top - from],
+    );
+  }
+
+  // The land fades out at the horizon before the toys come. Only the water and what is on it reach
+  // that low, and they stay whole down to the border: so the river shows whole, and where two tiles
+  // overlap at a join, no water shows twice as thick.
+  for (const canvas of [tile.day, tile.night]) {
+    const context = canvas.getContext("2d");
+    const fade = context.createLinearGradient(0, horizon[0], 0, horizon[1]);
+    fade.addColorStop(0, "rgb(0 0 0 / 0)");
+    fade.addColorStop(1, "rgb(0 0 0)");
+    context.globalCompositeOperation = "destination-out";
+    context.fillStyle = fade;
+    context.fillRect(0, horizon[0], canvas.width, horizon[1] - horizon[0]);
+    context.globalCompositeOperation = "source-over";
+  }
+
   const images = {};
   for (const [name, url] of Object.entries(urls)) images[name] = await load(url);
   for (const toy of toys) {
@@ -258,17 +313,8 @@ async function placeToys(
         context.fillRect(toy.left + 4, toy.base - 5, toy.right - toy.left - 8, 7);
         context.restore();
       }
-      context.drawImage(pictures[mode], toy.left, toy.top);
+      drawToy(context, pictures[mode], toy);
     }
-  }
-  for (const canvas of [tile.day, tile.night]) {
-    const context = canvas.getContext("2d");
-    const fade = context.createLinearGradient(0, horizon[0], 0, horizon[1]);
-    fade.addColorStop(0, "rgb(0 0 0 / 0)");
-    fade.addColorStop(1, "rgb(0 0 0)");
-    context.globalCompositeOperation = "destination-out";
-    context.fillStyle = fade;
-    context.fillRect(0, horizon[0], canvas.width, horizon[1] - horizon[0]);
   }
 }
 
@@ -392,9 +438,9 @@ async function feltGrass(tile, { feltUrls, rows, origin, grass, helpers }) {
   }
 }
 
-// Runs in the browser. Shrinks each tile to PX_PER_UNIT and returns it as WebP, by day and by night.
-async function saveTiles(tiles, { pxPerUnit, quality, helpers }) {
-  const { resize, toWebp } = new Function(`return (${helpers})()`)();
+// Runs in the browser. Shrinks each tile to PX_PER_UNIT, puts the air before it, and returns it as WebP, by day and by night.
+async function saveTiles(tiles, { pxPerUnit, quality, air, helpers }) {
+  const { drawInAir, resize, toWebp } = new Function(`return (${helpers})()`)();
   const results = [];
   for (const tile of tiles) {
     const modes = {};
@@ -405,7 +451,7 @@ async function saveTiles(tiles, { pxPerUnit, quality, helpers }) {
         Math.round(width * pxPerUnit),
         Math.round(height * pxPerUnit),
       );
-      modes[mode] = await toWebp(small, quality);
+      modes[mode] = await toWebp(drawInAir(small, air[mode]), quality);
     }
     results.push(modes);
   }
@@ -459,6 +505,7 @@ async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
     horizon: HORIZON,
     landPaints: LAND_PAINTS,
     whitePaints: WHITE_PAINTS,
+    windowPaints: WINDOW_PAINTS,
     nightLand: NIGHT_LAND,
     haze: HAZE,
     shadow: TOY_SHADOW,
@@ -475,6 +522,7 @@ async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
   const [modes] = await tiles.evaluate(saveTiles, {
     pxPerUnit: PX_PER_UNIT,
     quality: CITY_QUALITY,
+    air: FAR_AIR,
     helpers,
   });
   for (const [mode, base64] of Object.entries(modes)) saveImage(`water-end/${mode}`, base64);
@@ -483,7 +531,8 @@ async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
 }
 
 // Makes the tiles of each backdrop, and gives them to saveImage(name, base64). Returns where the clouds of
-// each tile are and if it has water at its left and right edge, for sizes.json. feltUrls: the felt grass
+// each tile are, if it has water at its left and right edge, and the number of its border picture, for
+// sizes.json. feltUrls: the felt grass
 // of the ground by day and by night, for the grass of the land (feltGrass). names: which backdrops.
 // With a city, it also makes the quay end for the joins of two cities (makeJoinEnd), and returns its
 // size in pixels as joinEnd.
@@ -509,10 +558,11 @@ export async function cutBackdrops(
         url: readSheet(place.sheet),
         edgeUrl: city ? readSheet(HILLS[index].sheet) : null,
         edge: BACKDROP_EDGE,
-        // The land of a city fades out later, together with its toys.
+        // The land of a city fades out later, under its toys (placeToys).
         horizon: city ? [HORIZON[1], HORIZON[1]] : HORIZON,
         landPaints: LAND_PAINTS,
         cloudPaints: CLOUD_PAINTS,
+        windowPaints: WINDOW_PAINTS,
         nightLand: NIGHT_LAND,
         helpers,
       });
@@ -537,6 +587,7 @@ export async function cutBackdrops(
         horizon: HORIZON,
         landPaints: LAND_PAINTS,
         whitePaints: WHITE_PAINTS,
+        windowPaints: WINDOW_PAINTS,
         nightLand: NIGHT_LAND,
         haze: HAZE,
         shadow: TOY_SHADOW,
@@ -546,6 +597,7 @@ export async function cutBackdrops(
     const results = await tiles.evaluate(saveTiles, {
       pxPerUnit: PX_PER_UNIT,
       quality: city ? CITY_QUALITY : BACKDROP_QUALITY,
+      air: FAR_AIR,
       helpers,
     });
     results.forEach((modes, index) => {
@@ -553,15 +605,22 @@ export async function cutBackdrops(
         saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
       }
     });
-    boxes[name] = places.map(({ clouds }, index) => {
+    const borders = await cutBorders(
+      page,
+      saveImage,
+      name,
+      places.map((place, index) => cities[name]?.[index].toys ?? []),
+    );
+    boxes[name] = places.map(({ clouds, hasClouds = true }, index) => {
       const water = cities[name]?.[index].water;
       return {
         clouds: clouds.map(({ left, right, bottom }) => ({
           left,
           width: right - left,
-          height: bottom,
+          height: hasClouds ? bottom : 0,
         })),
         water: { left: Boolean(water?.left), right: Boolean(water?.right) },
+        border: borders[index],
       };
     });
   }

@@ -28,6 +28,12 @@ export function getJoinWater(tramBefore, tram, tile) {
   return before ? "before" : "this";
 }
 
+// After a derail, the tile before can be of another backdrop with another border. Then a stone pillar
+// stands on their join (Backdrop.jsx), so each border ends against it.
+export function hasBorderPillar(tramBefore, backdrop) {
+  return getBackdrop(tramBefore) !== backdrop;
+}
+
 // The boxes around the 2 clouds of a tile, in scene units, from the top of the tile. tile: from 0.
 export function getClouds(backdrop, tile) {
   return sizes.backdrops[backdrop][tile].clouds;
@@ -37,4 +43,11 @@ export function getClouds(backdrop, tile) {
 export function getTilePicture(backdrop, tile, theme) {
   const mode = theme === "dark" ? "night" : "day";
   return `backdrops/${backdrop}/${mode}-${tile + 1}`;
+}
+
+// The picture of the border between a tile and the grass band, in the folder assets/scene/. Tiles with the
+// same border share one picture. theme: "light" or "dark".
+export function getBorderPicture(backdrop, tile, theme) {
+  const mode = theme === "dark" ? "night" : "day";
+  return `borders/${backdrop}/${mode}-${sizes.backdrops[backdrop][tile].border}`;
 }

@@ -1,7 +1,13 @@
 // The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
 import { createContext } from "react";
 import { preload } from "react-dom";
-import { getBackdrop, getJoinWater, getTilePicture } from "./backdrops.js";
+import {
+  getBackdrop,
+  getBorderPicture,
+  getJoinWater,
+  getTilePicture,
+  hasBorderPillar,
+} from "./backdrops.js";
 import { BLADES } from "./geometry.js";
 import sizes from "../../assets/scene/sizes.json";
 
@@ -83,14 +89,19 @@ export function loadTram(tram) {
   return loadPicture(getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href);
 }
 
-// Loads what lies behind a tram, in the current mode. tile: from 0. tramBefore: after a derail, the tram
-// of the tile before, whose water may need a quay end at the join (getJoinWater). Returns false when that
-// fails.
+// Loads what lies behind a tram, in the current mode: the land and its border. tile: from 0. tramBefore:
+// after a derail, the tram of the tile before, whose water may need a quay end at the join (getJoinWater),
+// and whose border may need a pillar there (hasBorderPillar). Returns false when that fails.
 export async function loadBackdrop(tram, tile, tramBefore = null) {
   const { theme } = document.documentElement.dataset;
-  const pictures = [getTilePicture(getBackdrop(tram), tile, theme)];
+  const backdrop = getBackdrop(tram);
+  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, tile, theme)];
+  const mode = theme === "dark" ? "night" : "day";
   if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
-    pictures.push(`water-end/${theme === "dark" ? "night" : "day"}`);
+    pictures.push(`water-end/${mode}`);
+  }
+  if (tramBefore && hasBorderPillar(tramBefore, backdrop)) {
+    pictures.push(`borders/pillar/${mode}`);
   }
   const loaded = await Promise.all(pictures.map((name) => loadPicture(getPictureUrl(name))));
   return loaded.every(Boolean);

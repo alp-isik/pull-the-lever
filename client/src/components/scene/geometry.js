@@ -42,8 +42,13 @@ export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
 export const HORIZON = [240, 272];
 // The far layer lies this much higher on the stage than the ground, so a band of grass lies between
 // the city and the main track, where a doll or a thing thrown off the main track lands. Its fade then
-// ends at row 202, and the ground layer fades in under it from 140 to 170 (scene.css copies these rows).
-export const FAR_LIFT = 70;
+// ends at row 186, and the ground layer fades in under it from 124 to 154 (scene.css copies these rows).
+export const FAR_LIFT = 86;
+// A border splits the city from that band of grass: a quay along water, a wall or a kerb on land
+// (scripts/art/cut-borders.js). Its foot stands on this row of the far layer, just under the rows where
+// the land fades out, and its picture fills BORDER_ROWS (scene.css copies them).
+export const BORDER_FOOT = 282;
+export const BORDER_ROWS = [244, 288];
 
 // A straight track goes this far under the turnout, or a thin line of grass shows where they meet.
 const TURNOUT_OVERLAP = 2;
@@ -103,10 +108,12 @@ export function getDollX(count, index) {
 // The dolls the tram hits come to rest further on, in a looser row: a dead doll is about 140 long.
 // The row is on the grass, away from the other track: on the band behind the main track, in front of
 // the lower track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
-// dolls look thrown.
+// dolls look thrown. The band is not much higher than a dead doll, so there they lie close to the rails
+// and only half as far off and turned (LYING_LOOSE): a doll that lies over the border looks as if it floats.
 const LYING_MIDDLE_X = 1405;
 const LYING_GAP = 150;
-const LYING_Y = { top: 216, bottom: 568 };
+const LYING_Y = { top: 242, bottom: 568 };
+const LYING_LOOSE = { top: 0.5, bottom: 1 };
 const LYING_OFFSETS = [
   { dx: 0, dy: 6, tilt: -7 },
   { dx: 6, dy: -5, tilt: 5 },
@@ -119,17 +126,17 @@ const LYING_OFFSETS = [
 export function getLyingSpot(side, count, index) {
   const { dx, dy, tilt } = LYING_OFFSETS[index];
   return {
-    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx,
-    y: LYING_Y[side] + dy,
-    tilt,
+    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx * LYING_LOOSE[side],
+    y: LYING_Y[side] + dy * LYING_LOOSE[side],
+    tilt: tilt * LYING_LOOSE[side],
   };
 }
 
 // A thing the tram hits, such as a car, comes to rest on the grass next to the track, in the same
 // place as the dolls. x, y: the middle of its base.
 export const THING_REST = {
-  car: { top: { x: 1500, y: 270 }, bottom: { x: 1500, y: 622 } },
-  bag: { top: { x: 1500, y: 255 }, bottom: { x: 1500, y: 622 } },
+  car: { top: { x: 1500, y: 284 }, bottom: { x: 1500, y: 622 } },
+  bag: { top: { x: 1500, y: 272 }, bottom: { x: 1500, y: 622 } },
 };
 
 // How high a hit doll flies above the straight way to its spot. Off the main track it flies up onto

@@ -3,23 +3,29 @@
 import { useState } from "react";
 import {
   getBackdrop,
+  getBorderPicture,
   getClouds,
   getJoinWater,
   getTileNumber,
   getTilePicture,
+  hasBorderPillar,
 } from "./backdrops.js";
-import { STAGE, TILE_WIDTH } from "./geometry.js";
+import { BORDER_FOOT, STAGE, TILE_WIDTH } from "./geometry.js";
 import { getPictureUrl, getSprite } from "./sprites.js";
+import sizes from "../../assets/scene/sizes.json";
 import { prefersReducedMotion } from "./timing.js";
 
 // Both modes are in the style, and the browser loads only the one that scene.css uses.
 function getTileStyle(backdrop, tile, place) {
   const [first, second] = getClouds(backdrop, tile);
-  const getUrl = (theme) => `url("${getPictureUrl(getTilePicture(backdrop, tile, theme))}")`;
+  const getUrl = (getPicture, theme) =>
+    `url("${getPictureUrl(getPicture(backdrop, tile, theme))}")`;
   return {
     left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%`,
-    "--day": getUrl("light"),
-    "--night": getUrl("dark"),
+    "--day": getUrl(getTilePicture, "light"),
+    "--night": getUrl(getTilePicture, "dark"),
+    "--border-day": getUrl(getBorderPicture, "light"),
+    "--border-night": getUrl(getBorderPicture, "dark"),
     "--cloud-1-left": first.left,
     "--cloud-1-width": first.width,
     "--cloud-1-height": first.height,
@@ -39,7 +45,7 @@ function Tile({ backdrop, tile, place }) {
 // In a round with no tile before it, a wide, low window still shows a small part of that place. This
 // tile's own picture lies there, mirrored, so the land runs on and no other picture loads.
 function MirroredTile({ backdrop, tile }) {
-  return <div className="scene-tile -scale-x-100" style={getTileStyle(backdrop, tile, -1)} />;
+  return <div className="scene-tile is-mirrored" style={getTileStyle(backdrop, tile, -1)} />;
 }
 
 // The quay end over the join of the tile before and this one, when only one of them has water there
@@ -60,12 +66,31 @@ function JoinEnd({ side }) {
   );
 }
 
+// The stone pillar on the join of the tile before and this one, when their borders differ
+// (hasBorderPillar). Its foot stands on the foot of the borders.
+function BorderPillar() {
+  const { width, height, foot } = sizes.borderPillar;
+  return (
+    <div
+      className="scene-border-pillar"
+      style={{
+        left: `calc(${-STAGE.left - width / 2} * var(--unit))`,
+        top: `calc(${BORDER_FOOT - foot} * var(--unit))`,
+        width: `calc(${width} * var(--unit))`,
+        height: `calc(${height} * var(--unit))`,
+        "--day": `url("${getPictureUrl("borders/pillar/day")}")`,
+        "--night": `url("${getPictureUrl("borders/pillar/night")}")`,
+      }}
+    />
+  );
+}
+
 // tram: the tram of this round. When the front page gets another one, its backdrop blends in over the old
 // one, which then goes. With reduced motion it changes at once.
 // tile: which panorama tile this dilemma has, from 0. tramBefore: the tram of the round in the tile
 // before, or null. After a crash it can be another city: its land stays there, and the new tram drives on
 // into its own. The outer edges of all tiles are the same, so they join, apart from the water of a city: a
-// quay end closes it where the other tile has land there.
+// quay end closes it where the other tile has land there, and a pillar stands between two borders.
 // hasNextTile: after a vote the tram drives on to the next one, so it loads only then.
 export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
   const backdrop = getBackdrop(tram);
@@ -89,6 +114,7 @@ export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
           <Tile backdrop={layer} tile={tile} place={0} />
           {hasNextTile && <Tile backdrop={layer} tile={tile} place={1} />}
           {joinWater && <JoinEnd side={joinWater} />}
+          {tramBefore && hasBorderPillar(tramBefore, layer) && <BorderPillar />}
         </div>
       ))}
     </div>

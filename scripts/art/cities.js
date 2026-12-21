@@ -8,17 +8,20 @@
 // - white: their cream walls turn white.
 // A toy: [name, height, options]. Options: before (extra room), white, flip, and crop (the part of the
 // picture from one share of its width to another).
+import { TILE_WIDTH } from "../../client/src/components/scene/geometry.js";
 import { getBox } from "./sheet-map.js";
 
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
 export const CITY_QUALITY = 0.62;
 
-// The empty hills on which every city stands.
+// The empty hills on which every city stands. Its clouds go (hasClouds): the roofs of a city reach up to
+// them, and where the window hides the clouds (scene.css), it would cut the roofs too.
 export const CITY_LAND = {
   sheet: "cities/land",
   clouds: [getBox(490, 0, 655, 97), getBox(1435, 0, 1610, 121)],
   windows: [],
   skyHoles: [],
+  hasClouds: false,
 };
 
 // The line on which the near houses stand, and where the deck of a bridge lies.
@@ -117,6 +120,21 @@ export const CITY_PLANTS = {
   melbourne: ["nature/1", "nature/2"],
 };
 
+// The border between each backdrop and the grass band (cut-borders.js): a quay along the water at the front
+// of a tile, and a lower edge on land. The names are strips of BORDER_STRIPS in sheet-map.js.
+// - hills: a dry stone wall.
+// - oslo: a granite quay along the harbor, and a low granite kerb on land.
+// - istanbul: a stone quay with an iron railing, as along the Bosphorus.
+// - lisbon: a stone quay with the black and white wave of its pavements, and bollards.
+// - melbourne: a bluestone wall with an iron railing, as along the Yarra.
+export const BORDERS = {
+  hills: { land: "dry-stone-wall" },
+  oslo: { water: "oslo-quay", land: "oslo-kerb" },
+  istanbul: { water: "istanbul-quay" },
+  lisbon: { water: "lisbon-quay" },
+  melbourne: { water: "melbourne-quay" },
+};
+
 // A strip of water: pieces of a painted strip, without its rounded ends. Each end is a shore (ends,
 // city-layout.js), or the edge of the tile, where the water runs on into the next tile (through). parts:
 // the parts of the strip that take turns.
@@ -126,8 +144,15 @@ const getWater = ({ name, height, count, parts, ...row }) => ({
   toys: Array.from({ length: count }, (_, index) => [name, height, { crop: parts[index % 2] }]),
 });
 
-// Water with a low quay, at the front of a city.
+// A tile with a river or a harbor lies this much higher: all its toys, also the water and its quay, so a
+// wide river shows between the quay and the border. The land under the water fades out (HORIZON), but the
+// water stays whole down behind the border, so there is no gap and no line at a join. The painted water is
+// not as high as that, so it is stretched down, without its quay (deepenWater in city-layout.js).
+export const RIVER_LIFT = 28;
+
+// Water with a low quay, at the front of a city. lift: see RIVER_LIFT.
 const QUAY_STRIP = {
+  lift: RIVER_LIFT,
   base: 284,
   shore: CITY_GROUND,
   name: "shore/1",
@@ -138,19 +163,27 @@ const QUAY_STRIP = {
   ],
 };
 
+// The row where the painted water starts under its quay, before the lift: the quay is the top 42% of it.
+const QUAY_SHARE = 0.42;
+export const WATER_LINE = Math.round(
+  QUAY_STRIP.base - QUAY_STRIP.height * (1 - QUAY_SHARE) - RIVER_LIFT,
+);
+
 // The river that runs through all 3 tiles of a city, from edge to edge, so the water never stops. It is the
 // same in every city, so after a derail the tiles of two cities with water join too.
 const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
 // Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
-export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height;
+export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height - RIVER_LIFT;
 
-// A harbor that ends in its tile, with a quay end on both sides.
-const HARBOR = getWater({ ...QUAY_STRIP, left: 140, count: 11, ends: "quay" });
+// The end of the river just inside a tile whose neighbor has it, closed by a quay end on its land side. from,
+// to: the part of the tile with the water. After the river of tile 1 it is longer, so its end is out of sight
+// also when the camera has moved on after a vote.
+const getRiverEnd = (from, to) => ({ ...RIVER, span: [from, to], ends: "quay" });
 
 // The river where a bay or a beach opens into it, at mouth: where the bay or the sand starts. There the
 // quay stops, or this much further in (mouthInset), so its ends lie over the round ends of the sand. wall:
 // the share of the painted strip at its top that is the quay.
-const getRiver = (mouth, mouthInset = 0) => ({ ...RIVER, mouth, mouthInset, wall: 0.42 });
+const getRiver = (mouth, mouthInset = 0) => ({ ...RIVER, mouth, mouthInset, wall: QUAY_SHARE });
 
 // A bay that reaches back to the far houses and ends in a river at the front: from left, this many pieces
 // of 98 wide.
@@ -184,11 +217,11 @@ const SAND = {
 // prettier-ignore
 export const CITIES = {
   oslo: [
-    // The fjord: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
+    // The fjord, from edge to edge: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
     [
       getFarRow([["nature/4", 42], ["oslo-2/2", 38], ["nature/4", 46], ["oslo-3/6", 36], ["nature/4", 48], ["nature/3", 44]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/3", 66], ["oslo-3/1", 70], ["oslo-3/2", 66], ["oslo-2/3", 66], ["oslo-3/3", 60], ["oslo-3/1", 72], ["nature/2", 42], ["oslo-3/2", 68]]),
-      HARBOR,
+      RIVER,
       getFrontRow(44, [["nature/3", 56], ["nature/2", 44], ["oslo-3/2", 78], ["oslo-2/3", 78], ["oslo-3/4", 76], ["nature/1", 46], ["oslo-2/4", 70], ["oslo-3/2", 76], ["oslo-1/1", 88, { white: true, before: 4 }], ["nature/1", 44, { before: 4 }], ["oslo-2/1", 90], ["oslo-1/6", 88], ["nature/2", 44], ["oslo-2/4", 70], ["nature/4", 56], ["oslo-2/2", 64], ["nature/1", 46], ["oslo-3/2", 78], ["oslo-2/3", 78], ["nature/4", 58], ["oslo-3/6", 60], ["nature/1", 40]]),
       getBoat(1010, "oslo-2/7", 30),
       getBoat(1420, "oslo-2/6", 32),
@@ -197,12 +230,14 @@ export const CITIES = {
     // The centre: the cathedral, the City Hall, Akershus on its green and the palace in its park.
     [
       getFarRow([["nature/4", 44], ["oslo-2/3", 48], ["oslo-3/1", 50], ["nature/4", 46], ["oslo-3/2", 48], ["nature/4", 48], ["oslo-2/2", 40]]),
+      getRiverEnd(0, 190),
       getMiddleRow([["nature/2", 42], ["oslo-3/1", 70], ["oslo-2/3", 68], ["oslo-3/2", 68], ["oslo-3/3", 62], ["oslo-3/1", 72], ["oslo-2/3", 70], ["nature/4", 54]]),
       getFrontRow(44, [["nature/2", 46], ["oslo-2/2", 66], ["nature/1", 46], ["oslo-3/5", 64], ["oslo-2/5", 104], ["oslo-2/3", 80], ["nature/1", 48], ["oslo-1/2", 100, { before: 14 }], ["nature/1", 48], ["oslo-3/1", 86], ["nature/2", 48], ["oslo-1/3", 90], ["nature/3", 58], ["nature/2", 48], ["oslo-1/5", 74], ["nature/2", 48], ["oslo-3/2", 80], ["oslo-2/3", 80], ["nature/1", 46], ["oslo-3/4", 76], ["nature/4", 56], ["oslo-3/6", 62], ["nature/2", 44], ["nature/1", 40]]),
     ],
     // The hills above the city: the ski jump of Holmenkollen in the forest, wooden houses and villas.
     [
       getFarRow([["nature/4", 42], ["nature/3", 50], ["nature/4", 46], ["nature/3", 52], ["nature/4", 44], ["nature/3", 48]]),
+      getRiverEnd(TILE_WIDTH - 62, TILE_WIDTH),
       getMiddleRow([["nature/4", 48], ["oslo-2/2", 48], ["nature/4", 54], ["nature/3", 52], ["oslo-3/6", 48], ["nature/4", 58], ["nature/3", 60], ["nature/4", 56], ["oslo-2/2", 50], ["nature/3", 54]]),
       getFrontRow(44, [["nature/4", 56], ["oslo-2/2", 68], ["nature/3", 58], ["oslo-3/6", 66], ["nature/2", 46], ["oslo-3/6", 68, { flip: true }], ["nature/4", 60], ["oslo-1/4", 108, { before: 3 }], ["nature/4", 62], ["nature/3", 60], ["oslo-2/2", 70], ["nature/2", 48], ["oslo-3/6", 70], ["nature/4", 60], ["oslo-2/2", 68, { flip: true }], ["nature/2", 46], ["oslo-3/6", 66], ["nature/4", 58], ["oslo-2/2", 66], ["nature/3", 56], ["nature/2", 44], ["oslo-3/6", 66]]),
     ],

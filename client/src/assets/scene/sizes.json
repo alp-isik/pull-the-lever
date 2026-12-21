@@ -19,7 +19,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -37,7 +38,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -55,7 +57,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       }
     ],
     "oslo": [
@@ -64,54 +67,57 @@
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
-          "left": false,
-          "right": false
-        }
+          "left": true,
+          "right": true
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
-          "left": false,
+          "left": true,
           "right": false
-        }
+        },
+        "border": 2
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": false,
-          "right": false
-        }
+          "right": true
+        },
+        "border": 3
       }
     ],
     "istanbul": [
@@ -120,54 +126,57 @@
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ],
     "lisbon": [
@@ -176,54 +185,57 @@
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ],
     "melbourne": [
@@ -232,54 +244,57 @@
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
           {
             "left": 490,
             "width": 165,
-            "height": 97
+            "height": 0
           },
           {
             "left": 1435,
             "width": 175,
-            "height": 121
+            "height": 0
           }
         ],
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ]
   },
@@ -6048,5 +6063,10 @@
       "middleX": 64.8,
       "middleY": 33.4
     }
+  },
+  "borderPillar": {
+    "width": 27,
+    "height": 47,
+    "foot": 42
   }
 }

@@ -6,15 +6,17 @@
 import { readFileSync } from "node:fs";
 import {
   FAR_LIFT,
+  HORIZON,
   MAIN_Y,
   TILE_WIDTH,
   WAIT_X,
 } from "../../client/src/components/scene/geometry.js";
+import { WATER_LINE } from "./cities.js";
 import { PX_PER_UNIT } from "./sheet-map.js";
 
 // A toy stays this far inside its tile, so the next tile never cuts it. Only water that runs on into
 // the next tile (through) goes up to the edges.
-const FREE_EDGE = 2;
+const FREE_EDGE = 4;
 // How many units of a toy a nearer one may cover at the bottom, when both are near.
 const MAX_COVERED = 6;
 // How far apart the end of a bridge and the land may be, and how much higher or lower, in scene units.
@@ -111,7 +113,9 @@ function placeShoreEnds(water, { ends, base }) {
     [0, shown, top, 1],
     [1 - shown, 1, top, 1],
   ];
-  return names.map((name, side) => {
+  // Where the water runs on into the next tile, it has no end.
+  const isOpen = [water[0].left === 0, water.at(-1).right === TILE_WIDTH];
+  const shoreEnds = names.map((name, side) => {
     const box = getBox(name, "shore", { left: 0, base, height, crop: crops[side] });
     const width = box.right - box.left;
     const left =
@@ -123,6 +127,7 @@ function placeShoreEnds(water, { ends, base }) {
     const clearWater = { side: inner, share: END_OVER_WATER };
     return { ...box, left, right: left + width, fades, clearWater };
   });
+  return shoreEnds.filter((_, side) => !isOpen[side]);
 }
 
 // A strip of sand gets round ends, as a beach does.
@@ -257,11 +262,12 @@ function getSpanAt(placed, left, kinds) {
   return getSpan(placed.find(([toy]) => kinds.includes(toy?.kind) && toy.left === left));
 }
 
-// Water that runs on into the next tile reaches the edges of its tile, and the edge cuts its last piece.
-function cutAtEdge(water) {
+// Water that runs on into the next tile reaches the edges of its tile, and the edge cuts its last piece. span:
+// the part of the tile that has the water, when it ends in this tile.
+function cutToSpan(water, [from, to] = [0, TILE_WIDTH]) {
   return water
-    .filter((toy) => toy.left < TILE_WIDTH)
-    .map((toy) => (toy.right > TILE_WIDTH ? cutToy(toy, toy.left, TILE_WIDTH) : toy));
+    .filter((toy) => toy.left < to && toy.right > from)
+    .map((toy) => cutToy(toy, Math.max(toy.left, from), Math.min(toy.right, to)));
 }
 
 function findMistakes(rows, { facts, plants }) {
@@ -314,14 +320,14 @@ function findMistakes(rows, { facts, plants }) {
     }
   }
 
-  // Each strip of water ends in a shore on both sides, not in a straight cut. Water that runs on into the
-  // next tile reaches both edges of its tile (layOutCity checks the next tile).
+  // Each strip of water ends in a shore on both sides, not in a straight cut, or runs on into the next
+  // tile at the edge of its own (layOutCity checks that tile).
   for (const water of waterRows) {
     const { left, right } = getSpan(water);
     const ends = all.filter(({ kind }) => kind === "shore");
     const hasEnd = (edge) => ends.some((end) => end.left < edge && end.right > edge);
-    const isOpen = water[0].through && left === 0 && right === TILE_WIDTH;
-    if (!isOpen && (!hasEnd(left) || !hasEnd(right))) {
+    const isOpen = (edge) => water[0].through && (edge === 0 || edge === TILE_WIDTH);
+    if ([left, right].some((edge) => !isOpen(edge) && !hasEnd(edge))) {
       say(water[0], "water that ends in a straight cut");
     }
   }
@@ -378,7 +384,7 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
   const placed = rows.map((row) => {
     if (row.kind === "bridge") return [];
     const toys = placeRow(row).map((toy) => ({ ...toy, shore: row.shore, through: row.through }));
-    return row.through ? cutAtEdge(toys) : toys;
+    return row.through ? cutToSpan(toys, row.span) : toys;
   });
   rows.forEach((row, index) => {
     if (row.ends) {
@@ -396,9 +402,26 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
     }
   });
   fillEnds(placed, rows, trees);
-  const mistakes = findMistakes(placed, { facts, plants });
+  const lift = Math.max(0, ...rows.map((row) => row.lift ?? 0));
+  const lifted = placed.map((row) => row.map((toy) => deepenWater(liftToy(toy, lift))));
+  const mistakes = findMistakes(lifted, { facts, plants });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
-  return placed.flat();
+  return lifted.flat();
+}
+
+// A toy this many units higher, with the shore line of its water.
+function liftToy(toy, lift) {
+  const shore = toy.shore === undefined ? {} : { shore: toy.shore - lift };
+  return { ...toy, top: toy.top - lift, base: toy.base - lift, ...shore };
+}
+
+// Water, or a shore at its end, that reaches down behind the border (HORIZON). Only its part below
+// WATER_LINE is stretched, so the quay keeps its height. stretch: that line and the painted height, in rows
+// from the top of the toy.
+function deepenWater(toy) {
+  if ((toy.kind !== "water" && toy.kind !== "shore") || toy.base <= WATER_LINE) return toy;
+  const stretch = { from: Math.max(0, WATER_LINE - toy.top), painted: toy.base - toy.top };
+  return { ...toy, base: HORIZON[1], stretch };
 }
 
 // The piece of water at one edge of a tile (x 0 or TILE_WIDTH), or null where the tile has land there.
@@ -437,9 +460,10 @@ export function layOutCity(tiles, options) {
 // the old tile. The water on its left is cleared, so the water of the old tile shows.
 export function getJoinEnd(water) {
   const width = water.right - water.left;
-  const [, end] = placeShoreEnds([{ ...water, left: -width, right: 0 }], {
+  const base = water.top + water.stretch.painted;
+  const [, end] = placeShoreEnds([{ ...water, left: -width, right: 0, base }], {
     ends: "quay",
-    base: water.base,
+    base,
   });
-  return end;
+  return deepenWater(end);
 }
