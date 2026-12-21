@@ -1,6 +1,6 @@
 // The line icons of the app: a 24 by 24 grid, a round line of 2, no fill, drawn in the text color.
 // One icon per meaning: the pencil edits, the trash can deletes, the open eye shows the password and
-// the crossed eye hides it, the arrow goes on, the chevron opens, the speaker shows
+// the crossed eye hides it, the arrow goes on, the chevron opens, the arrow out of the box shares, the speaker shows
 // that the sound is on, and the one with a cross that it is off. The sun and the moon are painted
 // (ThemeToggle.jsx).
 // Each icon is 20px. A button with only an icon needs its word as aria-label and title.
@@ -81,6 +81,15 @@ export function ChevronDownIcon() {
   return (
     <LineIcon>
       <path d="M6 9l6 6 6-6" />
+    </LineIcon>
+  );
+}
+
+export function ShareIcon() {
+  return (
+    <LineIcon>
+      <path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" />
+      <path d="M5 12.5V20h14v-7.5" />
     </LineIcon>
   );
 }

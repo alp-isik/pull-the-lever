@@ -1,0 +1,102 @@
+/* The group photo of the end screen (components/photo/GroupPhoto.jsx). photoLayout.js works out where
+   everything stands, in px, so here is only how it looks. */
+
+/* It takes about half of the screen, so the verdict under it is in view too. The land fades out at its
+   edges, as in the scene (scene.css). */
+.photo {
+  position: relative;
+  overflow: hidden;
+  height: clamp(17rem, 50dvh, 34rem);
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.16) 1.5%,
+      rgb(0 0 0 / 0.5) 3%,
+      rgb(0 0 0 / 0.84) 4.5%,
+      #000 6%,
+      #000 94%,
+      rgb(0 0 0 / 0.84) 95.5%,
+      rgb(0 0 0 / 0.5) 97%,
+      rgb(0 0 0 / 0.16) 98.5%,
+      transparent
+    ),
+    linear-gradient(to bottom, transparent, #000 5%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
+.photo-land {
+  position: absolute;
+  background-size: 100% 100%;
+}
+
+.photo-toy,
+.photo-shadow {
+  position: absolute;
+  max-width: none;
+}
+
+/* A thin shadow around each doll, so the ones in front stand out from the ones behind them. */
+.photo-doll {
+  filter: drop-shadow(0 1px 2.5px rgb(0 0 0 / 0.45));
+}
+
+.photo-shadow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.28) 55%, transparent);
+}
+
+/* The same night as in the scene (moonlight.js). */
+:root[data-theme="dark"] .photo-moonlit {
+  filter: url("#photo-moonlight");
+}
+
+/* The name on the player's feet looks like "Your pick" on an answer card. */
+.photo-tag {
+  position: absolute;
+  translate: -50% -100%;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-main);
+  color: var(--color-on-main);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The board of a class photo: a wooden sign on two posts in the grass. */
+.photo-board {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: max-content;
+  max-width: min(100% - 2.5rem, 46rem);
+  padding-bottom: 16px;
+  translate: -50% 0;
+}
+
+.photo-board::before {
+  content: "";
+  position: absolute;
+  inset: 50% 22% 0;
+  border: solid var(--color-middle);
+  border-width: 0 9px;
+}
+
+.photo-board > .toy-board {
+  position: relative;
+  padding: 10px 27px 16px;
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .photo-board {
+    width: calc(100% - 2.5rem);
+  }
+
+  .photo-board > .toy-board {
+    padding-inline: 15px;
+  }
+}

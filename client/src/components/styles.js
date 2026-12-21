@@ -51,6 +51,10 @@ export const quietLinks =
 export const sceneBox =
   "scene-box relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";
 
+// The box of the group photo on the end screen (GroupPhoto.jsx): the whole width of a phone, and wider
+// than the text on a wide screen.
+export const photoBox = "-mx-4 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";
+
 // The light and dark mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
 
@@ -107,6 +111,9 @@ export const unselectedTab = `${tab} mb-[3px] cursor-pointer text-muted hover:te
 
 // A wooden sign: a part to read. The padding makes room for the painted rim and the lower edge.
 export const card = "toy-board toy-sign px-[25px] pt-[23px] pb-[27px]";
+
+// The same sign for the three numbers of the end screen, with less room around them.
+export const numbersSign = "toy-board toy-sign self-start px-5 pt-[14px] pb-[20px]";
 
 // A smaller sign for one message (Notice.jsx), and the same sign for an error.
 export const messageBox = "toy-board toy-sign px-[17px] pt-[10px] pb-[16px] text-sm";

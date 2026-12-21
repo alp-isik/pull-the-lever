@@ -16,6 +16,8 @@ import {
   SIDES,
 } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
+import { getHits } from "../components/photo/hits.js";
+import { getPhotoPictures } from "../components/photo/photoLayout.js";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
 import {
@@ -30,6 +32,7 @@ import {
   getSprite,
   loadBackdrop,
   PicturesToLoad,
+  preloadPictures,
   preloadScene,
   preloadTram,
   waitForPictures,
@@ -60,6 +63,18 @@ function findUnansweredIndex(dilemmas, startIndex) {
     }
   }
   return dilemmas.length;
+}
+
+// The group photo of the end screen, ready when the player gets there. dilemmas: with all picks but the
+// last one, which is picked.
+function preloadPhoto(dilemmas, lastDilemma, lastOptionId) {
+  const picks = dilemmas.flatMap(({ id, key, options, pickedOptionId }) => {
+    const pickedId = id === lastDilemma.id ? lastOptionId : pickedOptionId;
+    const option = options.find((item) => item.id === pickedId);
+    return option ? [{ ...option, key, pickedPosition: option.position }] : [];
+  });
+  const mode = document.documentElement.dataset.theme === "dark" ? "night" : "day";
+  preloadPictures(getPhotoPictures(getHits(picks), mode));
 }
 
 export default function PlayPage() {
@@ -288,6 +303,9 @@ export default function PlayPage() {
       // A slow answer used up a part of the wait, or all of it.
       const delaySeconds = Math.max(0, hitTime.current - performance.now()) / 1000;
       setResults({ ...voteResults, isEarlierVote, delaySeconds });
+      if (isLastDilemma) {
+        preloadPhoto(dilemmas, dilemma, voteResults.pickedOptionId);
+      }
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
         const nextTram = changeTram();
