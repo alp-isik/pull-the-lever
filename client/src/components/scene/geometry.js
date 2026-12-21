@@ -25,6 +25,9 @@ const LOWER_Y = MAIN_Y + STEP;
 // a jump. Every straight track is one repeated image of 3 sleepers (tracks/straight.webp), from x 0.
 const SLEEPER_STEP = TILE_WIDTH / 36;
 export const TRACK_PIECE_WIDTH = 3 * SLEEPER_STEP;
+// The grass along the straight tracks is one picture as wide as a tile, so its clumps never repeat in
+// sight (scripts/art/grass-blades.js).
+export const TRACK_GRASS_PIECES = TILE_WIDTH / TRACK_PIECE_WIDTH;
 // The painted turnout lies between these two gaps between sleepers, so the straight tracks join
 // it without a jump.
 export const TURNOUT = { left: 10 * SLEEPER_STEP, right: 21 * SLEEPER_STEP };
@@ -182,33 +185,73 @@ export function getPassengerLyingSpot(index) {
   return { x: PASSENGER_LYING_X + index * LYING_GAP + dx, y: LYING_Y.bottom + dy, tilt };
 }
 
-// The flower clumps in the grass (Flowers.jsx), a list for each panorama tile (backdrops.js), so
-// two tiles side by side do not look copied. flower: its pictures in assets/scene/flowers/. x, y:
-// the middle of its base. isMirrored: it is drawn mirrored. They stand only where nothing else ever
-// comes: in front of the main track left of the player, and in front of the turnout's curve between
-// the player and the derailed tram. The rest of the grass gets the dolls, the things and the tram,
-// or they fly over it (test-hit.js checks this for every kind of round).
+// The single flowers in the grass (Flowers.jsx), a list for each panorama tile (backdrops.js), so
+// two tiles side by side do not look copied. A blank line starts a new small group. flower: its
+// pictures in assets/scene/flowers/. x, y: the middle of its base. size: its share of the painted
+// size, 1 if there is none. isMirrored: it is drawn mirrored. A few on each tile, with open grass
+// between them: mostly one alone, now and then 2 or 3 close together, and each tile has all 8 kinds.
+// They stand only where nothing else ever comes, with 10 units to spare: in front of the main track
+// left of the turnout's curve (not on the player), and in a strip along the bottom edge, in front of
+// the lower track and the wreck. The rest of the grass gets the dolls, the things and the tram, or
+// they fly over it (test-hit.js checks this for every kind of round).
 export const FLOWER_SPOTS = [
   [
-    { flower: "daisies", x: 95, y: 520 },
-    { flower: "grass-tuft", x: 250, y: 450, isMirrored: true },
-    { flower: "poppies", x: 385, y: 585 },
-    { flower: "buttercups", x: 705, y: 500 },
-    { flower: "daisy-tuft", x: 780, y: 595, isMirrored: true },
+    { flower: "tulip", x: 424, y: 645, size: 1.1, isMirrored: true },
+
+    { flower: "violet", x: 71, y: 562, size: 1.2, isMirrored: true },
+
+    { flower: "cosmos", x: 318, y: 501, size: 1.2 },
+
+    { flower: "poppy", x: 595, y: 674, size: 0.9 },
+
+    { flower: "cornflower", x: 1626, y: 696, size: 0.9, isMirrored: true },
+
+    { flower: "daisy", x: 1973, y: 682 },
+    { flower: "daisy", x: 1954, y: 673, size: 1.1, isMirrored: true },
+
+    { flower: "buttercup", x: 1375, y: 690, size: 1.2, isMirrored: true },
+    { flower: "buttercup", x: 1396, y: 682, isMirrored: true },
+
+    { flower: "marigold", x: 753, y: 568, size: 0.9 },
   ],
   [
-    { flower: "pink-bush", x: 70, y: 460 },
-    { flower: "daisy-tuft", x: 205, y: 590 },
-    { flower: "blue-flowers", x: 345, y: 470, isMirrored: true },
-    { flower: "poppies", x: 690, y: 575, isMirrored: true },
-    { flower: "grass-tuft", x: 750, y: 510 },
+    { flower: "daisy", x: 179, y: 665 },
+    { flower: "daisy", x: 159, y: 659, isMirrored: true },
+
+    { flower: "poppy", x: 432, y: 609, size: 0.9 },
+
+    { flower: "cornflower", x: 142, y: 492, size: 1.1, isMirrored: true },
+
+    { flower: "marigold", x: 704, y: 534 },
+
+    { flower: "tulip", x: 1987, y: 689 },
+
+    { flower: "cosmos", x: 1615, y: 692 },
+
+    { flower: "marigold", x: 1354, y: 698 },
+    { flower: "violet", x: 1331, y: 696, isMirrored: true },
+    { flower: "marigold", x: 1377, y: 689, size: 1.2, isMirrored: true },
+
+    { flower: "buttercup", x: 821, y: 672, isMirrored: true },
   ],
   [
-    { flower: "blue-flowers", x: 130, y: 445 },
-    { flower: "daisies", x: 290, y: 560, isMirrored: true },
-    { flower: "buttercups", x: 405, y: 455 },
-    { flower: "pink-bush", x: 700, y: 490, isMirrored: true },
-    { flower: "grass-tuft", x: 775, y: 600 },
+    { flower: "tulip", x: 76, y: 534, size: 1.1, isMirrored: true },
+
+    { flower: "violet", x: 662, y: 566, size: 1.1, isMirrored: true },
+
+    { flower: "buttercup", x: 479, y: 665, isMirrored: true },
+
+    { flower: "marigold", x: 267, y: 528, size: 1.1 },
+
+    { flower: "poppy", x: 1707, y: 681, size: 0.9, isMirrored: true },
+
+    { flower: "cosmos", x: 1504, y: 679, size: 0.9, isMirrored: true },
+    { flower: "cosmos", x: 1483, y: 682 },
+
+    { flower: "daisy", x: 1892, y: 695 },
+
+    { flower: "cornflower", x: 1112, y: 698, isMirrored: true },
+    { flower: "marigold", x: 1138, y: 696 },
   ],
 ];
 
@@ -239,12 +282,33 @@ function makeRoute(points) {
   return { points, distances, length: distances.at(-1) };
 }
 
-// The way from the main track down to the lower one. The cut script bends the rails of the swinging piece
-// along it (scripts/art/swing-track.js).
-export const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
+// The way from the main track down to the lower one.
+const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
 
-// The swinging piece of the turnout, from the main track to the lower one: tracks/swing-1 and on.
-export const SWING_FRAMES = [1, 2, 3, 4, 5].map((number) => `tracks/swing-${number}`);
+// The two switch blades of the turnout: the thin rails at its start, cut out of the painted turnout
+// (scripts/art/turnout-blades.js). Each one turns on its heel, the end where it joins the fixed
+// rails. The curved blade leads to the lower track: it lies against the main track's far rail when
+// the turnout is set for the lower track. The straight blade leads on along the main track: it lies
+// against the near rail when the turnout is set for the main track. The other blade then stands
+// away from its rail, with a gap. heel: the middle of the top of the blade at its heel.
+const BLADE_HEEL_X = TURNOUT.left + 196.5;
+export const BLADES = [
+  { name: "tracks/blade-curved", heel: [BLADE_HEEL_X, MAIN_Y + 1], closesFor: "bottom" },
+  { name: "tracks/blade-straight", heel: [BLADE_HEEL_X, MAIN_Y + 21], closesFor: "top" },
+];
+// How long a blade is, from its tip to its heel, and how far its tip moves at a pull. A real blade
+// moves about a tenth of the width of the track: that is 2 px on a screen. These move a third of
+// it, so a player sees the gap close on one side and open on the other.
+export const BLADE_LENGTH = 115;
+export const BLADE_THROW = 19;
+const BLADE_TURN = (Math.atan(BLADE_THROW / BLADE_LENGTH) * 180) / Math.PI;
+
+// The turn of a blade, as a CSS transform around its heel. share: from 0, set for the main track, to
+// 1, set for the lower track.
+export function getBladeTurn({ closesFor }, share) {
+  const closedShare = closesFor === "bottom" ? 1 : 0;
+  return `rotate(${BLADE_TURN * (share - closedShare)}deg)`;
+}
 
 // The tram's routes, along the middle line of the rails: "top" and "bottom" from the wait to the
 // stop after the vote, and "on" from the stop in the tile before to the wait in this tile. After a

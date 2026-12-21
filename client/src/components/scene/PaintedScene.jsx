@@ -8,8 +8,8 @@
 // vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
 // player points at an option, its dolls look at the player in fear and wriggle a lot. After the vote
 // they look at the tram and fight with the rope until it hits them. The tram drives over the picked
-// track (drive.js): on a pull, the player throws the lever first, and the turnout swings to the lower
-// track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of the
+// track (drive.js): on a pull, the player throws the lever first, and the turnout's blades turn to
+// the lower track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of the
 // lower one. From the first hit every doll on the other track cries. Two labels change the round: "You"
 // puts the player and the lever on the lower track, and passengers sit in the tram, which derails on a
 // pull.
@@ -36,7 +36,7 @@ import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
-import { animateSwing, TileTracks, TrackPattern } from "./Tracks.jsx";
+import { animateBlades, TileTracks, TrackPattern } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
 import TramButton, { useTramChange } from "./TramButton.jsx";
 import { getTramPose } from "./tram-pose.js";
@@ -146,7 +146,7 @@ export default function PaintedScene({
       stopSounds();
       if (pickedSide === "bottom") {
         animateLever(stage, true);
-        animateSwing(stage, true);
+        animateBlades(stage, true);
       }
     };
   }, [pickedSide]);

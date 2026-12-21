@@ -292,61 +292,69 @@
       "width": 52,
       "height": 245
     },
-    "flowers/daisies/day": {
-      "width": 36,
-      "height": 27
-    },
-    "flowers/daisies/night": {
-      "width": 36,
-      "height": 27
-    },
-    "flowers/buttercups/day": {
-      "width": 33,
-      "height": 26
-    },
-    "flowers/buttercups/night": {
-      "width": 33,
-      "height": 26
-    },
-    "flowers/poppies/day": {
-      "width": 34,
-      "height": 32
-    },
-    "flowers/poppies/night": {
-      "width": 34,
-      "height": 32
-    },
-    "flowers/grass-tuft/day": {
-      "width": 33,
-      "height": 23
-    },
-    "flowers/grass-tuft/night": {
-      "width": 33,
-      "height": 23
-    },
-    "flowers/pink-bush/day": {
-      "width": 38,
-      "height": 25
-    },
-    "flowers/pink-bush/night": {
-      "width": 38,
-      "height": 25
-    },
-    "flowers/daisy-tuft/day": {
-      "width": 30,
+    "flowers/daisy/day": {
+      "width": 23,
       "height": 28
     },
-    "flowers/daisy-tuft/night": {
-      "width": 30,
+    "flowers/daisy/night": {
+      "width": 23,
       "height": 28
     },
-    "flowers/blue-flowers/day": {
-      "width": 36,
-      "height": 21
+    "flowers/buttercup/day": {
+      "width": 24,
+      "height": 27
     },
-    "flowers/blue-flowers/night": {
-      "width": 36,
-      "height": 21
+    "flowers/buttercup/night": {
+      "width": 24,
+      "height": 27
+    },
+    "flowers/poppy/day": {
+      "width": 24,
+      "height": 28
+    },
+    "flowers/poppy/night": {
+      "width": 24,
+      "height": 28
+    },
+    "flowers/cornflower/day": {
+      "width": 19,
+      "height": 28
+    },
+    "flowers/cornflower/night": {
+      "width": 19,
+      "height": 28
+    },
+    "flowers/cosmos/day": {
+      "width": 21,
+      "height": 28
+    },
+    "flowers/cosmos/night": {
+      "width": 21,
+      "height": 28
+    },
+    "flowers/violet/day": {
+      "width": 23,
+      "height": 28
+    },
+    "flowers/violet/night": {
+      "width": 23,
+      "height": 28
+    },
+    "flowers/marigold/day": {
+      "width": 27,
+      "height": 28
+    },
+    "flowers/marigold/night": {
+      "width": 27,
+      "height": 28
+    },
+    "flowers/tulip/day": {
+      "width": 21,
+      "height": 29
+    },
+    "flowers/tulip/night": {
+      "width": 21,
+      "height": 29
     },
     "tracks/straight": {
       "width": 163,
@@ -363,60 +371,15 @@
       "height": 119,
       "railsY": 53.7
     },
-    "tracks/swing-1": {
-      "width": 299,
-      "height": 157,
+    "tracks/blade-curved": {
+      "width": 179,
+      "height": 75,
       "railsY": 39.5
     },
-    "tracks/swing-2": {
-      "width": 299,
-      "height": 157,
+    "tracks/blade-straight": {
+      "width": 179,
+      "height": 75,
       "railsY": 39.5
-    },
-    "tracks/swing-3": {
-      "width": 299,
-      "height": 157,
-      "railsY": 39.5
-    },
-    "tracks/swing-4": {
-      "width": 299,
-      "height": 157,
-      "railsY": 39.5
-    },
-    "tracks/swing-5": {
-      "width": 299,
-      "height": 157,
-      "railsY": 39.5
-    },
-    "grass-blades/small-1/day": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
-    },
-    "grass-blades/small-1/night": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
-    },
-    "grass-blades/small-2/day": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
-    },
-    "grass-blades/small-2/night": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
-    },
-    "grass-blades/small-3/day": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
-    },
-    "grass-blades/small-3/night": {
-      "width": 56,
-      "height": 18,
-      "baseY": 12.6
     },
     "grass-blades/medium-1/day": {
       "width": 128,
@@ -479,11 +442,11 @@
       "baseY": 12.6
     },
     "grass-blades/tracks/straight/day": {
-      "width": 163,
+      "width": 1956,
       "height": 106
     },
     "grass-blades/tracks/straight/night": {
-      "width": 163,
+      "width": 1956,
       "height": 106
     },
     "grass-blades/tracks/turnout/day": {

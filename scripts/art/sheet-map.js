@@ -2,10 +2,8 @@
 // cut-sprites.js works with. From top to bottom: the sizes and the qualities, the sheets with one cut
 // layout (the jobs), the dolls, the panorama tiles, the ground, the flowers and the tracks.
 import {
-  BRANCH_POINTS,
-  getTrackY,
+  BLADES,
   STEP,
-  SWING_FRAMES,
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../../client/src/components/scene/geometry.js";
@@ -348,7 +346,11 @@ export const GROUND = {
 // are whole where they cross it and hide the bottom edge. margin: the room at each end for a blade that
 // leans out. endShare: the share at each end where the blades get fewer and shorter.
 // trackEdges: at each kind of gravel edge, the share of the density, how far the roots are from the edge
-// (out into the grass is more than 0), and the lengths as a share of height.
+// (out into the grass is more than 0), and the lengths as a share of height. creep: the short blades in
+// the gravel at the near edge and the sides.
+// clumps: the grass along an edge grows in clumps. waves: [length in units, weight] of the soft waves that
+// make them. thin, thick: the density in a thin spot and in a clump, as a share of density. shortest:
+// the length of the blades in a thin spot, as a share of those in a clump.
 export const GRASS_BLADES = {
   height: 13,
   width: [1.4, 2.4],
@@ -362,35 +364,49 @@ export const GRASS_BLADES = {
   margin: 6,
   endShare: 0.22,
   trackEdges: {
-    near: { share: 0.7, out: [-1, 3], lengths: [0.45, 1] },
+    near: { share: 0.7, out: [-1, 3], lengths: [0.35, 1] },
     side: { share: 0.4, out: [0, 1.5], lengths: [0.25, 0.5] },
     far: { share: 0.2, out: [-2, -0.5], lengths: [0.2, 0.45] },
+    creep: { share: 0.3, out: [-7, -1], lengths: [0.15, 0.4] },
+  },
+  clumps: {
+    waves: [
+      [150, 1],
+      [60, 0.8],
+      [24, 0.5],
+    ],
+    thin: 0.3,
+    thick: 1.8,
+    shortest: 0.4,
   },
 };
 
 // The strips of blades for the things on the grass: a few of each width in units, so two of them side by
 // side do not look copied. GrassFringe.jsx picks the nearest width and stretches it to the thing.
 export const GRASS_STRIPS = [
-  { size: "small", width: 50 },
   { size: "medium", width: 130 },
   { size: "large", width: 260 },
 ].flatMap(({ size, width }) =>
   [1, 2, 3].map((number) => ({ name: `${size}-${number}`, width, seed: width * 10 + number })),
 );
 
-// The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
-// its number on the sheet flowers-sheet.png. They all get one scale, so each clump is smaller than the
-// head of a doll. Number 4, the purple bells, is left out: its cut lost the purple of the bells.
-export const FLOWER_UNITS_PER_PIXEL = 0.12;
+// The single flowers in the grass, each with its own leaves: one green-screen sheet of 4 columns and
+// 2 rows, a flower in each cell, in this order. They all get one scale: the daisy is this many sprite
+// pixels tall.
+export const FLOWER_SHEET = "round17/single-flowers-leaves";
 export const FLOWERS = [
-  { file: "flowers/1", name: "daisies" },
-  { file: "flowers/2", name: "buttercups" },
-  { file: "flowers/3", name: "poppies" },
-  { file: "flowers/5", name: "grass-tuft" },
-  { file: "flowers/6", name: "pink-bush" },
-  { file: "flowers/7", name: "daisy-tuft" },
-  { file: "flowers/8", name: "blue-flowers" },
+  "daisy",
+  "buttercup",
+  "poppy",
+  "cornflower",
+  "cosmos",
+  "violet",
+  "marigold",
+  "tulip",
 ];
+export const FLOWER_COLUMNS = 4;
+export const FLOWER_ROWS = 2;
+export const DAISY_HEIGHT = 28;
 
 // The track sheet: a turnout with straight ends, and a buffer stop on a short end piece. Each part
 // is a box in sheet pixels, cut at gaps between sleepers, with the rails' middle line at railsY.
@@ -425,75 +441,131 @@ export const TRACK_PARTS = [
   { name: "tracks/buffer-stop", left: 1193, right: 1400, top: 875, bottom: 1050, railsY: 953.75 },
 ];
 
-// The piece of the turnout that swings to the lower track (swing-track.js), in sheet pixels. The sheet
-// "ground" is the turnout painted again without rails.
-// way: the tram's way to the lower track. curveShare: the painted rails turn down this much of it.
-// from, length: where the piece starts, and how long it is. Its end meets the main track, or the
-// lower one.
-// area: here the ground shows without the painted rails. It goes around everything that moves.
-// fixed: a bit of the main rails in this area that stays.
-// rail: the straight rails of the main track, to copy the steel from. rows: both rails. headHeight:
-// the shiny top of a rail. headFrom, headLength: a long piece of it. sideFrom, sideTo: here no sleeper
-// is behind the side of a rail.
-const PIXELS_ACROSS = (TURNOUT_BOX.right - TURNOUT_BOX.left) / (TURNOUT.right - TURNOUT.left);
-const toSheet = ([x, y]) => [
-  TURNOUT_BOX.left + (x - TURNOUT.left) * PIXELS_ACROSS,
-  MAIN_RAILS_Y + (y - getTrackY("top")) / TRACK_UNITS_PER_PIXEL,
-];
-export const SWING = {
-  ground: "round14/turnout-bed",
-  pictures: SWING_FRAMES.length,
-  way: BRANCH_POINTS.map(toSheet),
-  curveShare: 0.955,
-  from: 290,
-  length: 303,
-  area: [
-    [290, 435],
-    [593, 435],
-    [593, 474],
-    [616, 474],
-    [616, 504],
-    [593, 504],
-    [593, 551],
-    [603, 553],
-    [518, 641],
-    [480, 660],
-    [290, 585],
+// The turnout without its switch blades, and each blade as its own picture (turnout-blades.js), in
+// sheet pixels. The ground under the blades: band, the main track from the stock rail down to the
+// straight blade, comes from 4 sleepers further right (shift), and bed, under the straight blade,
+// from the sheet "ground", the turnout painted again without rails. stockHead: the rail under the
+// straight blade. blades: the outline of each blade, in the order of BLADES in geometry.js, from its
+// tip to its heel at x 473.5 and back. A blade reaches 1 pixel past its heel, over the fixed rail,
+// and the ground under it stops 1 pixel before, so no seam shows when it turns. jointWidth: its heel
+// end is dark, like the joint of two rails.
+const BLADE_HEEL = 473.5;
+const BLADE_OUTLINES = {
+  "tracks/blade-curved": [
+    [317, 473],
+    [322, 472],
+    [340, 471.3],
+    [360, 470.7],
+    [380, 470.7],
+    [400, 471.3],
+    [410, 472.5],
+    [420, 474.3],
+    [430, 476.6],
+    [440, 479.3],
+    [450, 482.3],
+    [460, 485.3],
+    [468, 488],
+    [BLADE_HEEL + 1, 489.8],
+    [BLADE_HEEL + 1, 515],
+    [468, 514.5],
+    [460, 512],
+    [448, 508],
+    [440, 505],
+    [420, 501],
+    [400, 497.5],
+    [380, 494],
+    [360, 491],
+    [340, 487],
+    [330, 486.5],
+    [322, 485],
+    [317, 480],
   ],
-  fixed: [
-    [592, MAIN_RAILS_Y],
-    [618, MAIN_RAILS_Y],
+  "tracks/blade-straight": [
+    [317, 515.5],
+    [330, 514.6],
+    [400, 514.6],
+    [440, 514.8],
+    [BLADE_HEEL + 1, 515],
+    [BLADE_HEEL + 1, 541],
+    [460, 541.5],
+    [452, 539.5],
+    [444, 535.5],
+    [440, 533],
+    [420, 529],
+    [400, 528],
+    [380, 526],
+    [360, 523],
+    [340, 519.8],
+    [324, 517.8],
+    [317, 516.5],
   ],
-  railsY: MAIN_RAILS_Y,
-  rail: {
-    rows: [
-      { top: 459, bottom: 486 },
-      { top: 516, bottom: 543 },
-    ],
-    headHeight: 13,
-    headFrom: 1000,
-    headLength: 240,
-    sideFrom: 1080,
-    sideTo: 1106,
-    jointWidth: 1.5,
-  },
 };
-// The piece in each of its pictures: the left half of the turnout.
-export const SWING_PARTS = SWING_FRAMES.map((name) => ({
+export const TURNOUT_ART = {
+  ground: "round14/turnout-bed",
+  band: {
+    area: [
+      [303, 458],
+      [BLADE_HEEL - 1, 458],
+      [BLADE_HEEL - 1, 515],
+      [303, 515],
+    ],
+    shift: 315,
+  },
+  bed: [
+    [315, 513],
+    [BLADE_HEEL - 1, 513],
+    [BLADE_HEEL - 1, 541],
+    [460, 541.5],
+    [452, 539.5],
+    [444, 535.5],
+    [440, 533],
+    [420, 529],
+    [400, 528],
+    [380, 526],
+    [360, 523],
+    [340, 519.8],
+    [324, 517.8],
+    [315, 516.5],
+  ],
+  // The top of the curved stock rail, where the straight blade hid it: for each column, the head of
+  // the main track's near rail (from row sourceTop, shift further right) is copied to the row of tops.
+  stockHead: {
+    tops: [
+      [318, 516],
+      [364, 517],
+      [380, 518],
+      [396, 521],
+      [404, 523],
+      [412, 525],
+      [420, 528],
+      [436, 533],
+    ],
+    sourceTop: 516,
+    height: 10,
+    shift: 315,
+  },
+  blades: BLADES.map(({ name }) => BLADE_OUTLINES[name]),
+  heelX: BLADE_HEEL + 1,
+  jointWidth: 1.5,
+};
+// The blades are cut with the same left, top and rails' line as the turnout, so they lie on it.
+const BLADE_BOX = { left: TURNOUT_BOX.left, right: BLADE_HEEL + 2, top: 435, bottom: 545 };
+export const BLADE_PARTS = BLADES.map(({ name }) => ({
   name,
-  left: TURNOUT_BOX.left,
-  right: (TURNOUT_BOX.left + TURNOUT_BOX.right) / 2,
-  top: 435,
-  bottom: 665,
+  ...BLADE_BOX,
   railsY: MAIN_RAILS_Y,
 }));
 
-// How wide the track and the turnout are in the scene, so their sleepers line up with each
-// other and with the tiles (geometry.js). The buffer stop keeps the sheet's shape.
+// How wide the track, the turnout and the blades are in the scene, so their sleepers line up with
+// each other and with the tiles (geometry.js). The buffer stop keeps the sheet's shape.
+const TURNOUT_UNITS_PER_PIXEL =
+  (TURNOUT.right - TURNOUT.left) / (TURNOUT_BOX.right - TURNOUT_BOX.left);
 export const TRACK_PART_WIDTHS = {
   "tracks/straight": TRACK_PIECE_WIDTH,
   "tracks/turnout": TURNOUT.right - TURNOUT.left,
-  ...Object.fromEntries(SWING_FRAMES.map((name) => [name, (TURNOUT.right - TURNOUT.left) / 2])),
+  ...Object.fromEntries(
+    BLADES.map(({ name }) => [name, (BLADE_BOX.right - BLADE_BOX.left) * TURNOUT_UNITS_PER_PIXEL]),
+  ),
 };
 
 export function getBox(left, top, right, bottom) {

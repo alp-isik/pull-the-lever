@@ -23,7 +23,7 @@ import { DERAIL } from "./geometry.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { animateLever, animateLeverLeftAlone } from "./Player.jsx";
-import { animateSwing } from "./Tracks.jsx";
+import { animateBlades } from "./Tracks.jsx";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDistanceAt,
@@ -239,7 +239,7 @@ export function startDrive(root, side, stakes) {
   const drive = hasCrash ? DRIVES.derail : DRIVES[side];
   const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
   if (side === "bottom") {
-    animations.push(...animateLever(root), ...animateSwing(root));
+    animations.push(...animateLever(root), ...animateBlades(root));
   }
   animations.push(...animateHits(root, lineup, hitTimes));
   if (lineup.place === "lever") {

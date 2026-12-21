@@ -2,6 +2,29 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, single flowers
+
+- The flower clumps are gone: 8 kinds of single toy flowers with their own leaves (daisy, buttercup, poppy, cornflower, cosmos, violet, marigold and tulip) stand here and there in the free grass, mostly alone and now and then 2 or 3 together, with open grass between them, and all 8 kinds on each tile.
+
+![The single flowers by day and by night](images/2026-12-21-single-flowers.webp)
+
+## 2026-12-21, a real turnout and soft grass edges
+
+- The turnout is a real one now, cut from its painting: fixed stock rails, the frog where the rails cross, and two switch blades. A pull of the lever turns both blades on their heel, in step with the arm: the curved blade closes on the far rail, and a gap opens at the straight one. The blades move about a third of the width of the track, far more than real ones, so the gap is easy to see.
+- The grass along the gravel grows in clumps with thin spots between them, and some short blades creep into the gravel, so the edge is soft and has no straight top. Along the straight tracks the clumps never repeat in sight.
+- The flowers have no grass blades in front of them any more, so their leaves show. The tuft of grass among them is gone.
+
+![The turnout set for the main track, and after a pull](images/2026-12-21-turnout-blades.webp)
+
+## 2026-12-21, flowers in small groups
+
+- The flowers stand in small groups of 2 to 4 now, over all the free grass of each tile: some of one kind, some mixed, some mirrored, a little bigger or smaller. Open grass stays between the groups.
+- Each of the 3 tiles has its own groups, so two tiles side by side do not look copied.
+- A near clump stands in front of a far one, and each keeps its grass blades in front of its base, also at night.
+- They still stand only where nothing ever comes, and `npm run test:hit` checks it in every frame of every kind of round.
+
+![The flower groups by day and by night](images/2026-12-21-flower-groups.webp)
+
 ## 2026-12-21, the toys stand in the grass
 
 - Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the things that lie in front of the side track, like real grass hides feet. The dead get none, so their blood shows in full. A thing in the air never goes behind them: they grow when it lies still.

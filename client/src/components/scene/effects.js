@@ -11,24 +11,33 @@ export function swapOpacity(element, opacity, delay) {
   return element.animate([{ opacity }, { opacity }], { delay, duration: 1, fill: "forwards" });
 }
 
-// Pictures that lie on top of each other show one after the other. order: the number of the picture for
-// each step. backward: from the last step to the first one. With reduced motion, only the last step
-// shows.
-export function playPictures(pictures, order, backward) {
-  const animations = pictures.map((picture, number) =>
-    picture.animate(
-      order.map((shown) => ({ opacity: shown === number ? 1 : HIDDEN, easing: "step-end" })),
-      {
-        duration: (order.length - 1) * FRAME_MS,
-        fill: "both",
-        direction: backward ? "reverse" : "normal",
-      },
-    ),
+// An element jumps from one keyframe to the next, one step for each picture of the pull. backward:
+// from the last step to the first one. With reduced motion, only the last step shows.
+export function playSteps(element, keyframes, backward) {
+  const animation = element.animate(
+    keyframes.map((keyframe) => ({ ...keyframe, easing: "step-end" })),
+    {
+      duration: (keyframes.length - 1) * FRAME_MS,
+      fill: "both",
+      direction: backward ? "reverse" : "normal",
+    },
   );
   if (prefersReducedMotion()) {
-    animations.forEach((animation) => animation.finish());
+    animation.finish();
   }
-  return animations;
+  return animation;
+}
+
+// Pictures that lie on top of each other show one after the other. order: the number of the picture for
+// each step. backward: see playSteps.
+export function playPictures(pictures, order, backward) {
+  return pictures.map((picture, number) =>
+    playSteps(
+      picture,
+      order.map((shown) => ({ opacity: shown === number ? 1 : HIDDEN })),
+      backward,
+    ),
+  );
 }
 
 // The grass in front of a thing that the tram threw shows when it lies still, so the thing never moves
