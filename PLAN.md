@@ -13,9 +13,9 @@ The game goes live. In this order:
    - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
 3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
-## The grass (before the live steps)
+## The flowers (before the live steps)
 
-Alp, 2026-12-21: the grass looks the same all over, and it comes in front of the assets: the bottom of each thing that stands on the grass is hidden by blades, "like real world grass". Then the flowers over the whole tile in small groups.
+Alp, 2026-12-21: the flowers over the whole tile in small groups.
 
 ## Next
 

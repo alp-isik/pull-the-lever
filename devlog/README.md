@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, the toys stand in the grass
+
+- Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the dead and the things that lie in front of the side track, like real grass hides feet. A thing in the air never goes behind them: they grow when it lies still.
+- Blades grow along the edges of the gravel too, so the tracks lie in the grass and not on it.
+- The blades have the colors of the grass under them, also at night.
+- The grass in front of the hills and the cities has the same small blades as the ground now, so the grass looks the same all over.
+
+![The grass by day and by night](images/2026-12-21-grass.webp)
+
 ## 2026-12-20, four cities behind the trolley
 
 - Each trolley drives through its own city now, built from single painted toys: Oslo with the Opera House, the Munch museum, the City Hall and Holmenkollen; Istanbul with Hagia Sophia, the Blue Mosque, the Bosphorus bridge and the Galata Tower; Lisbon with the Belem Tower, the red bridge and Alfama; Melbourne with Flinders Street Station, the bridge over the Yarra and the bathing boxes. Between them stand the ordinary houses of each city, and smaller houses and forest on the hills behind. At night the windows glow.
