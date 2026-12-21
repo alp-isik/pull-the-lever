@@ -12,7 +12,7 @@ One short entry per work session, newest first, with a picture when the look cha
 ## 2026-12-21, the voices of a fast mouse
 
 - A mouse that swept over both answers made a fright and a "phew" again and again, and the pair sounded like a rude word. Now the "phew" comes only after a fright that is over, so a quick touch is a fright alone, and the dolls do not breathe out then either.
-- After 3 frights in 3 seconds the people are used to the mouse: their voices stay quiet until it rests for a second. Their faces still move.
+- After 3 frights in 3 seconds the mouse sweeps: each new answer still gets its fright, at most one every 200 ms, but the "phew" and the breath out stop until the mouse rests for a second. At first the frights went quiet too.
 
 ## 2026-12-21, single flowers
 
