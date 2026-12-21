@@ -18,7 +18,6 @@ The game goes live. In this order:
 The scene looks bare. Fix all of these together:
 
 - **Plants near the tracks,** not only flowers: small bushes, tall grass, ferns and such along the tracks, so the ground is not empty.
-- **Grass above the top track:** a dead doll from the top track now lies over the city strip, so it looks as big as the houses. Give the top track a strip of grass above it, wide enough for a doll to land on.
 - **A sun and a moon in the sky:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, and placed so the clouds and the window do not cut them.
 - **The lights of the houses only at night:** by day the windows of the city strip shine yellow. By day they are dark glass, and only at night they light up.
 - **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
