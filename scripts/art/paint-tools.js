@@ -220,7 +220,17 @@ export function paintHelpers() {
     });
   }
 
+  // The picture as seen through this much air (FAR_AIR in palette.js), a CSS filter.
+  function drawInAir(picture, air) {
+    const canvas = new OffscreenCanvas(picture.width, picture.height);
+    const context = canvas.getContext("2d");
+    context.filter = air;
+    context.drawImage(picture, 0, 0);
+    return canvas;
+  }
+
   return {
+    drawInAir,
     limit,
     readHex,
     toOklch,

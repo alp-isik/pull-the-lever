@@ -13,12 +13,14 @@ import { getBox } from "./sheet-map.js";
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
 export const CITY_QUALITY = 0.62;
 
-// The empty hills on which every city stands.
+// The empty hills on which every city stands. Its clouds go (hasClouds): the roofs of a city reach up to
+// them, and where the window hides the clouds (scene.css), it would cut the roofs too.
 export const CITY_LAND = {
   sheet: "cities/land",
   clouds: [getBox(490, 0, 655, 97), getBox(1435, 0, 1610, 121)],
   windows: [],
   skyHoles: [],
+  hasClouds: false,
 };
 
 // The line on which the near houses stand, and where the deck of a bridge lies.
@@ -143,8 +145,9 @@ const getWater = ({ name, height, count, parts, ...row }) => ({
 
 // A tile with a river or a harbor lies this much higher: all its toys, also the water and its quay, so a
 // wide river shows between the quay and the border. The land under the water fades out (HORIZON), but the
-// water stays whole down behind the border, so there is no gap and no line at a join.
-export const RIVER_LIFT = 12;
+// water stays whole down behind the border, so there is no gap and no line at a join. The painted water is
+// not as high as that, so it is stretched down, without its quay (deepenWater in city-layout.js).
+export const RIVER_LIFT = 28;
 
 // Water with a low quay, at the front of a city. lift: see RIVER_LIFT.
 const QUAY_STRIP = {
@@ -159,6 +162,12 @@ const QUAY_STRIP = {
   ],
 };
 
+// The row where the painted water starts under its quay, before the lift: the quay is the top 42% of it.
+const QUAY_SHARE = 0.42;
+export const WATER_LINE = Math.round(
+  QUAY_STRIP.base - QUAY_STRIP.height * (1 - QUAY_SHARE) - RIVER_LIFT,
+);
+
 // The river that runs through all 3 tiles of a city, from edge to edge, so the water never stops. It is the
 // same in every city, so after a derail the tiles of two cities with water join too.
 const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
@@ -171,7 +180,7 @@ const HARBOR = getWater({ ...QUAY_STRIP, left: 140, count: 11, ends: "quay" });
 // The river where a bay or a beach opens into it, at mouth: where the bay or the sand starts. There the
 // quay stops, or this much further in (mouthInset), so its ends lie over the round ends of the sand. wall:
 // the share of the painted strip at its top that is the quay.
-const getRiver = (mouth, mouthInset = 0) => ({ ...RIVER, mouth, mouthInset, wall: 0.42 });
+const getRiver = (mouth, mouthInset = 0) => ({ ...RIVER, mouth, mouthInset, wall: QUAY_SHARE });
 
 // A bay that reaches back to the far houses and ends in a river at the front: from left, this many pieces
 // of 98 wide.

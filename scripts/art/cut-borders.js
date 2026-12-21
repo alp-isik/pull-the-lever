@@ -11,7 +11,7 @@ import {
   TILE_WIDTH,
 } from "../../client/src/components/scene/geometry.js";
 import { BORDERS } from "./cities.js";
-import { LAND_PAINTS, NIGHT_LAND, TOY_SHADOW } from "./palette.js";
+import { BORDER_AIR, LAND_PAINTS, NIGHT_LAND, TOY_SHADOW } from "./palette.js";
 import {
   BORDER_PILLAR,
   BORDER_PX_PER_UNIT,
@@ -113,10 +113,11 @@ async function drawBorders({
   landPaints,
   nightLand,
   shadow,
+  air,
   quality,
   helpers,
 }) {
-  const { load, keyGreen, resize, repaint, turnLightOff, toWebp } = new Function(
+  const { drawInAir, load, keyGreen, resize, repaint, turnLightOff, toWebp } = new Function(
     `return (${helpers})()`,
   )();
 
@@ -228,7 +229,10 @@ async function drawBorders({
     const night = new OffscreenCanvas(width, height);
     const { data } = context.getImageData(0, 0, width, height);
     turnLightOff({ canvas: night, pixels: data, width, height }, nightLand);
-    results.push({ day: await toWebp(day, quality), night: await toWebp(night, quality) });
+    results.push({
+      day: await toWebp(drawInAir(day, air.day), quality),
+      night: await toWebp(drawInAir(night, air.night), quality),
+    });
   }
   return results;
 }
@@ -258,6 +262,7 @@ export async function cutBorders(page, saveImage, backdrop, tiles) {
     landPaints: LAND_PAINTS,
     nightLand: NIGHT_LAND,
     shadow: TOY_SHADOW,
+    air: BORDER_AIR,
     quality: BORDER_QUALITY,
     helpers,
   });
@@ -279,10 +284,11 @@ async function drawPillar({
   landPaints,
   nightLand,
   shadow,
+  air,
   quality,
   helpers,
 }) {
-  const { load, keyGreen, resize, repaint, turnLightOff, toWebp } = new Function(
+  const { drawInAir, load, keyGreen, resize, repaint, turnLightOff, toWebp } = new Function(
     `return (${helpers})()`,
   )();
   const { canvas: keyed } = keyGreen(await load(url), false);
@@ -311,8 +317,8 @@ async function drawPillar({
   const { data } = context.getImageData(0, 0, width, pictureHeight);
   turnLightOff({ canvas: night, pixels: data, width, height: pictureHeight }, nightLand);
   return {
-    day: await toWebp(day, quality),
-    night: await toWebp(night, quality),
+    day: await toWebp(drawInAir(day, air.day), quality),
+    night: await toWebp(drawInAir(night, air.night), quality),
     size: { width: width / pxPerUnit, height: pictureHeight / pxPerUnit, foot: footY / pxPerUnit },
   };
 }
@@ -328,6 +334,7 @@ export async function cutBorderPillar(page, saveImage) {
     landPaints: LAND_PAINTS,
     nightLand: NIGHT_LAND,
     shadow: TOY_SHADOW,
+    air: BORDER_AIR,
     quality: BORDER_QUALITY,
     helpers,
   });

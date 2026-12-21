@@ -126,6 +126,30 @@ export const WHITE_PAINTS = [
 // The houses of a city that stand far away: they go a little into this color.
 export const HAZE = { day: "#dcebd9", night: "#27331f" };
 
+// Everything behind the tracks is far away, so the air makes it paler and softer than the toys on the
+// tracks, as CSS filters: the whole backdrop, and half as much the border in front of it.
+export const FAR_AIR = {
+  day: "saturate(0.62) contrast(0.72) brightness(1.2)",
+  night: "saturate(0.8) brightness(0.85)",
+};
+export const BORDER_AIR = {
+  day: "saturate(0.8) contrast(0.86) brightness(1.1)",
+  night: "saturate(0.9) brightness(0.92)",
+};
+
+// The windows of the houses are painted with the light on. By day they are dark glass, and only at night
+// the light is on.
+export const WINDOW_PAINTS = [
+  {
+    hues: [84, 92, 112, 122],
+    colorful: [0.075, 0.105],
+    light: [0.86, 0.92],
+    from: "#fff0a0",
+    to: "#56646e",
+    keepHue: 0,
+  },
+];
+
 // The soft shadow on the grass under each toy of a city.
 export const TOY_SHADOW = { color: "rgb(20 45 10 / 0.45)", blur: 4 };
 

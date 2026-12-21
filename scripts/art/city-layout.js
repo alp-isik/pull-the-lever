@@ -6,10 +6,12 @@
 import { readFileSync } from "node:fs";
 import {
   FAR_LIFT,
+  HORIZON,
   MAIN_Y,
   TILE_WIDTH,
   WAIT_X,
 } from "../../client/src/components/scene/geometry.js";
+import { WATER_LINE } from "./cities.js";
 import { PX_PER_UNIT } from "./sheet-map.js";
 
 // A toy stays this far inside its tile, so the next tile never cuts it. Only water that runs on into
@@ -397,7 +399,7 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
   });
   fillEnds(placed, rows, trees);
   const lift = Math.max(0, ...rows.map((row) => row.lift ?? 0));
-  const lifted = placed.map((row) => row.map((toy) => liftToy(toy, lift)));
+  const lifted = placed.map((row) => row.map((toy) => deepenWater(liftToy(toy, lift))));
   const mistakes = findMistakes(lifted, { facts, plants });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
   return lifted.flat();
@@ -407,6 +409,15 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
 function liftToy(toy, lift) {
   const shore = toy.shore === undefined ? {} : { shore: toy.shore - lift };
   return { ...toy, top: toy.top - lift, base: toy.base - lift, ...shore };
+}
+
+// Water, or a shore at its end, that reaches down behind the border (HORIZON). Only its part below
+// WATER_LINE is stretched, so the quay keeps its height. stretch: that line and the painted height, in rows
+// from the top of the toy.
+function deepenWater(toy) {
+  if ((toy.kind !== "water" && toy.kind !== "shore") || toy.base <= WATER_LINE) return toy;
+  const stretch = { from: Math.max(0, WATER_LINE - toy.top), painted: toy.base - toy.top };
+  return { ...toy, base: HORIZON[1], stretch };
 }
 
 // The piece of water at one edge of a tile (x 0 or TILE_WIDTH), or null where the tile has land there.
@@ -445,9 +456,10 @@ export function layOutCity(tiles, options) {
 // the old tile. The water on its left is cleared, so the water of the old tile shows.
 export function getJoinEnd(water) {
   const width = water.right - water.left;
-  const [, end] = placeShoreEnds([{ ...water, left: -width, right: 0 }], {
+  const base = water.top + water.stretch.painted;
+  const [, end] = placeShoreEnds([{ ...water, left: -width, right: 0, base }], {
     ends: "quay",
-    base: water.base,
+    base,
   });
-  return end;
+  return deepenWater(end);
 }

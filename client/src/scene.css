@@ -4,9 +4,9 @@
    (the city, the dolls' flight to the blood and the wreck in front of the lower track, with room for
    the soft edge at the bottom, which is 3% of the window), but no more than the images
    have pixels for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window
-   is as wide and as tall as the room lets it be, up to 2000 by 824 units: the 724 rows of the stage,
-   and the 100 rows of the far layer above it (geometry.js: FAR_LIFT). The rows here are those of the
-   stage, so the window can start at row -100. The scene runs on past both sides and the bottom, so
+   is as wide and as tall as the room lets it be, up to 2000 by 810 units: the 724 rows of the stage,
+   and the 86 rows of the far layer above it (geometry.js: FAR_LIFT). The rows here are those of the
+   stage, so the window can start at row -86. The scene runs on past both sides and the bottom, so
    they fade out instead of ending in a hard cut. At the sides the fade starts and ends slowly, or the
    dark rails would still look cut off on the light page. */
 .scene-fit {
@@ -18,14 +18,14 @@
 }
 
 /* The box around the scene, on the front page and the Play page. It takes the free height, but not
-   more than the scene can fill at this width, or there would be a hole above and below it: the 824
+   more than the scene can fill at this width, or there would be a hole above and below it: the 810
    rows of the stage and the far layer, at the --unit that .scene-window gets below. --scene-width: the
    width of the box (sceneBox in styles.js). */
 .scene-box {
   --unit-limit: 0.85px;
   --scene-width: 100vw;
   --units-across: 1040;
-  max-height: calc(824 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
+  max-height: calc(810 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
 }
 
 @media (min-width: 40rem) {
@@ -73,18 +73,18 @@
 /* --stage-top: where the top of the stage lies in the window. Rows 0 to 642 are in the middle, with
    the whole city in them. A window too low for them still shows row 642, so the city loses its top
    first, down to row 50. The window never shows past the stage at the bottom or past the far layer at
-   the top, 100 rows above the stage. */
+   the top, 86 rows above the stage. */
 .scene-window {
   --unit: min(100cqw / 1040, 100cqh / 592, var(--unit-limit));
   --stage-top: clamp(
     calc(100% - 724 * var(--unit)),
     min(calc(50% - 321 * var(--unit)), calc(100% - 642 * var(--unit))),
-    calc(100 * var(--unit))
+    calc(86 * var(--unit))
   );
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
-  height: min(100cqh, 824 * var(--unit));
+  height: min(100cqh, 810 * var(--unit));
   mask-image:
     linear-gradient(
       to right,
@@ -144,16 +144,16 @@
   height: calc(724 * var(--unit));
 }
 
-/* The ground with the tracks lies under the backdrop. It fades in from row 110 to 140, just above the
-   rows where the land there fades out (geometry.js: HORIZON - FAR_LIFT, 140 to 172), so a track that
+/* The ground with the tracks lies under the backdrop. It fades in from row 124 to 154, just above the
+   rows where the land there fades out (geometry.js: HORIZON - FAR_LIFT, 154 to 186), so a track that
    moves up with a step down goes behind it. */
 .scene-near {
   position: absolute;
   inset: 0;
   mask-image: linear-gradient(
     to bottom,
-    transparent calc(110 * var(--unit)),
-    #000 calc(140 * var(--unit))
+    transparent calc(124 * var(--unit)),
+    #000 calc(154 * var(--unit))
   );
 }
 
@@ -182,12 +182,12 @@
   position: absolute;
 }
 
-/* What lies behind the tracks (Backdrop.jsx), 100 rows higher than the ground (geometry.js: FAR_LIFT).
+/* What lies behind the tracks (Backdrop.jsx), 86 rows higher than the ground (geometry.js: FAR_LIFT).
    While one city blends into another on the front page, the light of both layers adds up, so the land
    never gets see-through. The old one is the first. */
 .scene-backdrops {
   position: absolute;
-  inset: calc(-100 * var(--unit)) 0 calc(100 * var(--unit));
+  inset: calc(-86 * var(--unit)) 0 calc(86 * var(--unit));
 }
 
 .is-blending {
@@ -214,8 +214,8 @@
   }
 }
 
-/* A window without room for all 824 rows would cut through the 2 clouds of each tile at its top edge.
-   So there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile
+/* A window without room for all 810 rows would cut through the 2 clouds of each tile at its top edge.
+   So there, a mask takes them out (a city has none, cities.js): each lies alone in the sky, in a box from the top of the tile
    (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
    Each tile goes 2 units under the next one, or a thin line shows where they meet.
    --day, --night: the pictures of the land, 272 rows high. --border-day, --border-night: the border
@@ -225,7 +225,7 @@
    a thin line. The land of the tile before fills that unit. Only the tiles on the stage load, in the
    current mode: the browser fetches a background image only when a rule that applies uses it. */
 .scene-tile {
-  --hide-clouds: max(0px, (816 * var(--unit) - 100cqh) * 1000);
+  --hide-clouds: max(0px, (802 * var(--unit) - 100cqh) * 1000);
   position: absolute;
   top: 0;
   width: calc(100% / 3 + 2 * var(--unit));
