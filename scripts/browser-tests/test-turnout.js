@@ -1,10 +1,16 @@
-// Check the turnout of the built game in Chrome: a piece of track lies on the main track before the vote
-// and after "Leave it", and swings to the lower track together with the lever after "Pull it", before the
-// tram sets off. So the tram always has both rails under it, all the way along its route, and the other
-// track has a gap that is easy to see. It uses a database in memory.
+// Check the turnout of the built game in Chrome: its switch blades lie for the main track before the
+// vote and after "Leave it", and turn to the lower track together with the lever after "Pull it", before
+// the tram sets off. So the tram always has both rails under it, all the way along its route, and the
+// open blade leaves a gap on the other track. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { getTrackY, ROUTES, TURNOUT } from "../../client/src/components/scene/geometry.js";
+import {
+  BLADE_LENGTH,
+  BLADES,
+  getTrackY,
+  ROUTES,
+  TURNOUT,
+} from "../../client/src/components/scene/geometry.js";
 import {
   ANSWERS,
   createDilemma,
@@ -27,10 +33,15 @@ const PULLS = [FIVE_PEOPLE, { label: "You", people: 1 }, { label: "2 passengers"
 const RAILS = [-21.5, 22];
 // A rail may lie this far off the tram's way.
 const MAX_OFF_WAY = 3;
-// The gap of the track that is not set is at least this long, about two times the width of a track. The
-// end of the piece moves at least the width of a track.
-const LEAST_GAP = 90;
+// The open blade stands away from its rail: the track that is not set misses a rail there for at least
+// this long. Where the lower track has just left the main track, the stock rail of the other track is
+// still under the wheel.
+const LEAST_GAP = 10;
+// The tips of the blades move at least a third of the width of a track. A real blade moves a tenth.
 const TRACK_WIDTH = 44;
+// Where the near rail of the lower track crosses the near rail of the main track (the frog), the main
+// track has a gap for the wheels, as on a real turnout. The test does not look there.
+const FROG_X = [822, 835];
 
 let browser;
 let origin;
@@ -84,7 +95,12 @@ function getWay(side) {
       points.push({ x: x0 + dx * step, y: y0 + dy * step, dx, dy });
     }
   }
-  return points.filter(({ x }) => x > TURNOUT.left + 2 && x < TURNOUT.right - 2);
+  return points.filter(
+    ({ x }) =>
+      x > TURNOUT.left + 2 &&
+      x < TURNOUT.right - 2 &&
+      !(side === "top" && x > FROG_X[0] && x < FROG_X[1]),
+  );
 }
 
 const WAYS = { top: getWay("top"), bottom: getWay("bottom") };
@@ -97,12 +113,19 @@ function findGaps({ place, ways, rails, maxOffWay, left, top, size }) {
   const context = canvas.getContext("2d");
   context.scale(scale, scale);
   context.translate(-left, -top);
-  for (const image of document.querySelectorAll(`${place} image`)) {
+  // A blade is turned: each picture is drawn with its place in the tile's group.
+  const group = document.querySelector(place);
+  const toGroup = group.getCTM().inverse();
+  for (const image of group.querySelectorAll("image")) {
     if (getComputedStyle(image).opacity > 0.5) {
       const [x, y, width, height] = ["x", "y", "width", "height"].map((name) =>
         Number(image.getAttribute(name)),
       );
+      const { a, b, c, d, e, f } = toGroup.multiply(image.getCTM());
+      context.save();
+      context.transform(a, b, c, d, e, f);
       context.drawImage(image, x, y, width, height);
+      context.restore();
     }
   }
   const { data, width } = context.getImageData(0, 0, canvas.width, canvas.height);
@@ -140,7 +163,7 @@ async function getSetTrack(page, place = ".scene-tracks-now") {
     top: getTrackY("top") - 60,
     size: TURNOUT.right - TURNOUT.left,
   });
-  // A joint between two pieces is a thin dark line: one or two units of the way.
+  // The joint at the heel of a blade is a thin dark line: one or two units of the way.
   const MAX_JOINTS = 8;
   if (gaps.top <= MAX_JOINTS && gaps.bottom >= LEAST_GAP) {
     return "top";
@@ -151,11 +174,24 @@ async function getSetTrack(page, place = ".scene-tracks-now") {
   return gaps;
 }
 
+// Where the tip of each blade is in the tile now: the point one blade length before its heel.
+function getTips(page) {
+  return page.evaluate((length) => {
+    const tile = document.querySelector(".scene-tracks-now");
+    const toTile = tile.getCTM().inverse();
+    return [...tile.querySelectorAll(".scene-blade")].map((blade) => {
+      const tip = new DOMPoint(-length, 0).matrixTransform(toTile.multiply(blade.getCTM()));
+      return [tip.x, tip.y];
+    });
+  }, BLADE_LENGTH);
+}
+
 for (const screen of SCREENS) {
   for (const bottom of PULLS) {
-    test(`"Pull it" with "${bottom.label}": the track swings with the lever, ${screen.width} px wide`, async () => {
+    test(`"Pull it" with "${bottom.label}": the blades turn with the lever, ${screen.width} px wide`, async () => {
       const page = await openPlayPage({ bottom, screen });
       assert.equal(await getSetTrack(page), "top");
+      const tipsBefore = await getTips(page);
       await getAnswer(page, "bottom").hover();
       assert.equal(await getSetTrack(page), "top");
       await getAnswer(page, "bottom").click();
@@ -179,9 +215,15 @@ for (const screen of SCREENS) {
         return getSetTrack(page);
       };
       assert.equal(await getAt(leverStart - 5), "top");
-      // On the way, no track is whole.
-      assert.equal(typeof (await getAt((leverStart + leverEnd) / 2)), "object");
       assert.equal(await getAt(leverEnd), "bottom");
+      const tipsAfter = await getTips(page);
+      // On the way, each blade stands away from both of its rails: the turnout is set for no track.
+      await getAt((leverStart + leverEnd) / 2);
+      for (const [index, [x, y]] of (await getTips(page)).entries()) {
+        for (const [endX, endY] of [tipsBefore[index], tipsAfter[index]]) {
+          assert.ok(Math.hypot(x - endX, y - endY) >= TRACK_WIDTH / 9, BLADES[index].name);
+        }
+      }
       for (const ms of [tramStart, tramStart + 400, tramStart + 800, 60_000]) {
         assert.equal(await getAt(ms), "bottom", `${ms} ms`);
       }
@@ -189,31 +231,24 @@ for (const screen of SCREENS) {
     });
   }
 
-  test(`the end of the piece moves the width of a track, ${screen.width} px wide`, async () => {
-    const page = await openPlayPage({ screen });
-    const ends = await page.evaluate(() =>
-      [...document.querySelectorAll(".scene-tracks-now .scene-swing")].map((image) => {
-        const height = Number(image.getAttribute("height"));
-        const canvas = new OffscreenCanvas(image.getAttribute("width"), height);
-        const context = canvas.getContext("2d");
-        context.drawImage(image, 0, 0, canvas.width, height);
-        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-        const lowest = data.findLastIndex((value, index) => index % 4 === 3 && value > 200);
-        return Math.floor(lowest / 4 / canvas.width);
-      }),
-    );
-    assert.equal(ends.length, 5);
-    // Each picture lies lower than the one before it.
-    assert.deepEqual(
-      ends,
-      [...ends].sort((a, b) => a - b),
-    );
-    assert.ok(ends.at(-1) - ends[0] >= TRACK_WIDTH, `${ends}`);
+  test(`the tips of the blades move a third of the width of a track, ${screen.width} px wide`, async () => {
+    const page = await openPlayPage({ screen, reducedMotion: "reduce" });
+    const before = await getTips(page);
+    await getAnswer(page, "bottom").click();
+    await waitForDrive(page);
+    const after = await getTips(page);
+    assert.equal(before.length, BLADES.length);
+    for (const [index, [x, y]] of before.entries()) {
+      const [afterX, afterY] = after[index];
+      // Both blades move up, toward the far rail.
+      assert.ok(afterY < y, `${BLADES[index].name}: ${y} to ${afterY}`);
+      assert.ok(Math.hypot(afterX - x, afterY - y) >= TRACK_WIDTH / 3, `${BLADES[index].name}`);
+    }
     await page.context().close();
   });
 }
 
-test('"Leave it": the track never moves', async () => {
+test('"Leave it": the blades never move', async () => {
   const page = await openPlayPage();
   await getAnswer(page, "top").click();
   await waitForDrive(page);
@@ -226,7 +261,7 @@ test('"Leave it": the track never moves', async () => {
 });
 
 for (const side of ["top", "bottom"]) {
-  test(`with reduced motion the track is in its place at once, ${side}`, async () => {
+  test(`with reduced motion the blades are in their place at once, ${side}`, async () => {
     const page = await openPlayPage({ reducedMotion: "reduce" });
     assert.equal(await getSetTrack(page), "top");
     await getAnswer(page, side).click();
@@ -248,7 +283,7 @@ for (const side of ["top", "bottom"]) {
   });
 }
 
-test("a vote that fails swings the track back", async () => {
+test("a vote that fails turns the blades back", async () => {
   const page = await openPlayPage();
   await page.route("**/votes", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 700));
@@ -262,7 +297,7 @@ test("a vote that fails swings the track back", async () => {
   await page.context().close();
 });
 
-test("on the front page the track lies on the main track", async () => {
+test("on the front page the blades lie for the main track", async () => {
   const page = await openPlayPage({ path: "/" });
   assert.equal(await getSetTrack(page), "top");
   await page.context().close();
