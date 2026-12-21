@@ -383,6 +383,8 @@ test("sharing opens the share menu of the device, and a closed menu is not an er
   await page.evaluate(() => {
     window.shared = [];
     window.shareError = null;
+    // Chrome on Linux has no share menu, so the test brings all of it.
+    navigator.canShare = ({ files }) => files.every(({ type }) => type === "image/jpeg");
     navigator.share = async ({ files, ...data }) => {
       window.shared.push({ ...data, files: files.map(({ name, type }) => ({ name, type })) });
       if (window.shareError) {
