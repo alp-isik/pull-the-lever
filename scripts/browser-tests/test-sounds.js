@@ -429,6 +429,27 @@ test("away in the middle of a fright: no relief, and the next fright goes softly
   await closePage(page);
 });
 
+test("somebody who begs until the vote gets a fright at each point, and no relief", async () => {
+  const page = await openLoudPage({
+    bottom: { label: "1 who begs", people: 1 },
+    // The key of the question says that she begs (acts.js).
+    prepare: (context) =>
+      context.route("**/api/dilemmas", async (route) => {
+        const response = await route.fetch();
+        const [first, ...others] = await response.json();
+        await route.fulfill({ response, json: [{ ...first, key: "one-begs" }, ...others] });
+      }),
+  });
+  for (let point = 0; point < 2; point++) {
+    await getAnswer(page, "bottom").hover();
+    await page.waitForTimeout(700);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1000);
+  }
+  assert.deepEqual((await getSounds(page)).map(getMood), ["scared", "scared"]);
+  await closePage(page);
+});
+
 test("a fast mouse over both answers: frights that go on, never closer than 200 ms, and a relief only after the stop", async () => {
   const page = await openLoudPage();
   const top = await getAnswer(page, "top").boundingBox();

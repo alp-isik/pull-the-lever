@@ -446,12 +446,18 @@
   animation: scene-twist var(--twist-time) ease-in-out infinite paused;
 }
 
-:is([data-face="scared"], [data-face="watching"]) .scene-try {
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"]) .scene-try {
   --struggle: 1;
 }
 
-:is([data-face="scared"], [data-face="watching"]) :is(.scene-lean, .scene-twist) {
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"])
+  :is(.scene-lean, .scene-twist) {
   animation-play-state: running;
+}
+
+/* Somebody who begs or shouts (acts.js) never rests, but wriggles a lot only while in danger. */
+.scene-dolls.is-pleading .scene-try {
+  --struggle: 0.3;
 }
 
 @keyframes scene-try {
@@ -534,6 +540,33 @@
   }
 }
 
+/* The speech bubble of a person who shouts (Shout.jsx). left and top are the tip of its tail, at the mouth.
+   The words follow the size of the scene, and stay big enough to read on a phone. It pops out of the mouth
+   (--tail: toy.css). */
+.scene-shout {
+  position: absolute;
+  font-size: clamp(14px, 36 * var(--unit), 26px);
+  translate: -100% -50%;
+  user-select: none;
+}
+
+.scene-shout > .toy-bubble {
+  transform-origin: calc(100% + var(--tail)) 50%;
+  animation: scene-shout 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+.scene-shout.is-over {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+@keyframes scene-shout {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
 /* The waiting tram rocks a little forward and back, 3 times, then stands still. */
 .tram-wait {
   animation: tram-wait 1.6s ease-in-out 3;
@@ -590,7 +623,12 @@
   .scene-tremble,
   .scene-try,
   .scene-lean,
-  .scene-twist {
+  .scene-twist,
+  .scene-shout > .toy-bubble {
     animation: none;
+  }
+
+  .scene-shout.is-over {
+    transition: none;
   }
 }

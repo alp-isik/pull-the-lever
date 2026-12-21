@@ -4,7 +4,6 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 1. In progress
 
-- **Faces that fit the text:** the one who “looks right at you and begs” and the mom who shouts “Pull it!” look calm. The first one begs from the start, and the mom shouts in a speech bubble.
 - **An end screen with toys:** a class photo of everyone the player hit, with a sign that counts them. The photo is also the picture to share.
 
 ## 2. The scenes

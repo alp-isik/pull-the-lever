@@ -36,8 +36,8 @@ const PITCH_CHANGE = 0.015;
 let waitingVoices = null;
 let lastFearTime = -FEAR_GAP_MS;
 let fadeOutVoices = () => {};
-// Who was heard in fear last and is not relieved yet, as { side, voices, at }, or null. at: when the
-// fright started.
+// Who was heard in fear last and is not relieved yet, as { side, voices, canBeRelieved, at }, or null. at:
+// when the fright started.
 let scared = null;
 // The answer that the player pointed at last, or null.
 let pointedSide = null;
@@ -64,7 +64,8 @@ function playVoices(voices, mood) {
 }
 
 // The people on this side get scared. voices: see getVoices in voices.js, empty for a thing.
-export function scarePeople(side, voices) {
+// canBeRelieved: false for a person who begs or shouts until the vote (acts.js), who never says "phew".
+export function scarePeople(side, voices, canBeRelieved = true) {
   // Also on a thing the mouse is still on the answers, so the "phew" of the others waits.
   clearTimeout(waitingVoices);
   // The mouse comes back from away to the people still in fear: their relief was not heard. From the
@@ -80,7 +81,7 @@ export function scarePeople(side, voices) {
     () => {
       const now = performance.now();
       playVoices(voices, "scared");
-      scared = { side, voices, at: now };
+      scared = { side, voices, canBeRelieved, at: now };
       lastFearTime = now;
     },
     lastFearTime + FEAR_GAP_MS - performance.now(),
@@ -96,7 +97,7 @@ export function relievePeople(onRelief) {
     ? Math.max(SETTLE_MS, scared.at + HEARD_FEAR_MS - performance.now())
     : SETTLE_MS;
   waitingVoices = setTimeout(() => {
-    const relieved = scared;
+    const relieved = scared?.canBeRelieved ? scared : null;
     scared = null;
     if (relieved) {
       playVoices(relieved.voices, "relieved");
