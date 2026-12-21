@@ -1,10 +1,39 @@
 # Pull the Lever: plan
 
-What comes next. Done work moves to the [devlog](devlog/README.md).
+What comes next, in this order. Done work moves to the [devlog](devlog/README.md).
 
-## Now
+## 1. In progress
 
-The game goes live. In this order:
+- **Faces that fit the text:** the one who “looks right at you and begs” and the mom who shouts “Pull it!” look calm. The first one begs from the start, and the mom shouts in a speech bubble.
+- **An end screen with toys:** a class photo of everyone the player hit, with a sign that counts them. The photo is also the picture to share.
+
+## 2. The scenes
+
+- **Change the trolley inside a question:** a click on the trolley works on every question, as on the front page: it backs out, the trolley of the next city rolls in, and the city behind it changes. Not while a trolley drives, and not after the vote. The running player comes later (part 3).
+- **Plants near the tracks,** not only flowers: small bushes, tall grass, ferns and such along the tracks, so the ground is not empty.
+- **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
+- **A sun, a moon and clouds in a sky of their own:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, with the clouds, as one layer behind the city. The window cuts the sky off on most screens (1600 x 900 shows none), so it needs more height or smaller toys first.
+- **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
+- **Look at every scene together,** one place at a time, day and night, and note what still looks off.
+
+## 3. The player moves
+
+One build, because both parts share the painted running frames:
+
+- **The player fetches the new trolley:** a click on the trolley makes the player run to it, get in and ride away with it. The next one rolls in, and the player gets out and runs back to the lever.
+- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice.
+
+## 4. The review
+
+The whole game once: code, looks, speed, words, phone, keyboard. Then:
+
+- **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
+- **The rules of a good question on the Suggest page,** short, with one good and one bad example.
+- Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
+
+## 5. Go live
+
+In this order:
 
 1. **Listen and play:** one full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
 2. **The deploy** on Railway (Hobby). `npm start` serves the built client already.
@@ -13,34 +42,16 @@ The game goes live. In this order:
    - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
 3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
-## A fuller scene (before the live steps)
+## Later, with real players
 
-The scene looks bare. Fix all of these together:
-
-- **Plants near the tracks,** not only flowers: small bushes, tall grass, ferns and such along the tracks, so the ground is not empty.
-- **A sun, a moon and clouds in a sky of their own:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, with the clouds, as one layer behind the city. The window cuts the sky off on most screens (1600 x 900 shows none), so it needs more height or smaller toys first.
-- **Faces that fit the text:** the one who “looks right at you and begs” and the mom who shouts “Pull it!” look calm. The first one begs from the start, and the mom shouts in a speech bubble.
-- **Look at every scene together,** one place at a time, and note what still looks off, before the reviews.
-- **An end screen with toys:** it is only text now. Everyone the player hit lines up, with a count, and the share picture uses it. Mockup first.
-- **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
-
-## Next
-
-- **The player runs to the tram** (decided 2026-12-21: right after "A fuller scene"), both parts in one build, because they share the painted running frames:
-  - **The player fetches the new tram:** a click on the tram makes the player run to it and get in, and ride away with it as it backs out. The tram of the next city rolls in, the player gets out and runs back to the lever. This works on every question, not only on the front page. Block the click while the tram drives after a vote.
-  - **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice.
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
-- **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
-- **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
-- **The rules of a good question on the Suggest page,** short, with one good and one bad example.
 - **Shorter rounds** of 10 dilemmas, when there are more than about 30.
-- Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM. `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
+- `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
 
 ## Ideas
 
 - **Pick your character:** the player picks who stands at the lever, from the dolls the game has already. Each one needs its own painted frames: the reach and the pull of the lever, and the run to the tram once that is built. Paint them only for the characters that are offered, as a few at first.
 - **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
-
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
 - **Sets to pick:** the classics, or the questions that players sent in.
 - **Both tracks at once:** pull the lever at the last moment, and the trolley goes sideways and hits everyone.
