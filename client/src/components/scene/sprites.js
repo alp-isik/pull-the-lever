@@ -2,7 +2,7 @@
 import { createContext } from "react";
 import { preload } from "react-dom";
 import { getBackdrop, getJoinWater, getTilePicture } from "./backdrops.js";
-import { SWING_FRAMES } from "./geometry.js";
+import { BLADES } from "./geometry.js";
 import sizes from "../../assets/scene/sizes.json";
 
 // Vite gives each file a URL with a hash of its content, so browsers can keep it for a long time.
@@ -56,7 +56,7 @@ export function preloadScene(tram) {
     `tram/${tram}/view-0`,
     "tracks/straight",
     "tracks/turnout",
-    SWING_FRAMES[0],
+    ...BLADES.map(({ name }) => name),
     PLAYER_FRAMES[0],
     "lever/leave",
     "lever/pull",

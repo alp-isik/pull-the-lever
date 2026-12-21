@@ -25,6 +25,9 @@ const LOWER_Y = MAIN_Y + STEP;
 // a jump. Every straight track is one repeated image of 3 sleepers (tracks/straight.webp), from x 0.
 const SLEEPER_STEP = TILE_WIDTH / 36;
 export const TRACK_PIECE_WIDTH = 3 * SLEEPER_STEP;
+// The grass along the straight tracks is one picture as wide as a tile, so its clumps never repeat in
+// sight (scripts/art/grass-blades.js).
+export const TRACK_GRASS_PIECES = TILE_WIDTH / TRACK_PIECE_WIDTH;
 // The painted turnout lies between these two gaps between sleepers, so the straight tracks join
 // it without a jump.
 export const TURNOUT = { left: 10 * SLEEPER_STEP, right: 21 * SLEEPER_STEP };
@@ -195,11 +198,11 @@ export const FLOWER_SPOTS = [
   [
     { flower: "daisies", x: 50, y: 598, size: 0.85 },
     { flower: "daisies", x: 75, y: 596, size: 0.85, isMirrored: true },
-    { flower: "grass-tuft", x: 99, y: 608, size: 0.85, isMirrored: true },
+    { flower: "daisies", x: 99, y: 608, size: 0.85, isMirrored: true },
 
     { flower: "daisy-tuft", x: 70, y: 460, isMirrored: true },
     { flower: "daisy-tuft", x: 40, y: 450, size: 0.85 },
-    { flower: "grass-tuft", x: 98, y: 465, size: 0.9 },
+    { flower: "daisies", x: 98, y: 465, size: 0.9 },
 
     { flower: "daisies", x: 220, y: 707, size: 0.95, isMirrored: true },
     { flower: "daisies", x: 243, y: 709, size: 1.1, isMirrored: true },
@@ -210,7 +213,7 @@ export const FLOWER_SPOTS = [
     { flower: "daisy-tuft", x: 363, y: 593, size: 0.95, isMirrored: true },
 
     { flower: "daisies", x: 434, y: 426, isMirrored: true },
-    { flower: "grass-tuft", x: 409, y: 422, size: 0.9, isMirrored: true },
+    { flower: "daisies", x: 409, y: 422, size: 0.9, isMirrored: true },
 
     { flower: "daisies", x: 655, y: 488, size: 0.8, isMirrored: true },
     { flower: "daisy-tuft", x: 677, y: 500, size: 0.9 },
@@ -219,7 +222,7 @@ export const FLOWER_SPOTS = [
     { flower: "buttercups", x: 754, y: 646, isMirrored: true },
     { flower: "poppies", x: 773, y: 635 },
 
-    { flower: "grass-tuft", x: 1517, y: 671 },
+    { flower: "daisies", x: 1517, y: 671 },
     { flower: "daisy-tuft", x: 1544, y: 678, size: 0.85 },
     { flower: "daisies", x: 1562, y: 688, size: 0.8, isMirrored: true },
     { flower: "daisies", x: 1583, y: 692, size: 0.8 },
@@ -233,9 +236,9 @@ export const FLOWER_SPOTS = [
     { flower: "buttercups", x: 2025, y: 685, size: 0.85 },
   ],
   [
-    { flower: "grass-tuft", x: 108, y: 497, size: 1.1, isMirrored: true },
-    { flower: "grass-tuft", x: 82, y: 499, size: 0.85, isMirrored: true },
-    { flower: "grass-tuft", x: 56, y: 508, size: 0.85, isMirrored: true },
+    { flower: "daisies", x: 108, y: 497, size: 1.1, isMirrored: true },
+    { flower: "daisies", x: 82, y: 499, size: 0.85, isMirrored: true },
+    { flower: "daisies", x: 56, y: 508, size: 0.85, isMirrored: true },
 
     { flower: "blue-flowers", x: 190, y: 698, size: 1.05, isMirrored: true },
     { flower: "blue-flowers", x: 210, y: 699, size: 0.85 },
@@ -246,11 +249,11 @@ export const FLOWER_SPOTS = [
 
     { flower: "daisy-tuft", x: 447, y: 635, size: 1.05, isMirrored: true },
     { flower: "daisy-tuft", x: 423, y: 637, size: 0.8, isMirrored: true },
-    { flower: "grass-tuft", x: 472, y: 646, size: 0.8, isMirrored: true },
+    { flower: "daisies", x: 472, y: 646, size: 0.8, isMirrored: true },
     { flower: "pink-bush", x: 444, y: 647 },
 
-    { flower: "grass-tuft", x: 651, y: 479, size: 0.85 },
-    { flower: "grass-tuft", x: 633, y: 467, size: 0.8 },
+    { flower: "daisies", x: 651, y: 479, size: 0.85 },
+    { flower: "daisies", x: 633, y: 467, size: 0.8 },
 
     { flower: "daisies", x: 712, y: 658, size: 0.85, isMirrored: true },
     { flower: "poppies", x: 740, y: 654, size: 0.95 },
@@ -259,7 +262,7 @@ export const FLOWER_SPOTS = [
     { flower: "blue-flowers", x: 1011, y: 714, size: 1.05 },
 
     { flower: "blue-flowers", x: 1232, y: 683, size: 0.85 },
-    { flower: "grass-tuft", x: 1261, y: 690, size: 0.95, isMirrored: true },
+    { flower: "daisies", x: 1261, y: 690, size: 0.95, isMirrored: true },
 
     { flower: "pink-bush", x: 1646, y: 684, isMirrored: true },
     { flower: "daisies", x: 1622, y: 694, size: 0.95 },
@@ -271,7 +274,7 @@ export const FLOWER_SPOTS = [
     { flower: "blue-flowers", x: 53, y: 484, size: 0.9, isMirrored: true },
     { flower: "buttercups", x: 79, y: 496, size: 0.95, isMirrored: true },
     { flower: "blue-flowers", x: 74, y: 476, size: 0.9 },
-    { flower: "grass-tuft", x: 59, y: 502, size: 1.05 },
+    { flower: "daisies", x: 59, y: 502, size: 1.05 },
 
     { flower: "blue-flowers", x: 121, y: 702, size: 1.05, isMirrored: true },
     { flower: "blue-flowers", x: 92, y: 692, size: 1.05 },
@@ -282,7 +285,7 @@ export const FLOWER_SPOTS = [
     { flower: "buttercups", x: 387, y: 449, isMirrored: true },
     { flower: "buttercups", x: 409, y: 449, size: 0.85 },
     { flower: "buttercups", x: 362, y: 448 },
-    { flower: "grass-tuft", x: 382, y: 460, size: 0.9, isMirrored: true },
+    { flower: "daisies", x: 382, y: 460, size: 0.9, isMirrored: true },
 
     { flower: "daisies", x: 512, y: 688, size: 0.85 },
     { flower: "daisies", x: 534, y: 677, size: 1.05 },
@@ -338,12 +341,33 @@ function makeRoute(points) {
   return { points, distances, length: distances.at(-1) };
 }
 
-// The way from the main track down to the lower one. The cut script bends the rails of the swinging piece
-// along it (scripts/art/swing-track.js).
-export const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
+// The way from the main track down to the lower one.
+const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
 
-// The swinging piece of the turnout, from the main track to the lower one: tracks/swing-1 and on.
-export const SWING_FRAMES = [1, 2, 3, 4, 5].map((number) => `tracks/swing-${number}`);
+// The two switch blades of the turnout: the thin rails at its start, cut out of the painted turnout
+// (scripts/art/turnout-blades.js). Each one turns on its heel, the end where it joins the fixed
+// rails. The curved blade leads to the lower track: it lies against the main track's far rail when
+// the turnout is set for the lower track. The straight blade leads on along the main track: it lies
+// against the near rail when the turnout is set for the main track. The other blade then stands
+// away from its rail, with a gap. heel: the middle of the top of the blade at its heel.
+const BLADE_HEEL_X = TURNOUT.left + 196.5;
+export const BLADES = [
+  { name: "tracks/blade-curved", heel: [BLADE_HEEL_X, MAIN_Y + 1], closesFor: "bottom" },
+  { name: "tracks/blade-straight", heel: [BLADE_HEEL_X, MAIN_Y + 21], closesFor: "top" },
+];
+// How long a blade is, from its tip to its heel, and how far its tip moves at a pull. A real blade
+// moves about a tenth of the width of the track: that is 2 px on a screen. These move a third of
+// it, so a player sees the gap close on one side and open on the other.
+export const BLADE_LENGTH = 115;
+export const BLADE_THROW = 19;
+const BLADE_TURN = (Math.atan(BLADE_THROW / BLADE_LENGTH) * 180) / Math.PI;
+
+// The turn of a blade, as a CSS transform around its heel. share: from 0, set for the main track, to
+// 1, set for the lower track.
+export function getBladeTurn({ closesFor }, share) {
+  const closedShare = closesFor === "bottom" ? 1 : 0;
+  return `rotate(${BLADE_TURN * (share - closedShare)}deg)`;
+}
 
 // The tram's routes, along the middle line of the rails: "top" and "bottom" from the wait to the
 // stop after the vote, and "on" from the stop in the tile before to the wait in this tile. After a

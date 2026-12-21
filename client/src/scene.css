@@ -168,10 +168,8 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
-/* A flower clump in the grass, and the grass blades in front of its base (Flowers.jsx). Their pictures
-   load as those of the backdrop tiles. */
-.scene-flower,
-.scene-flower-grass {
+/* A flower clump in the grass (Flowers.jsx). Its pictures load as those of the backdrop tiles. */
+.scene-flower {
   position: absolute;
 }
 
@@ -239,16 +237,15 @@
   top: 0;
 }
 
-/* The backdrop tiles, the quay end, the flowers and their grass. */
+/* The backdrop tiles, the quay end and the flowers. */
 .scene-tile,
 .scene-join-end,
-.scene-flower,
-.scene-flower-grass {
+.scene-flower {
   background-image: var(--day);
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] :is(.scene-tile, .scene-join-end, .scene-flower, .scene-flower-grass) {
+:root[data-theme="dark"] :is(.scene-tile, .scene-join-end, .scene-flower) {
   background-image: var(--night);
 }
 

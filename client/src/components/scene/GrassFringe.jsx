@@ -7,12 +7,12 @@ import { Picture } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
 
 // The painted strips: a few of each size, so two things side by side do not look copied.
-const STRIP_SIZES = ["small", "medium", "large"];
+const STRIP_SIZES = ["medium", "large"];
 const STRIPS_OF_A_SIZE = 3;
 
 // The folder of the strip whose width is nearest to width, so it stretches the least. variant: any whole
 // number, for which strip of that size.
-export function getStripFolder(width, variant) {
+function getStripFolder(width, variant) {
   const getStretch = (size) =>
     Math.abs(Math.log(getSprite(`grass-blades/${size}-1/day`).width / width));
   const size = STRIP_SIZES.reduce((best, next) =>

@@ -2,10 +2,10 @@
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
 // scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
 // makes the repeated felt grass of the ground and the flower clumps in it, makes the night version of
-// the dolls, the ground and the flowers by turning the light off, cuts the track
-// parts (a straight piece, the turnout and the buffer stop), paints the grass blades in front of what lies
-// on the grass and along the gravel of the tracks (grass-blades.js), gives the tram the colors of each city,
-// and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
+// the dolls, the ground and the flowers by turning the light off, cuts the track parts (a straight
+// piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
+// grass blades in front of what lies on the grass and along the gravel of the tracks
+// (grass-blades.js), gives the tram the colors of each city, and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json. What lies where on the sheets is in sheet-map.js.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/art/cut-sprites.js
@@ -13,8 +13,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import * as prettier from "prettier";
+import { TRACK_GRASS_PIECES } from "../../client/src/components/scene/geometry.js";
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
+  BLADE_PARTS,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
@@ -26,17 +28,16 @@ import {
   JOBS,
   PX_PER_UNIT,
   SPRITE_QUALITY,
-  SWING,
-  SWING_PARTS,
   TRACK_PARTS,
   TRACK_PART_WIDTHS,
   TRACK_SHEET,
   TRACK_UNITS_PER_PIXEL,
+  TURNOUT_ART,
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
 import { cutBackdrops } from "./cut-backdrops.js";
 import { paintGrassBlades } from "./grass-blades.js";
-import { getSwingLines, paintSwing } from "./swing-track.js";
+import { paintTurnout } from "./turnout-blades.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
 
@@ -573,18 +574,17 @@ try {
     }
   }
 
-  const { ground: turnoutGround, rails } = await page.evaluate(paintSwing, {
-    ...SWING,
+  const turnout = await page.evaluate(paintTurnout, {
+    ...TURNOUT_ART,
     url: readSheet(TRACK_SHEET),
-    groundUrl: readSheet(SWING.ground),
-    lines: getSwingLines(SWING),
+    groundUrl: readSheet(TURNOUT_ART.ground),
     helpers,
   });
   // The track parts, for the grass blades along their edges.
   const trackPictures = {};
   const trackJobs = [
-    { url: turnoutGround, parts: TRACK_PARTS },
-    ...rails.map((url, index) => ({ url, parts: [SWING_PARTS[index]] })),
+    { url: turnout.fixed, parts: TRACK_PARTS },
+    ...turnout.blades.map((url, index) => ({ url, parts: [BLADE_PARTS[index]] })),
   ];
   for (const { url, parts } of trackJobs) {
     const trackParts = await page.evaluate(cutTrackParts, {
@@ -609,7 +609,7 @@ try {
     tracks: ["straight", "turnout"].map((part, index) => ({
       name: `tracks/${part}`,
       url: `data:image/webp;base64,${trackPictures[`tracks/${part}`]}`,
-      isRepeated: part === "straight",
+      repeats: part === "straight" ? TRACK_GRASS_PIECES : 1,
       seed: index + 1,
     })),
     blades: GRASS_BLADES,

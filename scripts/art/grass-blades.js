@@ -4,12 +4,16 @@
 // - a strip of blades in front of a thing that stands on the grass (GrassFringe.jsx), a few of each size,
 //   so two of them do not look copied;
 // - a picture to lay over a track part, as big as it is, with blades along the edges of its gravel
-//   (Tracks.jsx).
+//   (Tracks.jsx). Along the edge the grass grows in clumps, with thin spots between them, and some
+//   short blades grow into the gravel, so the edge is soft and has no straight top. The straight
+//   piece repeats along every track, so its picture is as wide as a tile: its clumps never repeat
+//   in sight.
 // The night pictures are the day ones with the light off, like the ground. cut-sprites.js runs it.
 
 // Runs in the browser. feltUrl: the felt grass of the ground by day, 1 pixel a unit. strips: { name,
-// width, seed } for each strip, width in units. tracks: { name, url, isRepeated, seed } for each track
-// part: its picture, and if it repeats side by side (the straight piece). blades: see GRASS_BLADES in
+// width, seed } for each strip, width in units. tracks: { name, url, repeats, seed } for each track
+// part: its picture, and for the straight piece how many of it lie side by side in its picture,
+// which then repeats too. blades: see GRASS_BLADES in
 // sheet-map.js. Returns WebP for each mode and the size in pixels, for the strips also baseY: the row of
 // the base line, where the bottom edge of the thing goes.
 export async function paintGrassBlades({
@@ -73,6 +77,26 @@ export async function paintGrassBlades({
     context.quadraticCurveTo(bend[0] + half / 2, bend[1], rootX + half, rootY);
     context.closePath();
     context.fill();
+  }
+
+  // How thick the grass is along an edge, from 0 (a thin spot) to 1 (a clump): a few soft waves of
+  // different lengths on top of each other. Each fits the width a whole number of times, so a picture
+  // that repeats has no seam.
+  function makeClumps(random, width) {
+    const waves = blades.clumps.waves.map(([length, weight]) => ({
+      cycles: Math.max(1, Math.round(width / length)),
+      phase: random() * 2 * Math.PI,
+      weight,
+    }));
+    const total = waves.reduce((sum, { weight }) => sum + weight, 0);
+    return (x) => {
+      const sum = waves.reduce(
+        (all, { cycles, phase, weight }) =>
+          all + weight * Math.sin((2 * Math.PI * cycles * x) / width + phase),
+        0,
+      );
+      return ramp(sum / total, [-0.6, 0.6]);
+    };
   }
 
   // A blade with a random width, lean and color. length: how long it is.
@@ -142,13 +166,17 @@ export async function paintGrassBlades({
 
   // Blades along the edges of the gravel of a track part. At the near edge, the blades grow in the grass
   // in front of it and hide its bottom. At the far edge, a few short ones grow in the gravel itself, never
-  // on a sleeper or a rail. At a side, short ones grow next to it.
-  async function paintTrackEdges({ name, url, isRepeated, seed }) {
+  // on a sleeper or a rail. At a side, short ones grow next to it. At the near edge and the sides, some
+  // short ones also creep into the gravel. All of them grow in clumps.
+  async function paintTrackEdges({ name, url, repeats = 1, seed }) {
     const random = makeRandom(seed);
     const track = await load(url);
-    const { width, height } = track;
+    const isRepeated = repeats > 1;
+    const [width, height] = [track.width * repeats, track.height];
     const canvas = new OffscreenCanvas(width, height);
-    canvas.getContext("2d").drawImage(track, 0, 0);
+    for (let piece = 0; piece < repeats; piece++) {
+      canvas.getContext("2d").drawImage(track, piece * track.width, 0);
+    }
     const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
     // Past the left and right edges the track goes on: a repeated piece goes on with its other end.
     const toColumn = (x) =>
@@ -160,8 +188,9 @@ export async function paintGrassBlades({
       const color = [0, 1, 2].map((channel) => pixels[at(x, y) + channel]);
       return isTrack(x, y) && Math.max(...color) - Math.min(...color) < Math.max(...color) * 0.3;
     };
-    const { height: longest, density } = blades;
+    const { height: longest, density, clumps } = blades;
     const toUnits = (px) => px / pxPerUnit;
+    const clumpAt = makeClumps(random, width);
     const list = [];
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -177,19 +206,25 @@ export async function paintGrassBlades({
         if (reach === 0) continue;
         const [wayX, wayY] = [towardX / reach, towardY / reach];
         const side = wayY > 0.5 ? "near" : wayY < -0.5 ? "far" : "side";
-        // How many blades for each pixel of the edge, and how far from it their roots are, in units:
-        // out into the grass, or in toward the track.
-        const { share, out, lengths } = blades.trackEdges[side];
-        const rate = (density * share) / pxPerUnit;
-        const count = Math.floor(rate) + (random() < rate % 1 ? 1 : 0);
-        for (let blade = 0; blade < count; blade++) {
-          const away = out[0] + (out[1] - out[0]) * random();
-          const rootX = toUnits(x + random()) + wayX * away;
-          const rootY = toUnits(y + random()) + wayY * away;
-          const [px, py] = [Math.floor(rootX * pxPerUnit), Math.floor(rootY * pxPerUnit)];
-          if (side === "far" && !isGravel(px, py)) continue;
-          const length = longest * (lengths[0] + (lengths[1] - lengths[0]) * random());
-          list.push(makeBlade(random, rootX, rootY, length));
+        const clump = clumpAt(x);
+        const kinds = side === "far" ? [side] : [side, "creep"];
+        for (const kind of kinds) {
+          // How many blades for each pixel of the edge, and how far from it their roots are, in units:
+          // out into the grass, or in toward the track.
+          const { share, out, lengths } = blades.trackEdges[kind];
+          const thickness = clumps.thin + (clumps.thick - clumps.thin) * clump ** 1.5;
+          const rate = (density * share * thickness) / pxPerUnit;
+          const count = Math.floor(rate) + (random() < rate % 1 ? 1 : 0);
+          for (let blade = 0; blade < count; blade++) {
+            const away = out[0] + (out[1] - out[0]) * random();
+            const rootX = toUnits(x + random()) + wayX * away;
+            const rootY = toUnits(y + random()) + wayY * away;
+            const [px, py] = [Math.floor(rootX * pxPerUnit), Math.floor(rootY * pxPerUnit)];
+            if ((kind === "far" || kind === "creep") && !isGravel(px, py)) continue;
+            const length = longest * (lengths[0] + (lengths[1] - lengths[0]) * random());
+            const height = clumps.shortest + (1 - clumps.shortest) * clump;
+            list.push(makeBlade(random, rootX, rootY, length * height));
+          }
         }
       }
     }
