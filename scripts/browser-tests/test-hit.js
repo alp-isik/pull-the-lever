@@ -2,7 +2,7 @@
 // flight ends exactly on its own dead doll, and all of it stays inside the scene. The same for a car
 // and a bag of money, for the player on the track, and for the tram that derails, after which
 // a tram of another city comes. After the drive, the scene's edge never cuts through the player. No
-// flower in the grass is ever under a part of the scene, in any kind of round. It pauses the drive
+// plant in the grass is ever under a part of the scene, in any kind of round. It pauses the drive
 // and moves it by hand, so it measures the same frames each time. It uses a database in memory.
 // How it measures in the page: hit-measures.js. All sizes are scene units: one unit is 1/724 of the
 // stage's height.
@@ -729,9 +729,9 @@ const GRASS_ROUNDS = [
   { side: "top", ...FIVE_PEOPLE, others: FIVE_PASSENGERS },
 ];
 
-// Starts a drive with a click, and returns the flowers that a part of the scene lies on in any frame
+// Starts a drive with a click, and returns the plants that a part of the scene lies on in any frame
 // of it. Then the drive stays as it ended, so the next one starts from there.
-async function driveAndFindCoveredFlowers(page, button) {
+async function driveAndFindCoveredPlants(page, button) {
   await button.click();
   await page.waitForFunction(() =>
     document
@@ -751,16 +751,16 @@ async function driveAndFindCoveredFlowers(page, button) {
     ),
   );
   const covered = await page.evaluate(
-    (frameMs) => window.scene.findCoveredFlowersInDrive(frameMs),
+    (frameMs) => window.scene.findCoveredPlantsInDrive(frameMs),
     FRAME_MS,
   );
   await page.evaluate(() => window.scene.endDrive());
   return covered;
 }
 
-// The last test, because it adds a third dilemma. Each tile has its own flowers (geometry.js:
-// FLOWER_SPOTS), so the round is the same on 3 dilemmas, one for each tile.
-test("no flower in the grass is ever under the tram, a doll, a thing or the player", async () => {
+// The last test, because it adds a third dilemma. Each tile has its own plants (geometry.js:
+// PLANT_SPOTS), so the round is the same on 3 dilemmas, one for each tile.
+test("no plant in the grass is ever under the tram, a doll, a thing or the player", async () => {
   const thirdDilemma = await createDilemma("Third?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
   for (const round of GRASS_ROUNDS) {
     const tracks = { [round.side]: round, [OTHER_SIDE[round.side]]: round.others ?? FIVE_PEOPLE };
@@ -770,14 +770,14 @@ test("no flower in the grass is ever under the tram, a doll, a thing or the play
     // 3 votes for each round, faster than a player.
     await voteLimit.resetKey("127.0.0.1");
     const page = await openPlayPage(round);
-    const covered = await page.evaluate(() => window.scene.getCoveredFlowers());
+    const covered = await page.evaluate(() => window.scene.getCoveredPlants());
     for (let tile = 0; tile < 3; tile++) {
       const answer = page.getByRole("button", { name: ANSWERS[round.side] });
-      covered.push(...(await driveAndFindCoveredFlowers(page, answer)));
+      covered.push(...(await driveAndFindCoveredPlants(page, answer)));
       if (tile < 2) {
         // The drive on to the next tile, also with the next tram after a derail.
         const next = page.getByRole("button", { name: /Next dilemma/ });
-        covered.push(...(await driveAndFindCoveredFlowers(page, next)));
+        covered.push(...(await driveAndFindCoveredPlants(page, next)));
         await waitForPictures(page);
       }
     }

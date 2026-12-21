@@ -1,5 +1,5 @@
 // The measuring functions of test-hit.js: where the dolls, the things and the tram are in the scene, how
-// the body in a picture lies, and what lies on the flowers in the grass. They run in the page, as
+// the body in a picture lies, and what lies on the plants in the grass. They run in the page, as
 // window.scene. All sizes are scene units.
 
 // Adds the measuring functions to the page. Runs in the page.
@@ -276,26 +276,30 @@ export function addMeasures() {
     return data.some((value, at) => at % 4 === 3 && value > 64);
   }
 
-  // The flower clumps in the grass that a part of the scene that shows lies on now: a picture with
-  // paint over the clump, or a straight track. A picture without its href yet counts by its box. One
-  // with a href must be decoded first, or it draws nothing.
-  // Each as "the flower under the part", such as "poppies under view-0-B1x2.webp".
-  function getCoveredFlowers() {
+  // The plants in the grass that a part of the scene that shows lies on now: a picture with paint over
+  // the plant, or a straight track. A tram whose wheels are nearer than the foot of a plant only passes in front
+  // of it, as a real one does. A picture without its href yet counts by its box. One with a href must be
+  // decoded first, or it draws nothing.
+  // Each as "the plant under the part", such as "poppy under view-0-B1x2.webp".
+  function getCoveredPlants() {
     const parts = [...stage.querySelectorAll("image, .scene-near rect")]
       .filter(isShown)
       .map((part) => ({ part, partBox: part.getBoundingClientRect() }));
     const covered = [];
-    for (const flower of stage.querySelectorAll(".scene-flower")) {
-      const box = flower.getBoundingClientRect();
+    for (const plant of stage.querySelectorAll(".scene-plant")) {
+      const box = plant.getBoundingClientRect();
       for (const { part, partBox } of parts) {
         if (!areOverlapping(box, partBox)) {
+          continue;
+        }
+        if (part.closest(".scene-tram") && box.bottom < partBox.bottom) {
           continue;
         }
         const href = part.getAttribute("href");
         if (href && !hasPaintIn(part, box)) {
           continue;
         }
-        covered.push(`${flower.dataset.flower} under ${href?.split("/").at(-1) ?? part.tagName}`);
+        covered.push(`${plant.dataset.plant} under ${href?.split("/").at(-1) ?? part.tagName}`);
       }
     }
     return covered;
@@ -321,9 +325,9 @@ export function addMeasures() {
     getFirstSpot,
     getWindowSize,
     getTrackRows,
-    getCoveredFlowers,
-    // The flowers that a part of the scene lies on in any frame of the drive, one frame each frameMs.
-    findCoveredFlowersInDrive(frameMs) {
+    getCoveredPlants,
+    // The plants that a part of the scene lies on in any frame of the drive, one frame each frameMs.
+    findCoveredPlantsInDrive(frameMs) {
       const ends = window.scene.drive.map(
         (animation) => animation.effect.getComputedTiming().endTime,
       );
@@ -331,7 +335,7 @@ export function addMeasures() {
       const covered = new Set();
       for (let ms = 0; ms <= end + frameMs; ms += frameMs) {
         window.scene.showTime(ms);
-        getCoveredFlowers().forEach((flower) => covered.add(flower));
+        getCoveredPlants().forEach((plant) => covered.add(plant));
       }
       return [...covered];
     },

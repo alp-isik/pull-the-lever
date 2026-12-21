@@ -195,75 +195,107 @@ export function getPassengerLyingSpot(index) {
   return { x: PASSENGER_LYING_X + index * LYING_GAP + dx, y: LYING_Y.bottom + dy, tilt };
 }
 
-// The single flowers in the grass (Flowers.jsx), a list for each panorama tile (backdrops.js), so
-// two tiles side by side do not look copied. A blank line starts a new small group. flower: its
-// pictures in assets/scene/flowers/. x, y: the middle of its base. size: its share of the painted
-// size, 1 if there is none. isMirrored: it is drawn mirrored. A few on each tile, with open grass
-// between them: mostly one alone, now and then 2 or 3 close together, and each tile has all 8 kinds.
-// They stand only where nothing else ever comes, with 10 units to spare: in front of the main track
-// left of the turnout's curve (not on the player), and in a strip along the bottom edge, in front of
-// the lower track and the wreck. The rest of the grass gets the dolls, the things and the tram, or
-// they fly over it (test-hit.js checks this for every kind of round).
-export const FLOWER_SPOTS = [
+// The plants in the grass, single flowers and wild plants (Plants.jsx): one picture for each panorama tile
+// (backdrops.js), each with a character of its own. A blank line starts a new group. plant: its pictures in
+// assets/scene/plants/. x, y: the middle of its foot. size: its share of the painted size, 1 if there is none.
+// isMirrored: it is drawn mirrored.
+// The scene has 3 depths, and the plants get bigger to the front: a few low ones on the band under the border,
+// one or two bigger ones with a flower near them left of the turnout's curve, and the tallest along the
+// bottom edge, which cuts them off softly in a low window. Few of them, with open grass between the groups: the
+// dolls, the player and the lever stay the first things a player sees.
+// They stand only where nothing else ever comes, with 10 units to spare. Two places are only behind the tram that
+// passes: the band, and the grass between the tracks from x 1750 on. test-hit.js checks it for every kind of round.
+export const PLANT_SPOTS = [
+  // Tall grass and poppies.
   [
-    { flower: "tulip", x: 424, y: 645, size: 1.1, isMirrored: true },
+    { plant: "berries", x: 132, y: 230, size: 0.58 },
 
-    { flower: "violet", x: 71, y: 562, size: 1.2, isMirrored: true },
+    { plant: "stone", x: 362, y: 240, size: 0.54 },
 
-    { flower: "cosmos", x: 318, y: 501, size: 1.2 },
+    { plant: "clover", x: 836, y: 246, size: 0.58 },
 
-    { flower: "poppy", x: 595, y: 674, size: 0.9 },
+    { plant: "bush", x: 1828, y: 228, size: 0.62 },
 
-    { flower: "cornflower", x: 1626, y: 696, size: 0.9, isMirrored: true },
+    { plant: "tall-grass", x: 304, y: 486, size: 0.88 },
+    { plant: "poppy", x: 238, y: 480, size: 1.05, isMirrored: true },
+    { plant: "poppy", x: 212, y: 498, size: 1.2 },
 
-    { flower: "daisy", x: 1973, y: 682 },
-    { flower: "daisy", x: 1954, y: 673, size: 1.1, isMirrored: true },
+    { plant: "cornflower", x: 694, y: 526, size: 1.15 },
 
-    { flower: "buttercup", x: 1375, y: 690, size: 1.2, isMirrored: true },
-    { flower: "buttercup", x: 1396, y: 682, isMirrored: true },
+    { plant: "feather-grass", x: 104, y: 664, size: 0.96 },
 
-    { flower: "marigold", x: 753, y: 568, size: 0.9 },
+    { plant: "meadow-grass", x: 752, y: 660, size: 0.96 },
+
+    { plant: "clover", x: 1936, y: 427, size: 0.62 },
+
+    { plant: "hosta", x: 1010, y: 712, size: 0.81 },
+
+    { plant: "heather", x: 1560, y: 716, size: 0.85 },
   ],
+  // Ferns and stones.
   [
-    { flower: "daisy", x: 179, y: 665 },
-    { flower: "daisy", x: 159, y: 659, isMirrored: true },
+    { plant: "stone", x: 74, y: 232, size: 0.62 },
 
-    { flower: "poppy", x: 432, y: 609, size: 0.9 },
+    { plant: "low-fern", x: 566, y: 226, size: 0.54 },
 
-    { flower: "cornflower", x: 142, y: 492, size: 1.1, isMirrored: true },
+    { plant: "stone", x: 798, y: 222, size: 0.5 },
 
-    { flower: "marigold", x: 704, y: 534 },
+    { plant: "heather", x: 1846, y: 230, size: 0.54 },
 
-    { flower: "tulip", x: 1987, y: 689 },
+    { plant: "fern", x: 342, y: 480, size: 0.85 },
+    { plant: "stone", x: 246, y: 490, size: 0.77 },
+    { plant: "violet", x: 304, y: 522, size: 1.15 },
 
-    { flower: "cosmos", x: 1615, y: 692 },
+    { plant: "tulip", x: 96, y: 470, size: 1.1 },
 
-    { flower: "marigold", x: 1354, y: 698 },
-    { flower: "violet", x: 1331, y: 696, isMirrored: true },
-    { flower: "marigold", x: 1377, y: 689, size: 1.2, isMirrored: true },
+    { plant: "hosta", x: 150, y: 656 },
 
-    { flower: "buttercup", x: 821, y: 672, isMirrored: true },
+    { plant: "fern", x: 788, y: 670, size: 0.96 },
+    { plant: "stone", x: 708, y: 648, size: 0.85 },
+    { plant: "marigold", x: 746, y: 592, size: 1.1 },
+
+    { plant: "low-fern", x: 1896, y: 428, size: 0.54 },
+
+    { plant: "bush", x: 1236, y: 716, size: 0.81 },
   ],
+  // Clover and daisies.
   [
-    { flower: "tulip", x: 76, y: 534, size: 1.1, isMirrored: true },
+    { plant: "daisy", x: 160, y: 238, size: 0.8 },
+    { plant: "clover", x: 214, y: 224, size: 0.58 },
 
-    { flower: "violet", x: 662, y: 566, size: 1.1, isMirrored: true },
+    { plant: "heather", x: 704, y: 218, size: 0.54 },
 
-    { flower: "buttercup", x: 479, y: 665, isMirrored: true },
+    { plant: "bush", x: 922, y: 242, size: 0.58 },
 
-    { flower: "marigold", x: 267, y: 528, size: 1.1 },
+    { plant: "stone", x: 1836, y: 226, size: 0.54 },
 
-    { flower: "poppy", x: 1707, y: 681, size: 0.9, isMirrored: true },
+    { plant: "clover", x: 286, y: 474, size: 0.81 },
+    { plant: "daisy", x: 220, y: 464, size: 1.1 },
+    { plant: "daisy", x: 196, y: 494, size: 1.2, isMirrored: true },
 
-    { flower: "cosmos", x: 1504, y: 679, size: 0.9, isMirrored: true },
-    { flower: "cosmos", x: 1483, y: 682 },
+    { plant: "blossom-bush", x: 734, y: 520, size: 0.81 },
 
-    { flower: "daisy", x: 1892, y: 695 },
+    { plant: "cosmos", x: 804, y: 646, size: 1.2 },
 
-    { flower: "cornflower", x: 1112, y: 698, isMirrored: true },
-    { flower: "marigold", x: 1138, y: 696 },
+    { plant: "buttercup", x: 92, y: 524, size: 1.1 },
+
+    { plant: "leafy-bush", x: 100, y: 654 },
+
+    { plant: "tall-grass", x: 322, y: 664, size: 0.96, isMirrored: true },
+
+    { plant: "daisy", x: 1984, y: 427, size: 0.85 },
+
+    { plant: "low-fern", x: 1350, y: 718, size: 0.77 },
   ],
 ];
+
+// A plant whose foot lies above this row stands on the band behind the main track.
+const BAND_END = 262;
+
+// The plants of a tile, from 0, on that band ("far"), or on the grass in front of it ("near").
+export function getPlantSpots(tile, part) {
+  return PLANT_SPOTS[tile].filter(({ y }) => y < BAND_END === (part === "far"));
+}
 
 // Points along a cubic Bézier curve from its four points, without the first one.
 function sampleCurve([p0, p1, p2, p3], steps) {

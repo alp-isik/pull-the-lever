@@ -34,7 +34,7 @@ tracks/         a straight piece, the turnout, its two switch blades, and the bu
 backdrops/      what lies behind the tracks: hills/ and a folder for each city, with 3 tiles by day and 3 by night
 ground/         the grass by day and by night
 grass-blades/   short grass blades in front of what lies on the grass, and along the gravel of tracks/
-flowers/        the single flowers in the grass, a folder with a picture by day and by night each
+plants/         the single flowers and the wild plants in the grass, a folder with a picture by day and by night each
 things/         the car, the bag of money and its notes
 effects/        the blood and the dust
 ```
@@ -47,9 +47,11 @@ A backdrop is a panorama of 3 tiles that join into one loop. For the hills, `scr
 
 The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/art/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again.
 
-The night is the day with the light off. The cut script makes the night pictures of the hills, the grass, the grass blades and the flowers from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). By day the windows of the houses are dark glass (`WINDOW_PAINTS`), and at night they keep their light: `HILLS` in `sheet-map.js` knows where they are on the hills, and also where the clouds are. In a city every window keeps its light, because only the windows are that light and that yellow. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture. The grass blades are the one exception: they must match the ground, so they have a night picture, and `client/src/browser/useTheme.js` tells the SVG which one to load.
+The night is the day with the light off. The cut script makes the night pictures of the hills, the grass, the grass blades and the plants from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The wild plants keep a little more light (`NIGHT_PLANTS`), or their dark green is lost on the dark grass. By day the windows of the houses are dark glass (`WINDOW_PAINTS`), and at night they keep their light: `HILLS` in `sheet-map.js` knows where they are on the hills, and also where the clouds are. In a city every window keeps its light, because only the windows are that light and that yellow. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture. The grass blades are the one exception: they must match the ground, so they have a night picture, and `client/src/browser/useTheme.js` tells the SVG which one to load.
 
 The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. On the front page `TramButton.jsx` changes it to the next city of the list. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
+
+The plants in the grass, single flowers and wild ones, are set by hand as one picture for each of the 3 tiles: `PLANT_SPOTS` in `geometry.js`, drawn by `Plants.jsx`. They stand only where nothing else ever comes, and `npm run test:hit` plays every kind of round to check it. A new plant needs a cell in a sheet of `PLANT_SHEETS` (`sheet-map.js`), a run of the cut script and a spot.
 
 ### The cities
 
@@ -121,7 +123,7 @@ client/                    React app
   src/components/play/     The parts of the Play page: the question, the answer cards and their tracks (sides.js), the results in words (voteTexts.js, percent.js), the order in which the pictures load (usePictureOrder.js), the end screen and its verdict (verdict.js)
   src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
-  src/components/scene/    The painted scene: backdrop, ground, flowers, grass blades, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
+  src/components/scene/    The painted scene: backdrop, ground, plants, grass blades, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/art/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/art/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)
@@ -166,7 +168,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   test-vote.js             A game with only the keyboard, and rare vote shares (npm run test:vote)
   test-pages.js            The pages around the game (npm run test:pages)
   test-phone-cards.js      The answer cards and the size of the scene (npm run test:cards)
-  test-hit.js              The hit and the dead dolls, and the flowers that nothing covers (npm run test:hit)
+  test-hit.js              The hit and the dead dolls, and the plants that nothing covers (npm run test:hit)
   hit-measures.js          How test-hit.js measures the scene, in the page
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-acts.js             The one who begs and the mom who shouts (npm run test:acts)

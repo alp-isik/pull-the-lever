@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, wild plants in the grass
+
+- The grass near the tracks is no longer empty: 13 kinds of wild plants (ferns, tall grass, small bushes, clover, heather, stones with moss and more) stand there with the 8 single flowers, each on a soft shadow.
+- All spots are new. Each of the 3 tiles is one picture with its own character: tall grass and poppies, ferns and stones, clover and daisies. Low plants lie far away under the border, one or two bigger ones stand left of the turnout, and the tallest frame the bottom edge.
+- No plant stands where a doll, a thing or the player ever is, and none is closer to the player and the lever than the width of a doll. After a pull, the plants under the border fade out with the old track.
+- At night the wild plants keep a little more light than the grass, so their dark green still shows.
+
+![Tall grass and poppies by day, and ferns and stones at night](images/2026-12-22-wild-plants.webp)
+
 ## 2026-12-21, one begs and one shouts
 
 - The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.

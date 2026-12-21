@@ -307,69 +307,257 @@
       "width": 52,
       "height": 245
     },
-    "flowers/daisy/day": {
+    "plants/daisy/day": {
       "width": 23,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 23
     },
-    "flowers/daisy/night": {
+    "plants/daisy/night": {
       "width": 23,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 23
     },
-    "flowers/buttercup/day": {
+    "plants/buttercup/day": {
       "width": 24,
-      "height": 27
+      "height": 27,
+      "footLeft": 0,
+      "footRight": 24
     },
-    "flowers/buttercup/night": {
+    "plants/buttercup/night": {
       "width": 24,
-      "height": 27
+      "height": 27,
+      "footLeft": 0,
+      "footRight": 24
     },
-    "flowers/poppy/day": {
+    "plants/poppy/day": {
       "width": 24,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 24
     },
-    "flowers/poppy/night": {
+    "plants/poppy/night": {
       "width": 24,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 24
     },
-    "flowers/cornflower/day": {
+    "plants/cornflower/day": {
       "width": 19,
-      "height": 28
+      "height": 28,
+      "footLeft": 7,
+      "footRight": 17
     },
-    "flowers/cornflower/night": {
+    "plants/cornflower/night": {
       "width": 19,
-      "height": 28
+      "height": 28,
+      "footLeft": 7,
+      "footRight": 17
     },
-    "flowers/cosmos/day": {
+    "plants/cosmos/day": {
       "width": 21,
-      "height": 28
+      "height": 28,
+      "footLeft": 2,
+      "footRight": 12
     },
-    "flowers/cosmos/night": {
+    "plants/cosmos/night": {
       "width": 21,
-      "height": 28
+      "height": 28,
+      "footLeft": 2,
+      "footRight": 12
     },
-    "flowers/violet/day": {
+    "plants/violet/day": {
       "width": 23,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 23
     },
-    "flowers/violet/night": {
+    "plants/violet/night": {
       "width": 23,
-      "height": 28
+      "height": 28,
+      "footLeft": 0,
+      "footRight": 23
     },
-    "flowers/marigold/day": {
+    "plants/marigold/day": {
       "width": 27,
-      "height": 28
+      "height": 28,
+      "footLeft": 2,
+      "footRight": 25
     },
-    "flowers/marigold/night": {
+    "plants/marigold/night": {
       "width": 27,
-      "height": 28
+      "height": 28,
+      "footLeft": 2,
+      "footRight": 25
     },
-    "flowers/tulip/day": {
+    "plants/tulip/day": {
       "width": 21,
-      "height": 29
+      "height": 29,
+      "footLeft": 3,
+      "footRight": 18
     },
-    "flowers/tulip/night": {
+    "plants/tulip/night": {
       "width": 21,
-      "height": 29
+      "height": 29,
+      "footLeft": 3,
+      "footRight": 18
+    },
+    "plants/fern/day": {
+      "width": 85,
+      "height": 61,
+      "footLeft": 2,
+      "footRight": 84
+    },
+    "plants/fern/night": {
+      "width": 85,
+      "height": 61,
+      "footLeft": 2,
+      "footRight": 84
+    },
+    "plants/bush/day": {
+      "width": 71,
+      "height": 44,
+      "footLeft": 2,
+      "footRight": 71
+    },
+    "plants/bush/night": {
+      "width": 71,
+      "height": 44,
+      "footLeft": 2,
+      "footRight": 71
+    },
+    "plants/meadow-grass/day": {
+      "width": 71,
+      "height": 79,
+      "footLeft": 13,
+      "footRight": 55
+    },
+    "plants/meadow-grass/night": {
+      "width": 71,
+      "height": 79,
+      "footLeft": 13,
+      "footRight": 55
+    },
+    "plants/berries/day": {
+      "width": 94,
+      "height": 44,
+      "footLeft": 6,
+      "footRight": 81
+    },
+    "plants/berries/night": {
+      "width": 94,
+      "height": 44,
+      "footLeft": 6,
+      "footRight": 81
+    },
+    "plants/hosta/day": {
+      "width": 88,
+      "height": 56,
+      "footLeft": 8,
+      "footRight": 87
+    },
+    "plants/hosta/night": {
+      "width": 88,
+      "height": 56,
+      "footLeft": 8,
+      "footRight": 87
+    },
+    "plants/clover/day": {
+      "width": 84,
+      "height": 35,
+      "footLeft": 0,
+      "footRight": 84
+    },
+    "plants/clover/night": {
+      "width": 84,
+      "height": 35,
+      "footLeft": 0,
+      "footRight": 84
+    },
+    "plants/stone/day": {
+      "width": 76,
+      "height": 40,
+      "footLeft": 4,
+      "footRight": 74
+    },
+    "plants/stone/night": {
+      "width": 76,
+      "height": 40,
+      "footLeft": 4,
+      "footRight": 74
+    },
+    "plants/leafy-bush/day": {
+      "width": 98,
+      "height": 57,
+      "footLeft": 5,
+      "footRight": 98
+    },
+    "plants/leafy-bush/night": {
+      "width": 98,
+      "height": 57,
+      "footLeft": 5,
+      "footRight": 98
+    },
+    "plants/tall-grass/day": {
+      "width": 80,
+      "height": 75,
+      "footLeft": 0,
+      "footRight": 73
+    },
+    "plants/tall-grass/night": {
+      "width": 80,
+      "height": 75,
+      "footLeft": 0,
+      "footRight": 73
+    },
+    "plants/blossom-bush/day": {
+      "width": 99,
+      "height": 54,
+      "footLeft": 7,
+      "footRight": 92
+    },
+    "plants/blossom-bush/night": {
+      "width": 99,
+      "height": 54,
+      "footLeft": 7,
+      "footRight": 92
+    },
+    "plants/feather-grass/day": {
+      "width": 81,
+      "height": 88,
+      "footLeft": 7,
+      "footRight": 74
+    },
+    "plants/feather-grass/night": {
+      "width": 81,
+      "height": 88,
+      "footLeft": 7,
+      "footRight": 74
+    },
+    "plants/low-fern/day": {
+      "width": 106,
+      "height": 47,
+      "footLeft": 0,
+      "footRight": 106
+    },
+    "plants/low-fern/night": {
+      "width": 106,
+      "height": 47,
+      "footLeft": 0,
+      "footRight": 106
+    },
+    "plants/heather/day": {
+      "width": 99,
+      "height": 49,
+      "footLeft": 5,
+      "footRight": 93
+    },
+    "plants/heather/night": {
+      "width": 99,
+      "height": 49,
+      "footLeft": 5,
+      "footRight": 93
     },
     "tracks/straight": {
       "width": 163,

@@ -2,8 +2,8 @@
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
 // scared, crying and others) on the same spot at one size, makes the backdrops with their borders
 // (cut-backdrops.js, cut-borders.js),
-// makes the repeated felt grass of the ground and the single flowers in it, makes the night version of
-// the dolls, the ground and the flowers by turning the light off, cuts the track parts (a straight
+// makes the repeated felt grass of the ground and the plants in it, makes the night version of
+// the dolls, the ground and the plants by turning the light off, cuts the track parts (a straight
 // piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
 // grass blades in front of what lies on the grass and along the gravel of the tracks
 // (grass-blades.js), gives the tram the colors of each city, and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
@@ -18,18 +18,14 @@ import { TRACK_GRASS_PIECES } from "../../client/src/components/scene/geometry.j
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
   BLADE_PARTS,
-  DAISY_HEIGHT,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
-  FLOWER_COLUMNS,
-  FLOWER_ROWS,
-  FLOWER_SHEET,
-  FLOWERS,
   GRASS_BLADES,
   GRASS_STRIPS,
   GROUND,
   JOBS,
+  PLANT_SHEETS,
   PX_PER_UNIT,
   SPRITE_QUALITY,
   TRACK_PARTS,
@@ -469,39 +465,59 @@ async function makeGround({ url, ground, color, nightLand, helpers }) {
   return { day, night: await save() };
 }
 
-// Runs in the browser. Cuts the single flowers off their sheet: keys out the green, cuts each cell to
-// its paint, so the base of a flower is the bottom edge, and gives them all one scale, with the daisy
-// (the first) daisyHeight pixels tall. The night picture is the day one with the light off, like the
-// grass it stands on. Returns WebP for each mode, and the size, for each flower.
-async function cutFlowers({ url, names, columns, rows, daisyHeight, nightLand, quality, helpers }) {
+// Runs in the browser. Cuts the plants off a sheet: keys out the green, cuts each cell to its paint, so the
+// foot of a plant is the bottom edge, and gives them all the scale of the sheet. The night picture is the
+// day one with the light off, like the grass it stands on. Returns WebP for each mode, and the size, for each
+// plant. footLeft, footRight: where it touches the ground, for its shadow.
+async function cutPlants({ url, sheet, pxPerUnit, quality, helpers }) {
   const { load, resize, toWebp, keyGreen, turnLightOff } = new Function(`return (${helpers})()`)();
-  const sheet = keyGreen(await load(url), false);
-  const { width, height, pixels } = sheet;
-  const cuts = names.map((name, index) => {
-    const cellLeft = Math.round(((index % columns) * width) / columns);
-    const cellTop = Math.round((Math.floor(index / columns) * height) / rows);
-    let [left, top, right, bottom] = [width, height, 0, 0];
-    for (let y = cellTop; y < Math.round(cellTop + height / rows); y++) {
-      for (let x = cellLeft; x < Math.round(cellLeft + width / columns); x++) {
-        if (pixels[(y * width + x) * 4 + 3] > 10) {
+  const { plants, columnEnds, rowEnds, unitsPerPixel, night } = sheet;
+  const { canvas, pixels, width, height } = keyGreen(await load(url), false);
+  // The box of the paint in a part of a picture. from: how much paint a pixel needs.
+  const findPaint = (data, across, from, box) => {
+    let [left, top, right, bottom] = [box.right, box.bottom, box.left, box.top];
+    for (let y = box.top; y < box.bottom; y++) {
+      for (let x = box.left; x < box.right; x++) {
+        if (data[(y * across + x) * 4 + 3] > from) {
           [left, top] = [Math.min(left, x), Math.min(top, y)];
           [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
         }
       }
     }
-    const cut = new OffscreenCanvas(right - left, bottom - top);
-    cut.getContext("2d").drawImage(sheet.canvas, -left, -top);
-    return { name, cut };
-  });
-  const scale = daisyHeight / cuts[0].cut.height;
+    return { left, top, right, bottom };
+  };
   const results = [];
-  for (const { name, cut } of cuts) {
+  for (const [index, name] of plants.entries()) {
+    if (name === null) continue;
+    const column = index % columnEnds.length;
+    const row = Math.floor(index / columnEnds.length);
+    const { left, top, right, bottom } = findPaint(pixels, width, 10, {
+      left: columnEnds[column - 1] ?? 0,
+      top: rowEnds[row - 1] ?? 0,
+      right: Math.min(columnEnds[column], width),
+      bottom: Math.min(rowEnds[row], height),
+    });
+    const cut = new OffscreenCanvas(right - left, bottom - top);
+    cut.getContext("2d").drawImage(canvas, -left, -top);
+    const scale = unitsPerPixel * pxPerUnit;
     const small = resize(cut, Math.round(cut.width * scale), Math.round(cut.height * scale));
     const size = { width: small.width, height: small.height };
     const day = await toWebp(small, quality);
     const { data } = small.getContext("2d").getImageData(0, 0, size.width, size.height);
-    turnLightOff({ canvas: small, pixels: data, ...size }, nightLand);
-    results.push({ name, size, day, night: await toWebp(small, quality) });
+    // Its lowest rows of paint.
+    const foot = findPaint(data, size.width, 100, {
+      left: 0,
+      top: Math.floor(size.height * 0.85),
+      right: size.width,
+      bottom: size.height,
+    });
+    turnLightOff({ canvas: small, pixels: data, ...size }, night);
+    results.push({
+      name,
+      size: { ...size, footLeft: foot.left, footRight: foot.right },
+      day,
+      night: await toWebp(small, quality),
+    });
   }
   return results;
 }
@@ -573,20 +589,19 @@ try {
   for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
   sizes.borderPillar = await cutBorderPillar(page, saveImage);
 
-  const flowers = await page.evaluate(cutFlowers, {
-    url: readSheet(FLOWER_SHEET),
-    names: FLOWERS,
-    columns: FLOWER_COLUMNS,
-    rows: FLOWER_ROWS,
-    daisyHeight: DAISY_HEIGHT,
-    nightLand: NIGHT_LAND,
-    quality: SPRITE_QUALITY,
-    helpers,
-  });
-  for (const { name, size, day, night } of flowers) {
-    for (const [mode, base64] of Object.entries({ day, night })) {
-      saveImage(`flowers/${name}/${mode}`, base64);
-      sizes.sprites[`flowers/${name}/${mode}`] = size;
+  for (const sheet of PLANT_SHEETS) {
+    const plants = await page.evaluate(cutPlants, {
+      url: readSheet(sheet.source),
+      sheet,
+      pxPerUnit: PX_PER_UNIT,
+      quality: SPRITE_QUALITY,
+      helpers,
+    });
+    for (const { name, size, day, night } of plants) {
+      for (const [mode, base64] of Object.entries({ day, night })) {
+        saveImage(`plants/${name}/${mode}`, base64);
+        sizes.sprites[`plants/${name}/${mode}`] = size;
+      }
     }
   }
 

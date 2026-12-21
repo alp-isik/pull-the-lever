@@ -159,6 +159,9 @@ export const TOY_SHADOW = { color: "rgb(20 45 10 / 0.45)", blur: 4 };
 // - greenTurn: a dark yellow-green looks brown to the eye, so the greens turn by this many degrees.
 export const NIGHT_LAND = { light: 0.5, colorful: 1.05, greenTurn: 6 };
 
+// The wild plants are a darker green than the grass, so they keep more light, or nobody sees them there at night.
+export const NIGHT_PLANTS = { ...NIGHT_LAND, light: 0.66 };
+
 // The wooden faces and hands of the dolls: less yellow than painted.
 export const SKIN_PAINTS = [
   {

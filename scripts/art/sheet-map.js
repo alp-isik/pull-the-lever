@@ -1,13 +1,20 @@
 // What lies where on the painted sheets, and how big and sharp each picture gets: the data that
 // cut-sprites.js works with. From top to bottom: the sizes and the qualities, the sheets with one cut
-// layout (the jobs), the dolls, the panorama tiles, the ground, the flowers and the tracks.
+// layout (the jobs), the dolls, the panorama tiles, the ground, the plants and the tracks.
 import {
   BLADES,
   STEP,
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../../client/src/components/scene/geometry.js";
-import { CAR_PAINTS, MONEY_PAINTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
+import {
+  CAR_PAINTS,
+  MONEY_PAINTS,
+  NIGHT_LAND,
+  NIGHT_PLANTS,
+  SKIN_PAINTS,
+  TRAM_PAINTS,
+} from "./palette.js";
 
 // Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
 // The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
@@ -390,23 +397,36 @@ export const GRASS_STRIPS = [
   [1, 2, 3].map((number) => ({ name: `${size}-${number}`, width, seed: width * 10 + number })),
 );
 
-// The single flowers in the grass, each with its own leaves: one green-screen sheet of 4 columns and
-// 2 rows, a flower in each cell, in this order. They all get one scale: the daisy is this many sprite
-// pixels tall.
-export const FLOWER_SHEET = "round17/single-flowers-leaves";
-export const FLOWERS = [
-  "daisy",
-  "buttercup",
-  "poppy",
-  "cornflower",
-  "cosmos",
-  "violet",
-  "marigold",
-  "tulip",
+// The plants in the grass, the single flowers and the wild ones: green-screen sheets, each with a plant in each
+// cell, in this order. null: a plant that the game does not use. columnEnds, rowEnds: the sheet pixels where
+// each column and each row of cells ends. All plants of a sheet get one scale. A person on a track is about
+// 60 units wide and 85 tall. night: how dark they get (palette.js).
+export const PLANT_SHEETS = [
+  {
+    source: "round17/single-flowers-leaves",
+    columnEnds: [444, 887, 1331, 1774],
+    rowEnds: [444, 887],
+    unitsPerPixel: 0.0963,
+    night: NIGHT_LAND,
+    plants: ["daisy", "buttercup", "poppy", "cornflower", "cosmos", "violet", "marigold", "tulip"],
+  },
+  {
+    source: "round31/plants-1",
+    columnEnds: [488, 880, 1270, 1774],
+    rowEnds: [450, 887],
+    unitsPerPixel: 0.26,
+    night: NIGHT_PLANTS,
+    plants: ["fern", "bush", "meadow-grass", "berries", "hosta", "clover", "stone", null],
+  },
+  {
+    source: "round31/plants-2",
+    columnEnds: [590, 1160, 1774],
+    rowEnds: [403, 887],
+    unitsPerPixel: 0.237,
+    night: NIGHT_PLANTS,
+    plants: ["leafy-bush", "tall-grass", "blossom-bush", "feather-grass", "low-fern", "heather"],
+  },
 ];
-export const FLOWER_COLUMNS = 4;
-export const FLOWER_ROWS = 2;
-export const DAISY_HEIGHT = 28;
 
 // The track sheet: a turnout with straight ends, and a buffer stop on a short end piece. Each part
 // is a box in sheet pixels, cut at gaps between sleepers, with the rails' middle line at railsY.

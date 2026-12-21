@@ -1,7 +1,7 @@
 // The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
 // turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
 // (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
-// with a few flowers and the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the
+// with a few plants and the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the
 // current mode's pictures load), and an SVG of sprites on top. Grass blades stand in front of the
 // bottom of what stands or lies on the grass (GrassFringe.jsx) and along the gravel of the tracks. The
 // ground and the sprites step down after a pull, and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
@@ -23,7 +23,6 @@ import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react"
 import Backdrop from "./Backdrop.jsx";
 import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./camera.js";
 import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive.js";
-import Flowers from "./Flowers.jsx";
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
@@ -35,6 +34,7 @@ import {
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
+import Plants from "./Plants.jsx";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
 import Shout from "./Shout.jsx";
@@ -253,9 +253,9 @@ export default function PaintedScene({
           <div className="scene-near">
             <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
               <div className="scene-ground" />
-              {isArriving && <Flowers tile={tile} place={-1} y={beforeY} />}
-              <Flowers tile={tile} place={0} y={0} />
-              {pickedSide && <Flowers tile={tile} place={1} y={nextY} />}
+              {isArriving && <Plants tile={tile} place={-1} y={beforeY} part="near" />}
+              <Plants tile={tile} place={0} y={0} part="near" />
+              {pickedSide && <Plants tile={tile} place={1} y={nextY} part="near" />}
               <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
                 <defs>
                   <TrackPattern id={trackPatternId} grassId={grassPatternId} />
@@ -299,6 +299,17 @@ export default function PaintedScene({
             tramBefore={arrivingFrom?.tram ?? null}
             hasNextTile={pickedSide !== null}
           />
+
+          {/* After a pull, those of the tile before fade out with its upper track (drive.js). */}
+          <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
+            {isArriving && (
+              <div className="scene-plants-before">
+                <Plants tile={tile} place={-1} y={beforeY} part="far" />
+              </div>
+            )}
+            <Plants tile={tile} place={0} y={0} part="far" />
+            {pickedSide && <Plants tile={tile} place={1} y={nextY} part="far" />}
+          </div>
 
           <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
             <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">

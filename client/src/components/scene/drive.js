@@ -276,11 +276,9 @@ export function startArrival(root, roundBefore) {
     root.querySelectorAll(".scene-drop").forEach((layer) => {
       animations.push(layer.animate(STEP_DOWN.drop, timing));
     });
-    animations.push(
-      root
-        .querySelector('.scene-round-before .scene-dolls[data-side="top"]')
-        .animate(STEP_DOWN.fade, timing),
-    );
+    root
+      .querySelectorAll('.scene-round-before .scene-dolls[data-side="top"], .scene-plants-before')
+      .forEach((element) => animations.push(element.animate(STEP_DOWN.fade, timing)));
   }
   if (prefersReducedMotion()) {
     animations.forEach((animation) => animation.finish());

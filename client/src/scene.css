@@ -177,9 +177,23 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
-/* A flower clump in the grass (Flowers.jsx). Its pictures load as those of the backdrop tiles. */
-.scene-flower {
+/* A plant in the grass and its shadow, in the colors of the shadows of the sprites (Plants.jsx). */
+.scene-plant,
+.scene-plant-shadow {
   position: absolute;
+}
+
+.scene-plant-shadow {
+  background-image: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent);
+}
+
+.scene-plant-picture {
+  position: absolute;
+  inset: 0;
+}
+
+:root[data-theme="dark"] .scene-plant-shadow {
+  background-image: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
 }
 
 /* What lies behind the tracks (Backdrop.jsx), 86 rows higher than the ground (geometry.js: FAR_LIFT).
@@ -277,15 +291,15 @@
   position: absolute;
 }
 
-/* The quay end, the border pillar and the flowers. */
+/* The quay end, the border pillar and the plants. */
 .scene-join-end,
 .scene-border-pillar,
-.scene-flower {
+.scene-plant-picture {
   background-image: var(--day);
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] :is(.scene-join-end, .scene-border-pillar, .scene-flower) {
+:root[data-theme="dark"] :is(.scene-join-end, .scene-border-pillar, .scene-plant-picture) {
   background-image: var(--night);
 }
 
