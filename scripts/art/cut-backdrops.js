@@ -1,6 +1,7 @@
 // Makes the backdrops of the scene, 3 tiles each: cuts the far land off the painted hills, and builds each
 // city out of single painted toys on an empty land (cities.js). Also the quay end that closes the water
-// where a tile of a city with water meets one without, after a derail. cut-sprites.js runs it.
+// where a tile of a city with water meets one without, after a derail, and the border between each
+// backdrop and the grass band (cut-borders.js). cut-sprites.js runs it.
 // The pixel work runs in the browser.
 import { HORIZON, SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 import {
@@ -13,6 +14,7 @@ import {
   TOY_FACTS,
 } from "./cities.js";
 import { getJoinEnd, isSameWater, layOutCity } from "./city-layout.js";
+import { cutBorders } from "./cut-borders.js";
 import {
   CLOUD_PAINTS,
   HAZE,
@@ -483,7 +485,8 @@ async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
 }
 
 // Makes the tiles of each backdrop, and gives them to saveImage(name, base64). Returns where the clouds of
-// each tile are and if it has water at its left and right edge, for sizes.json. feltUrls: the felt grass
+// each tile are, if it has water at its left and right edge, and the number of its border picture, for
+// sizes.json. feltUrls: the felt grass
 // of the ground by day and by night, for the grass of the land (feltGrass). names: which backdrops.
 // With a city, it also makes the quay end for the joins of two cities (makeJoinEnd), and returns its
 // size in pixels as joinEnd.
@@ -553,6 +556,12 @@ export async function cutBackdrops(
         saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
       }
     });
+    const borders = await cutBorders(
+      page,
+      saveImage,
+      name,
+      places.map((place, index) => cities[name]?.[index].toys ?? []),
+    );
     boxes[name] = places.map(({ clouds }, index) => {
       const water = cities[name]?.[index].water;
       return {
@@ -562,6 +571,7 @@ export async function cutBackdrops(
           height: bottom,
         })),
         water: { left: Boolean(water?.left), right: Boolean(water?.right) },
+        border: borders[index],
       };
     });
   }

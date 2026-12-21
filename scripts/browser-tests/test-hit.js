@@ -440,7 +440,8 @@ const REST_SCREENS = [
   { screen: { width: 1920, height: 1080 }, hasRoom: true },
   { screen: { width: 1280, height: 1024 }, hasRoom: false },
   { screen: { width: 1280, height: 880 }, hasRoom: true },
-  { screen: { width: 1280, height: 900 }, hasRoom: false },
+  { screen: { width: 1280, height: 910 }, hasRoom: true },
+  { screen: { width: 1280, height: 920 }, hasRoom: false },
   { screen: { width: 844, height: 390 }, hasRoom: false },
   { screen: { width: 390, height: 844 }, hasRoom: false },
 ];

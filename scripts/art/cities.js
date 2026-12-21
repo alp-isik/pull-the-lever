@@ -117,6 +117,21 @@ export const CITY_PLANTS = {
   melbourne: ["nature/1", "nature/2"],
 };
 
+// The border between each backdrop and the grass band (cut-borders.js): a quay along the water at the front
+// of a tile, and a lower edge on land. The names are strips of BORDER_STRIPS in sheet-map.js.
+// - hills: a dry stone wall.
+// - oslo: a granite quay along the harbor, and a low granite kerb on land.
+// - istanbul: a stone quay with an iron railing, as along the Bosphorus.
+// - lisbon: a stone quay with the black and white wave of its pavements, and bollards.
+// - melbourne: a bluestone wall with an iron railing, as along the Yarra.
+export const BORDERS = {
+  hills: { land: "dry-stone-wall" },
+  oslo: { water: "oslo-quay", land: "oslo-kerb" },
+  istanbul: { water: "istanbul-quay" },
+  lisbon: { water: "lisbon-quay" },
+  melbourne: { water: "melbourne-quay" },
+};
+
 // A strip of water: pieces of a painted strip, without its rounded ends. Each end is a shore (ends,
 // city-layout.js), or the edge of the tile, where the water runs on into the next tile (through). parts:
 // the parts of the strip that take turns.

@@ -19,7 +19,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -37,7 +38,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -55,7 +57,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       }
     ],
     "oslo": [
@@ -75,7 +78,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -93,7 +97,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 2
       },
       {
         "clouds": [
@@ -111,7 +116,8 @@
         "water": {
           "left": false,
           "right": false
-        }
+        },
+        "border": 2
       }
     ],
     "istanbul": [
@@ -131,7 +137,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -149,7 +156,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -167,7 +175,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ],
     "lisbon": [
@@ -187,7 +196,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -205,7 +215,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -223,7 +234,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ],
     "melbourne": [
@@ -243,7 +255,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -261,7 +274,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       },
       {
         "clouds": [
@@ -279,7 +293,8 @@
         "water": {
           "left": true,
           "right": true
-        }
+        },
+        "border": 1
       }
     ]
   },
@@ -6050,5 +6065,10 @@
       "middleX": 64.8,
       "middleY": 33.4
     }
+  },
+  "borderPillar": {
+    "width": 27,
+    "height": 47,
+    "foot": 42
   }
 }

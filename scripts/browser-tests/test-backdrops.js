@@ -1,5 +1,5 @@
-// Check what lies behind the tracks in the built game in Chrome: the city of the tram, and how it changes
-// with the tram. It uses a database in memory.
+// Check what lies behind the tracks in the built game in Chrome: the city of the tram with its border, and
+// how it changes with the tram. It uses a database in memory.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -13,10 +13,16 @@ import {
   toTrack,
   waitForPictures,
 } from "../start-game.js";
-import { FAR_LIFT, SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
+import {
+  BORDER_FOOT,
+  BORDER_ROWS,
+  FAR_LIFT,
+  SCENE_HEIGHT,
+} from "../../client/src/components/scene/geometry.js";
 import { RIVER_TOP } from "../art/cities.js";
 
 const BACKDROPS_FOLDER = "client/src/assets/scene/backdrops";
+const BORDERS_FOLDER = "client/src/assets/scene/borders";
 const LAPTOP = { width: 1280, height: 800 };
 const PASSENGERS = { label: "2 passengers", people: 2 };
 // With this as the random number, the tram after lisbon is oslo.
@@ -36,7 +42,8 @@ afterEach(() => page.context().close());
 
 after(stopGame);
 
-// The page for a player with this tram. page.backdrops: the backdrop pictures that it asked for.
+// The page for a player with this tram. page.backdrops, page.borders: the backdrop and border pictures that
+// it asked for.
 async function openPage(path, { tram, theme = "light", reducedMotion, viewport = LAPTOP } = {}) {
   const context = await browser.newContext({
     viewport,
@@ -60,10 +67,12 @@ async function openPage(path, { tram, theme = "light", reducedMotion, viewport =
   page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.backdrops = [];
+  page.borders = [];
   page.on("request", (request) => {
-    const [, picture] = request.url().match(/\/backdrops\/([a-z]+\/[a-z]+-\d)/) ?? [];
+    const [, folder, picture] =
+      request.url().match(/\/(backdrops|borders)\/([a-z]+\/[a-z]+-\d)/) ?? [];
     if (picture) {
-      page.backdrops.push(picture);
+      page[folder].push(picture);
     }
   });
   await page.goto(origin + path);
@@ -132,6 +141,8 @@ for (const { tram, theme, picture } of [
     assert.deepEqual(await getShown(), [`${picture}-1`, `${picture}-1`]);
     assert.equal(await getFarLift(), FAR_LIFT);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`]));
+    // Its border loads with it. The first tile of every place has the first border picture.
+    assert.deepEqual(new Set(page.borders), new Set([`${picture}-1`]));
     page.backdrops = [];
 
     await page.goto(`${origin}/play`);
@@ -142,8 +153,9 @@ for (const { tram, theme, picture } of [
     await page.getByRole("button", { name: "Next dilemma" }).click();
     await waitForShown([`${picture}-1`, `${picture}-2`]);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`, `${picture}-2`]));
-    // The tiles of one city join, so no quay end lies over the join.
+    // The tiles of one city join, so no quay end or pillar lies over the join.
     assert.equal(await page.locator(".scene-join-end").count(), 0);
+    assert.equal(await page.locator(".scene-border-pillar").count(), 0);
   });
 }
 
@@ -228,6 +240,24 @@ test("after a derail the next tram drives from the old land into its own, when t
   const joinEnd = page.locator(".scene-join-end");
   assert.equal(await joinEnd.count(), 1);
   assert.match(await joinEnd.evaluate((end) => getComputedStyle(end).backgroundImage), /water-end/);
+  // Their borders differ, so a pillar stands on the join, with its foot on the foot of the borders.
+  const pillar = page.locator(".scene-border-pillar");
+  assert.equal(await pillar.count(), 1);
+  const { footRow, middle } = await pillar.evaluate((element, sceneHeight) => {
+    const stage = document.querySelector(".scene-stage").getBoundingClientRect();
+    const tile = document.querySelectorAll(".scene-tile")[1].getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const unit = stage.height / sceneHeight;
+    return {
+      footRow: (box.bottom - tile.top) / unit,
+      middle: (box.left + box.right) / 2 - tile.left,
+    };
+  }, SCENE_HEIGHT);
+  assert.ok(Math.abs(middle) < 1, `the pillar is ${middle} px off the join`);
+  assert.ok(
+    footRow > BORDER_FOOT && footRow < BORDER_ROWS[1],
+    `its picture ends at row ${footRow}`,
+  );
 });
 
 test("a new game has the backdrop of its new tram", async () => {
@@ -306,4 +336,81 @@ test("the outer edges of a city are those of the hills, and its water there is t
   }
   // Istanbul, Lisbon and Melbourne have water at both edges of all 3 tiles, by day and by night.
   assert.equal(waterCount, 3 * 3 * 2 * 2);
+});
+
+// Runs in the page. For each border picture of the tiles of one place in order: the columns with no solid
+// paint just above the foot (a gap), and for its join with the next tile (the last one joins the first):
+// how much the two columns at the join differ, against how much two columns next to each other differ in
+// 90 of 100 places inside the picture (usual) and right beside the join (beside), and the top row of the
+// paint on both sides of the join. A join that falls on the edge of a stone differs more than most columns,
+// but no more than the columns beside it: a seam differs more than both. footShare: where the foot lies,
+// as a share of the height of the picture.
+async function checkBorders({ urls, footShare }) {
+  const pictures = [];
+  for (const url of urls) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    pictures.push(context.getImageData(0, 0, image.width, image.height));
+  }
+  const { width, height } = pictures[0];
+  const footY = Math.round(height * footShare);
+  const at = (x, y) => (y * width + x) * 4;
+  const differ = (a, xa, b, xb) => {
+    let sum = 0;
+    for (let y = 0; y < height; y++) {
+      for (let channel = 0; channel < 4; channel++) {
+        sum += Math.abs(a.data[at(xa, y) + channel] - b.data[at(xb, y) + channel]);
+      }
+    }
+    return sum / (height * 4);
+  };
+  const getTop = (picture, x) => {
+    for (let y = 0; y < height; y++) if (picture.data[at(x, y) + 3] > 128) return y;
+    return height;
+  };
+  return pictures.map((picture, index) => {
+    const next = pictures[(index + 1) % pictures.length];
+    let gaps = 0;
+    for (let x = 0; x < width; x++) {
+      let isSolid = false;
+      for (let y = footY - 8; y < footY; y++) isSolid ||= picture.data[at(x, y) + 3] > 200;
+      if (!isSolid) gaps++;
+    }
+    const neighbors = [];
+    for (let x = 0; x < width - 1; x++) neighbors.push(differ(picture, x, picture, x + 1));
+    neighbors.sort((a, b) => a - b);
+    return {
+      gaps,
+      join: differ(picture, width - 1, next, 0),
+      usual: neighbors[Math.floor(neighbors.length * 0.9)],
+      beside: (differ(picture, width - 2, picture, width - 1) + differ(next, 0, next, 1)) / 2,
+      tops: [getTop(picture, width - 1), getTop(next, 0)],
+    };
+  });
+}
+
+test("the border of each place runs along every tile with no gap, and on over each join with no seam or step", async () => {
+  await openPage("/", { tram: "oslo" });
+  const sizes = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8"));
+  const footShare = (BORDER_FOOT - BORDER_ROWS[0]) / (BORDER_ROWS[1] - BORDER_ROWS[0]);
+  for (const [backdrop, tiles] of Object.entries(sizes.backdrops)) {
+    for (const mode of ["day", "night"]) {
+      const urls = tiles.map(({ border }) => {
+        const file = readFileSync(path.join(BORDERS_FOLDER, backdrop, `${mode}-${border}.webp`));
+        return `data:image/webp;base64,${file.toString("base64")}`;
+      });
+      const results = await page.evaluate(checkBorders, { urls, footShare });
+      results.forEach(({ gaps, join, usual, beside, tops }, index) => {
+        const where = `${backdrop} ${mode}, tile ${index + 1}`;
+        assert.equal(gaps, 0, `${where}: ${gaps} columns without the border`);
+        const most = Math.max(usual, beside);
+        assert.ok(join <= most, `${where} to the next: ${join.toFixed(1)} > ${most.toFixed(1)}`);
+        assert.ok(Math.abs(tops[0] - tops[1]) <= 3, `${where} to the next: tops ${tops}`);
+      });
+    }
+  }
 });

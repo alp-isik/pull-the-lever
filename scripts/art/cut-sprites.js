@@ -1,6 +1,7 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
-// scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
+// scared, crying and others) on the same spot at one size, makes the backdrops with their borders
+// (cut-backdrops.js, cut-borders.js),
 // makes the repeated felt grass of the ground and the single flowers in it, makes the night version of
 // the dolls, the ground and the flowers by turning the light off, cuts the track parts (a straight
 // piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
@@ -39,6 +40,7 @@ import {
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
 import { cutBackdrops } from "./cut-backdrops.js";
+import { cutBorderPillar } from "./cut-borders.js";
 import { paintGrassBlades } from "./grass-blades.js";
 import { paintTurnout } from "./turnout-blades.js";
 
@@ -569,6 +571,7 @@ try {
   const { boxes, joinEnd } = await cutBackdrops(page, saveImage, feltUrls);
   sizes.backdrops = boxes;
   for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
+  sizes.borderPillar = await cutBorderPillar(page, saveImage);
 
   const flowers = await page.evaluate(cutFlowers, {
     url: readSheet(FLOWER_SHEET),

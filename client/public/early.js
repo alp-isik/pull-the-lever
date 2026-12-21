@@ -1,8 +1,8 @@
 // Asks for what the Play page needs first while the app itself still loads: the list of dilemmas, and
-// the backdrop of the first scene: the city of the tram, or the hills. The app takes the list in
-// src/api.js, and finds the picture in the browser's cache. It is the only call to the API outside
-// src/api.js. This is a file for the same reason as theme.js, and it runs after it, because the night has
-// its own pictures.
+// the backdrop of the first scene with its border: the city of the tram, or the hills. The app takes the
+// list in src/api.js, and finds the pictures in the browser's cache. It is the only call to the API
+// outside src/api.js. This is a file for the same reason as theme.js, and it runs after it, because the
+// night has its own pictures.
 
 const EARLY_LIMIT_MS = 10000;
 
@@ -32,14 +32,16 @@ function getTram(trams) {
   return randomTram;
 }
 
-// backdrop-links-plugin.js puts the addresses in the page.
+// The first tile and its border. backdrop-links-plugin.js puts the addresses in the page.
 function loadFirstBackdrop() {
   const { theme } = document.documentElement.dataset;
   const links = [...document.querySelectorAll(`link[rel="backdrop"][data-theme="${theme}"]`)];
-  const tram = getTram(links.map((link) => link.dataset.tram));
-  const picture = new Image();
-  picture.fetchPriority = "high";
-  picture.src = links.find((link) => link.dataset.tram === tram).href;
+  const tram = getTram([...new Set(links.map((link) => link.dataset.tram))]);
+  for (const link of links.filter((link) => link.dataset.tram === tram)) {
+    const picture = new Image();
+    picture.fetchPriority = "high";
+    picture.src = link.href;
+  }
 }
 
 // The same path as in shared/pagePaths.js, which only the app can import.

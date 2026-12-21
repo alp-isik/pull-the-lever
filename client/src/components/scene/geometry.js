@@ -42,8 +42,13 @@ export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
 export const HORIZON = [240, 272];
 // The far layer lies this much higher on the stage than the ground, so a band of grass lies between
 // the city and the main track, where a doll or a thing thrown off the main track lands. Its fade then
-// ends at row 202, and the ground layer fades in under it from 140 to 170 (scene.css copies these rows).
-export const FAR_LIFT = 70;
+// ends at row 172, and the ground layer fades in under it from 110 to 140 (scene.css copies these rows).
+export const FAR_LIFT = 100;
+// A border splits the city from that band of grass: a quay along water, a wall or a kerb on land
+// (scripts/art/cut-borders.js). Its foot stands on this row of the far layer, just under the rows where
+// the land fades out, and its picture fills BORDER_ROWS (scene.css copies them).
+export const BORDER_FOOT = 282;
+export const BORDER_ROWS = [244, 288];
 
 // A straight track goes this far under the turnout, or a thin line of grass shows where they meet.
 const TURNOUT_OVERLAP = 2;
