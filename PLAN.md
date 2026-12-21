@@ -2,27 +2,23 @@
 
 What comes next, in this order. Done work moves to the [devlog](devlog/README.md).
 
-## 1. In progress
+## 1. The scenes
 
-- **An end screen with toys:** a class photo of everyone the player hit, with a sign that counts them. The photo is also the picture to share.
-
-## 2. The scenes
-
-- **Change the trolley inside a question:** a click on the trolley works on every question, as on the front page: it backs out, the trolley of the next city rolls in, and the city behind it changes. Not while a trolley drives, and not after the vote. The running player comes later (part 3).
+- **Change the trolley inside a question:** a click on the trolley works on every question, as on the front page: it backs out, the trolley of the next city rolls in, and the city behind it changes. Not while a trolley drives, and not after the vote. The running player comes later (part 2).
 - **Plants near the tracks,** not only flowers: small bushes, tall grass, ferns and such along the tracks, so the ground is not empty.
 - **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
 - **A sun, a moon and clouds in a sky of their own:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, with the clouds, as one layer behind the city. The window cuts the sky off on most screens (1600 x 900 shows none), so it needs more height or smaller toys first.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
 - **Look at every scene together,** one place at a time, day and night, and note what still looks off.
 
-## 3. The player moves
+## 2. The player moves
 
 One build, because both parts share the painted running frames:
 
 - **The player fetches the new trolley:** a click on the trolley makes the player run to it, get in and ride away with it. The next one rolls in, and the player gets out and runs back to the lever.
 - **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice.
 
-## 4. The review
+## 3. The review
 
 The whole game once: code, looks, speed, words, phone, keyboard. Then:
 
@@ -30,7 +26,7 @@ The whole game once: code, looks, speed, words, phone, keyboard. Then:
 - **The rules of a good question on the Suggest page,** short, with one good and one bad example.
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 
-## 5. Go live
+## 4. Go live
 
 In this order:
 

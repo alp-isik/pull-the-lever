@@ -25,8 +25,8 @@ The scene images in `client/src/assets/scene/` are in git. Their source art is n
 The files lie in folders by what they show, and the code finds a picture by its folder and its name, such as `getSprite("dolls/robber/calm")`:
 
 ```
-dolls/tied/     the 33 dolls on the tracks, a folder with 6 pictures each
-dolls/untied/   the player and the 5 passengers, a folder with 7 pictures each
+dolls/tied/     the 33 dolls on the tracks, a folder with 7 pictures each
+dolls/untied/   the player and the 5 passengers, a folder with 8 pictures each
 player/         the player from rest to the pulled lever, and that lever alone
 lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
@@ -39,7 +39,7 @@ things/         the car, the bag of money and its notes
 effects/        the blood and the dust
 ```
 
-Each of the 33 dolls on the tracks lies on its back, tied up with rope, and has 6 pictures: calm, scared, relieved (it breathes out), watching (it sees the tram come), crying and dead. It looks at the player in all of them, and only to the left, at the tram, in watching. The rope is 3 pairs of coils: on the upper chest with a small knot in front, at the elbows over the arms, which hang straight down at the sides, and at the ankles. The hands show below the elbow pair. Dead, it keeps the same rope, with X eyes and its blood under it. They are painted from the feet, as the camera sees them, so most of a body is between the rails and the soles are over the near one. The player at the lever and the passengers of the derailed tram have their hands free, and 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), scared, crying and dead. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. A new doll needs a place in a sheet for each of its 6 pictures (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `DollPictures.jsx` in the same folder and `client/src/scene.css` show the faces and the hands, and `wriggle.js` moves the body: one try after the other to get loose, with a rest between them, much more and without a rest while the doll is scared, and a fight with the rope that grows until the hit. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
+Each of the 33 dolls on the tracks lies on its back, tied up with rope, and has 7 pictures: calm, scared, relieved (it breathes out), watching (it sees the tram come), crying, dead, and standing (dead too, for [the group photo](#the-group-photo)). It looks at the player in all of them, and only to the left, at the tram, in watching. The rope is 3 pairs of coils: on the upper chest with a small knot in front, at the elbows over the arms, which hang straight down at the sides, and at the ankles. The hands show below the elbow pair. Dead, it keeps the same rope, with X eyes and its blood under it. They are painted from the feet, as the camera sees them, so most of a body is between the rails and the soles are over the near one. The player at the lever and the passengers of the derailed tram have their hands free, and 8 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), scared, crying, dead and standing. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. A new doll needs a place in a sheet for each of its pictures (`DOLL_GROUPS` in `scripts/art/sheet-map.js`; the script makes the standing one from the dead one), a rule in `client/src/components/scene/cast.js` and a word in `client/src/components/photo/photoText.js`. `DollPictures.jsx` in the same folder and `client/src/scene.css` show the faces and the hands, and `wriggle.js` moves the body: one try after the other to get loose, with a rest between them, much more and without a rest while the doll is scared, and a fight with the rope that grows until the hit. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
 
 Two starter questions say what a person does, so the picture shows it too (`acts.js`, by the key of the question). The one who begs has the crying picture from the first frame, and the mom who shouts has the scared one and a speech bubble (`Shout.jsx`, `.toy-bubble` in `toy.css`). Both keep that face until the vote, wriggle a little more than the calm dolls, wriggle a lot when the player points at them, and never breathe out. The bubble is HTML over the sprites, so its words stay sharp and at least 14 px. It lies left of the head, over the grass between the tracks and the rails, because the five people of the main track lie right above her. It comes a moment after the tram, with a CSS delay of the length of the drive, and goes at the vote. `npm run test:acts` checks all of this.
 
@@ -72,6 +72,18 @@ A border splits each backdrop from the band of grass in front of it (`BORDERS` i
 The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/art/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
 
 The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the backdrop stays, so the old track goes behind it. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. A visit that starts on the Play page always starts with the first tile, so `client/public/early.js` asks for it before the app is there, in the city of the saved tram (`client/backdrop-links-plugin.js` puts the addresses in the page). A player whose game is finished then loads this one picture for nothing. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. On the Play page the pictures that show load first, and then the hidden ones that can show before a hit, such as the scared faces of the dolls (`isHidden` in `Sprite.jsx`). The ones for after a hit, such as the dead dolls (`isAfterHit`), and the grass blades along the tracks, load when the player first points at an answer. A doll reacts, and the tram starts, only when the pictures for it are there, also after a very early vote (`client/src/components/play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
+
+## The group photo
+
+The end screen starts with a class photo of everyone the player hit (`client/src/components/photo/`):
+
+1. **Who is on it** (`hits.js`): the summary has the label and the number of people of each picked track. `cast.js` turns them into dolls and things, as in the scene, so the photo shows the same ones.
+2. **What the board says** (`photoText.js`): the rules are at the top of the file. The same file writes the description for screen readers.
+3. **Where everyone stands** (`photoLayout.js`): in as many rows as show them the biggest, the ones the player knows in front, and never two of the same doll side by side. The tram and the lever stand next to the group, but not on a phone. The land is one tile of the hills, mirrored on both sides.
+4. **The page** (`GroupPhoto.jsx`, `photo.css`) shows these places as HTML images. The photo comes when all its pictures are there, and the last vote asks for them already (`preloadPhoto` in `PlayPage.jsx`).
+5. **The picture to share** (`photoFile.js`) draws the same places on a canvas of 1200 x 630, always by day, as a JPEG of about 230 KB.
+
+The standing dolls come from the painted dead ones (`scripts/art/stand-up.js`): the script turns each one upright and puts a mirror of its clean side over the side that lies in blood. They have more pixels than the other dolls, because a small group is bigger here than in the scene. One is about 6 KB, and the photo of a whole game loads about 240 to 270 KB by day and 50 KB less at night.
 
 ## The toy parts
 
@@ -107,6 +119,7 @@ client/                    React app
   src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
   src/index.css            The colors of both modes, the font, and the small motions of the pages
   src/scene.css            The layout and the motion of the painted scene
+  src/photo.css            The look of the group photo on the end screen
   src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
   src/browser/             Small helpers for the browser around the pages
     announce.js            Reads messages out to screen readers
@@ -119,13 +132,14 @@ client/                    React app
   src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
   src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, the delete of the player's answers (useDeleteAnswers.js), text form, styles, line icons
   src/components/play/     The parts of the Play page: the question, the answer cards and their tracks (sides.js), the results in words (voteTexts.js, percent.js), the order in which the pictures load (usePictureOrder.js), the end screen and its verdict (verdict.js)
+  src/components/photo/    The group photo of the end screen and the picture to share (see "The group photo")
   src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
   src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
   src/components/scene/    The painted scene: backdrop, ground, flowers, grass blades, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
   src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/art/cut-sprites.js
   src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/art/cut-toy-parts.js
   src/assets/sounds/       The voices, the things and the music (MP3)
-  test/                    Tests of the client files without React: the sounds, the dolls, the ones who beg and shout, the trams, the verdict
+  test/                    Tests of the client files without React: the sounds, the dolls, the ones who beg and shout, the trams, the verdict, the group photo
 server/                    Express API
   src/app.js               Routes and middleware
   src/server.js            Starts the server
@@ -157,6 +171,7 @@ scripts/art/               Makes the pictures of the game from the source art
   cut-toy-parts.js         Cuts the source art into the signs and the theme switch
   make-app-icon.js         Makes the app icon from the scene images
   sheet-map.js             What lies where on the sheets, and how big each picture gets
+  stand-up.js              Stands the dead dolls up for the group photo
   turnout-blades.js        Cuts the switch blades out of the painted turnout, and paints the turnout again without them
   grass-blades.js          Paints the grass blades in front of what lies on the grass and along the tracks
   palette.js               The colors of the painted pictures
@@ -168,6 +183,7 @@ scripts/browser-tests/     Check the built game in Chrome, with a database in me
   test-phone-cards.js      The answer cards and the size of the scene (npm run test:cards)
   test-hit.js              The hit and the dead dolls, and the flowers that nothing covers (npm run test:hit)
   hit-measures.js          How test-hit.js measures the scene, in the page
+  test-photo.js            The group photo of the end screen (npm run test:photo)
   test-faces.js            The faces of the dolls (npm run test:faces)
   test-acts.js             The one who begs and the mom who shouts (npm run test:acts)
   test-tied.js             The people tied up on the tracks, and how they wriggle (npm run test:tied)

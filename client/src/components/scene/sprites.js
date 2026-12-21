@@ -116,6 +116,18 @@ export function waitForPictures(loadings) {
   return Promise.race([Promise.all(loadings), limit]);
 }
 
+// Waits until all these pictures have loaded, or for the limit. names: see getPictureUrl.
+export function loadPictures(names) {
+  return waitForPictures(names.map((name) => loadPicture(getPictureUrl(name))));
+}
+
+// Asks for pictures that show later, after the ones that show now.
+export function preloadPictures(names) {
+  for (const name of names) {
+    preload(getPictureUrl(name), { as: "image", fetchPriority: "low" });
+  }
+}
+
 // Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does
 // not answer in time counts too: the game goes on without it.
 export function waitForSprites() {

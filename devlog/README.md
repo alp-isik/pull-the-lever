@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, everyone you hit on one photo
+
+- The end screen starts with a group photo now: everyone the player hit stands in rows, tied up and with X eyes, behind a wooden board that counts them. “You hit 39 people, a dog and yourself. Also your ex's car and a million dollars.” The broken car and the burst bag lie next to them. A player who was hit too stands in front. Any other player stands next to the lever, alive.
+- The photo shows the same dolls as the tracks did, also for a dilemma from the admin page. It fits every number from 1 to 61, on a phone and on a big screen.
+- The verdict, its lines and the three numbers are next to each other under it, so a screen of 1600 x 900 shows all of them without a scroll.
+- The button shares the photo as a picture of 1200 x 630. A browser that cannot share a picture saves it and copies the text.
+- The dead dolls stand up without new paintings: the script turns each one upright and covers its blood with a mirror of its clean side.
+- A trap: `image.decode()` sometimes never answers in Chrome when the page draws the same pictures into a canvas again, and the share button then hung. The drawing waits for `onload` instead.
+
+![The end screen by day and by night, and the picture to share](images/2026-12-21-group-photo.webp)
+
 ## 2026-12-21, one begs and one shouts
 
 - The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.
