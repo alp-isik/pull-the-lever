@@ -15,7 +15,15 @@ The game goes live. In this order:
 
 ## The flowers (before the live steps)
 
-Alp, 2026-12-21: the flowers over the whole tile in small groups.
+The flowers over the whole tile in small groups.
+
+## The grass edges (before the live steps)
+
+The blade strips along the gravel of the tracks read as a line, not as grass, and break the illusion. Make them uneven and soft.
+
+## A real turnout (before the live steps)
+
+The track looks like a real track, like the painted turnout sheet of round 4: fixed rails, switch blades and a frog. A pull of the lever moves the blades, so they make the connection, and the tram changes course. The blades move farther than real ones, so a player sees it at game size. This replaces the swinging piece of track (`docs/decisions.md`).
 
 ## Next
 
@@ -27,6 +35,8 @@ Alp, 2026-12-21: the flowers over the whole tile in small groups.
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM. `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
 
 ## Ideas
+
+- **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
 - **Sets to pick:** the classics, or the questions that players sent in.
