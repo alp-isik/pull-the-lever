@@ -37,9 +37,13 @@ export const TRACK_END_X = 33 * SLEEPER_STEP;
 // In a round with no tile before it, the window shows a little more than this tile: 60 units on a
 // wide, low screen. There the main track starts this much earlier.
 export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;
-// The far layer fades out from the first row to the second, above the main track, and the
-// ground layer fades in under it (scene.css copies these rows).
+// The pictures of the far layer fade out from the first row to the second (cut-backdrops.js cuts
+// them so). On the stage they lie FAR_LIFT higher.
 export const HORIZON = [240, 272];
+// The far layer lies this much higher on the stage than the ground, so a band of grass lies between
+// the city and the main track, where a doll or a thing thrown off the main track lands. Its fade then
+// ends at row 202, and the ground layer fades in under it from 140 to 170 (scene.css copies these rows).
+export const FAR_LIFT = 70;
 
 // A straight track goes this far under the turnout, or a thin line of grass shows where they meet.
 const TURNOUT_OVERLAP = 2;
@@ -97,12 +101,12 @@ export function getDollX(count, index) {
 }
 
 // The dolls the tram hits come to rest further on, in a looser row: a dead doll is about 140 long.
-// The row is on the grass, away from the other track: behind the main track, in front of the lower
-// track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
+// The row is on the grass, away from the other track: on the band behind the main track, in front of
+// the lower track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
 // dolls look thrown.
 const LYING_MIDDLE_X = 1405;
 const LYING_GAP = 150;
-const LYING_Y = { top: 220, bottom: 568 };
+const LYING_Y = { top: 216, bottom: 568 };
 const LYING_OFFSETS = [
   { dx: 0, dy: 6, tilt: -7 },
   { dx: 6, dy: -5, tilt: 5 },
@@ -122,16 +126,15 @@ export function getLyingSpot(side, count, index) {
 }
 
 // A thing the tram hits, such as a car, comes to rest on the grass next to the track, in the same
-// place as the dolls. x, y: the middle of its base. There is little room above the main track, so
-// the car leans on the ends of the sleepers there.
+// place as the dolls. x, y: the middle of its base.
 export const THING_REST = {
-  car: { top: { x: 1500, y: 288 }, bottom: { x: 1500, y: 622 } },
-  bag: { top: { x: 1500, y: 264 }, bottom: { x: 1500, y: 622 } },
+  car: { top: { x: 1500, y: 270 }, bottom: { x: 1500, y: 622 } },
+  bag: { top: { x: 1500, y: 255 }, bottom: { x: 1500, y: 622 } },
 };
 
-// How high a hit doll flies above the straight way to its spot. There is little room above the
-// main track.
-export const FLIGHT_HEIGHT = { top: 3, bottom: 90 };
+// How high a hit doll flies above the straight way to its spot. Off the main track it flies up onto
+// the band of grass, so a lower arc lifts it only a little over its spot before it drops there.
+export const FLIGHT_HEIGHT = { top: 50, bottom: 90 };
 
 // The player stands at the lever on the grass below the main track, left of the turnout.
 // x, y: the middle of the player's base.

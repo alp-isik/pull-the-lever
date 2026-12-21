@@ -7,14 +7,15 @@ import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN } from "./sprites.js";
 
 const THROW_MS = 550;
-const THROW_HEIGHT = { top: 12, bottom: 50 };
+// Off the main track the bag flies up onto the band of grass, so a lower arc is enough.
+const THROW_HEIGHT = { top: 25, bottom: 50 };
 // The burst picture shows this long after the touch.
 const BURST_MS = 60;
 // The grass in front of the burst bag, from its base.
 const GRASS = { x: 13, width: 110 };
 
 // The loose notes: where each lies at the end, from the bag's rest place, how long it flies, how
-// high, and how far it turns. On the main track there is less room above, so they fly lower.
+// high, and how far it turns. Above the main track the window ends sooner, so they fly lower there.
 const NOTES = [
   { name: "things/note-1", x: -150, y: -14, ms: 900, height: 190, turn: -260 },
   { name: "things/note-2", x: 118, y: -30, ms: 1050, height: 230, turn: 320 },
@@ -23,14 +24,14 @@ const NOTES = [
   { name: "things/note-1", x: 236, y: -22, ms: 1100, height: 210, turn: 280 },
   { name: "things/note-3", x: -206, y: -34, ms: 1000, height: 160, turn: -300 },
 ];
-const NOTE_HEIGHT_SHARE = { top: 0.1, bottom: 1 };
+const NOTE_HEIGHT_SHARE = { top: 0.25, bottom: 1 };
 // The notes start at the bag's neck.
 const NECK_Y = -90;
 
 // item: see lineup.js. state: "waiting", or the end of a round: "left" (whole) or "dead" (burst).
 // The groups put everything on its rest place, and the throw starts from the spot on the track.
 export default function MoneyBag({ item, state, shadowFill }) {
-  const { x, y, rest, side } = item;
+  const { x, y, rest } = item;
   const isBurst = state === "dead";
   const shadow = <GroundShadow rx={54} ry={12} fill={shadowFill} />;
   if (state === "left") {
@@ -56,20 +57,17 @@ export default function MoneyBag({ item, state, shadowFill }) {
           style={{ opacity: isBurst ? 1 : HIDDEN }}
         />
       </g>
-      {/* In front of the lower track the burst bag lies in the grass, which shows when it lies still.
-          Behind the main track a city can have its quay and its water. */}
-      {side === "bottom" && (
-        <g transform={`translate(${GRASS.x} 0)`}>
-          <GrassFringe
-            width={GRASS.width}
-            variant={2}
-            isHidden={!isBurst}
-            isAfterHit
-            className="scene-thing-grass"
-            style={{ opacity: isBurst ? 1 : HIDDEN }}
-          />
-        </g>
-      )}
+      {/* The burst bag lies in the grass, which shows when it lies still. */}
+      <g transform={`translate(${GRASS.x} 0)`}>
+        <GrassFringe
+          width={GRASS.width}
+          variant={2}
+          isHidden={!isBurst}
+          isAfterHit
+          className="scene-thing-grass"
+          style={{ opacity: isBurst ? 1 : HIDDEN }}
+        />
+      </g>
       {NOTES.map((note) => (
         <g key={note.x} transform={`translate(${note.x} ${note.y})`}>
           <g className="scene-note" style={{ opacity: isBurst ? 1 : HIDDEN }}>

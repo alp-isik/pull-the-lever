@@ -1,11 +1,14 @@
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
-   least 1040 units across (the lever, every doll and a part of the tram) and the rows from 150 to 640 (the
-   dolls' flight to the blood in front of the lower track), but no more than the images have pixels
-   for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window is as
-   wide and as tall as the room lets it be, up to 2000 by 724 units. The scene runs on past both
-   sides and the bottom, so they fade out instead of ending in a hard cut. At the sides the fade
-   starts and ends slowly, or the dark rails would still look cut off on the light page. */
+   least 1040 units across (the lever, every doll and a part of the tram) and the rows from 80 to 642
+   (the city, the dolls' flight to the blood and the wreck in front of the lower track, with room for
+   the soft edge at the bottom, which is 3% of the window), but no more than the images
+   have pixels for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window
+   is as wide and as tall as the room lets it be, up to 2000 by 794 units: the 724 rows of the stage,
+   and the 70 rows of the far layer above it (geometry.js: FAR_LIFT). The rows here are those of the
+   stage, so the window can start at row -70. The scene runs on past both sides and the bottom, so
+   they fade out instead of ending in a hard cut. At the sides the fade starts and ends slowly, or the
+   dark rails would still look cut off on the light page. */
 .scene-fit {
   position: absolute;
   inset: 0;
@@ -15,14 +18,14 @@
 }
 
 /* The box around the scene, on the front page and the Play page. It takes the free height, but not
-   more than the scene can fill at this width, or there would be a hole above and below it: the 724
-   units of the stage, at the --unit that .scene-window gets below. --scene-width: the width of the
-   box (sceneBox in styles.js). */
+   more than the scene can fill at this width, or there would be a hole above and below it: the 794
+   rows of the stage and the far layer, at the --unit that .scene-window gets below. --scene-width: the
+   width of the box (sceneBox in styles.js). */
 .scene-box {
   --unit-limit: 0.85px;
   --scene-width: 100vw;
   --units-across: 1040;
-  max-height: calc(724 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
+  max-height: calc(794 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
 }
 
 @media (min-width: 40rem) {
@@ -67,13 +70,19 @@
   initial-value: 0px;
 }
 
+/* --stage-top: where the top of the stage lies in the window. Row 361 is in the middle, but the window
+   never shows past the stage at the bottom or past the far layer at the top, 70 rows above the stage. */
 .scene-window {
-  --unit: min(100cqw / 1040, 100cqh / 490, var(--unit-limit));
-  --stage-top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 395 * var(--unit)), 0px);
+  --unit: min(100cqw / 1040, 100cqh / 562, var(--unit-limit));
+  --stage-top: clamp(
+    calc(100% - 724 * var(--unit)),
+    calc(50% - 361 * var(--unit)),
+    calc(70 * var(--unit))
+  );
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
-  height: min(100cqh, 724 * var(--unit));
+  height: min(100cqh, 794 * var(--unit));
   mask-image:
     linear-gradient(
       to right,
@@ -95,25 +104,29 @@
 /* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
 @container (width >= 50rem) {
   .scene-window {
-    --unit: min(100cqw / 1340, 100cqh / 490, var(--unit-limit));
+    --unit: min(100cqw / 1340, 100cqh / 562, var(--unit-limit));
   }
 }
 
 /* After a drive, a window that shows 1790 units across has room for the whole player, the tram and
-   the buffer stop (geometry.js: WHOLE_ROUND). When only a little is missing, the scene gets smaller
-   for it, by 4% at most. */
-@container (width >= 50rem) and (aspect-ratio >= 3.4) {
+   the buffer stop (geometry.js: WHOLE_ROUND). From 1790 / 562 = 3.2 on, the window shows that much.
+   When only a little is missing, the scene gets smaller for it, by 3% at most. */
+@container (width >= 50rem) and (aspect-ratio >= 3.1) {
   .scene-window {
-    --unit: min(100cqw / 1790, 100cqh / 490, var(--unit-limit));
+    --unit: min(100cqw / 1790, 100cqh / 562, var(--unit-limit));
   }
 }
 
-/* Such a wide window also shows the city behind the tracks: rows 100 to 640 instead of 150 to 640,
+/* A still wider window also shows the city behind the tracks: rows 30 to 642 instead of 80 to 642,
    with a little smaller toys. Only when it is high enough, or the toys get too small. */
 @container (width >= 50rem) and (aspect-ratio >= 3.4) and (height >= 22rem) {
   .scene-window {
-    --unit: min(100cqw / 1790, 100cqh / 540, var(--unit-limit));
-    --stage-top: clamp(calc(100% - 724 * var(--unit)), calc(50% - 370 * var(--unit)), 0px);
+    --unit: min(100cqw / 1790, 100cqh / 612, var(--unit-limit));
+    --stage-top: clamp(
+      calc(100% - 724 * var(--unit)),
+      calc(50% - 336 * var(--unit)),
+      calc(70 * var(--unit))
+    );
   }
 }
 
@@ -125,8 +138,8 @@
 }
 
 /* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
-   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 150 (or 100) to
-   640 stay in the middle, as long as the stage still covers the window. */
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, rows 80 (or 30) to
+   642 stay in the middle, as long as the stage and the far layer still cover the window. */
 .scene-stage {
   position: absolute;
   left: 50%;
@@ -135,16 +148,16 @@
   height: calc(724 * var(--unit));
 }
 
-/* The ground with the tracks lies under the backdrop. It fades in below the land there, in the
-   rows where that fades out (geometry.js: HORIZON, 240 to 272), so a track that moves up with a step
-   down goes behind it. */
+/* The ground with the tracks lies under the backdrop. It fades in from row 140 to 170, just above the
+   rows where the land there fades out (geometry.js: HORIZON - FAR_LIFT, 170 to 202), so a track that
+   moves up with a step down goes behind it. */
 .scene-near {
   position: absolute;
   inset: 0;
   mask-image: linear-gradient(
     to bottom,
-    transparent calc(210 * var(--unit)),
-    #000 calc(240 * var(--unit))
+    transparent calc(140 * var(--unit)),
+    #000 calc(170 * var(--unit))
   );
 }
 
@@ -173,11 +186,12 @@
   position: absolute;
 }
 
-/* What lies behind the tracks (Backdrop.jsx). While one city blends into another on the front page, the
-   light of both layers adds up, so the land never gets see-through. The old one is the first. */
+/* What lies behind the tracks (Backdrop.jsx), 70 rows higher than the ground (geometry.js: FAR_LIFT).
+   While one city blends into another on the front page, the light of both layers adds up, so the land
+   never gets see-through. The old one is the first. */
 .scene-backdrops {
   position: absolute;
-  inset: 0;
+  inset: calc(-70 * var(--unit)) 0 calc(70 * var(--unit));
 }
 
 .is-blending {
@@ -204,14 +218,14 @@
   }
 }
 
-/* A window without room for all rows would cut through the 2 clouds of each tile at its top edge. So
-   there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile
+/* A window without room for all 794 rows would cut through the 2 clouds of each tile at its top edge.
+   So there, a mask takes them out: each lies alone in the sky, in a box from the top of the tile
    (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
    Each tile goes 2 units under the next one, or a thin line shows where they meet.
    --day, --night: the pictures. Only the tiles on the stage load, in the current mode: the browser
    fetches a background image only when a rule that applies uses it. */
 .scene-tile {
-  --hide-clouds: max(0px, (716 * var(--unit) - 100cqh) * 1000);
+  --hide-clouds: max(0px, (786 * var(--unit) - 100cqh) * 1000);
   position: absolute;
   top: 0;
   width: calc(100% / 3 + 2 * var(--unit));
