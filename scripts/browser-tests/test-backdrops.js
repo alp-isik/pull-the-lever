@@ -13,6 +13,7 @@ import {
   toTrack,
   waitForPictures,
 } from "../start-game.js";
+import { FAR_LIFT, SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 import { RIVER_TOP } from "../art/cities.js";
 
 const BACKDROPS_FOLDER = "client/src/assets/scene/backdrops";
@@ -85,6 +86,15 @@ function getShown() {
   );
 }
 
+// How far the backdrop lies above the stage, in scene units (scene.css copies FAR_LIFT).
+function getFarLift() {
+  return page.evaluate((sceneHeight) => {
+    const stage = document.querySelector(".scene-stage").getBoundingClientRect();
+    const tile = document.querySelector(".scene-tile").getBoundingClientRect();
+    return Math.round(((stage.top - tile.top) / stage.height) * sceneHeight);
+  }, SCENE_HEIGHT);
+}
+
 function waitForShown(pictures) {
   return page.waitForFunction(
     (expected) =>
@@ -120,6 +130,7 @@ for (const { tram, theme, picture } of [
   test(`the ${tram} tram, ${theme}: ${picture}, and no other picture loads`, async () => {
     await openPage("/", { tram, theme });
     assert.deepEqual(await getShown(), [`${picture}-1`, `${picture}-1`]);
+    assert.equal(await getFarLift(), FAR_LIFT);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`]));
     page.backdrops = [];
 

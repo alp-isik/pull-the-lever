@@ -439,7 +439,8 @@ const REST_SCREENS = [
   { screen: { width: 1440, height: 900 }, hasRoom: true },
   { screen: { width: 1920, height: 1080 }, hasRoom: true },
   { screen: { width: 1280, height: 1024 }, hasRoom: false },
-  { screen: { width: 1280, height: 880 }, hasRoom: false },
+  { screen: { width: 1280, height: 880 }, hasRoom: true },
+  { screen: { width: 1280, height: 900 }, hasRoom: false },
   { screen: { width: 844, height: 390 }, hasRoom: false },
   { screen: { width: 390, height: 844 }, hasRoom: false },
 ];
@@ -643,10 +644,22 @@ function getRestSpots(page, round, selector) {
       const start = scene.getFirstSpot("top", round);
       const parts = selector.split(", ").map((part) => `.${round} ${part}`);
       const boxes = scene.getShownBoxes(parts.join(", "));
-      return boxes.map((box) => [box.left - start.x, box.top - start.y].map(Math.round));
+      return boxes.map((box) => [box.left - start.x, box.top - start.y]);
     },
     [round, selector],
   );
+}
+
+// The browser's math moves a spot by up to about 0.0001 units, so a spot at exactly half a unit can
+// round either way. Two spots are the same when they are this close.
+const SPOT_NOISE = 0.01;
+
+function assertSameSpots(actual, expected) {
+  assert.equal(actual.length, expected.length);
+  actual.forEach((spot, index) => {
+    const distance = Math.hypot(spot[0] - expected[index][0], spot[1] - expected[index][1]);
+    assert.ok(distance < SPOT_NOISE, `part ${index + 1} moved ${distance.toFixed(2)} units`);
+  });
 }
 
 // label, people: on the lower track. left: what stays behind there, and how many parts it has.
@@ -680,7 +693,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     // The lever fades out with the player.
     const stays = left.replace(", .scene-lever-alone", "");
     const stayed = await getRestSpots(page, "scene-round-before", stays);
-    assert.deepEqual(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
+    assertSameSpots(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
     // A tram waits before the next turnout, and the player is there once.
     const nextTram = await getTram(page);
     for (const edge of ["left", "right", "top", "bottom"]) {
@@ -694,7 +707,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     const calmPage = await openPlayPage({ ...hit, reducedMotion: "reduce" });
     await calmPage.getByRole("button", { name: ANSWERS.bottom }).click();
     await calmPage.getByRole("button", { name: /Next dilemma/ }).waitFor();
-    assert.deepEqual(await getRestSpots(calmPage, "scene-round", left), atTheEnd);
+    assertSameSpots(await getRestSpots(calmPage, "scene-round", left), atTheEnd);
     await calmPage.context().close();
   });
 }

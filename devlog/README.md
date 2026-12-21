@@ -2,6 +2,13 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, grass behind the main track
+
+- The city lies 70 units higher now, so a band of grass lies between it and the main track. The dolls, the car and the bag that the tram throws off the main track land on that grass, and no longer lie on the city as big as its houses. They fly a little higher on the way, and the wreck of the car and the burst bag get grass blades in front, like on the other side.
+- The view shows 70 more rows at the top, so the city is as whole as before. On a phone, the free sky over the hills shows the whole cloud.
+
+![A hit on the main track, by day in Oslo and by night in Lisbon](images/2026-12-21-grass-band.webp)
+
 ## 2026-12-21, the voices of a fast mouse
 
 - A mouse that swept over both answers made a fright and a "phew" again and again, and the pair sounded like a rude word. Now the "phew" comes only after a fright that is over, so a quick touch is a fright alone, and the dolls do not breathe out then either.

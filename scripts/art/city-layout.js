@@ -4,7 +4,12 @@
 // mirrored clock, the same toy twice side by side, two toys in one spot, a near thing that hides what is
 // behind it, or a landmark behind the waiting tram.
 import { readFileSync } from "node:fs";
-import { MAIN_Y, TILE_WIDTH, WAIT_X } from "../../client/src/components/scene/geometry.js";
+import {
+  FAR_LIFT,
+  MAIN_Y,
+  TILE_WIDTH,
+  WAIT_X,
+} from "../../client/src/components/scene/geometry.js";
 import { PX_PER_UNIT } from "./sheet-map.js";
 
 // A toy stays this far inside its tile, so the next tile never cuts it. Only water that runs on into
@@ -18,7 +23,8 @@ const JOIN = 4;
 const COPY_GAP = 40;
 // The tram waits on the main track at the start of each dilemma: as wide as its picture (sizes.json, in
 // pixels), and its roof is this many scene units above the rails. A landmark may show above its roof, but
-// not more than this share of it may be behind the tram.
+// not more than this share of it may be behind the tram. The tile lies FAR_LIFT higher on the stage, so
+// in the rows of the tile the roof is that much lower.
 const TRAM_PICTURE = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8")).sprites[
   "tram/oslo/view-0"
 ];
@@ -27,7 +33,7 @@ const TRAM_ROOF = 150;
 const WAITING_TRAM = {
   left: WAIT_X - TRAM_WIDTH / 2,
   right: WAIT_X + TRAM_WIDTH / 2,
-  top: MAIN_Y - TRAM_ROOF,
+  top: MAIN_Y - TRAM_ROOF + FAR_LIFT,
 };
 const MAX_LANDMARK_HIDDEN = 0.25;
 // The pieces that close a strip of water at its left and right end, by the kind of shore. land: where the
