@@ -22,7 +22,6 @@ The scene looks bare. Fix all of these together:
 - **A sun and a moon in the sky:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, and placed so the clouds and the window do not cut them.
 - **The lights of the houses only at night:** by day the windows of the city strip shine yellow. By day they are dark glass, and only at night they light up.
 - **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
-- **The voices on a fast sweep:** a mouse that sweeps fast over both answers gives scream, "phew", scream, "phew", which sounds like a rude phrase. The fix: no "phew" after a short scare, and the voices go quiet after 3 frights in 3 seconds (branch `voice-spam`).
 
 ## Next
 

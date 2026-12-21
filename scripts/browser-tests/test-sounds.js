@@ -26,6 +26,8 @@ const MAX_LATE_MS = 50;
 const MAX_OVER_MS = 100 + MAX_LATE_MS;
 // The shortest time between two voices of fear.
 const FEAR_GAP_MS = 200;
+// After this many frights, a mouse that does not rest gets no more voices.
+const FEARS_TO_GET_USED = 3;
 // The voices of 5 people start in this time, each one a bit after the one before.
 const NEXT_VOICE_MS = 15;
 const ROW_MS = 70;
@@ -233,11 +235,12 @@ test("no sound and no warning before the first click, then the music from the Pl
 
 test("the mouse on an answer and away: fear, then relief, never the same file twice", async () => {
   const page = await openLoudPage();
+  // Over a second away is a rest, so the people never get used to the mouse.
   for (let round = 0; round < 4; round++) {
     await getAnswer(page, "top").hover();
-    await page.waitForTimeout(500);
-    await page.mouse.move(5, 5);
     await page.waitForTimeout(700);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1100);
   }
   const rows = getRows(await getSounds(page));
   const oneRound = ["scared", "relieved"];
@@ -403,24 +406,23 @@ test("each voice is one unbroken sound: no pause and no second start in it", asy
   await closePage(page);
 });
 
-test("away in the middle of a fright: it goes softly into the relief, and back into a fright", async () => {
-  const page = await openLoudPage({ top: { label: "Your grandma", people: 1 } });
+test("away in the middle of a fright: no relief, and the next fright goes softly into it", async () => {
+  const page = await openLoudPage({
+    top: { label: "Your grandma", people: 1 },
+    bottom: { label: "Your mom", people: 1 },
+  });
   await getAnswer(page, "top").hover();
-  await page.waitForTimeout(120);
-  await page.mouse.move(5, 5);
-  await page.waitForTimeout(250);
-  await getAnswer(page, "top").hover();
+  await waitForSound(page, "old-scared");
+  await getAnswer(page, "bottom").hover();
   await page.waitForTimeout(700);
   const voices = await getSounds(page);
-  assert.deepEqual(voices.map(getMood), ["scared", "relieved", "scared"]);
-  for (const index of [0, 1]) {
-    const overlap = voices[index].end - voices[index + 1].at;
-    assert.ok(Math.abs(overlap - VOICE_FADE_MS) < 20, `they overlap ${overlap} ms`);
-  }
+  assert.deepEqual(voices.map(getMood), ["scared", "scared"]);
+  const overlap = voices[0].end - voices[1].at;
+  assert.ok(Math.abs(overlap - VOICE_FADE_MS) < 20, `they overlap ${overlap} ms`);
   await closePage(page);
 });
 
-test("a fast mouse over both answers makes only a few sounds", async () => {
+test("a fast mouse over both answers: a few frights, and no relief after them", async () => {
   const page = await openLoudPage();
   const top = await getAnswer(page, "top").boundingBox();
   const bottom = await getAnswer(page, "bottom").boundingBox();
@@ -431,20 +433,19 @@ test("a fast mouse over both answers makes only a few sounds", async () => {
   }
   await page.waitForTimeout(800);
   const sounds = await getSounds(page);
-  const fears = getRows(sounds.filter((sound) => getMood(sound) === "scared"));
-  assert.ok(fears.length >= 1);
+  const fears = getRows(sounds);
+  assert.ok(fears.length >= 1 && fears.length <= FEARS_TO_GET_USED, `${fears.length} frights`);
+  assert.ok(sounds.every((sound) => getMood(sound) === "scared"));
   assert.ok(
     fears.every(
       ([{ at }], index) => index === 0 || at - fears[index - 1][0].at >= FEAR_GAP_MS - 10,
     ),
   );
-  // The mouse is away, so the last one is relief.
-  const last = sounds.slice(-5);
-  assert.ok(last.every((sound) => getMood(sound) === "relieved"));
   // One row of people at a time: the one before it fades out when the next one starts.
-  for (const { at, end } of sounds.slice(0, -5)) {
-    assert.ok(end <= Math.max(at, last[0].at) + VOICE_FADE_MS + 10);
-  }
+  fears.slice(0, -1).forEach((row, index) => {
+    const next = fears[index + 1][0].at;
+    assert.ok(row.every(({ end }) => end <= next + VOICE_FADE_MS + 10));
+  });
   await closePage(page);
 });
 
