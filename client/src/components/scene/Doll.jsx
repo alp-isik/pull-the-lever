@@ -1,11 +1,12 @@
 // A doll that the tram can hit: how it looks, and what happens at the hit. On a track it lies tied up
 // across the rails, wriggles in its rope (wriggle.js) and gets scared when the player points at its
-// answer. It flies off at the hit, and where it lands the rope tears: it lies dead in its blood, with its
-// arms and hands free and pieces of the rope around it. The player on the track and a passenger are not
-// tied, and show only from the hit on.
+// answer. It flies off at the hit, and where it lands the rope tears: it lies dead in its blood in the
+// grass, with its arms and hands free and pieces of the rope around it. The player on the track and a
+// passenger are not tied, and show only from the hit on.
 import DollPictures from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
+import GrassFringe from "./GrassFringe.jsx";
 import { Picture } from "./Sprite.jsx";
 import { getSprite, HIDDEN } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
@@ -23,6 +24,8 @@ const BLOOD_SCALE = 0.0039;
 // How big the blood piece of these dolls is. Children and animals get no blood: they lie there
 // like a toy that fell over.
 const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
+// The grass in front of a dead doll is this share of its width.
+const GRASS_SHARE = 0.85;
 
 // item: see lineup.js. state: "waiting" in the current round, or the end of a round: "left"
 // (not hit) or "dead". leftFace: how the dolls that are left look.
@@ -103,6 +106,22 @@ export default function Doll({ item, state, leftFace }) {
           {...data}
         />
       </g>
+      {/* In front of the lower track, the grass hides the lower side of the body. It turns with the
+          body, but is not mirrored. It shows only when the doll lies still, so a doll in the air never
+          flies behind it. Behind the main track a city can have its quay and its water. */}
+      {side === "bottom" && (
+        <g transform={`translate(${lying.x} ${lying.y}) rotate(${lying.tilt})`}>
+          <GrassFringe
+            width={dead.width * GRASS_SHARE}
+            variant={index}
+            isHidden={!isDead}
+            isAfterHit
+            className="scene-dead-grass"
+            transform={`translate(${dead.middleX - dead.width / 2} ${dead.middleY})`}
+            style={{ opacity: isDead ? 1 : HIDDEN }}
+          />
+        </g>
+      )}
     </>
   );
 }
@@ -124,11 +143,13 @@ export function animateDollHit(element, item, hitMs) {
       duration: SWAP_MS,
       fill: "both",
     }),
-    find("scene-dead").animate([{ opacity: HIDDEN }, { opacity: 1 }], {
-      delay: landedMs,
-      duration: SWAP_MS,
-      fill: "both",
-    }),
+    ...[...element.querySelectorAll(".scene-dead, .scene-dead-grass")].map((part) =>
+      part.animate([{ opacity: HIDDEN }, { opacity: 1 }], {
+        delay: landedMs,
+        duration: SWAP_MS,
+        fill: "both",
+      }),
+    ),
   ];
   if (item.isTied && !prefersReducedMotion()) {
     animations.push(...animateStruggle(element, item, hitMs));

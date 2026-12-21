@@ -167,8 +167,10 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
-/* A flower clump in the grass (Flowers.jsx). Its pictures load as those of the backdrop tiles. */
-.scene-flower {
+/* A flower clump in the grass, and the grass blades in front of its base (Flowers.jsx). Their pictures
+   load as those of the backdrop tiles. */
+.scene-flower,
+.scene-flower-grass {
   position: absolute;
 }
 
@@ -236,15 +238,16 @@
   top: 0;
 }
 
-/* The backdrop tiles, the quay end and the flowers. */
+/* The backdrop tiles, the quay end, the flowers and their grass. */
 .scene-tile,
 .scene-join-end,
-.scene-flower {
+.scene-flower,
+.scene-flower-grass {
   background-image: var(--day);
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] :is(.scene-tile, .scene-join-end, .scene-flower) {
+:root[data-theme="dark"] :is(.scene-tile, .scene-join-end, .scene-flower, .scene-flower-grass) {
   background-image: var(--night);
 }
 
@@ -260,9 +263,14 @@
   stop-color: rgb(0 0 0 / 0.38);
 }
 
-/* At night the sprites get the moonlight filter from PaintedScene.jsx. */
+/* At night the sprites get the moonlight filter from PaintedScene.jsx. The grass blades in front of
+   them have a night picture of their own, like the ground (GrassFringe.jsx). */
 :root[data-theme="dark"] .scene-sprite {
   filter: var(--scene-moonlight);
+}
+
+:root[data-theme="dark"] .scene-sprite.scene-grass {
+  filter: none;
 }
 
 :root[data-theme="dark"] .scene-shadow-color {

@@ -138,8 +138,9 @@ export function getDollFolder(name, isTied) {
 // - railsY: for the track parts, how far below the image's top edge the rails' middle line is.
 // - middleX: for a thing on a track, where its middle is in the image.
 // - middleX, middleY: for a dead doll, where the middle of its body is in the image.
+// - baseY: for a strip of grass blades, how far below the image's top edge its base line is.
 export function getSprite(name) {
-  const { width, height, railsY, middleX, middleY } = sizes.sprites[name];
+  const { width, height, railsY, middleX, middleY, baseY } = sizes.sprites[name];
   return {
     href: getPictureUrl(name),
     width: width / PX_PER_UNIT,
@@ -147,5 +148,6 @@ export function getSprite(name) {
     railsY: railsY / PX_PER_UNIT,
     middleX: middleX / PX_PER_UNIT,
     middleY: middleY / PX_PER_UNIT,
+    baseY: baseY / PX_PER_UNIT,
   };
 }

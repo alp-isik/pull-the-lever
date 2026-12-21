@@ -2,8 +2,9 @@
 // turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
 // (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
 // with a few flowers and the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the
-// current mode's pictures load), and an SVG of sprites on top. The ground and the sprites step down after a pull,
-// and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
+// current mode's pictures load), and an SVG of sprites on top. Grass blades stand in front of the
+// bottom of what stands or lies on the grass (GrassFringe.jsx) and along the gravel of the tracks. The
+// ground and the sprites step down after a pull, and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
 // vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
 // player points at an option, its dolls look at the player in fear and wriggle a lot. After the vote
 // they look at the tram and fight with the rope until it hits them. The tram drives over the picked
@@ -114,6 +115,7 @@ export default function PaintedScene({
   const shadowId = `${baseId}-shadow`;
   const shadowFill = `url(#${shadowId})`;
   const trackPatternId = `${baseId}-track`;
+  const grassPatternId = `${baseId}-track-grass`;
 
   // useLayoutEffect starts each motion before the browser paints, so nothing shows a frame in the
   // wrong place. The cleanup cancels it when the scene goes away.
@@ -214,7 +216,7 @@ export default function PaintedScene({
               {pickedSide && <Flowers tile={tile} place={1} y={nextY} />}
               <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
                 <defs>
-                  <TrackPattern id={trackPatternId} />
+                  <TrackPattern id={trackPatternId} grassId={grassPatternId} />
                 </defs>
                 {isArriving && (
                   <TileTracks
@@ -223,6 +225,7 @@ export default function PaintedScene({
                     endSide={arrivingFrom.pickedSide}
                     place="before"
                     patternId={trackPatternId}
+                    grassPatternId={grassPatternId}
                   />
                 )}
                 <TileTracks
@@ -232,6 +235,7 @@ export default function PaintedScene({
                   place="now"
                   startX={isArriving ? 0 : EARLY_TRACK_START_X}
                   patternId={trackPatternId}
+                  grassPatternId={grassPatternId}
                 />
                 {pickedSide && (
                   <TileTracks
@@ -240,6 +244,7 @@ export default function PaintedScene({
                     endSide={null}
                     place="next"
                     patternId={trackPatternId}
+                    grassPatternId={grassPatternId}
                   />
                 )}
               </svg>

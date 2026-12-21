@@ -1,8 +1,9 @@
 // A parked toy car on a track: how it looks, and what happens when the tram hits it. The tram
 // crumples it and pushes it off the track, and it stays next to the track as a wreck.
 import Dust, { animateDust } from "./Dust.jsx";
-import { swapOpacity } from "./effects.js";
+import { showGrass, swapOpacity } from "./effects.js";
 import { getThrowKeyframes } from "./flight.js";
+import GrassFringe from "./GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN } from "./sprites.js";
 
@@ -11,11 +12,15 @@ const PUSH_MS = 650;
 const HOP_HEIGHT = { top: 2, bottom: 26 };
 // The crumpled picture shows this long after the touch, in the dust.
 const CRUMPLE_MS = 70;
+// The grass in front of the wreck: from its loose wheel on the left to its back wheel, from its base.
+const GRASS = { x: -37, width: 200 };
 
 // item: see lineup.js. state: "waiting", or the end of a round: "left" (whole) or "dead" (a wreck).
-// The groups put the car on its rest place, and the push starts from its spot on the track.
+// The groups put the car on its rest place, and the push starts from its spot on the track. In front of
+// the lower track the wreck lies in the grass, which shows when it lies still. Behind the main track it
+// leans on the ends of the sleepers, next to where a city can have its quay and its water.
 export default function Car({ item, state, shadowFill }) {
-  const { x, y, rest } = item;
+  const { x, y, rest, side } = item;
   const isWreck = state === "dead";
   const shadow = <GroundShadow rx={118} ry={16} fill={shadowFill} />;
   if (state === "left") {
@@ -44,6 +49,18 @@ export default function Car({ item, state, shadowFill }) {
         </g>
         {!isWreck && <Dust scale={0.8} />}
       </g>
+      {side === "bottom" && (
+        <g transform={`translate(${GRASS.x} 0)`}>
+          <GrassFringe
+            width={GRASS.width}
+            variant={1}
+            isHidden={!isWreck}
+            isAfterHit
+            className="scene-thing-grass"
+            style={{ opacity: isWreck ? 1 : HIDDEN }}
+          />
+        </g>
+      )}
     </g>
   );
 }
@@ -69,5 +86,6 @@ export function animateCarHit(element, { side, x, y, rest }, hitMs) {
     swapOpacity(find("scene-thing-whole"), HIDDEN, hitMs + CRUMPLE_MS),
     swapOpacity(find("scene-thing-broken"), 1, hitMs + CRUMPLE_MS),
     animateDust(element, hitMs),
+    ...showGrass(element, hitMs + PUSH_MS),
   ];
 }

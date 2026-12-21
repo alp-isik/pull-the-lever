@@ -1,7 +1,8 @@
 // A bag of money on a track: how it looks, and what happens when the tram hits it. It bursts, the
 // notes fly up, and all of it stays on the grass next to the track.
-import { swapOpacity } from "./effects.js";
+import { showGrass, swapOpacity } from "./effects.js";
 import { getThrowKeyframes } from "./flight.js";
+import GrassFringe from "./GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN } from "./sprites.js";
 
@@ -9,6 +10,8 @@ const THROW_MS = 550;
 const THROW_HEIGHT = { top: 12, bottom: 50 };
 // The burst picture shows this long after the touch.
 const BURST_MS = 60;
+// The grass in front of the burst bag, from its base.
+const GRASS = { x: 13, width: 110 };
 
 // The loose notes: where each lies at the end, from the bag's rest place, how long it flies, how
 // high, and how far it turns. On the main track there is less room above, so they fly lower.
@@ -27,7 +30,7 @@ const NECK_Y = -90;
 // item: see lineup.js. state: "waiting", or the end of a round: "left" (whole) or "dead" (burst).
 // The groups put everything on its rest place, and the throw starts from the spot on the track.
 export default function MoneyBag({ item, state, shadowFill }) {
-  const { x, y, rest } = item;
+  const { x, y, rest, side } = item;
   const isBurst = state === "dead";
   const shadow = <GroundShadow rx={54} ry={12} fill={shadowFill} />;
   if (state === "left") {
@@ -53,6 +56,20 @@ export default function MoneyBag({ item, state, shadowFill }) {
           style={{ opacity: isBurst ? 1 : HIDDEN }}
         />
       </g>
+      {/* In front of the lower track the burst bag lies in the grass, which shows when it lies still.
+          Behind the main track a city can have its quay and its water. */}
+      {side === "bottom" && (
+        <g transform={`translate(${GRASS.x} 0)`}>
+          <GrassFringe
+            width={GRASS.width}
+            variant={2}
+            isHidden={!isBurst}
+            isAfterHit
+            className="scene-thing-grass"
+            style={{ opacity: isBurst ? 1 : HIDDEN }}
+          />
+        </g>
+      )}
       {NOTES.map((note) => (
         <g key={note.x} transform={`translate(${note.x} ${note.y})`}>
           <g className="scene-note" style={{ opacity: isBurst ? 1 : HIDDEN }}>
@@ -77,6 +94,7 @@ export function animateBagHit(element, { side, x, y, rest }, hitMs) {
     }),
     swapOpacity(find("scene-thing-whole"), HIDDEN, hitMs + BURST_MS),
     swapOpacity(find("scene-thing-broken"), 1, hitMs + BURST_MS),
+    ...showGrass(element, hitMs + THROW_MS),
   ];
   element.querySelectorAll(".scene-note").forEach((element, index) => {
     const note = NOTES[index];

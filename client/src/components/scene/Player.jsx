@@ -1,16 +1,20 @@
 // The player next to the lever: painted frames on top of each other, from the arms down to the lever
-// pulled over. The player stands on the grass at the turnout, or for the label "You" on the lower
-// track. There the player raises the hands while the player points at "Pull it". The tram hits the
-// player there: the doll flies off (Doll.jsx) and only the lever stays.
+// pulled over. The player stands on the grass at the turnout, where the grass hides the shoes and the
+// bottom of the lever's box, or for the label "You" on the lower track. There the player raises the
+// hands while the player points at "Pull it". The tram hits the player there: the doll flies off
+// (Doll.jsx) and only the lever stays.
 import DollPictures, { getStepsStyle, isInFear } from "./DollPictures.jsx";
 import { playPictures, swapOpacity } from "./effects.js";
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER, PLAYER_ON_TRACK } from "./geometry.js";
+import GrassFringe from "./GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { getDollFolder, HIDDEN, PLAYER_FRAMES } from "./sprites.js";
 import { getVoices } from "./voices.js";
 
 const FOLDER = getDollFolder("you", false);
 const [VOICE] = getVoices(["you"]);
+// From the left shoe to the right end of the lever's box.
+const BASE_WIDTH = 140;
 
 // shownFrame: the frame that shows before an animation.
 function Frames({ shownFrame }) {
@@ -79,7 +83,7 @@ export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill
           </g>
         </g>
       )}
-      {isOnTrack && <LeverAlone isShown={isHit} />}
+      {isOnTrack ? <LeverAlone isShown={isHit} /> : <GrassFringe width={BASE_WIDTH} />}
     </g>
   );
 }

@@ -1,13 +1,20 @@
-// The derailed tram on the grass, with the dust of its crash. It stays behind when the next
-// tram drives on.
+// The derailed tram on the grass, with the dust of its crash and the grass in front of it. It stays
+// behind when the next tram drives on.
 import Dust, { animateDust } from "./Dust.jsx";
-import { swapOpacity } from "./effects.js";
+import { showGrass, swapOpacity } from "./effects.js";
 import { DERAIL } from "./geometry.js";
+import GrassFringe from "./GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "./Sprite.jsx";
 import { HIDDEN } from "./sprites.js";
 
 // How long the wreck slides on.
 const SLIDE_MS = 600;
+// The grass in front of the wheels of the wagon that stands, and of the front one that has tipped over,
+// from the middle of the wreck's base.
+const GRASS = [
+  { x: -137, y: -27, width: 175 },
+  { x: 118, y: -4, width: 190 },
+];
 
 // tram: the city whose colors it has (trams.js).
 // isCrashed: the round is over, so the wreck lies there without motion.
@@ -23,6 +30,19 @@ export default function Wreck({ tram, isCrashed, shadowFill }) {
           <GroundShadow cx={95} cy={-12} rx={165} ry={20} fill={shadowFill} />
           <StandingSprite name={`tram/${tram}/wreck`} isHidden={!isCrashed} />
         </g>
+        {/* It shows when the wreck lies still. */}
+        {GRASS.map(({ x, y, width }, index) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <GrassFringe
+              width={width}
+              variant={index}
+              isHidden={!isCrashed}
+              isAfterHit
+              className="scene-thing-grass"
+              style={{ opacity }}
+            />
+          </g>
+        ))}
       </g>
       {!isCrashed && (
         <g transform={`translate(${land.x + 40} ${land.y + 40})`}>
@@ -57,5 +77,6 @@ export function animateCrash(root, landMs) {
       { delay: landMs, duration: SLIDE_MS, fill: "both" },
     ),
     animateDust(crash, landMs),
+    ...showGrass(crash, landMs + SLIDE_MS),
   ];
 }

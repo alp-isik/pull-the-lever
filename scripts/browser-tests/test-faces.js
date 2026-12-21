@@ -632,7 +632,7 @@ test("the hidden pictures load after the ones that show, and all when the player
         .filter((image) => !isAsked(image))
         .map((image) => image.dataset.face ?? image.classList[1]);
     }, page.pictures);
-    const afterHit = isPointing ? [] : ["crying", "scene-blood", "scene-dead"];
+    const afterHit = isPointing ? [] : ["crying", "scene-blood", "scene-dead", "scene-dead-grass"];
     assert.deepEqual([...new Set(notAsked)].sort(), afterHit);
     assert.ok(getHidden().length > 0);
     await page.context().close();

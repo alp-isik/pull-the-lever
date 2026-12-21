@@ -30,7 +30,10 @@ export function toTrack({ label, people }) {
 export async function waitForPictures(page) {
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll(".scene-stage image")];
-    const isAfterHit = (image) => image.matches('[data-face="crying"], .scene-dead, .scene-blood');
+    const isAfterHit = (image) =>
+      image.matches(
+        '[data-face="crying"], .scene-dead, .scene-blood, .scene-dead-grass, .scene-thing-grass',
+      );
     return (
       images.length > 0 && images.every((image) => image.hasAttribute("href") || isAfterHit(image))
     );

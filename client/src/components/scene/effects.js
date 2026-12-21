@@ -30,3 +30,11 @@ export function playPictures(pictures, order, backward) {
   }
   return animations;
 }
+
+// The grass in front of a thing that the tram threw shows when it lies still, so the thing never moves
+// behind it. element: the group around the thing. delay: when it lies still.
+export function showGrass(element, delay) {
+  return [...element.querySelectorAll(".scene-thing-grass")].map((grass) =>
+    swapOpacity(grass, 1, delay),
+  );
+}
