@@ -8,7 +8,7 @@ const EARLY_SCRIPT = '<script src="/early.js"></script>';
 
 function getLinks(tram, theme) {
   const backdrop = getBackdrop(tram);
-  return [getTilePicture(backdrop, 0, theme), getBorderPicture(backdrop, 0, theme)].map(
+  return [getTilePicture(backdrop, 0, theme), getBorderPicture(backdrop, theme)].map(
     (picture) =>
       `<link rel="backdrop" data-tram="${tram}" data-theme="${theme}" href="/src/assets/scene/${picture}.webp" />`,
   );

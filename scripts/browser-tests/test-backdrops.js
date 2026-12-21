@@ -70,7 +70,7 @@ async function openPage(path, { tram, theme = "light", reducedMotion, viewport =
   page.borders = [];
   page.on("request", (request) => {
     const [, folder, picture] =
-      request.url().match(/\/(backdrops|borders)\/([a-z]+\/[a-z]+-\d)/) ?? [];
+      request.url().match(/\/(backdrops|borders)\/([a-z]+\/[a-z]+(?:-\d)?)/) ?? [];
     if (picture) {
       page[folder].push(picture);
     }
@@ -141,8 +141,8 @@ for (const { tram, theme, picture } of [
     assert.deepEqual(await getShown(), [`${picture}-1`, `${picture}-1`]);
     assert.equal(await getFarLift(), FAR_LIFT);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`]));
-    // Its border loads with it. The first tile of every place has the first border picture.
-    assert.deepEqual(new Set(page.borders), new Set([`${picture}-1`]));
+    // Its border loads with it, the same one for every tile.
+    assert.deepEqual(new Set(page.borders), new Set([picture]));
     page.backdrops = [];
 
     await page.goto(`${origin}/play`);
@@ -334,84 +334,74 @@ test("the outer edges of a city are those of the hills, and its water there is t
       }
     }
   }
-  // By day and by night: Istanbul, Lisbon and Melbourne have water at both edges of all 3 tiles, and Oslo
-  // at the 2 edges of tile 1 and at the edges of its neighbors there.
-  assert.equal(waterCount, (3 * 3 * 2 + 4) * 2);
+  // The 4 cities have water at both edges of all 3 tiles, by day and by night.
+  assert.equal(waterCount, 4 * 3 * 2 * 2);
 });
 
-// Runs in the page. For each border picture of the tiles of one place in order: the columns with no solid
-// paint just above the foot (a gap), and for its join with the next tile (the last one joins the first):
-// how much the two columns at the join differ, against how much two columns next to each other differ in
-// 90 of 100 places inside the picture (usual) and right beside the join (beside), and the top row of the
-// paint on both sides of the join. A join that falls on the edge of a stone differs more than most columns,
-// but no more than the columns beside it: a seam differs more than both. footShare: where the foot lies,
-// as a share of the height of the picture.
-async function checkBorders({ urls, footShare }) {
-  const pictures = [];
-  for (const url of urls) {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const canvas = new OffscreenCanvas(image.width, image.height);
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
-    pictures.push(context.getImageData(0, 0, image.width, image.height));
-  }
-  const { width, height } = pictures[0];
+// Runs in the page. For the border picture of a place, which every tile repeats: the columns with no solid
+// paint just above the foot (a gap), and for the join of two tiles, where its end meets its start: how much
+// the two columns at the join differ, against how much two columns next to each other differ in 90 of 100
+// places inside the picture (usual) and right beside the join (beside), and the top row of the paint on both
+// sides of the join. A join that falls on the edge of a stone differs more than most columns, but no more
+// than the columns beside it: a seam differs more than both. footShare: where the foot lies, as a share of
+// the height of the picture.
+async function checkBorder({ url, footShare }) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const { width, height } = image;
+  const context = new OffscreenCanvas(width, height).getContext("2d");
+  context.drawImage(image, 0, 0);
+  const { data } = context.getImageData(0, 0, width, height);
   const footY = Math.round(height * footShare);
   const at = (x, y) => (y * width + x) * 4;
-  const differ = (a, xa, b, xb) => {
+  const differ = (xa, xb) => {
     let sum = 0;
     for (let y = 0; y < height; y++) {
       for (let channel = 0; channel < 4; channel++) {
-        sum += Math.abs(a.data[at(xa, y) + channel] - b.data[at(xb, y) + channel]);
+        sum += Math.abs(data[at(xa, y) + channel] - data[at(xb, y) + channel]);
       }
     }
     return sum / (height * 4);
   };
-  const getTop = (picture, x) => {
-    for (let y = 0; y < height; y++) if (picture.data[at(x, y) + 3] > 128) return y;
+  const getTop = (x) => {
+    for (let y = 0; y < height; y++) if (data[at(x, y) + 3] > 128) return y;
     return height;
   };
-  return pictures.map((picture, index) => {
-    const next = pictures[(index + 1) % pictures.length];
-    let gaps = 0;
-    for (let x = 0; x < width; x++) {
-      let isSolid = false;
-      for (let y = footY - 8; y < footY; y++) isSolid ||= picture.data[at(x, y) + 3] > 200;
-      if (!isSolid) gaps++;
-    }
-    const neighbors = [];
-    for (let x = 0; x < width - 1; x++) neighbors.push(differ(picture, x, picture, x + 1));
-    neighbors.sort((a, b) => a - b);
-    return {
-      gaps,
-      join: differ(picture, width - 1, next, 0),
-      usual: neighbors[Math.floor(neighbors.length * 0.9)],
-      beside: (differ(picture, width - 2, picture, width - 1) + differ(next, 0, next, 1)) / 2,
-      tops: [getTop(picture, width - 1), getTop(next, 0)],
-    };
-  });
+  let gaps = 0;
+  for (let x = 0; x < width; x++) {
+    let isSolid = false;
+    for (let y = footY - 8; y < footY; y++) isSolid ||= data[at(x, y) + 3] > 200;
+    if (!isSolid) gaps++;
+  }
+  const neighbors = [];
+  for (let x = 0; x < width - 1; x++) neighbors.push(differ(x, x + 1));
+  neighbors.sort((a, b) => a - b);
+  return {
+    gaps,
+    join: differ(width - 1, 0),
+    usual: neighbors[Math.floor(neighbors.length * 0.9)],
+    beside: (differ(width - 2, width - 1) + differ(0, 1)) / 2,
+    tops: [getTop(width - 1), getTop(0)],
+  };
 }
 
 test("the border of each place runs along every tile with no gap, and on over each join with no seam or step", async () => {
   await openPage("/", { tram: "oslo" });
-  const sizes = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8"));
   const footShare = (BORDER_FOOT - BORDER_ROWS[0]) / (BORDER_ROWS[1] - BORDER_ROWS[0]);
-  for (const [backdrop, tiles] of Object.entries(sizes.backdrops)) {
+  for (const backdrop of readdirSync(BACKDROPS_FOLDER)) {
     for (const mode of ["day", "night"]) {
-      const urls = tiles.map(({ border }) => {
-        const file = readFileSync(path.join(BORDERS_FOLDER, backdrop, `${mode}-${border}.webp`));
-        return `data:image/webp;base64,${file.toString("base64")}`;
+      const file = readFileSync(path.join(BORDERS_FOLDER, backdrop, `${mode}.webp`));
+      const url = `data:image/webp;base64,${file.toString("base64")}`;
+      const { gaps, join, usual, beside, tops } = await page.evaluate(checkBorder, {
+        url,
+        footShare,
       });
-      const results = await page.evaluate(checkBorders, { urls, footShare });
-      results.forEach(({ gaps, join, usual, beside, tops }, index) => {
-        const where = `${backdrop} ${mode}, tile ${index + 1}`;
-        assert.equal(gaps, 0, `${where}: ${gaps} columns without the border`);
-        const most = Math.max(usual, beside);
-        assert.ok(join <= most, `${where} to the next: ${join.toFixed(1)} > ${most.toFixed(1)}`);
-        assert.ok(Math.abs(tops[0] - tops[1]) <= 3, `${where} to the next: tops ${tops}`);
-      });
+      const where = `${backdrop} ${mode}`;
+      assert.equal(gaps, 0, `${where}: ${gaps} columns without the border`);
+      const most = Math.max(usual, beside);
+      assert.ok(join <= most, `${where} at a join: ${join.toFixed(1)} > ${most.toFixed(1)}`);
+      assert.ok(Math.abs(tops[0] - tops[1]) <= 3, `${where} at a join: tops ${tops}`);
     }
   }
 });

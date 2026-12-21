@@ -8,7 +8,6 @@
 // - white: their cream walls turn white.
 // A toy: [name, height, options]. Options: before (extra room), white, flip, and crop (the part of the
 // picture from one share of its width to another).
-import { TILE_WIDTH } from "../../client/src/components/scene/geometry.js";
 import { getBox } from "./sheet-map.js";
 
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
@@ -120,19 +119,19 @@ export const CITY_PLANTS = {
   melbourne: ["nature/1", "nature/2"],
 };
 
-// The border between each backdrop and the grass band (cut-borders.js): a quay along the water at the front
-// of a tile, and a lower edge on land. The names are strips of BORDER_STRIPS in sheet-map.js.
+// The border between each backdrop and the grass band (cut-borders.js): a quay along the river of a city, and a
+// wall in the hills. The names are strips of BORDER_STRIPS in sheet-map.js.
 // - hills: a dry stone wall.
-// - oslo: a granite quay along the harbor, and a low granite kerb on land.
+// - oslo: a granite quay with iron bollards, along the fjord.
 // - istanbul: a stone quay with an iron railing, as along the Bosphorus.
 // - lisbon: a stone quay with the black and white wave of its pavements, and bollards.
 // - melbourne: a bluestone wall with an iron railing, as along the Yarra.
 export const BORDERS = {
-  hills: { land: "dry-stone-wall" },
-  oslo: { water: "oslo-quay", land: "oslo-kerb" },
-  istanbul: { water: "istanbul-quay" },
-  lisbon: { water: "lisbon-quay" },
-  melbourne: { water: "melbourne-quay" },
+  hills: "dry-stone-wall",
+  oslo: "oslo-quay",
+  istanbul: "istanbul-quay",
+  lisbon: "lisbon-quay",
+  melbourne: "melbourne-quay",
 };
 
 // A strip of water: pieces of a painted strip, without its rounded ends. Each end is a shore (ends,
@@ -175,11 +174,6 @@ const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
 // Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
 export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height - RIVER_LIFT;
 
-// The end of the river just inside a tile whose neighbor has it, closed by a quay end on its land side. from,
-// to: the part of the tile with the water. After the river of tile 1 it is longer, so its end is out of sight
-// also when the camera has moved on after a vote.
-const getRiverEnd = (from, to) => ({ ...RIVER, span: [from, to], ends: "quay" });
-
 // The river where a bay or a beach opens into it, at mouth: where the bay or the sand starts. There the
 // quay stops, or this much further in (mouthInset), so its ends lie over the round ends of the sand. wall:
 // the share of the painted strip at its top that is the quay.
@@ -217,7 +211,7 @@ const SAND = {
 // prettier-ignore
 export const CITIES = {
   oslo: [
-    // The fjord, from edge to edge: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
+    // The fjord: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
     [
       getFarRow([["nature/4", 42], ["oslo-2/2", 38], ["nature/4", 46], ["oslo-3/6", 36], ["nature/4", 48], ["nature/3", 44]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/3", 66], ["oslo-3/1", 70], ["oslo-3/2", 66], ["oslo-2/3", 66], ["oslo-3/3", 60], ["oslo-3/1", 72], ["nature/2", 42], ["oslo-3/2", 68]]),
@@ -230,16 +224,20 @@ export const CITIES = {
     // The centre: the cathedral, the City Hall, Akershus on its green and the palace in its park.
     [
       getFarRow([["nature/4", 44], ["oslo-2/3", 48], ["oslo-3/1", 50], ["nature/4", 46], ["oslo-3/2", 48], ["nature/4", 48], ["oslo-2/2", 40]]),
-      getRiverEnd(0, 190),
+      RIVER,
       getMiddleRow([["nature/2", 42], ["oslo-3/1", 70], ["oslo-2/3", 68], ["oslo-3/2", 68], ["oslo-3/3", 62], ["oslo-3/1", 72], ["oslo-2/3", 70], ["nature/4", 54]]),
       getFrontRow(44, [["nature/2", 46], ["oslo-2/2", 66], ["nature/1", 46], ["oslo-3/5", 64], ["oslo-2/5", 104], ["oslo-2/3", 80], ["nature/1", 48], ["oslo-1/2", 100, { before: 14 }], ["nature/1", 48], ["oslo-3/1", 86], ["nature/2", 48], ["oslo-1/3", 90], ["nature/3", 58], ["nature/2", 48], ["oslo-1/5", 74], ["nature/2", 48], ["oslo-3/2", 80], ["oslo-2/3", 80], ["nature/1", 46], ["oslo-3/4", 76], ["nature/4", 56], ["oslo-3/6", 62], ["nature/2", 44], ["nature/1", 40]]),
+      getBoat(1130, "oslo-2/6", 30, { flip: true }),
+      getBoat(1640, "oslo-2/7", 30),
     ],
     // The hills above the city: the ski jump of Holmenkollen in the forest, wooden houses and villas.
     [
       getFarRow([["nature/4", 42], ["nature/3", 50], ["nature/4", 46], ["nature/3", 52], ["nature/4", 44], ["nature/3", 48]]),
-      getRiverEnd(TILE_WIDTH - 62, TILE_WIDTH),
+      RIVER,
       getMiddleRow([["nature/4", 48], ["oslo-2/2", 48], ["nature/4", 54], ["nature/3", 52], ["oslo-3/6", 48], ["nature/4", 58], ["nature/3", 60], ["nature/4", 56], ["oslo-2/2", 50], ["nature/3", 54]]),
       getFrontRow(44, [["nature/4", 56], ["oslo-2/2", 68], ["nature/3", 58], ["oslo-3/6", 66], ["nature/2", 46], ["oslo-3/6", 68, { flip: true }], ["nature/4", 60], ["oslo-1/4", 108, { before: 3 }], ["nature/4", 62], ["nature/3", 60], ["oslo-2/2", 70], ["nature/2", 48], ["oslo-3/6", 70], ["nature/4", 60], ["oslo-2/2", 68, { flip: true }], ["nature/2", 46], ["oslo-3/6", 66], ["nature/4", 58], ["oslo-2/2", 66], ["nature/3", 56], ["nature/2", 44], ["oslo-3/6", 66]]),
+      getBoat(960, "oslo-2/6", 32),
+      getBoat(1560, "oslo-2/6", 30, { flip: true }),
     ],
   ],
   istanbul: [

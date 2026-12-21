@@ -44,7 +44,7 @@ export const HORIZON = [240, 272];
 // the city and the main track, where a doll or a thing thrown off the main track lands. Its fade then
 // ends at row 186, and the ground layer fades in under it from 124 to 154 (scene.css copies these rows).
 export const FAR_LIFT = 86;
-// A border splits the city from that band of grass: a quay along water, a wall or a kerb on land
+// A border splits the city from that band of grass: a quay along water, a wall on land
 // (scripts/art/cut-borders.js). Its foot stands on this row of the far layer, just under the rows where
 // the land fades out, and its picture fills BORDER_ROWS (scene.css copies them).
 export const BORDER_FOOT = 282;
