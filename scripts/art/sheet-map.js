@@ -593,8 +593,7 @@ export const TRACK_PART_WIDTHS = {
 // the strip. start: the sheet x where a period starts. period: how many sheet pixels later the strip looks
 // like its start again. A period starts on a post or a bollard, or between two blocks, where possible: a
 // tile that is mirrored (Backdrop.jsx) then meets the next one there with no seam. Two periods meet in a
-// seam that follows the path where they agree best, over BORDER_SEAM pixels. height: in scene units. cuts: the sheet x of each gap between two blocks with
-// nothing over it, where a quay that ends inside a tile may end on a whole block.
+// seam that follows the path where they agree best, over BORDER_SEAM pixels. height: in scene units.
 export const BORDER_STRIPS = {
   "istanbul-quay": {
     sheet: "round19/istanbul-borders",
@@ -623,14 +622,6 @@ export const BORDER_STRIPS = {
     start: 12,
     period: 1387,
     height: 27,
-    cuts: [127, 258, 383, 638, 763, 1018, 1141, 1396],
-  },
-  "oslo-kerb": {
-    sheet: "round19/oslo-borders",
-    rows: [245, 295],
-    start: 125,
-    period: 888,
-    height: 13,
   },
   "dry-stone-wall": {
     sheet: "round19/countryside-borders",

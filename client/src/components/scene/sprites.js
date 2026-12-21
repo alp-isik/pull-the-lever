@@ -95,7 +95,7 @@ export function loadTram(tram) {
 export async function loadBackdrop(tram, tile, tramBefore = null) {
   const { theme } = document.documentElement.dataset;
   const backdrop = getBackdrop(tram);
-  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, tile, theme)];
+  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, theme)];
   const mode = theme === "dark" ? "night" : "day";
   if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
     pictures.push(`water-end/${mode}`);

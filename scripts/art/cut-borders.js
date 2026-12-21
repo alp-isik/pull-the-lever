@@ -1,10 +1,8 @@
 // Makes the border between a backdrop and the grass band above the top track (BORDERS in cities.js): a
-// quay along the water at the front of a tile, and a lower wall or kerb on land, by day and by night. Each
-// look is a painted strip that repeats a whole number of times across a tile, so the border runs on over
-// every join of two tiles with no seam. A quay that ends inside a tile ends on a whole block, and the land
-// border starts behind that block, a step lower. Also the stone pillar that stands on the join of two
-// tiles with different borders, after a derail. cut-backdrops.js runs it. The pixel work runs in the
-// browser.
+// quay along the river of a city, and a dry stone wall in the hills, by day and by night. Each look is a
+// painted strip that repeats a whole number of times across a tile, so the border runs on over every join
+// of two tiles with no seam. Also the stone pillar that stands on the join of two tiles with different
+// borders, after a derail. cut-backdrops.js runs it. The pixel work runs in the browser.
 import {
   BORDER_FOOT,
   BORDER_ROWS,
@@ -21,90 +19,19 @@ import {
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
 
-// How far the land border reaches in under the end block of a quay, in scene units, so its cut end is
-// hidden. The end block is about 23 units wide.
-const TUCK = 6;
-
-// How many times a strip repeats across a tile, and the width of one repeat in scene units.
+// How many times a strip repeats across a tile.
 function getRepeat({ rows, period, height }) {
-  const units = (period * height) / (rows[1] - rows[0]);
-  const count = Math.round(TILE_WIDTH / units);
-  return { count, width: TILE_WIDTH / count };
-}
-
-// Where a strip may end on a whole block, across a tile, in scene units.
-function getCuts(strip) {
-  const { count, width } = getRepeat(strip);
-  return Array.from({ length: count }, (_, index) =>
-    strip.cuts.map((cut) => index * width + ((cut - strip.start) * width) / strip.period),
-  ).flat();
+  return Math.round(TILE_WIDTH / ((period * height) / (rows[1] - rows[0])));
 }
 
 // The room around the pillar in its picture, in scene units: for its shadow on the grass.
 const PILLAR_MARGIN = { side: 5, top: 2, bottom: 5 };
 
-// The spans of a tile's water, with its shores, as [left, right] in scene units. toys: the toys of the
-// tile (layOutCity in city-layout.js), or none for the hills.
-function getWaterSpans(toys) {
-  const spans = toys
-    .filter(({ kind }) => kind === "water" || kind === "shore")
-    .map(({ left, right }) => [left, right])
-    .sort((a, b) => a[0] - b[0]);
-  const merged = [];
-  for (const [left, right] of spans) {
-    const last = merged.at(-1);
-    if (last && left <= last[1]) {
-      last[1] = Math.max(last[1], right);
-    } else {
-      merged.push([left, right]);
-    }
-  }
-  return merged;
-}
-
-// A quay that ends inside the tile ends on the next whole block outside its water.
-function snapToBlocks([left, right], name) {
-  if (left === 0 && right === TILE_WIDTH) return [left, right];
-  const cuts = getCuts(BORDER_STRIPS[name]);
-  const start = left > 0 ? cuts.findLast((cut) => cut <= left) : 0;
-  const end = right < TILE_WIDTH ? cuts.find((cut) => cut >= right) : TILE_WIDTH;
-  if (start === undefined || end === undefined) {
-    throw new Error(`The ${name} has no whole block to end on near ${left} to ${right}.`);
-  }
-  return [start, end];
-}
-
-// What one tile's border draws, in order: the land first, then the quays over it. Each part is a strip
-// from x to x, in scene units.
-function planTile(backdrop, toys) {
-  const { water: waterStrip, land: landStrip } = BORDERS[backdrop];
-  const waterSpans = getWaterSpans(toys);
-  if (waterSpans.length > 0 && !waterStrip) {
-    throw new Error(`The ${backdrop} backdrop has water, but no quay for it.`);
-  }
-  const quays = waterSpans.map((span) => snapToBlocks(span, waterStrip));
-  const lands = [];
-  let landFrom = 0;
-  for (const [left, right] of quays) {
-    if (left > 0) lands.push([landFrom, left + TUCK]);
-    landFrom = right < TILE_WIDTH ? right - TUCK : null;
-  }
-  if (landFrom !== null) lands.push([landFrom, TILE_WIDTH]);
-  if (lands.length > 0 && !landStrip) {
-    throw new Error(`The ${backdrop} backdrop has land, but no border for it.`);
-  }
-  return [
-    ...lands.map(([from, to]) => ({ strip: landStrip, from, to })),
-    ...quays.map(([from, to]) => ({ strip: waterStrip, from, to })),
-  ];
-}
-
-// Runs in the browser. Draws each picture of a border from its parts, by day and by night, and returns
-// them as WebP. strips: each strip that a part uses, with its sheet and how many times it repeats across
-// a tile (count).
-async function drawBorders({
-  strips,
-  pictures,
+// Runs in the browser. Draws the border of a whole tile from its painted strip, by day and by night, and
+// returns both as WebP. strip: with the address of its sheet (url) and how many times it repeats across a
+// tile (count).
+async function drawBorder({
+  strip,
   tileWidth,
   rows,
   foot,
@@ -194,66 +121,34 @@ async function drawBorders({
     return band;
   }
 
-  const bands = {};
-  for (const [name, strip] of Object.entries(strips)) bands[name] = await makeBand(strip);
-
+  const band = await makeBand(strip);
   const width = tileWidth * pxPerUnit;
   const height = (rows[1] - rows[0]) * pxPerUnit;
   const footY = (foot - rows[0]) * pxPerUnit;
-  const results = [];
-  for (const parts of pictures) {
-    const day = new OffscreenCanvas(width, height);
-    const context = day.getContext("2d");
-    // The soft shadow on the grass, past both edges, so it is as dark at the edges as in the middle.
-    context.save();
-    context.filter = `blur(${shadow.blur * pxPerUnit}px)`;
-    context.fillStyle = shadow.color;
-    context.fillRect(-20 * pxPerUnit, footY - 5 * pxPerUnit, width + 40 * pxPerUnit, 7 * pxPerUnit);
-    context.restore();
-    for (const { strip, from, to } of parts) {
-      const band = bands[strip];
-      const [left, right] = [from, to].map((x) => Math.round(x * pxPerUnit));
-      const bandTop = footY - band.height;
-      context.drawImage(
-        band,
-        left,
-        0,
-        right - left,
-        band.height,
-        left,
-        bandTop,
-        right - left,
-        band.height,
-      );
-    }
-    const night = new OffscreenCanvas(width, height);
-    const { data } = context.getImageData(0, 0, width, height);
-    turnLightOff({ canvas: night, pixels: data, width, height }, nightLand);
-    results.push({
-      day: await toWebp(drawInAir(day, air.day), quality),
-      night: await toWebp(drawInAir(night, air.night), quality),
-    });
-  }
-  return results;
+  const day = new OffscreenCanvas(width, height);
+  const context = day.getContext("2d");
+  // The soft shadow on the grass, past both edges, so it is as dark at the edges as in the middle.
+  context.save();
+  context.filter = `blur(${shadow.blur * pxPerUnit}px)`;
+  context.fillStyle = shadow.color;
+  context.fillRect(-20 * pxPerUnit, footY - 5 * pxPerUnit, width + 40 * pxPerUnit, 7 * pxPerUnit);
+  context.restore();
+  context.drawImage(band, 0, footY - band.height);
+  const night = new OffscreenCanvas(width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  turnLightOff({ canvas: night, pixels: data, width, height }, nightLand);
+  return {
+    day: await toWebp(drawInAir(day, air.day), quality),
+    night: await toWebp(drawInAir(night, air.night), quality),
+  };
 }
 
-// Makes the border pictures of a backdrop, gives them to saveImage(name, base64), and returns the number
-// of the picture of each tile. Tiles with the same border share one picture. tiles: the toys of each tile
-// (layOutCity in city-layout.js), or none for the hills.
-export async function cutBorders(page, saveImage, backdrop, tiles) {
-  const plans = tiles.map((toys) => planTile(backdrop, toys));
-  const keys = [...new Set(plans.map((parts) => JSON.stringify(parts)))];
-  const pictures = keys.map((key) => JSON.parse(key));
-  const names = new Set(pictures.flat().map(({ strip }) => strip));
-  const strips = Object.fromEntries(
-    [...names].map((name) => {
-      const strip = BORDER_STRIPS[name];
-      return [name, { ...strip, url: readSheet(strip.sheet), count: getRepeat(strip).count }];
-    }),
-  );
-  const results = await page.evaluate(drawBorders, {
-    strips,
-    pictures,
+// Makes the border picture of a backdrop, by day and by night, and gives it to saveImage(name, base64). All
+// tiles of the backdrop share it.
+export async function cutBorder(page, saveImage, backdrop) {
+  const strip = BORDER_STRIPS[BORDERS[backdrop]];
+  const modes = await page.evaluate(drawBorder, {
+    strip: { ...strip, url: readSheet(strip.sheet), count: getRepeat(strip) },
     tileWidth: TILE_WIDTH,
     rows: BORDER_ROWS,
     foot: BORDER_FOOT,
@@ -266,12 +161,9 @@ export async function cutBorders(page, saveImage, backdrop, tiles) {
     quality: BORDER_QUALITY,
     helpers,
   });
-  results.forEach((modes, index) => {
-    for (const [mode, base64] of Object.entries(modes)) {
-      saveImage(`borders/${backdrop}/${mode}-${index + 1}`, base64);
-    }
-  });
-  return plans.map((parts) => keys.indexOf(JSON.stringify(parts)) + 1);
+  for (const [mode, base64] of Object.entries(modes)) {
+    saveImage(`borders/${backdrop}/${mode}`, base64);
+  }
 }
 
 // Runs in the browser. The pillar at its size with its shadow on the grass, by day and by night, as WebP.
