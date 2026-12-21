@@ -3,7 +3,7 @@
 // (GroupPhoto.jsx), and photoFile.js draws the same places into the picture to share.
 // The places are in scene units (geometry.js): x from the middle of the photo, y up from the feet of the
 // row in front. The result is in CSS px, from the top left corner of the photo.
-import { getClouds } from "../scene/backdrops.js";
+import { getBorderPicture, getClouds, getTilePicture } from "../scene/backdrops.js";
 import {
   BORDER_FOOT,
   BORDER_ROWS,
@@ -70,10 +70,11 @@ export function getPhotoPictures(hits, mode) {
 
 // The pictures of the parts that placeLand places. mode: "day" or "night".
 export function getLandPictures(mode) {
+  const theme = mode === "night" ? "dark" : "light";
   return {
     ground: `ground/${mode}`,
-    hills: `backdrops/hills/${mode}-${LAND_TILE + 1}`,
-    border: `borders/hills/${mode}-1`,
+    hills: getTilePicture("hills", LAND_TILE, theme),
+    border: getBorderPicture("hills", theme),
     track: "tracks/straight",
   };
 }

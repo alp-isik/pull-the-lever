@@ -6,7 +6,8 @@
 // bottom of what stands or lies on the grass (GrassFringe.jsx) and along the gravel of the tracks. The
 // ground and the sprites step down after a pull, and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
 // vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
-// player points at an option, its dolls look at the player in fear and wriggle a lot. After the vote
+// player points at an option, its dolls look at the player in fear and wriggle a lot. In two dilemmas a person
+// begs or shouts from the start (acts.js, Shout.jsx). After the vote
 // they look at the tram and fight with the rope until it hits them. The tram drives over the picked
 // track (drive.js): on a pull, the player throws the lever first, and the turnout's blades turn to
 // the lower track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of the
@@ -36,6 +37,7 @@ import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
+import Shout from "./Shout.jsx";
 import { animateBlades, TileTracks, TrackPattern } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
 import TramButton, { useTramChange } from "./TramButton.jsx";
@@ -47,7 +49,17 @@ const WAITING_POSE = getTramPose("top", 0);
 // The people and things of one round on one track. lineup: see lineup.js.
 // state: "waiting" in the current round, or the end of a round: "left" (not hit) or "dead".
 // face: the face the dolls show now. After the vote, drive.js changes the ones that are left.
-function TrackItems({ side, lineup, state, face, shadowFill }) {
+// firstFace: the one they have at the start of the round.
+// isPleading: they are not in danger now, but they beg or shout (acts.js), so they wriggle without a rest.
+function TrackItems({
+  side,
+  lineup,
+  state,
+  face,
+  firstFace = "calm",
+  isPleading = false,
+  shadowFill,
+}) {
   const items = lineup.items.map((item) => {
     const { Component } = KINDS[item.kind];
     return (
@@ -57,7 +69,13 @@ function TrackItems({ side, lineup, state, face, shadowFill }) {
         data-side={side}
         data-index={item.index}
       >
-        <Component item={item} state={state} leftFace={face} shadowFill={shadowFill} />
+        <Component
+          item={item}
+          state={state}
+          firstFace={firstFace}
+          leftFace={face}
+          shadowFill={shadowFill}
+        />
       </g>
     );
   });
@@ -67,7 +85,11 @@ function TrackItems({ side, lineup, state, face, shadowFill }) {
     items.reverse();
   }
   return (
-    <g className="scene-dolls" data-side={side} data-face={face}>
+    <g
+      className={`scene-dolls ${isPleading ? "is-pleading" : ""}`}
+      data-side={side}
+      data-face={face}
+    >
       {items}
     </g>
   );
@@ -99,6 +121,7 @@ function getRoundEnd({ stakes, pickedSide }) {
 // onTramChange: for the front page, where a click on the tram brings the next one. It gets the new city.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
+// act: what a person on a track does before the vote (acts.js), or null.
 export default function PaintedScene({
   pickedSide = null,
   stakes,
@@ -107,6 +130,7 @@ export default function PaintedScene({
   atRiskSide = null,
   tile = 0,
   arrivingFrom = null,
+  act = null,
 }) {
   const stageRef = useRef(null);
   const changeTram = useTramChange(stageRef, onTramChange);
@@ -160,12 +184,21 @@ export default function PaintedScene({
   if ((atRiskSide || pickedSide) && afterLeave) {
     setAfterLeave(null);
   }
+  // Somebody who begs or shouts does it until the vote: pointing only makes them wriggle more.
+  const getFirstFace = (side) => (side === act?.side ? act.face : "calm");
   const getFace = (side) => {
+    if (side === pickedSide) {
+      return "watching";
+    }
+    if (side === act?.side) {
+      return act.face;
+    }
     if (side === endangeredSide) {
-      return pickedSide ? "watching" : "scared";
+      return "scared";
     }
     return side === afterLeave?.side ? afterLeave.face : "calm";
   };
+  const isPleading = (side) => side === act?.side && side !== endangeredSide;
   const lineups = getLineups(stakes);
 
   // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
@@ -175,6 +208,7 @@ export default function PaintedScene({
     scarePeople(
       atRiskSide,
       lineups[atRiskSide].items.flatMap(({ voice }) => voice ?? []),
+      atRiskSide !== act?.side,
     ),
   );
   useLayoutEffect(() => {
@@ -192,6 +226,7 @@ export default function PaintedScene({
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
+  const arrivalSeconds = isArriving ? getArrivalSeconds(arrivingFrom) : 0;
   const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;
   // After a crash they lie on the grass, and the next tram is empty.
   const hadPassengers = roundBefore?.lineups.bottom.place === "tram" && !roundBefore.isCrashed;
@@ -299,6 +334,8 @@ export default function PaintedScene({
                   lineup={lineups.top}
                   state="waiting"
                   face={getFace("top")}
+                  firstFace={getFirstFace("top")}
+                  isPleading={isPleading("top")}
                   shadowFill={shadowFill}
                 />
                 {/* On a drive on, the arrival effect moves the tram in from the tile before. */}
@@ -307,7 +344,7 @@ export default function PaintedScene({
                     tram={tram}
                     pose={WAITING_POSE}
                     isWaiting={!pickedSide}
-                    waitDelaySeconds={isArriving ? getArrivalSeconds(arrivingFrom) : 0}
+                    waitDelaySeconds={arrivalSeconds}
                     passengers={hasPassengers ? lineups.bottom.items : []}
                     face={getFace("bottom")}
                     passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
@@ -344,6 +381,8 @@ export default function PaintedScene({
                   lineup={lineups.bottom}
                   state="waiting"
                   face={getFace("bottom")}
+                  firstFace={getFirstFace("bottom")}
+                  isPleading={isPleading("bottom")}
                   shadowFill={shadowFill}
                 />
                 <Player
@@ -354,6 +393,14 @@ export default function PaintedScene({
                 />
               </g>
             </svg>
+            {act?.shout && (
+              <Shout
+                item={lineups[act.side].items[0]}
+                text={act.shout}
+                delaySeconds={arrivalSeconds}
+                isOver={pickedSide !== null}
+              />
+            )}
           </div>
         </div>
         {onTramChange && <TramButton onPress={changeTram} />}

@@ -446,12 +446,18 @@
   animation: scene-twist var(--twist-time) ease-in-out infinite paused;
 }
 
-:is([data-face="scared"], [data-face="watching"]) .scene-try {
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"]) .scene-try {
   --struggle: 1;
 }
 
-:is([data-face="scared"], [data-face="watching"]) :is(.scene-lean, .scene-twist) {
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"])
+  :is(.scene-lean, .scene-twist) {
   animation-play-state: running;
+}
+
+/* Somebody who begs or shouts (acts.js) never rests, but wriggles a lot only while in danger. */
+.scene-dolls.is-pleading .scene-try {
+  --struggle: 0.3;
 }
 
 @keyframes scene-try {
@@ -534,6 +540,51 @@
   }
 }
 
+/* The speech bubble of a person who shouts (Shout.jsx). left and top are the mouth. The tip of its
+   tail points at it from --tip-away units: past the hair, also while the doll wriggles.
+   The words follow the size of the scene, and stay big enough to read on a phone. It pops out of the mouth
+   (--tip-x and --tip-y: toy.css). */
+.scene-shout {
+  position: absolute;
+  font-size: clamp(14px, 36 * var(--unit), 26px);
+  --tip-away: 56;
+  --tip-down: 0;
+  translate: calc(var(--tip-away) * var(--unit)) calc(var(--tip-down) * var(--unit));
+  user-select: none;
+}
+
+@container (width < 50rem) {
+  .scene-shout {
+    --tip-away: -56;
+  }
+}
+
+/* On the smallest screens the words keep their size next to small dolls, so the bubble goes a little lower,
+   clear of the feet above it. */
+@container (width < 24rem) {
+  .scene-shout {
+    --tip-down: 34;
+  }
+}
+
+.scene-shout > .toy-bubble {
+  translate: calc(-1 * var(--tip-x)) calc(-1 * var(--tip-y));
+  transform-origin: var(--tip-x) var(--tip-y);
+  animation: scene-shout 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+.scene-shout.is-over {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+@keyframes scene-shout {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
 /* The waiting tram rocks a little forward and back, 3 times, then stands still. */
 .tram-wait {
   animation: tram-wait 1.6s ease-in-out 3;
@@ -590,7 +641,12 @@
   .scene-tremble,
   .scene-try,
   .scene-lean,
-  .scene-twist {
+  .scene-twist,
+  .scene-shout > .toy-bubble {
     animation: none;
+  }
+
+  .scene-shout.is-over {
+    transition: none;
   }
 }

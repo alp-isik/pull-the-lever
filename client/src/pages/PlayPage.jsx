@@ -25,6 +25,7 @@ import {
   findOptionResult,
   getVoteErrorMessage,
 } from "../components/play/voteTexts.js";
+import { getAct } from "../components/scene/acts.js";
 import { getTileNumber } from "../components/scene/backdrops.js";
 import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
@@ -383,6 +384,7 @@ export default function PlayPage() {
               atRiskSide={atRiskSide}
               tile={tile}
               arrivingFrom={previousRound}
+              act={getAct(dilemma.key)}
             />
           </PicturesToLoad>
         </div>
