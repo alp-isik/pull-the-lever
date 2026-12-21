@@ -96,6 +96,16 @@ export const LAND_PAINTS = [
 // hills after the land paints, so the ground runs on into them.
 export const GROUND_COLOR = [133, 175, 65];
 
+// The grass of the land near the tracks, which gets the blades of the felt (feltGrass in
+// cut-backdrops.js): its hues (OKLCH degrees, fully between the middle two), how colorful and how light
+// it is, each from none to fully. A tree in the shade is darker, and the water and the stone have other
+// hues.
+export const LAND_GRASS = {
+  hues: [118, 123, 131, 136],
+  colorful: [0.09, 0.12],
+  light: [0.55, 0.62],
+};
+
 // The clouds: the painted wood is light gray, so they go with the white page and with the black one.
 export const CLOUD_PAINTS = [
   { hues: [20, 40, 110, 130], light: [0.5, 0.6], from: "#fbc973", to: "#dfe1e3", keepHue: 0 },

@@ -2,7 +2,7 @@
 // city out of single painted toys on an empty land (cities.js). Also the quay end that closes the water
 // where a tile of a city with water meets one without, after a derail. cut-sprites.js runs it.
 // The pixel work runs in the browser.
-import { HORIZON } from "../../client/src/components/scene/geometry.js";
+import { HORIZON, SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 import {
   CITIES,
   CITY_GROUND,
@@ -16,13 +16,21 @@ import { getJoinEnd, isSameWater, layOutCity } from "./city-layout.js";
 import {
   CLOUD_PAINTS,
   HAZE,
+  LAND_GRASS,
   LAND_PAINTS,
   NIGHT_LAND,
   TOY_SHADOW,
   WHITE_PAINTS,
 } from "./palette.js";
-import { BACKDROP_EDGE, BACKDROP_QUALITY, HILLS, PX_PER_UNIT } from "./sheet-map.js";
+import { BACKDROP_EDGE, BACKDROP_QUALITY, GROUND, HILLS, PX_PER_UNIT } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
+
+// The rows where the grass of the land gets the felt's blades (feltGrass): in front of the trees of the
+// hills, which are part of their painting. A city's land gets them before its toys stand on it.
+const FELT_ROWS = [200, 235];
+// The ground starts half the stage's height above it (scene.css: .scene-ground), and each tile starts at
+// a whole number of felt pieces from the stage's left edge. So this felt pixel lies at a tile's top left.
+const FELT_ORIGIN = { x: 0, y: (SCENE_HEIGHT / 2) % GROUND.height };
 
 // Runs in the browser. Cuts the far land off a panorama tile: the rows above the horizon, which
 // fade out from horizon[0] to horizon[1], with the plain sky keyed out. A city's tile first gets the
@@ -331,6 +339,59 @@ function blendSeams(tiles) {
   }
 }
 
+// Runs in the browser. Gives the grass of the land near the tracks the blades of the felt grass of the
+// ground, so the grass looks the same all over and runs on into the ground without a change. Each grass
+// pixel takes the light and dark of the felt at the same spot of the stage, by day and by night, and
+// keeps its own color, which is the felt's already (GROUND_COLOR). The day picture says which pixels
+// are grass: only its hues and its light, not water, stone or a tree in the shade. rows: from the first
+// row on, fully from the second. feltUrls: the felt by day and by night. origin: the felt pixel at the
+// tile's top left corner. Every tile gets the same, so the outer edges of all tiles still join.
+async function feltGrass(tile, { feltUrls, rows, origin, grass, helpers }) {
+  const { load, toOklch, ramp } = new Function(`return (${helpers})()`)();
+  const { width, height } = tile.day;
+  const read = (canvas) => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+  const day = read(tile.day).data;
+  const shares = new Float32Array(width * height);
+  const [hueFrom, hueFull, hueEnd, hueTo] = grass.hues;
+  for (let y = Math.floor(rows[0]); y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const at = y * width + x;
+      if (day[at * 4 + 3] === 0) continue;
+      const { light, chroma, hue } = toOklch(day.subarray(at * 4, at * 4 + 3));
+      shares[at] =
+        ramp(y, rows) *
+        ramp(hue, [hueFrom, hueFull]) *
+        ramp(-hue, [-hueTo, -hueEnd]) *
+        ramp(chroma, grass.colorful) *
+        ramp(light, grass.light);
+    }
+  }
+  for (const mode of ["day", "night"]) {
+    const feltImage = await load(feltUrls[mode]);
+    const feltCanvas = new OffscreenCanvas(feltImage.width, feltImage.height);
+    feltCanvas.getContext("2d").drawImage(feltImage, 0, 0);
+    const felt = read(feltCanvas).data;
+    const feltMean = [0, 1, 2].map(
+      (channel) =>
+        felt.reduce((sum, value, i) => (i % 4 === channel ? sum + value : sum), 0) /
+        (feltImage.width * feltImage.height),
+    );
+    const data = read(tile[mode]);
+    const pixels = data.data;
+    shares.forEach((share, at) => {
+      if (share === 0) return;
+      const x = ((at % width) + origin.x) % feltImage.width;
+      const y = (Math.floor(at / width) + origin.y) % feltImage.height;
+      const feltAt = (y * feltImage.width + x) * 4;
+      for (let channel = 0; channel < 3; channel++) {
+        const factor = felt[feltAt + channel] / feltMean[channel];
+        pixels[at * 4 + channel] *= 1 + share * (factor - 1);
+      }
+    });
+    tile[mode].getContext("2d").putImageData(data, 0, 0);
+  }
+}
+
 // Runs in the browser. Shrinks each tile to PX_PER_UNIT and returns it as WebP, by day and by night.
 async function saveTiles(tiles, { pxPerUnit, quality, helpers }) {
   const { resize, toWebp } = new Function(`return (${helpers})()`)();
@@ -381,7 +442,7 @@ function layOutCities() {
 
 // Makes the quay end that closes the water at the join of two tiles after a derail (getJoinEnd), by day
 // and by night, and gives it to saveImage. Its middle is the join. Returns its size in pixels.
-async function makeJoinEnd(page, saveImage, edgeWater) {
+async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
   const end = getJoinEnd(edgeWater);
   const half = Math.max(-end.left, end.right);
   const toy = { ...end, left: end.left + half, right: end.right + half };
@@ -403,6 +464,14 @@ async function makeJoinEnd(page, saveImage, edgeWater) {
     shadow: TOY_SHADOW,
     helpers,
   });
+  // Its middle is on the join of two tiles.
+  await tile.evaluate(feltGrass, {
+    feltUrls,
+    rows: FELT_ROWS,
+    origin: { x: GROUND.width - (half % GROUND.width), y: FELT_ORIGIN.y },
+    grass: LAND_GRASS,
+    helpers,
+  });
   const [modes] = await tiles.evaluate(saveTiles, {
     pxPerUnit: PX_PER_UNIT,
     quality: CITY_QUALITY,
@@ -414,15 +483,21 @@ async function makeJoinEnd(page, saveImage, edgeWater) {
 }
 
 // Makes the tiles of each backdrop, and gives them to saveImage(name, base64). Returns where the clouds of
-// each tile are and if it has water at its left and right edge, for sizes.json. names: which backdrops.
+// each tile are and if it has water at its left and right edge, for sizes.json. feltUrls: the felt grass
+// of the ground by day and by night, for the grass of the land (feltGrass). names: which backdrops.
 // With a city, it also makes the quay end for the joins of two cities (makeJoinEnd), and returns its
 // size in pixels as joinEnd.
-export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.keys(CITIES)]) {
+export async function cutBackdrops(
+  page,
+  saveImage,
+  feltUrls,
+  names = ["hills", ...Object.keys(CITIES)],
+) {
   const { cities, edgeWater } = layOutCities();
   const boxes = {};
   let joinEnd = null;
   if (names.some((name) => name in CITIES)) {
-    joinEnd = await makeJoinEnd(page, saveImage, edgeWater);
+    joinEnd = await makeJoinEnd(page, saveImage, edgeWater, feltUrls);
   }
   for (const name of names) {
     const city = CITIES[name];
@@ -444,6 +519,16 @@ export async function cutBackdrops(page, saveImage, names = ["hills", ...Object.
       await tiles.evaluate((list, tile) => list.push(tile), tile);
     }
     await tiles.evaluate(blendSeams);
+    for (let index = 0; index < places.length; index++) {
+      const tile = await tiles.evaluateHandle((list, place) => list[place], index);
+      await tile.evaluate(feltGrass, {
+        feltUrls,
+        rows: FELT_ROWS,
+        origin: FELT_ORIGIN,
+        grass: LAND_GRASS,
+        helpers,
+      });
+    }
     for (const [index, { toys }] of (cities[name] ?? []).entries()) {
       const tile = await tiles.evaluateHandle((list, place) => list[place], index);
       await tile.evaluate(placeToys, {

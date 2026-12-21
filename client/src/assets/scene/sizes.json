@@ -388,6 +388,112 @@
       "height": 157,
       "railsY": 39.5
     },
+    "grass-blades/small-1/day": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/small-1/night": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/small-2/day": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/small-2/night": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/small-3/day": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/small-3/night": {
+      "width": 56,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-1/day": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-1/night": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-2/day": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-2/night": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-3/day": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/medium-3/night": {
+      "width": 128,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-1/day": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-1/night": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-2/day": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-2/night": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-3/day": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/large-3/night": {
+      "width": 245,
+      "height": 18,
+      "baseY": 12.6
+    },
+    "grass-blades/tracks/straight/day": {
+      "width": 163,
+      "height": 106
+    },
+    "grass-blades/tracks/straight/night": {
+      "width": 163,
+      "height": 106
+    },
+    "grass-blades/tracks/turnout/day": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/tracks/turnout/night": {
+      "width": 597,
+      "height": 259
+    },
     "tram/istanbul/view-0": {
       "width": 344,
       "height": 157,

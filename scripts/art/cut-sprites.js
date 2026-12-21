@@ -3,7 +3,8 @@
 // scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
 // makes the repeated felt grass of the ground and the flower clumps in it, makes the night version of
 // the dolls, the ground and the flowers by turning the light off, cuts the track
-// parts (a straight piece, the turnout and the buffer stop), gives the tram the colors of each city,
+// parts (a straight piece, the turnout and the buffer stop), paints the grass blades in front of what lies
+// on the grass and along the gravel of the tracks (grass-blades.js), gives the tram the colors of each city,
 // and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
 // with the sprite sizes in sizes.json. What lies where on the sheets is in sheet-map.js.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
@@ -19,6 +20,8 @@ import {
   EDGE_BAND,
   FLOWER_UNITS_PER_PIXEL,
   FLOWERS,
+  GRASS_BLADES,
+  GRASS_STRIPS,
   GROUND,
   JOBS,
   PX_PER_UNIT,
@@ -32,6 +35,7 @@ import {
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
 import { cutBackdrops } from "./cut-backdrops.js";
+import { paintGrassBlades } from "./grass-blades.js";
 import { getSwingLines, paintSwing } from "./swing-track.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
@@ -536,10 +540,6 @@ try {
   const page = await browser.newPage();
   const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
 
-  const { boxes, joinEnd } = await cutBackdrops(page, saveImage);
-  sizes.backdrops = boxes;
-  for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
-
   const ground = await page.evaluate(makeGround, {
     url: readSheet(GROUND.source),
     ground: GROUND,
@@ -550,6 +550,13 @@ try {
   for (const [mode, base64] of Object.entries(ground)) {
     saveImage(`ground/${mode}`, base64);
   }
+  const feltUrls = Object.fromEntries(
+    Object.entries(ground).map(([mode, base64]) => [mode, `data:image/webp;base64,${base64}`]),
+  );
+
+  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, feltUrls);
+  sizes.backdrops = boxes;
+  for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
 
   for (const { file, name } of FLOWERS) {
     const { day, night, size } = await page.evaluate(makeFlower, {
@@ -573,6 +580,8 @@ try {
     lines: getSwingLines(SWING),
     helpers,
   });
+  // The track parts, for the grass blades along their edges.
+  const trackPictures = {};
   const trackJobs = [
     { url: turnoutGround, parts: TRACK_PARTS },
     ...rails.map((url, index) => ({ url, parts: [SWING_PARTS[index]] })),
@@ -590,6 +599,28 @@ try {
     for (const { name, base64, width, height, railsY } of trackParts) {
       saveImage(name, base64);
       sizes.sprites[name] = { width, height, railsY };
+      trackPictures[name] = base64;
+    }
+  }
+
+  const grassBlades = await page.evaluate(paintGrassBlades, {
+    feltUrl: feltUrls.day,
+    strips: GRASS_STRIPS,
+    tracks: ["straight", "turnout"].map((part, index) => ({
+      name: `tracks/${part}`,
+      url: `data:image/webp;base64,${trackPictures[`tracks/${part}`]}`,
+      isRepeated: part === "straight",
+      seed: index + 1,
+    })),
+    blades: GRASS_BLADES,
+    nightLand: NIGHT_LAND,
+    pxPerUnit: PX_PER_UNIT,
+    helpers,
+  });
+  for (const { name, day, night, size } of [...grassBlades.strips, ...grassBlades.tracks]) {
+    for (const [mode, base64] of Object.entries({ day, night })) {
+      saveImage(`grass-blades/${name}/${mode}`, base64);
+      sizes.sprites[`grass-blades/${name}/${mode}`] = size;
     }
   }
 

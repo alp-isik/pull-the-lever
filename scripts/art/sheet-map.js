@@ -338,6 +338,46 @@ export const GROUND = {
   quality: 0.75,
 };
 
+// The grass blades in front of the bottom edge of what lies on the grass (grass-blades.js), in units.
+// height: the longest blade above the base line. width: from the thinnest blade to the widest. lean: how
+// far a blade can lean, in degrees. shade: the root and the tip, times the felt color. rootFade: the share
+// of a blade where its root fades out. density: blades for each unit along the base line. alphaSteps:
+// how many steps of see-through. quality: of the WebP; each blade is a few pixels, so a low one looks
+// the same.
+// A strip (GRASS_STRIPS): the roots lie from 1 unit to rootBand in front of the base line, so the blades
+// are whole where they cross it and hide the bottom edge. margin: the room at each end for a blade that
+// leans out. endShare: the share at each end where the blades get fewer and shorter.
+// trackEdges: at each kind of gravel edge, the share of the density, how far the roots are from the edge
+// (out into the grass is more than 0), and the lengths as a share of height.
+export const GRASS_BLADES = {
+  height: 13,
+  width: [1.4, 2.4],
+  lean: 30,
+  shade: [0.85, 1.18],
+  rootFade: 0.15,
+  density: 2.2,
+  alphaSteps: 3,
+  quality: 0.5,
+  rootBand: 5,
+  margin: 6,
+  endShare: 0.22,
+  trackEdges: {
+    near: { share: 0.7, out: [-1, 3], lengths: [0.45, 1] },
+    side: { share: 0.4, out: [0, 1.5], lengths: [0.25, 0.5] },
+    far: { share: 0.2, out: [-2, -0.5], lengths: [0.2, 0.45] },
+  },
+};
+
+// The strips of blades for the things on the grass: a few of each width in units, so two of them side by
+// side do not look copied. GrassFringe.jsx picks the nearest width and stretches it to the thing.
+export const GRASS_STRIPS = [
+  { size: "small", width: 50 },
+  { size: "medium", width: 130 },
+  { size: "large", width: 260 },
+].flatMap(({ size, width }) =>
+  [1, 2, 3].map((number) => ({ name: `${size}-${number}`, width, seed: width * 10 + number })),
+);
+
 // The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
 // its number on the sheet flowers-sheet.png. They all get one scale, so each clump is smaller than the
 // head of a doll. Number 4, the purple bells, is left out: its cut lost the purple of the bells.
