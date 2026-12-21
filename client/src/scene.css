@@ -540,18 +540,36 @@
   }
 }
 
-/* The speech bubble of a person who shouts (Shout.jsx). left and top are the tip of its tail, at the mouth.
+/* The speech bubble of a person who shouts (Shout.jsx). left and top are the mouth. The tip of its
+   tail points at it from --tip-away units: past the hair, also while the doll wriggles.
    The words follow the size of the scene, and stay big enough to read on a phone. It pops out of the mouth
-   (--tail: toy.css). */
+   (--tip-x and --tip-y: toy.css). */
 .scene-shout {
   position: absolute;
   font-size: clamp(14px, 36 * var(--unit), 26px);
-  translate: -100% -50%;
+  --tip-away: 56;
+  --tip-down: 0;
+  translate: calc(var(--tip-away) * var(--unit)) calc(var(--tip-down) * var(--unit));
   user-select: none;
 }
 
+@container (width < 50rem) {
+  .scene-shout {
+    --tip-away: -56;
+  }
+}
+
+/* On the smallest screens the words keep their size next to small dolls, so the bubble goes a little lower,
+   clear of the feet above it. */
+@container (width < 24rem) {
+  .scene-shout {
+    --tip-down: 16;
+  }
+}
+
 .scene-shout > .toy-bubble {
-  transform-origin: calc(100% + var(--tail)) 50%;
+  translate: calc(-1 * var(--tip-x)) calc(-1 * var(--tip-y));
+  transform-origin: var(--tip-x) var(--tip-y);
   animation: scene-shout 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
 }
 

@@ -224,8 +224,6 @@ function measureBubble([softEdge, room]) {
   const getBox = (element) => element.getBoundingClientRect();
   const bubble = document.querySelector(".toy-bubble");
   const box = getBox(bubble);
-  // The tail lies past the box.
-  const right = box.right + parseFloat(getComputedStyle(bubble).marginRight);
   const view = getBox(document.querySelector(".scene-window"));
   const things = [
     ...document.querySelectorAll(
@@ -235,7 +233,7 @@ function measureBubble([softEdge, room]) {
   const covered = things.find((thing) => {
     const other = getBox(thing);
     return (
-      other.left < right + room &&
+      other.left < box.right + room &&
       other.right > box.left - room &&
       other.top < box.bottom + room &&
       other.bottom > box.top - room
@@ -247,7 +245,7 @@ function measureBubble([softEdge, room]) {
     covers: covered?.getAttribute("class") ?? null,
     isInWindow:
       box.left > view.left + view.width * softEdge.x &&
-      right < view.right - view.width * softEdge.x &&
+      box.right < view.right - view.width * softEdge.x &&
       box.top > view.top + view.height * softEdge.y &&
       box.bottom < view.bottom - view.height * softEdge.y,
   };
@@ -307,8 +305,8 @@ test("the bubble can be read by day and by night", async () => {
   for (const colorScheme of ["light", "dark"]) {
     const page = await openQuestion(2, { colorScheme });
     const colors = await page.locator(".toy-bubble").evaluate((bubble) => {
-      const { color, backgroundColor } = getComputedStyle(bubble);
-      return [color, backgroundColor];
+      const { fill } = getComputedStyle(bubble.querySelector("svg"));
+      return [getComputedStyle(bubble).color, fill];
     });
     const contrast = getContrast(colors);
     assert.ok(contrast >= LEAST_CONTRAST, `${contrast} in ${colorScheme}`);

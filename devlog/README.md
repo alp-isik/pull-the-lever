@@ -6,7 +6,7 @@ One short entry per work session, newest first, with a picture when the look cha
 
 - The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.
 - Both keep that face until the vote, wriggle a little more than the others, and never say “phew” when the player points away.
-- The bubble is a small sign with a gray rim, next to her head. It pops in after the trolley has arrived, goes at the vote, and stays clear of the dolls, the trolley and the edges on every screen, by day and by night.
+- The bubble is a round comic bubble, on the right of her head, and on a phone on the left, where there is room. It pops in after the trolley has arrived, goes at the vote, and stays clear of the dolls, the trolley and the edges on every screen, by day and by night.
 
 ![One person begs in tears by day, and the mom shouts in a speech bubble at night](images/2026-12-21-begs-and-shouts.webp)
 
