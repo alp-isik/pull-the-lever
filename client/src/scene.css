@@ -38,8 +38,9 @@
   }
 }
 
-/* Next to the choices, the box is as high as the page. */
-@variant short-wide {
+/* Next to the choices, the box is as high as the page. The same media as the short-wide variant in
+   index.css: Vite also loads this file alone, where that variant does not exist. */
+@media (min-width: 41rem) and (max-height: 30rem) {
   .scene-box {
     max-height: none;
   }
