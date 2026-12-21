@@ -235,6 +235,8 @@ test("when the player points away, tied dolls breathe out with another face, and
   const page = await openPlayPage();
   await page.getByRole("button", { name: ANSWERS.top }).hover();
   await waitForFaces(page);
+  // They breathe out only after a fright that is over (sceneSounds.js).
+  await page.waitForTimeout(600);
   await page.mouse.move(5, 5);
   await page.waitForTimeout(150);
   assert.equal((await getFaces(page)).top, "relieved");
@@ -243,6 +245,19 @@ test("when the player points away, tied dolls breathe out with another face, and
   const seen = await page.evaluate(() => window.seenPictures);
   await page.context().close();
   assert.deepEqual(new Set(seen.flat()), new Set(["relieved", "calm"]));
+  assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+});
+
+test("after a quick touch, the dolls do not breathe out: they are calm again, as their voices", async () => {
+  const page = await openPlayPage();
+  await recordPictures(page, "top");
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await page.waitForTimeout(250);
+  await page.mouse.move(5, 5);
+  await waitForFaces(page);
+  const seen = await page.evaluate(() => window.seenPictures);
+  await page.context().close();
+  assert.ok(!seen.flat().includes("relieved"), "a doll breathes out");
   assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
 });
 
