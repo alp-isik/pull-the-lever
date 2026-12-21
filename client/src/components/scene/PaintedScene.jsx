@@ -153,24 +153,24 @@ export default function PaintedScene({
 
   // The dolls in danger: on the track the player points at, and after the vote on the picked one.
   const endangeredSide = pickedSide ?? atRiskSide;
-  // The track whose dolls breathe out after the player points away: only when their "phew" is heard
-  // (sceneSounds.js). After a quick touch they are just calm again. While the player points, nobody
-  // breathes out.
-  const [relievedSide, setRelievedSide] = useState(null);
-  if (atRiskSide && relievedSide) {
-    setRelievedSide(null);
+  // After the player points away from the answers, the dolls there stay in fear until their "phew" is
+  // heard, and then breathe out with it (sceneSounds.js). With no "phew" they are just calm again. As
+  // { side, face }, or null. While the player points, and after the vote, nobody breathes out.
+  const [afterLeave, setAfterLeave] = useState(null);
+  if ((atRiskSide || pickedSide) && afterLeave) {
+    setAfterLeave(null);
   }
   const getFace = (side) => {
     if (side === endangeredSide) {
       return pickedSide ? "watching" : "scared";
     }
-    return side === relievedSide && !pickedSide ? "relieved" : "calm";
+    return side === afterLeave?.side ? afterLeave.face : "calm";
   };
   const lineups = getLineups(stakes);
 
   // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
-  // first, and the drive sounds take it back. The face of the relief comes in the same frame, before the
-  // browser paints.
+  // first, and the drive sounds take it back. The faces change in the same frame, before the browser
+  // paints.
   const scareNow = useEffectEvent(() =>
     scarePeople(
       atRiskSide,
@@ -182,7 +182,12 @@ export default function PaintedScene({
       return;
     }
     scareNow();
-    return () => setRelievedSide(relievePeople());
+    return () => {
+      setAfterLeave({ side: atRiskSide, face: "scared" });
+      relievePeople((relievedSide) =>
+        setAfterLeave(relievedSide && { side: relievedSide, face: "relieved" }),
+      );
+    };
   }, [atRiskSide]);
 
   const hasPassengers = lineups.bottom.place === "tram";

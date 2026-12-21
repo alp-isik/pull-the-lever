@@ -5,7 +5,7 @@
 // pictures on the way there one by one.
 import { StandingSprite } from "./Sprite.jsx";
 import { hasSprite, HIDDEN } from "./sprites.js";
-import { getReliefSeconds, NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
+import { getReliefSeconds, NEXT_VOICE_MS } from "./voices.js";
 
 const HAND_STEPS = ["quarter", "half", "threequarter"];
 const PICTURES = ["calm", ...HAND_STEPS, "scared", "watching", "crying", "relieved"];
@@ -31,7 +31,8 @@ function getPictures(folder) {
 // takes it in one step.
 // --relief-picture: the number of the picture with the mouth of the "phew", for as long as the doll
 // breathes out. --relief-end: the number of the one after it.
-// --relief, --relief-delay: how long its "phew" is heard, and when it starts after the steps.
+// --relief, --relief-delay: how long its "phew" is heard, and how much later it starts than the first one
+// in the row.
 export function getStepsStyle(folder, voice, index) {
   const pictures = getPictures(folder);
   const isTied = pictures.includes("watching");
@@ -44,7 +45,7 @@ export function getStepsStyle(folder, voice, index) {
     "--relief-picture": pictures.indexOf(isTied ? "relieved" : "half"),
     "--relief-end": pictures.indexOf(isTied ? "calm" : "quarter"),
     "--relief": `${getReliefSeconds(voice).toFixed(2)}s`,
-    "--relief-delay": `${RELIEF_WAIT_MS + index * NEXT_VOICE_MS}ms`,
+    "--relief-delay": `${index * NEXT_VOICE_MS}ms`,
   };
 }
 

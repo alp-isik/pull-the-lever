@@ -6,10 +6,20 @@ One short entry per work session, newest first, with a picture when the look cha
 
 - A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.
 - The border runs along the whole band as one piece: across each tile, over each join and into the mirrored tile before the first one, with no gap, seam or jump in height. It lies behind the dolls, the trams and the tracks. After a derail into another place, a stone pillar stands where the two borders meet.
-- The city lies 100 units higher now instead of 70, so the band of grass is taller. A window too low for the whole city loses the top of the city first, and never the dolls at the bottom.
-- A place with water lies 12 units higher on that tile, so the river is wide and clear between the city and the border, with its boats on it. The thin light line in the river and in the border where two tiles meet is gone.
+- The river is a real river now: a city with water lies 28 units higher on that tile, and its water reaches down behind the border, with the boats on it. The thin light line where two tiles meet is gone.
+- The far land lies 86 units higher instead of 70. A doll thrown off the main track lies close to the rails, on the grass and below the border, so nothing seems to float.
+- Everything behind the tracks is paler and softer, as far things are in the air, so the toys on the tracks stand out. By day the windows of the houses are dark glass, and only at night the light is on. At night the toys are a little brighter.
+- The cities have no clouds: their roofs reach up to them.
 
 ![The harbor of Oslo, where its quay meets the kerb, and the river of Lisbon at night](images/2026-12-21-city-borders.webp)
+
+## 2026-12-21, the dead keep their rope
+
+- Every doll on a track has a new rope: 2 coils on the upper chest with a small knot in front, 2 at the elbows over both arms, and 2 at the ankles. The arms hang straight down at the sides, and the small hands show below the elbow pair. The dog wears the same 3 pairs, around its chest, its belly and front legs, and its hind legs.
+- The dead keep the same rope. The 2 or 3 small rope bits that looked like bones are gone: a dead doll lies there tied up as it was, with X eyes, in its blood. Children, the baby and the dog get no blood.
+- All 33 dolls got new pictures in all 6 states, and their faces, hair, clothes and poses stay as before.
+
+![A family dead after the hit and 5 tied people crying, by day and by night](images/2026-12-21-tied-rope.webp)
 
 ## 2026-12-21, grass behind the main track
 
@@ -20,8 +30,8 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-21, the voices of a fast mouse
 
-- A mouse that swept over both answers made a fright and a "phew" again and again, and the pair sounded like a rude word. Now the "phew" comes only after a fright that is over, so a quick touch is a fright alone, and the dolls do not breathe out then either.
-- After 3 frights in 3 seconds the people are used to the mouse: their voices stay quiet until it rests for a second. Their faces still move.
+- A mouse that swept over both answers made a fright and a "phew" again and again, and the pair sounded like a rude word. Now the "phew" waits until the mouse is away from both answers for 300 ms, and until the fright is over. A sweep gets a fright on each new answer, at most one every 200 ms, and one "phew" soon after it stops. At first the frights went quiet too, and then a count of 3 frights in 3 seconds held the "phew" back for a second after the sweep.
+- The dolls stay in fear until their "phew", and breathe out with it.
 
 ## 2026-12-21, single flowers
 

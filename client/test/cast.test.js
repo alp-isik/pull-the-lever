@@ -131,7 +131,7 @@ describe("the dolls on a track", () => {
     expect(getCast("top", "A nurse and 2 other passengers", 2)).toEqual(["nurse", "nurse"]);
   });
 
-  test("every doll has its own pictures for the track: tied up, and dead with the rope torn", () => {
+  test("every doll has its own pictures for the track: tied up, alive and dead", () => {
     const roles = ["villain", "worker", "selfie", "child", "prisoner", "robber", "surgeon"];
     const moreRoles = ["scientist", "old", "pregnant", "you", "mother", "grandma", "baby", "dad"];
     const newerRoles = ["teenager", "homeless", "ceo", "boss", "teacher", "nurse", "firefighter"];

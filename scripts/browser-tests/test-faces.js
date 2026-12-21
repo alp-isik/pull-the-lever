@@ -1,9 +1,10 @@
 // Check the faces of the dolls in the built game in Chrome. Calm, they look at the player. When the player
 // points at the answer that hits them (mouse, keyboard or finger), they look at the player in fear, and when
-// the player points away they breathe out, "phew", and are calm again. From the vote to the hit they look at
-// the tram. After the first hit the others cry, or are in shock when the tram hit a thing or derailed. The
-// tied dolls change one after the other. The passengers are not tied: their hands go up and down in steps,
-// and turn back halfway. It also checks that a doll does not jump when its face changes, that children and
+// the player points away they stay in fear until their "phew", breathe out with it, and are calm again (not
+// while the mouse still sweeps over the answers). From the vote to the hit they look at the tram. After
+// the first hit the others cry, or are in shock when the tram hit a thing or derailed. The tied dolls
+// change one after the other. The passengers are not tied: their hands go up and down in steps, and turn
+// back halfway when the player points at the other answer. It also checks that a doll does not jump when its face changes, that children and
 // animals get no blood, that a dilemma loads only the pictures of its own dolls and its own tram, in their
 // order, and that an early point or vote waits for them. It uses a database in memory.
 import assert from "node:assert/strict";
@@ -62,6 +63,10 @@ const PICTURE_COUNTS = { tied: 5, untied: 6 };
 const PASSENGERS = { label: "2 passengers", people: 2 };
 // After the first hit, all the others have changed their face after this long.
 const ALL_CHANGED_MS = 400;
+// After the mouse leaves the answers, the dolls stay in fear until their "phew": this long after the leave,
+// or later, up to half a second after their fright (sceneSounds.js).
+const SETTLE_MS = 300;
+const HEARD_FEAR_MS = 500;
 
 let browser;
 let origin;
@@ -156,6 +161,12 @@ async function waitForFaces(page) {
   );
 }
 
+// After a leave: waits until the "phew" has come and gone, and the faces are still.
+async function waitForRelief(page) {
+  await page.waitForTimeout(HEARD_FEAR_MS + 50);
+  await waitForFaces(page);
+}
+
 const CALM = { top: "calm", bottom: "calm" };
 
 for (const reducedMotion of ["no-preference", "reduce"]) {
@@ -174,7 +185,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
       assert.equal(await page.locator("main").ariaSnapshot(), textBefore);
 
       await page.mouse.move(5, 5);
-      await waitForFaces(page);
+      await waitForRelief(page);
       assert.deepEqual(await getFaces(page), CALM);
       await page.context().close();
     });
@@ -231,34 +242,68 @@ test("at the vote the dolls in danger look from the player to the tram, until th
   await page.context().close();
 });
 
-test("when the player points away, tied dolls breathe out with another face, and then are calm", async () => {
+// The faces of a row in the order they came, each change once: ["scared", "relieved", "calm"].
+function getFaceOrder(seen) {
+  const faces = seen.map((dolls) => [...new Set(dolls)].join(", "));
+  return faces.filter((face, index) => face !== faces[index - 1] && !face.includes(", "));
+}
+
+test("when the player points away, tied dolls stay in fear until the phew, breathe out with it, and are calm", async () => {
   const page = await openPlayPage();
   await page.getByRole("button", { name: ANSWERS.top }).hover();
   await waitForFaces(page);
-  // They breathe out only after a fright that is over (sceneSounds.js).
   await page.waitForTimeout(600);
+  await recordPictures(page, "top");
+  const leftAt = await page.evaluate(() => performance.now());
   await page.mouse.move(5, 5);
   await page.waitForTimeout(150);
-  assert.equal((await getFaces(page)).top, "relieved");
-  await recordPictures(page, "top");
+  assert.equal((await getFaces(page)).top, "scared");
+  const relievedAt = await page.evaluate(async () => {
+    while (!window.seenPictures.at(-1).includes("relieved")) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return performance.now();
+  });
+  const waitMs = relievedAt - leftAt;
+  assert.ok(
+    waitMs >= SETTLE_MS - 20 && waitMs < SETTLE_MS + 150,
+    `they breathe out ${waitMs} ms after the leave`,
+  );
   await waitForFaces(page);
   const seen = await page.evaluate(() => window.seenPictures);
   await page.context().close();
-  assert.deepEqual(new Set(seen.flat()), new Set(["relieved", "calm"]));
-  assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+  assert.deepEqual(getFaceOrder(seen), ["scared", "relieved", "calm"]);
 });
 
-test("after a quick touch, the dolls do not breathe out: they are calm again, as their voices", async () => {
+test("after a quick touch, the dolls stay in fear until their phew, and then breathe out", async () => {
   const page = await openPlayPage();
   await recordPictures(page, "top");
   await page.getByRole("button", { name: ANSWERS.top }).hover();
   await page.waitForTimeout(250);
   await page.mouse.move(5, 5);
-  await waitForFaces(page);
+  await waitForRelief(page);
   const seen = await page.evaluate(() => window.seenPictures);
   await page.context().close();
-  assert.ok(!seen.flat().includes("relieved"), "a doll breathes out");
-  assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+  assert.deepEqual(getFaceOrder(seen), ["calm", "scared", "relieved", "calm"]);
+});
+
+test("while the mouse sweeps over the answers, the dolls are scared at each point, and breathe out only after it stops", async () => {
+  const page = await openPlayPage();
+  await recordPictures(page, "top");
+  // Away for less than the settle time between the answers.
+  for (const side of ["top", "bottom", "top"]) {
+    await page.getByRole("button", { name: ANSWERS[side] }).hover();
+    await page.waitForTimeout(700);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(150);
+  }
+  let seen = await page.evaluate(() => window.seenPictures);
+  assert.deepEqual(getFaceOrder(seen), ["calm", "scared", "calm", "scared"]);
+  // The stop.
+  await waitForRelief(page);
+  seen = await page.evaluate(() => window.seenPictures);
+  assert.deepEqual(getFaceOrder(seen), ["calm", "scared", "calm", "scared", "relieved", "calm"]);
+  await page.context().close();
 });
 
 // The recorded steps as numbers: 0 is calm and 4 is scared. A list of moments, each with the step
@@ -283,7 +328,7 @@ test("the hands of the passengers go up and down step by step, one after the oth
   );
 
   await page.mouse.move(5, 5);
-  await waitForFaces(page);
+  await waitForRelief(page);
   const down = (await getRecordedSteps(page)).slice(up.length);
   assert.deepEqual(down.at(-1), [0, 0, 0, 0, 0]);
   assert.ok(down.some((steps) => steps[4] - steps[0] >= 2));
@@ -300,12 +345,12 @@ test("the hands of the passengers go up and down step by step, one after the oth
   await page.context().close();
 });
 
-test("hands that are halfway up go down from there", async () => {
+test("hands that are halfway up go down from there, when the player points at the other answer", async () => {
   const page = await openPlayPage({ bottom: PASSENGERS });
   await recordPictures(page, "tram");
   await page.getByRole("button", { name: ANSWERS.bottom }).hover();
   await page.waitForFunction(() => window.seenPictures.at(-1)[0] === "half");
-  await page.mouse.move(5, 5);
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
   await waitForFaces(page);
   const steps = (await getRecordedSteps(page)).map((dolls) => dolls[0]);
   const highest = Math.max(...steps);
@@ -334,7 +379,7 @@ test("the keyboard focus on each answer", async () => {
   await waitForFaces(page);
   assert.deepEqual(await getFaces(page), { top: "calm", bottom: "scared" });
   await page.keyboard.press("Tab");
-  await waitForFaces(page);
+  await waitForRelief(page);
   assert.deepEqual(await getFaces(page), CALM);
   await page.context().close();
 });
@@ -358,7 +403,7 @@ test("a finger that goes down on an answer, and then scrolls", async () => {
   for (let moved = 15; moved <= 90; moved += 15) {
     await send("touchMove", [{ x: finger.x, y: finger.y - moved }]);
   }
-  await waitForFaces(page);
+  await waitForRelief(page);
   assert.deepEqual(await getFaces(page), CALM);
   await send("touchEnd", []);
   await waitForFaces(page);

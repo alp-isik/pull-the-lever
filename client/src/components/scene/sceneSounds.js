@@ -12,23 +12,22 @@ import {
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "./timing.js";
-import { NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
+import { NEXT_VOICE_MS } from "./voices.js";
 
 // ---------- The people ----------
 
 // One touch gives one fright and one release gives one "phew", each as one unbroken sound. Only the
 // start of a voice belongs to the scared face: it speaks to its end, also when the face is there before.
 // The next fright comes at least this long after the last one, so a fast mouse over both answers does
-// not make a row of sounds.
+// not make a stutter. A touch that ends before its turn gets no fright.
 const FEAR_GAP_MS = 200;
-// A "phew" comes only after a fright that is over: the longest fright file is about half a second, and
-// a fright with a "phew" right after it sounds like one rude word.
+// The "phew" comes when the mouse is away from the answers for this long. A mouse that sweeps over them
+// touches the next answer sooner, also at the turn past the end of the cards, so a sweep gets its
+// frights and no "phew" between them. A finger that taps also goes up just before the click.
+const SETTLE_MS = 300;
+// A "phew" starts at least this long after the fright: the longest fright file is about half a second,
+// and a fright with a "phew" right after it sounds like one rude word.
 const HEARD_FEAR_MS = 500;
-// After this many frights in this time the people are used to the mouse, and their voices stay quiet.
-const FEARS_TO_GET_USED = 3;
-const GET_USED_MS = 3000;
-// They speak again after the mouse rests this long, on an answer or away: a sweep has no rests.
-const REST_MS = 1000;
 // A voice that still speaks when the next one starts goes softly into it.
 const VOICE_FADE_SECONDS = 0.12;
 // Nobody says a thing twice in the same way: the pitch changes by chance, at most this much.
@@ -37,12 +36,11 @@ const PITCH_CHANGE = 0.015;
 let waitingVoices = null;
 let lastFearTime = -FEAR_GAP_MS;
 let fadeOutVoices = () => {};
-// Who was heard in fear and is not relieved yet, as { side, voices, at }, or null. at: when the fright
-// started.
+// Who was heard in fear last and is not relieved yet, as { side, voices, at }, or null. at: when the
+// fright started.
 let scared = null;
-// When the frights started since the last rest, in the last GET_USED_MS.
-let fearTimes = [];
-let lastMoveTime = -REST_MS;
+// The answer that the player pointed at last, or null.
+let pointedSide = null;
 
 // Everybody on a track speaks at once, each with the own voice.
 // The more people, the softer each of them, so a row is not louder than one person.
@@ -65,76 +63,53 @@ function playVoices(voices, mood) {
   fadeOutVoices = playTogether(voices, mood);
 }
 
-// The player points at an answer or away. After a rest the people forget the frights before it.
-function noteMove() {
-  const now = performance.now();
-  if (now - lastMoveTime >= REST_MS) {
-    fearTimes = [];
-  }
-  lastMoveTime = now;
-}
-
-function noteFear(now) {
-  lastFearTime = now;
-  fearTimes = [...fearTimes, now].filter((time) => now - time < GET_USED_MS);
-}
-
-function isUsedToMouse() {
-  return fearTimes.length >= FEARS_TO_GET_USED;
-}
-
 // The people on this side get scared. voices: see getVoices in voices.js, empty for a thing.
 export function scarePeople(side, voices) {
-  noteMove();
-  if (voices.length === 0) {
-    return;
-  }
+  // Also on a thing the mouse is still on the answers, so the "phew" of the others waits.
   clearTimeout(waitingVoices);
-  if (scared?.side === side) {
-    // They are back in fear before their relief was heard.
+  // The mouse comes back from away to the people still in fear: their relief was not heard. From the
+  // other answer it gives a new fright.
+  const isBackInFear = side === pointedSide && scared?.side === side;
+  pointedSide = side;
+  if (voices.length === 0 || isBackInFear) {
     return;
   }
-  // The people on the other side are not relieved: the fright here comes first.
-  scared = null;
-  if (isUsedToMouse()) {
-    return;
-  }
+  // The people heard in fear before stay in fear until this fright comes: when the mouse leaves before
+  // it, they say the "phew".
   waitingVoices = setTimeout(
     () => {
       const now = performance.now();
       playVoices(voices, "scared");
       scared = { side, voices, at: now };
-      noteFear(now);
+      lastFearTime = now;
     },
     lastFearTime + FEAR_GAP_MS - performance.now(),
   );
 }
 
-// The player points away. Returns the side whose people say "phew", or null: their faces breathe out
-// only with the sound (DollPictures.jsx).
-export function relievePeople() {
-  noteMove();
+// The player points away. When the mouse settles there, the people heard in fear last say "phew", and
+// onRelief gets their side: their faces breathe out only with the sound (DollPictures.jsx). With no
+// "phew", onRelief gets null.
+export function relievePeople(onRelief) {
   clearTimeout(waitingVoices);
-  if (!scared) {
-    return null;
-  }
-  const { side, voices, at } = scared;
-  const isHeard = !isUsedToMouse() && performance.now() - at >= HEARD_FEAR_MS;
-  // Also without a "phew" they stay in fear for a moment, so a mouse that comes back gets no new
-  // fright.
+  const waitMs = scared
+    ? Math.max(SETTLE_MS, scared.at + HEARD_FEAR_MS - performance.now())
+    : SETTLE_MS;
   waitingVoices = setTimeout(() => {
-    if (isHeard) {
-      playVoices(voices, "relieved");
-    }
+    const relieved = scared;
     scared = null;
-  }, RELIEF_WAIT_MS);
-  return isHeard ? side : null;
+    if (relieved) {
+      playVoices(relieved.voices, "relieved");
+    }
+    onRelief(relieved?.side ?? null);
+  }, waitMs);
 }
 
 // After an answer nobody is relieved.
 function forgetVoices() {
   clearTimeout(waitingVoices);
   scared = null;
+  pointedSide = null;
 }
 
 // ---------- The tram ----------

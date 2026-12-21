@@ -1,8 +1,7 @@
 // A doll that the tram can hit: how it looks, and what happens at the hit. On a track it lies tied up
 // across the rails, wriggles in its rope (wriggle.js) and gets scared when the player points at its
-// answer. It flies off at the hit, and where it lands the rope tears: it lies dead in its blood in the
-// grass, with its arms and hands free and pieces of the rope around it. The player on the track and a
-// passenger are not tied, and show only from the hit on.
+// answer. It flies off at the hit, and where it lands it lies dead in its blood in the grass, still in
+// its rope. The player on the track and a passenger are not tied, and show only from the hit on.
 import DollPictures from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";

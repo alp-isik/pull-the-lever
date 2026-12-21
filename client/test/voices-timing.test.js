@@ -1,11 +1,19 @@
 // When the people on a track speak while the player points (client/src/components/scene/sceneSounds.js),
-// with fake time and no browser: what the player hears for a slow point, a quick touch and a fast
-// sweep over both answers. The voices of the real game in Chrome: scripts/browser-tests/test-sounds.js.
+// with fake time and no browser: what the player hears for a slow point, a quick touch, a fast sweep over
+// both answers and the stop after it, and when the faces breathe out. The voices of the real game in
+// Chrome: scripts/browser-tests/test-sounds.js.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getVoices } from "../src/components/scene/voices.js";
 
+// The "phew" comes this long after the mouse leaves the answers and touches none of them.
+const SETTLE_MS = 300;
+// The shortest time from the start of a fright to the "phew" of the same people: the fright is over.
+const HEARD_FEAR_MS = 500;
+
 // Each voice that starts, as { mood, at }, at in ms of fake time.
 let heard = [];
+// Each time the faces of a side breathe out, or are calm again with no "phew", as { side, at }.
+let relieved = [];
 
 vi.mock("../src/sounds.js", () => ({
   playSound: (name) => {
@@ -31,87 +39,159 @@ beforeEach(async () => {
   vi.resetModules();
   people = await import("../src/components/scene/sceneSounds.js");
   heard = [];
+  relieved = [];
 });
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-function pointAt(side, ms) {
-  people.scarePeople(side, side === "top" ? MOM : DAD);
+function pointAt(side, ms, voices = side === "top" ? MOM : DAD) {
+  people.scarePeople(side, voices);
   vi.advanceTimersByTime(ms);
 }
 
-// Returns the side whose faces breathe out, as relievePeople does.
 function pointAway(ms) {
-  const relievedSide = people.relievePeople();
+  people.relievePeople((side) => relieved.push({ side, at: performance.now() }));
   vi.advanceTimersByTime(ms);
-  return relievedSide;
 }
 
 function getMoods() {
   return heard.map(({ mood }) => mood);
 }
 
+function findVoices(mood) {
+  return heard.filter((voice) => voice.mood === mood);
+}
+
 // The mouse goes from one answer to the other and back, staying onMs on each, with gapMs between them.
+// Returns when it left the last answer.
 function sweep(times, onMs, gapMs) {
+  let leftAt;
   for (let pass = 0; pass < times; pass++) {
     for (const side of ["top", "bottom"]) {
       pointAt(side, onMs);
+      leftAt = performance.now();
       pointAway(gapMs);
     }
   }
+  return leftAt;
 }
 
-test("a slow point and away: one fright, then one phew, with the relieved faces", () => {
+test("a slow point and away: one fright, then one phew 300 ms after the leave, with the relieved faces", () => {
   pointAt("top", 800);
-  expect(pointAway(1000)).toBe("top");
+  const leftAt = performance.now();
+  pointAway(1000);
   expect(getMoods()).toEqual(["scared", "relieved"]);
+  const [phew] = findVoices("relieved");
+  expect(phew.at - leftAt).toBe(SETTLE_MS);
+  // The faces breathe out with the sound, not at the leave.
+  expect(relieved).toEqual([{ side: "top", at: phew.at }]);
 });
 
-test("a quick touch: a fright, but no phew, and the faces do not breathe out", () => {
-  pointAt("top", 200);
-  expect(pointAway(1500)).toBe(null);
-  expect(getMoods()).toEqual(["scared"]);
+test("a quick touch: the phew waits until the fright is over, 500 ms after its start", () => {
+  pointAt("top", 100);
+  pointAway(1000);
+  expect(getMoods()).toEqual(["scared", "relieved"]);
+  const [fright, phew] = heard;
+  expect(phew.at - fright.at).toBe(HEARD_FEAR_MS);
+  expect(relieved).toEqual([{ side: "top", at: phew.at }]);
 });
 
 test.each([
   [40, 20],
-  [120, 60],
+  [200, 100],
+  [250, 50],
   [300, 100],
+  [600, 200],
+  [900, 250],
 ])(
-  "a fast sweep over both answers (%i ms on each): at most 3 frights and no phew",
+  "a sweep over both answers (%i ms on each, %i ms between): frights and no phew, then one phew soon after the stop",
   (onMs, gapMs) => {
-    sweep(10, onMs, gapMs);
+    const leftAt = sweep(10, onMs, gapMs);
+    expect(getMoods().length).toBeGreaterThan(4);
+    expect(getMoods()).not.toContain("relieved");
+    expect(relieved).toEqual([]);
     vi.advanceTimersByTime(2000);
-    const moods = getMoods();
-    expect(moods.filter((mood) => mood === "scared").length).toBeLessThanOrEqual(3);
-    expect(moods).not.toContain("relieved");
+    expect(findVoices("relieved").length).toBe(1);
+    expect(getMoods().at(-1)).toBe("relieved");
+    const [phew] = findVoices("relieved");
+    // The settle time, or later when the last fright is too young.
+    expect(phew.at - leftAt).toBeGreaterThanOrEqual(SETTLE_MS);
+    expect(phew.at - leftAt).toBeLessThanOrEqual(HEARD_FEAR_MS);
+    expect(relieved).toEqual([{ side: expect.any(String), at: phew.at }]);
   },
 );
 
-test("after 3 frights in 3 seconds the voices are quiet, also when the mouse slows down", () => {
-  sweep(2, 600, 200);
-  expect(getMoods()).toEqual(["scared", "relieved", "scared", "relieved", "scared"]);
-  pointAt("bottom", 900);
-  expect(pointAway(900)).toBe(null);
-  expect(getMoods()).toHaveLength(5);
+test("a very fast sweep (40 ms on each): a fright every 200 ms, never closer", () => {
+  sweep(10, 40, 20);
+  const fearTimes = findVoices("scared").map(({ at }) => at);
+  // 10 times over both answers take 1.2 seconds.
+  expect(fearTimes.length).toBeGreaterThanOrEqual(5);
+  fearTimes.slice(1).forEach((at, index) => {
+    const gap = at - fearTimes[index];
+    expect(gap).toBeGreaterThanOrEqual(200);
+    expect(gap).toBeLessThan(260);
+  });
 });
 
-test("after a rest of a second they speak again", () => {
-  sweep(5, 100, 50);
-  vi.advanceTimersByTime(1000);
-  heard = [];
+test.each([20, 100, 200, 299, 300, 400, 600, 1000])(
+  "the phew starts at least 500 ms after the fright of the same people (%i ms between the answers)",
+  (gapMs) => {
+    for (const onMs of [30, 100, 250, 450, 700]) {
+      sweep(3, onMs, gapMs);
+    }
+    vi.advanceTimersByTime(2000);
+    heard.forEach((voice, index) => {
+      if (voice.mood === "relieved") {
+        expect(voice.at - heard[index - 1].at).toBeGreaterThanOrEqual(HEARD_FEAR_MS);
+      }
+    });
+  },
+);
+
+test("a leave that is too short for the settle time gives no phew", () => {
   pointAt("top", 800);
-  expect(pointAway(1000)).toBe("top");
-  expect(getMoods()).toEqual(["scared", "relieved"]);
+  pointAway(SETTLE_MS - 1);
+  pointAt("bottom", 800);
+  expect(getMoods()).toEqual(["scared", "scared"]);
+  expect(relieved).toEqual([]);
 });
 
 test("back on the same answer before the phew: no new sound", () => {
   pointAt("top", 800);
-  pointAway(20);
+  pointAway(100);
   pointAt("top", 800);
   expect(getMoods()).toEqual(["scared"]);
+  pointAway(1000);
+  expect(getMoods()).toEqual(["scared", "relieved"]);
+});
+
+test("away before the fright of an answer: the phew goes to the people heard in fear last", () => {
+  pointAt("top", 50);
+  // The fright here waits for its turn, 200 ms after the one before, and the mouse leaves before it.
+  pointAt("bottom", 50);
+  pointAway(1000);
+  expect(getMoods()).toEqual(["scared", "relieved"]);
+  expect(relieved.map(({ side }) => side)).toEqual(["top"]);
+});
+
+test("a thing has no voice, but the mouse on it is still on the answers: no phew until it leaves", () => {
+  pointAt("top", 800);
+  pointAway(50);
+  pointAt("bottom", 1000, []);
+  expect(getMoods()).toEqual(["scared"]);
+  pointAway(1000);
+  expect(getMoods()).toEqual(["scared", "relieved"]);
+  expect(relieved.map(({ side }) => side)).toEqual(["top"]);
+});
+
+test("nobody heard in fear: no phew, and after the settle time the faces are calm again", () => {
+  pointAt("bottom", 500, []);
+  const leftAt = performance.now();
+  pointAway(1000);
+  expect(heard).toEqual([]);
+  expect(relieved).toEqual([{ side: null, at: leftAt + SETTLE_MS }]);
 });
 
 test("two frights are at least 200 ms apart", () => {

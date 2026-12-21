@@ -225,7 +225,7 @@ export const DOLL_GROUPS = [
     folder: "tied",
     names: ["prisoner", "robber", "surgeon", "scientist", "old"],
     sheets: getTiedSheets("roles-1"),
-    unitsPerPixel: 0.192,
+    unitsPerPixel: 0.19,
     deadUnitsPerPixel: 0.25,
   },
   {
@@ -636,13 +636,9 @@ export function getBox(left, top, right, bottom) {
   return { left, top, right, bottom };
 }
 
+// The tied sheets of a group: 2 coils on the chest with a knot, 2 at the elbows, 2 at the ankles. The
+// dead keep the same rope.
 function getTiedSheets(group) {
-  return {
-    calm: `round14/bound-${group}-calm`,
-    scared: `round16/bound-${group}-scared`,
-    relieved: `round16/bound-${group}-relieved`,
-    watching: `round14/bound-${group}-worried`,
-    crying: `round14/bound-${group}-crying`,
-    dead: `round16/torn-${group}-dead`,
-  };
+  const states = ["calm", "scared", "relieved", "watching", "crying", "dead"];
+  return Object.fromEntries(states.map((state) => [state, `round30/tied-${group}-${state}`]));
 }
