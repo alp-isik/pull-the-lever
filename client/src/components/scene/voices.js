@@ -64,9 +64,6 @@ export function getReliefSeconds({ file, pitch }) {
   return RELIEF_SECONDS[file] / pitch;
 }
 
-// Relief waits a moment: a mouse on its way to the other answer is not away yet, and a finger that
-// taps goes up just before the click.
-export const RELIEF_WAIT_MS = 50;
 // In a row, each person starts this much after the one before. More than this sounds like a stutter.
 export const NEXT_VOICE_MS = 15;
 

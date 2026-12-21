@@ -4,8 +4,6 @@ What comes next. Done work moves to the [devlog](devlog/README.md).
 
 ## Now
 
-- **The "phew" after a sweep:** a fast mouse over the answers now gets its frights and no "phew" (right), but when the mouse stops, the "phew" comes back only after a 1 second rest, so the last leave of a sweep stays quiet. It must come soon after the mouse stops.
-
 The game goes live. In this order:
 
 1. **Listen and play:** one full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
