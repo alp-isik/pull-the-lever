@@ -12,6 +12,9 @@ import { CAR_PAINTS, MONEY_PAINTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js
 // Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
 // The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
 export const PX_PER_UNIT = 0.9;
+// The same for the dolls in the group photo of the end screen. They stand still and are looked at for
+// longer, and a small group is bigger than in the scene.
+export const STANDING_PX_PER_UNIT = 1.6;
 
 export const BACKDROP_QUALITY = 0.78;
 export const SPRITE_QUALITY = 0.85;
@@ -203,6 +206,7 @@ export const JOBS = [
 // deadUnitsPerPixel: the same for the dead sheet, where a tied doll shows its full length. Without it, the
 // dead doll is as long as the scared one.
 // paints: when they are not SKIN_PAINTS.
+// bloodless: the dolls that lie there without blood.
 // gap: how many empty columns lie between two dolls at least, when it is less than 20.
 export const DOLL_GROUPS = [
   {
@@ -212,6 +216,7 @@ export const DOLL_GROUPS = [
     unitsPerPixel: 0.213,
     deadUnitsPerPixel: 0.228,
     paints: [],
+    bloodless: ["child", "baby", "dog"],
     gap: 10,
   },
   {
@@ -573,8 +578,7 @@ export const TRACK_PART_WIDTHS = {
 // the strip. start: the sheet x where a period starts. period: how many sheet pixels later the strip looks
 // like its start again. A period starts on a post or a bollard, or between two blocks, where possible: a
 // tile that is mirrored (Backdrop.jsx) then meets the next one there with no seam. Two periods meet in a
-// seam that follows the path where they agree best, over BORDER_SEAM pixels. height: in scene units. cuts: the sheet x of each gap between two blocks with
-// nothing over it, where a quay that ends inside a tile may end on a whole block.
+// seam that follows the path where they agree best, over BORDER_SEAM pixels. height: in scene units.
 export const BORDER_STRIPS = {
   "istanbul-quay": {
     sheet: "round19/istanbul-borders",
@@ -603,14 +607,6 @@ export const BORDER_STRIPS = {
     start: 12,
     period: 1387,
     height: 27,
-    cuts: [127, 258, 383, 638, 763, 1018, 1141, 1396],
-  },
-  "oslo-kerb": {
-    sheet: "round19/oslo-borders",
-    rows: [245, 295],
-    start: 125,
-    period: 888,
-    height: 13,
   },
   "dry-stone-wall": {
     sheet: "round19/countryside-borders",

@@ -14,7 +14,7 @@ import {
   TOY_FACTS,
 } from "./cities.js";
 import { getJoinEnd, isSameWater, layOutCity } from "./city-layout.js";
-import { cutBorders } from "./cut-borders.js";
+import { cutBorder } from "./cut-borders.js";
 import {
   CLOUD_PAINTS,
   FAR_AIR,
@@ -531,9 +531,8 @@ async function makeJoinEnd(page, saveImage, edgeWater, feltUrls) {
 }
 
 // Makes the tiles of each backdrop, and gives them to saveImage(name, base64). Returns where the clouds of
-// each tile are, if it has water at its left and right edge, and the number of its border picture, for
-// sizes.json. feltUrls: the felt grass
-// of the ground by day and by night, for the grass of the land (feltGrass). names: which backdrops.
+// each tile are, and if it has water at its left and right edge, for sizes.json. feltUrls: the felt grass of
+// the ground by day and by night, for the grass of the land (feltGrass). names: which backdrops.
 // With a city, it also makes the quay end for the joins of two cities (makeJoinEnd), and returns its
 // size in pixels as joinEnd.
 export async function cutBackdrops(
@@ -605,12 +604,7 @@ export async function cutBackdrops(
         saveImage(`backdrops/${name}/${mode}-${index + 1}`, base64);
       }
     });
-    const borders = await cutBorders(
-      page,
-      saveImage,
-      name,
-      places.map((place, index) => cities[name]?.[index].toys ?? []),
-    );
+    await cutBorder(page, saveImage, name);
     boxes[name] = places.map(({ clouds, hasClouds = true }, index) => {
       const water = cities[name]?.[index].water;
       return {
@@ -620,7 +614,6 @@ export async function cutBackdrops(
           height: hasClouds ? bottom : 0,
         })),
         water: { left: Boolean(water?.left), right: Boolean(water?.right) },
-        border: borders[index],
       };
     });
   }

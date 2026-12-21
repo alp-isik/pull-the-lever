@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./toy.css" layer(components);
 @import "./scene.css";
+@import "./photo.css";
 
 /* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
    its parts closer, and on a short wide screen it puts the scene next to the choices. Under 41rem
@@ -137,6 +138,17 @@ main {
   }
 }
 
+/* The same without the move, for a big picture. */
+.fade-in {
+  animation: fade-in 0.4s ease-out backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ThemeToggle.jsx sets this class for one moment while it switches the mode.
    Then every color flips at once, and nothing fades from the old colors. */
 .no-transitions,
@@ -146,7 +158,8 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .bar-grow,
-  .fade-up {
+  .fade-up,
+  .fade-in {
     animation-duration: 1ms;
   }
 }

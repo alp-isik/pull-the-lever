@@ -628,6 +628,24 @@ describe("GET /api/players/me/summary", () => {
     ]);
   });
 
+  test("gives who was on the picked track, for the group photo", async () => {
+    const dilemma = await createDilemma(
+      "Two strangers or your dog?",
+      { trackLabel: "2 strangers", peopleOnTrack: 2 },
+      { trackLabel: "Your dog", peopleOnTrack: 1 },
+    );
+    const leaves = newPlayer();
+    const pulls = newPlayer();
+    await sendVote(leaves, dilemma, dilemma.Options[0]).expect(200);
+    await sendVote(pulls, dilemma, dilemma.Options[1]).expect(200);
+
+    const left = await leaves.get("/api/players/me/summary").expect(200);
+    const pulled = await pulls.get("/api/players/me/summary").expect(200);
+
+    expect(left.body.picks).toMatchObject([{ trackLabel: "2 strangers", peopleOnTrack: 2 }]);
+    expect(pulled.body.picks).toMatchObject([{ trackLabel: "Your dog", peopleOnTrack: 1 }]);
+  });
+
   test("sorts the player's picks by how many players agreed", async () => {
     const [firstDoNothing, firstPull] = firstDilemma.Options;
     const [secondDoNothing, secondPull] = secondDilemma.Options;

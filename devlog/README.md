@@ -11,11 +11,26 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ![A trolley of Oslo with two passengers backs out, and one of Lisbon rolls in with them](images/2026-12-22-trolley-change.webp)
 
+## 2026-12-22, the last question is you
+
+- The question with you on the side track is the last one now, with a new text: “Last stop.” Before, a player could die in it and stood at the lever again in the next. The first question comes back right before it.
+
+## 2026-12-21, everyone you hit on one photo
+
+- The end screen starts with a group photo now: everyone the player hit stands in rows, tied up and with X eyes, behind a wooden board that counts them. “You hit 39 people, a dog and yourself. Also your ex's car and a million dollars.” The broken car and the burst bag lie next to them. A player who was hit too stands in front. Any other player stands next to the lever, alive.
+- The photo shows the same dolls as the tracks did, also for a dilemma from the admin page. It fits every number from 1 to 61, on a phone and on a big screen.
+- The verdict, its lines and the three numbers are next to each other under it, so a screen of 1600 x 900 shows all of them without a scroll.
+- The button shares the photo as a picture of 1200 x 630. A browser that cannot share a picture saves it and copies the text.
+- The dead dolls stand up without new paintings: the script turns each one upright and covers its blood with a mirror of its clean side.
+- A trap: `image.decode()` sometimes never answers in Chrome when the page draws the same pictures into a canvas again, and the share button then hung. The drawing waits for `onload` instead.
+
+![The end screen by day and by night, and the picture to share](images/2026-12-21-group-photo.webp)
+
 ## 2026-12-21, one begs and one shouts
 
 - The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.
 - Both keep that face until the vote, wriggle a little more than the others, and never say “phew” when the player points away.
-- The bubble is a small sign with a gray rim, next to her head. It pops in after the trolley has arrived, goes at the vote, and stays clear of the dolls, the trolley and the edges on every screen, by day and by night.
+- The bubble is a round comic bubble, on the right of her head, and on a phone on the left, where there is room. It pops in after the trolley has arrived, goes at the vote, and stays clear of the dolls, the trolley and the edges on every screen, by day and by night.
 
 ![One person begs in tears by day, and the mom shouts in a speech bubble at night](images/2026-12-21-begs-and-shouts.webp)
 
@@ -24,12 +39,12 @@ One short entry per work session, newest first, with a picture when the look cha
 - A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.
 - The border runs along the whole band as one piece: across each tile, over each join and into the mirrored tile before the first one, with no gap, seam or jump in height. It lies behind the dolls, the trams and the tracks. After a derail into another place, a stone pillar stands where the two borders meet.
 - The river is a real river now: a city with water lies 28 units higher on that tile, and its water reaches down behind the border, with the boats on it. The thin light line where two tiles meet is gone.
-- In Oslo the water runs from edge to edge at the Opera House, and ends out of sight in the next scene.
+- The river of Oslo runs through all its scenes now, with the granite quay along it.
 - The far land lies 86 units higher instead of 70. A doll thrown off the main track lies close to the rails, on the grass and below the border, so nothing seems to float.
 - Everything behind the tracks is paler and softer, as far things are in the air, so the toys on the tracks stand out. By day the windows of the houses are dark glass, and only at night the light is on. At night the toys are a little brighter.
 - The cities have no clouds: their roofs reach up to them.
 
-![The harbor of Oslo, where its quay meets the kerb, and the river of Lisbon at night](images/2026-12-21-city-borders.webp)
+![The river of Oslo by day and of Lisbon at night](images/2026-12-21-city-borders.webp)
 
 ## 2026-12-21, the dead keep their rope
 

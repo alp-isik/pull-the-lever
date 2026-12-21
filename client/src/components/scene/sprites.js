@@ -95,7 +95,7 @@ export function loadTram(tram) {
 export async function loadBackdrop(tram, tile, tramBefore = null) {
   const { theme } = document.documentElement.dataset;
   const backdrop = getBackdrop(tram);
-  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, tile, theme)];
+  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, theme)];
   const mode = theme === "dark" ? "night" : "day";
   if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
     pictures.push(`water-end/${mode}`);
@@ -114,6 +114,18 @@ const PICTURES_LIMIT_MS = 10000;
 export function waitForPictures(loadings) {
   const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
   return Promise.race([Promise.all(loadings), limit]);
+}
+
+// Waits until all these pictures have loaded, or for the limit. names: see getPictureUrl.
+export function loadPictures(names) {
+  return waitForPictures(names.map((name) => loadPicture(getPictureUrl(name))));
+}
+
+// Asks for pictures that show later, after the ones that show now.
+export function preloadPictures(names) {
+  for (const name of names) {
+    preload(getPictureUrl(name), { as: "image", fetchPriority: "low" });
+  }
 }
 
 // Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does

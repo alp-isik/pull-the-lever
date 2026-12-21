@@ -19,8 +19,7 @@
         "water": {
           "left": false,
           "right": false
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -38,8 +37,7 @@
         "water": {
           "left": false,
           "right": false
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -57,8 +55,7 @@
         "water": {
           "left": false,
           "right": false
-        },
-        "border": 1
+        }
       }
     ],
     "oslo": [
@@ -78,8 +75,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -96,9 +92,8 @@
         ],
         "water": {
           "left": true,
-          "right": false
-        },
-        "border": 2
+          "right": true
+        }
       },
       {
         "clouds": [
@@ -114,10 +109,9 @@
           }
         ],
         "water": {
-          "left": false,
+          "left": true,
           "right": true
-        },
-        "border": 3
+        }
       }
     ],
     "istanbul": [
@@ -137,8 +131,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -156,8 +149,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -175,8 +167,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       }
     ],
     "lisbon": [
@@ -196,8 +187,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -215,8 +205,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -234,8 +223,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       }
     ],
     "melbourne": [
@@ -255,8 +243,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -274,8 +261,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       },
       {
         "clouds": [
@@ -293,8 +279,7 @@
         "water": {
           "left": true,
           "right": true
-        },
-        "border": 1
+        }
       }
     ]
   },
@@ -3242,6 +3227,26 @@
       "middleX": 47.5,
       "middleY": 31.1
     },
+    "dolls/tied/mother/standing": {
+      "width": 50.1,
+      "height": 118.7
+    },
+    "dolls/tied/child/standing": {
+      "width": 41.6,
+      "height": 88.3
+    },
+    "dolls/tied/dad/standing": {
+      "width": 48.4,
+      "height": 118.7
+    },
+    "dolls/tied/baby/standing": {
+      "width": 42.8,
+      "height": 80.4
+    },
+    "dolls/tied/dog/standing": {
+      "width": 58.5,
+      "height": 93.4
+    },
     "dolls/tied/doll-1/calm": {
       "width": 58,
       "height": 102
@@ -3720,6 +3725,30 @@
       "middleX": 59,
       "middleY": 24.9
     },
+    "dolls/tied/doll-1/standing": {
+      "width": 53.4,
+      "height": 114.8
+    },
+    "dolls/tied/doll-2/standing": {
+      "width": 52.3,
+      "height": 118.7
+    },
+    "dolls/tied/doll-3/standing": {
+      "width": 60.8,
+      "height": 117.6
+    },
+    "dolls/tied/doll-4/standing": {
+      "width": 54,
+      "height": 114.8
+    },
+    "dolls/tied/doll-5/standing": {
+      "width": 55.7,
+      "height": 115.9
+    },
+    "dolls/tied/doll-6/standing": {
+      "width": 55.1,
+      "height": 117.6
+    },
     "dolls/tied/prisoner/calm": {
       "width": 54,
       "height": 107
@@ -4124,6 +4153,26 @@
       "middleX": 64,
       "middleY": 25.4
     },
+    "dolls/tied/prisoner/standing": {
+      "width": 47.8,
+      "height": 120.9
+    },
+    "dolls/tied/robber/standing": {
+      "width": 49.5,
+      "height": 122.6
+    },
+    "dolls/tied/surgeon/standing": {
+      "width": 48.4,
+      "height": 120.9
+    },
+    "dolls/tied/scientist/standing": {
+      "width": 57.4,
+      "height": 124.9
+    },
+    "dolls/tied/old/standing": {
+      "width": 54.6,
+      "height": 126.6
+    },
     "dolls/tied/teacher/calm": {
       "width": 56,
       "height": 102
@@ -4524,6 +4573,26 @@
       "height": 72,
       "middleX": 62.5,
       "middleY": 26.3
+    },
+    "dolls/tied/teacher/standing": {
+      "width": 51.2,
+      "height": 114.8
+    },
+    "dolls/tied/nurse/standing": {
+      "width": 48.4,
+      "height": 117.6
+    },
+    "dolls/tied/firefighter/standing": {
+      "width": 56.3,
+      "height": 125.4
+    },
+    "dolls/tied/grandma/standing": {
+      "width": 57.9,
+      "height": 119.8
+    },
+    "dolls/tied/beggar/standing": {
+      "width": 56.8,
+      "height": 124.9
     },
     "dolls/tied/villain/calm": {
       "width": 54,
@@ -5015,6 +5084,30 @@
       "middleX": 60.3,
       "middleY": 26.1
     },
+    "dolls/tied/villain/standing": {
+      "width": 51.2,
+      "height": 118.7
+    },
+    "dolls/tied/worker/standing": {
+      "width": 51.2,
+      "height": 112.5
+    },
+    "dolls/tied/selfie/standing": {
+      "width": 51.2,
+      "height": 118.7
+    },
+    "dolls/tied/pregnant/standing": {
+      "width": 55.7,
+      "height": 117.6
+    },
+    "dolls/tied/homeless/standing": {
+      "width": 54.6,
+      "height": 115.9
+    },
+    "dolls/tied/ceo/standing": {
+      "width": 55.7,
+      "height": 119.8
+    },
     "dolls/tied/boss/calm": {
       "width": 54,
       "height": 98
@@ -5486,6 +5579,30 @@
       "height": 70,
       "middleX": 62.1,
       "middleY": 22.7
+    },
+    "dolls/tied/boss/standing": {
+      "width": 52.9,
+      "height": 119.8
+    },
+    "dolls/tied/teenager/standing": {
+      "width": 60.2,
+      "height": 121.5
+    },
+    "dolls/tied/influencer-1/standing": {
+      "width": 56.8,
+      "height": 126.6
+    },
+    "dolls/tied/influencer-2/standing": {
+      "width": 54.6,
+      "height": 119.8
+    },
+    "dolls/tied/influencer-3/standing": {
+      "width": 55.7,
+      "height": 121.5
+    },
+    "dolls/tied/you/standing": {
+      "width": 56.3,
+      "height": 123.8
     },
     "dolls/untied/doll-2/calm": {
       "width": 68,
@@ -5966,6 +6083,26 @@
       "middleX": 62.6,
       "middleY": 31
     },
+    "dolls/untied/doll-2/standing": {
+      "width": 60.2,
+      "height": 132.8
+    },
+    "dolls/untied/doll-3/standing": {
+      "width": 65.3,
+      "height": 126
+    },
+    "dolls/untied/doll-4/standing": {
+      "width": 58.5,
+      "height": 122.6
+    },
+    "dolls/untied/doll-5/standing": {
+      "width": 61.3,
+      "height": 123.8
+    },
+    "dolls/untied/doll-6/standing": {
+      "width": 62.4,
+      "height": 124.9
+    },
     "dolls/untied/you/calm": {
       "width": 72,
       "height": 130
@@ -6062,6 +6199,10 @@
       "height": 76,
       "middleX": 64.8,
       "middleY": 33.4
+    },
+    "dolls/untied/you/standing": {
+      "width": 62.4,
+      "height": 128.8
     }
   },
   "borderPillar": {

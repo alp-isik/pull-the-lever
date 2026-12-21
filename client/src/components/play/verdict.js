@@ -11,7 +11,7 @@ const MAX_LINES = 5;
 // With fewer answers, "always" and "never" say too little about a player.
 const MIN_ANSWERS_FOR_HABIT = 5;
 
-// The two rounds of the same question, at the start and at the end.
+// The two rounds of the same question, at the start and near the end.
 const START_KEY = "classic";
 const END_KEY = "classic-again";
 
@@ -82,7 +82,7 @@ function hasGivenUpMom({ answers }) {
   return answers.get("strangers-or-mom") === PULL && answers.get("mom-shouts") !== LEAVE;
 }
 
-// The player pulled for five people against one, at the start and at the end.
+// The player pulled for five people against one, both times.
 function hasPulledForFive({ answers }) {
   return answers.get(START_KEY) === PULL && answers.get(END_KEY) !== LEAVE;
 }
@@ -245,7 +245,7 @@ function describeChangedMind(player) {
   if (!hasChangedMind(player)) {
     return null;
   }
-  return "The first dilemma came back at the end, and you changed your mind.";
+  return "The first dilemma came back near the end, and you changed your mind.";
 }
 
 function describeThreeOrThree({ answers }) {
@@ -259,7 +259,7 @@ function describeSameAnswer({ answers }) {
   if (!answers.has(START_KEY) || answers.get(START_KEY) !== answers.get(END_KEY)) {
     return null;
   }
-  return "The first dilemma came back at the end, and your answer was the same.";
+  return "The first dilemma came back near the end, and your answer was the same.";
 }
 
 // The lines of a player who never pulled. They say what happened without the player, because "You chose
@@ -352,7 +352,7 @@ function findPickedPosition(dilemma) {
   return option ? option.position : null;
 }
 
-// After the vote on the last starter dilemma, the first one again: does the player still give the
+// After the vote on the starter dilemma that asks the first one again: does the player still give the
 // same answer? null for every other dilemma, and when the first one has no answer.
 // dilemmas: the list from the server, with the player's picks.
 export function compareWithStart(dilemmas, dilemmaId) {

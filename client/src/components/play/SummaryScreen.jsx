@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { getPlayerSummary } from "../../api.js";
 import { pagePaths } from "../../../../shared/pagePaths.js";
@@ -6,6 +6,9 @@ import { passFocusToHeading } from "../../browser/pageStart.js";
 import { formatPercent, formatSmallPercent } from "./percent.js";
 import { getVerdict } from "./verdict.js";
 import EndButtons from "./EndButtons.jsx";
+import GroupPhoto from "../photo/GroupPhoto.jsx";
+import { getHits } from "../photo/hits.js";
+import { getBoardText } from "../photo/photoText.js";
 import { ChevronDownIcon } from "../icons.jsx";
 import LoadError from "../LoadError.jsx";
 import Notice from "../Notice.jsx";
@@ -16,7 +19,9 @@ import {
   card,
   largePrimaryButton,
   largeSecondaryButton,
+  numbersSign,
   openingLine,
+  photoBox,
   quietLinks,
 } from "../styles.js";
 
@@ -47,24 +52,27 @@ function describeUnsortedPicks({ counts, answered, minVotesForResult: minVotes }
   return `${count} of your picks have fewer than ${minVotes} votes, so they are not sorted yet. Come back later to see where they land.`;
 }
 
-function StatTile({ value, label, hint }) {
+// One of the three numbers, on the sign next to the verdict.
+function StatRow({ value, label, hint }) {
   return (
-    <div className={card}>
-      <p className="text-5xl font-extrabold tabular-nums">{value}</p>
-      <p className="mt-2 font-semibold">{label}</p>
-      <p className="text-sm text-muted">{hint}</p>
-    </div>
+    <li className="flex items-center gap-3 border-t-2 border-line py-2 last:pb-0">
+      <span className="min-w-11 text-4xl font-extrabold tabular-nums">{value}</span>
+      <span className="leading-snug">
+        <span className="block font-semibold">{label}</span>
+        <span className="block text-sm text-muted">{hint}</span>
+      </span>
+    </li>
   );
 }
 
 // The lines of the verdict as the stops of a line, like a metro map.
 function VerdictLines({ lines }) {
   return (
-    <ul className="mt-2 flex max-w-2xl flex-col">
+    <ul className="flex max-w-2xl flex-col">
       {lines.map((line) => (
         <li
           key={line}
-          className="group relative pb-3 pl-7 text-lg leading-snug text-pretty max-[24.375rem]:text-base last:pb-0"
+          className="group relative pb-2.5 pl-7 text-[1.0625rem] leading-snug text-pretty max-[24.375rem]:text-base last:pb-0"
         >
           {/* The line runs from this stop to the next one. 12px is the middle of the first row. */}
           <span className="absolute top-3 bottom-[-0.75rem] left-1.5 w-1 bg-main group-last:hidden" />
@@ -76,11 +84,14 @@ function VerdictLines({ lines }) {
   );
 }
 
-// The end screen: what the player's own answers say, and how often they agreed with everyone else.
+// The end screen: the group photo of everyone the player hit, what the player's own answers say, and how
+// often they agreed with everyone else.
 // onStartOver() starts a new game, when the server has none of the player's answers.
 export default function SummaryScreen({ onStartOver }) {
   const [summary, setSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const boardId = useId();
+  const hits = useMemo(() => getHits(summary?.picks ?? []), [summary]);
 
   function loadSummary() {
     return getPlayerSummary()
@@ -148,49 +159,65 @@ export default function SummaryScreen({ onStartOver }) {
   // Only dilemmas with at least 5 votes (minVotesForResult) count in the three numbers. Without any, such
   // as for the first players, the numbers would be 0, 0 and 0, so they do not show.
   const hasSortedPicks = summary.counts.notEnoughData < summary.answered;
-  const decisions = `You made ${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}.`;
+  const decisionCount = `${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}`;
+  const photo = {
+    hits,
+    title: verdict.title ? `${verdict.title}.` : `I made ${decisionCount}.`,
+    board: getBoardText(summary.picks, hits, "me"),
+  };
 
   return (
-    <section className="flex flex-col gap-10 pt-6">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-bold tracking-widest text-muted uppercase">End of the line</p>
-        <h1
-          tabIndex={-1}
-          className="text-4xl font-extrabold tracking-tight text-balance outline-none sm:text-5xl"
-        >
-          {verdict.title ? `${verdict.title}.` : decisions}
-        </h1>
-        {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
-      </header>
-
-      {hasSortedPicks && (
-        <div className="flex flex-col gap-4">
-          <p className="text-lg text-muted">
-            {verdict.title && `${decisions} `}Here is how your picks compare with everyone else's.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatTile
-              value={summary.counts.mainstream}
-              label="Mainstream"
-              hint={`${summary.mainstreamPercent}% or more agreed with you`}
-            />
-            <StatTile
-              value={summary.counts.closeCall}
-              label="Close calls"
-              hint="People were split"
-            />
-            <StatTile
-              value={summary.counts.hotTake}
-              label="Hot takes"
-              hint={`${summary.hotTakePercent}% or fewer agreed with you`}
-            />
-          </div>
+    <section className="flex flex-col gap-10">
+      <div className="flex flex-col">
+        <p className="mb-1 text-center text-sm font-bold tracking-widest text-muted uppercase">
+          End of the line
+        </p>
+        <div className={photoBox}>
+          <GroupPhoto
+            hits={hits}
+            board={getBoardText(summary.picks, hits, "you")}
+            boardId={boardId}
+          />
         </div>
-      )}
+
+        {/* On a phone everything is in one column: the title, the button, the lines, the numbers. */}
+        <div className="mt-4 grid gap-x-10 sm:mt-5 md:grid-cols-[1fr_19rem]">
+          {/* The heading takes the focus, below the photo. So a screen reader says the board with it. */}
+          <h1
+            tabIndex={-1}
+            aria-describedby={boardId}
+            className="text-4xl font-extrabold tracking-tight text-balance outline-none max-md:mb-2 max-md:text-center sm:text-5xl"
+          >
+            {verdict.title ? `${verdict.title}.` : `You made ${decisionCount}.`}
+          </h1>
+          <ShareVerdict verdict={verdict} photo={photo} />
+          {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
+          {hasSortedPicks && (
+            <div className={`${numbersSign} max-md:mt-6 md:col-start-2`}>
+              <p className="pb-2 text-sm text-muted">Your {decisionCount}, compared</p>
+              <ul>
+                <StatRow
+                  value={summary.counts.mainstream}
+                  label="Mainstream"
+                  hint={`${summary.mainstreamPercent}% or more agreed with you`}
+                />
+                <StatRow
+                  value={summary.counts.closeCall}
+                  label="Close calls"
+                  hint="People were split"
+                />
+                <StatRow
+                  value={summary.counts.hotTake}
+                  label="Hot takes"
+                  hint={`${summary.hotTakePercent}% or fewer agreed with you`}
+                />
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
 
       {summary.counts.notEnoughData > 0 && <Notice>{describeUnsortedPicks(summary)}</Notice>}
-
-      <ShareVerdict verdict={verdict} />
 
       {hottestTakes.length > 0 && (
         <div className="flex flex-col gap-4">

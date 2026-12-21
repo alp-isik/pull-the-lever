@@ -164,39 +164,52 @@
     0 3px 0 var(--edge);
 }
 
-/* A speech bubble in the scene (Shout.jsx): a small sign with a tail on its right side. The tail is half of a
-   square on its corner, in the face and the rim of the sign: the other half lies on the face and covers the
-   rim behind it. One shadow makes the lower edge of both. The sizes are in em, so it grows with its words.
-   --tail: how far the tail sticks out, half the diagonal of its square without the rim. */
+/* A speech bubble in the scene (Shout.jsx): the round bubble of a comic, in the face, the rim and the edge of
+   a small sign. The sizes are in em, so it grows with its words. --tip-x, --tip-y: where the tip of its tail
+   lies in it. */
 .toy-bubble {
-  --tail-side: 0.62em;
-  --tail: calc(0.71 * var(--tail-side) - var(--rim-width));
-  --rim-width: max(2px, 0.12em);
+  --tip-x: 1.4%;
+  --tip-y: 67.3%;
   position: relative;
-  margin-right: var(--tail);
-  border: var(--rim-width) solid var(--rim);
-  border-radius: 0.5em;
-  padding: 0.26em 0.5em 0.18em;
-  background: var(--face);
+  width: 5.7em;
   color: var(--color-ink);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1;
   white-space: nowrap;
   filter: drop-shadow(0 max(2px, 0.13em) 0 var(--edge));
 }
 
-.toy-bubble::after {
-  content: "";
+.toy-bubble > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--face);
+  stroke: var(--rim);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* In the middle of the oval, not of the picture with the tail. */
+.toy-bubble > span {
   position: absolute;
-  top: 50%;
-  right: calc(var(--tail-side) / -2);
-  width: var(--tail-side);
-  height: var(--tail-side);
-  border: solid var(--rim);
-  border-width: var(--rim-width) var(--rim-width) 0 0;
-  background: var(--face);
-  translate: 0 -50%;
-  rotate: 45deg;
+  top: 52%;
+  left: 55.5%;
+  translate: -50% -50%;
+}
+
+/* In a narrow window it is on the other side of the head, so the tail is on the other side of it. */
+@container (width < 50rem) {
+  .toy-bubble {
+    --tip-x: 98.6%;
+  }
+
+  .toy-bubble > svg {
+    scale: -1 1;
+  }
+
+  .toy-bubble > span {
+    left: 44.5%;
+  }
 }
 
 /* ---------- The press ---------- */

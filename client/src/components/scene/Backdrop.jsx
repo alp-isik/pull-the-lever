@@ -18,14 +18,13 @@ import { prefersReducedMotion } from "./timing.js";
 // Both modes are in the style, and the browser loads only the one that scene.css uses.
 function getTileStyle(backdrop, tile, place) {
   const [first, second] = getClouds(backdrop, tile);
-  const getUrl = (getPicture, theme) =>
-    `url("${getPictureUrl(getPicture(backdrop, tile, theme))}")`;
+  const getUrl = (picture) => `url("${getPictureUrl(picture)}")`;
   return {
     left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%`,
-    "--day": getUrl(getTilePicture, "light"),
-    "--night": getUrl(getTilePicture, "dark"),
-    "--border-day": getUrl(getBorderPicture, "light"),
-    "--border-night": getUrl(getBorderPicture, "dark"),
+    "--day": getUrl(getTilePicture(backdrop, tile, "light")),
+    "--night": getUrl(getTilePicture(backdrop, tile, "dark")),
+    "--border-day": getUrl(getBorderPicture(backdrop, "light")),
+    "--border-night": getUrl(getBorderPicture(backdrop, "dark")),
     "--cloud-1-left": first.left,
     "--cloud-1-width": first.width,
     "--cloud-1-height": first.height,

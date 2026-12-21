@@ -46,9 +46,8 @@ export function getTilePicture(backdrop, tile, theme) {
   return `backdrops/${backdrop}/${mode}-${tile + 1}`;
 }
 
-// The picture of the border between a tile and the grass band, in the folder assets/scene/. Tiles with the
-// same border share one picture. theme: "light" or "dark".
-export function getBorderPicture(backdrop, tile, theme) {
-  const mode = theme === "dark" ? "night" : "day";
-  return `borders/${backdrop}/${mode}-${sizes.backdrops[backdrop][tile].border}`;
+// The picture of the border between a backdrop and the grass band, in the folder assets/scene/, the same for
+// every tile. theme: "light" or "dark".
+export function getBorderPicture(backdrop, theme) {
+  return `borders/${backdrop}/${theme === "dark" ? "night" : "day"}`;
 }
