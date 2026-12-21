@@ -13,10 +13,6 @@ The game goes live. In this order:
    - Check `TRUST_PROXY` with the line in the log ([docs/setup.md](docs/setup.md#the-first-deploy)), and if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
 3. **After it:** the live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
-## The flowers (before the live steps)
-
-Alp, 2026-12-21: the flowers over the whole tile in small groups.
-
 ## Next
 
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.

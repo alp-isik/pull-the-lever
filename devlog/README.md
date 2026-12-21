@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, flowers in small groups
+
+- The flowers stand in small groups of 2 to 4 now, over all the free grass of each tile: some of one kind, some mixed, some mirrored, a little bigger or smaller. Open grass stays between the groups.
+- Each of the 3 tiles has its own groups, so two tiles side by side do not look copied.
+- A near clump stands in front of a far one, and each keeps its grass blades in front of its base, also at night.
+- They still stand only where nothing ever comes, and `npm run test:hit` checks it in every frame of every kind of round.
+
+![The flower groups by day and by night](images/2026-12-21-flower-groups.webp)
+
 ## 2026-12-21, the toys stand in the grass
 
 - Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the things that lie in front of the side track, like real grass hides feet. The dead get none, so their blood shows in full. A thing in the air never goes behind them: they grow when it lies still.
