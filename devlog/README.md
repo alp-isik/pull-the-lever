@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, a real turnout and soft grass edges
+
+- The turnout is a real one now, cut from its painting: fixed stock rails, the frog where the rails cross, and two switch blades. A pull of the lever turns both blades on their heel, in step with the arm: the curved blade closes on the far rail, and a gap opens at the straight one. The blades move about a third of the width of the track, far more than real ones, so the gap is easy to see.
+- The grass along the gravel grows in clumps with thin spots between them, and some short blades creep into the gravel, so the edge is soft and has no straight top. Along the straight tracks the clumps never repeat in sight.
+- The flowers have no grass blades in front of them any more, so their leaves show. The tuft of grass among them is gone.
+
+![The turnout set for the main track, and after a pull](images/2026-12-21-turnout-blades.webp)
+
 ## 2026-12-21, flowers in small groups
 
 - The flowers stand in small groups of 2 to 4 now, over all the free grass of each tile: some of one kind, some mixed, some mirrored, a little bigger or smaller. Open grass stays between the groups.
