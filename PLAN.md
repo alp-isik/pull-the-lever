@@ -24,6 +24,9 @@ The scene looks bare. Fix all of these together:
 
 ## Next
 
+- **The player runs to the tram** (decided 2026-12-21: right after "A fuller scene"), both parts in one build, because they share the painted running frames:
+  - **The player fetches the new tram:** a click on the tram makes the player run to it and get in, and ride away with it as it backs out. The tram of the next city rolls in, the player gets out and runs back to the lever. This works on every question, not only on the front page. Block the click while the tram drives after a vote.
+  - **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice.
 - **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
@@ -33,8 +36,6 @@ The scene looks bare. Fix all of these together:
 
 ## Ideas
 
-- **The player fetches the new tram:** a click on the tram makes the player run to it and get in, and ride away with it as it backs out. The tram of the next city rolls in, the player gets out and runs back to the lever. This works on every question, not only on the front page. Needs painted running frames of the player.
-- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram, the same run as above, and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice. Build it with the fetch above: they share the running frames.
 - **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
