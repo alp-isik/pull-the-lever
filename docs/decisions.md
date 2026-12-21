@@ -69,6 +69,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The bell rings only after a vote.** Twice for each dilemma gets annoying.
 - **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. They start almost together, because steps of 35 ms sound like a stutter. In a row, only the first hit is loud. Every grown woman speaks higher than every man.
 - **One touch is one fright, and one release is one “phew”:** each starts with its face and speaks to its end, and the mouth of the “phew” is open for exactly that long.
+- **No “phew” after a quick touch, and quiet voices for a mouse that sweeps:** the “phew” comes only after a fright that is over, and after 3 frights in 3 seconds the voices stay quiet until the mouse rests for a second. Why: a fast mouse over both answers gave a fright and a “phew” in pairs, and together they sounded like a rude word. The faces still move, but breathe out only with the sound.
 
 ## The code
 

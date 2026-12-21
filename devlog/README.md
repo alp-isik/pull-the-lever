@@ -2,6 +2,11 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, the voices of a fast mouse
+
+- A mouse that swept over both answers made a fright and a "phew" again and again, and the pair sounded like a rude word. Now the "phew" comes only after a fright that is over, so a quick touch is a fright alone, and the dolls do not breathe out then either.
+- After 3 frights in 3 seconds the people are used to the mouse: their voices stay quiet until it rests for a second. Their faces still move.
+
 ## 2026-12-21, the toys stand in the grass
 
 - Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the things that lie in front of the side track, like real grass hides feet. The dead get none, so their blood shows in full. A thing in the air never goes behind them: they grow when it lies still.
