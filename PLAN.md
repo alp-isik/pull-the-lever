@@ -34,6 +34,7 @@ The scene looks bare. Fix all of these together:
 ## Ideas
 
 - **The player fetches the new tram:** a click on the tram makes the player run to it and get in, and ride away with it as it backs out. The tram of the next city rolls in, the player gets out and runs back to the lever. This works on every question, not only on the front page. Needs painted running frames of the player.
+- **The player as the tram driver** (not decided): a small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. Against: the game is "pull the lever", the hand on the lever is its main motion, and a bystander who steps in is the harder choice. Maybe as some questions only: "You drive the tram".
 - **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
