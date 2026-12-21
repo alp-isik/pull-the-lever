@@ -563,7 +563,7 @@
    clear of the feet above it. */
 @container (width < 24rem) {
   .scene-shout {
-    --tip-down: 16;
+    --tip-down: 34;
   }
 }
 
