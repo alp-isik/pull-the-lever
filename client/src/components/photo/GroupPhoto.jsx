@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useTheme from "../../browser/useTheme.js";
 import { MOONLIGHT_MATRIX } from "../scene/moonlight.js";
 import { getPictureUrl, loadPictures } from "../scene/sprites.js";
-import { getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
+import { getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
 import { describePhoto } from "./photoText.js";
 
 const toUrl = (name) => `url("${getPictureUrl(name)}")`;
@@ -31,14 +31,14 @@ function usePhotoSize() {
 }
 
 function Land({ land, ground, track, mode }) {
-  const [landName, borderName] = [`backdrops/hills/${mode}-3`, `borders/hills/${mode}-1`];
+  const pictures = getLandPictures(mode);
   return (
     <>
       <div
         className="photo-land inset-x-0 bottom-0"
         style={{
           top: ground.y,
-          backgroundImage: toUrl(`ground/${mode}`),
+          backgroundImage: toUrl(pictures.ground),
           backgroundSize: `${ground.width}px ${ground.height}px`,
         }}
       />
@@ -53,7 +53,7 @@ function Land({ land, ground, track, mode }) {
             style={{
               top: land.y,
               height: land.height,
-              backgroundImage: toUrl(landName),
+              backgroundImage: toUrl(pictures.hills),
               clipPath: `path(evenodd, "${land.clip}")`,
             }}
           />
@@ -62,7 +62,7 @@ function Land({ land, ground, track, mode }) {
             style={{
               top: land.borderY,
               height: land.borderHeight,
-              backgroundImage: toUrl(borderName),
+              backgroundImage: toUrl(pictures.border),
             }}
           />
         </div>
@@ -72,7 +72,7 @@ function Land({ land, ground, track, mode }) {
         style={{
           top: track.y,
           height: track.height,
-          backgroundImage: toUrl("tracks/straight"),
+          backgroundImage: toUrl(pictures.track),
           backgroundSize: `${track.width}px 100%`,
         }}
       />

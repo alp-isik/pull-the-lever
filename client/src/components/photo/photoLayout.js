@@ -61,16 +61,21 @@ export function getPhotoPictures(hits, mode) {
   const names = hits.map((hit) => THINGS[hit.name] ?? getStandingPicture(hit));
   const hasYou = hits.some(({ name }) => name === "you");
   return [
-    ...getLandPictures(mode),
-    "tracks/straight",
+    ...Object.values(getLandPictures(mode)),
     TRAM,
     hasYou ? LEVER_ALONE : PLAYER,
     ...new Set(names),
   ];
 }
 
-function getLandPictures(mode) {
-  return [`ground/${mode}`, `backdrops/hills/${mode}-${LAND_TILE + 1}`, `borders/hills/${mode}-1`];
+// The pictures of the parts that placeLand places. mode: "day" or "night".
+export function getLandPictures(mode) {
+  return {
+    ground: `ground/${mode}`,
+    hills: `backdrops/hills/${mode}-${LAND_TILE + 1}`,
+    border: `borders/hills/${mode}-1`,
+    track: "tracks/straight",
+  };
 }
 
 // How many rows show the dolls the biggest, and how many px one unit gets then.

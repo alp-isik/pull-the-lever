@@ -2,7 +2,7 @@
 // always the day, with the same places as on the page (photoLayout.js). The board and the title speak as
 // the player: "I hit 39 people".
 import { getPictureUrl } from "../scene/sprites.js";
-import { BOARD_BOTTOM, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
+import { BOARD_BOTTOM, getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -77,7 +77,8 @@ function fillPattern(context, image, { y, width, height }, bottom) {
 }
 
 function drawLand(context, images, { land, ground, track }) {
-  fillPattern(context, images.get("ground/day"), ground, PHOTO_HEIGHT);
+  const pictures = getLandPictures("day");
+  fillPattern(context, images.get(pictures.ground), ground, PHOTO_HEIGHT);
   const clip = new Path2D(land.clip);
   for (const { x, isMirrored } of land.xs) {
     context.save();
@@ -86,13 +87,13 @@ function drawLand(context, images, { land, ground, track }) {
     context.save();
     context.translate(0, land.y);
     context.clip(clip, "evenodd");
-    context.drawImage(images.get("backdrops/hills/day-3"), 0, 0, land.width, land.height);
+    context.drawImage(images.get(pictures.hills), 0, 0, land.width, land.height);
     context.restore();
-    const border = images.get("borders/hills/day-1");
+    const border = images.get(pictures.border);
     context.drawImage(border, 0, land.borderY, land.width, land.borderHeight);
     context.restore();
   }
-  fillPattern(context, images.get("tracks/straight"), track, track.y + 1);
+  fillPattern(context, images.get(pictures.track), track, track.y + 1);
 }
 
 function drawShadow(context, { x, y, width, height }) {

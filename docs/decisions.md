@@ -8,7 +8,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **At most 5 people on a track,** also in the text. Why: more looks crowded, and “100 people” over 5 dolls does not match the picture. No chance in a question either: the player knows who dies.
 - **What stands on a track comes from its label** (`cast.js`): “Your boss” gets the boss. So a question from the admin page needs no extra field.
 - **A question with a new label or number is another question:** it loses its credit and its line in the verdict.
-- **The verdict comes from the player's own answers.** The rules are in one file without React (`verdict.js`), and the API sends only the key and the place of a question.
+- **The verdict comes from the player's own answers.** The rules are in one file without React (`verdict.js`), and the API sends the key of a question and the place, the label and the people of the picked track.
 - **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost for more than a second with no sign. After a vote the cards use `aria-disabled`, so the keyboard focus stays.
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
 - **The influencers come far from the teenager on his phone,** because both questions are about a phone and about blame.
@@ -68,6 +68,15 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **They wriggle all the time:** a try to get loose and a rest while they are calm, much more while they are scared, and harder and harder after the vote. Why: a doll is small on a phone, and a move shows fear better than a face. A phone has no pointing, so there the calm wriggle is what people see. The rests keep the question easy to read. Each one has a rhythm of its own, and with reduced motion they lie still.
 - **Every doll dies as itself.** The others cry, and nobody is ever happy. Children and animals get no blood. A crash without a death only shocks them.
 - **The player is one person** in a light gray hoodie, at the lever and on the track. A dark one fades into the track at night, and a red one looks like blood. The player takes the lever only for a pull: to leave it is to do nothing, and the picture shows that.
+
+## The end screen
+
+- **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, it is funny and not gross, and it is a picture that people want to share. Up to 61 bodies in blood would be gross, and living faces would look as if they were saved.
+- **The board counts, and says who was spared only when no thing was hit:** “You hit 52 people. The money is fine.” One dry line is enough.
+- **Yourself counts apart, and so does the dog,** because they are not “people” like the others: “39 people, a dog and yourself”.
+- **It is always in the hills, with the countryside trolley,** also after a game in a city. Why: the end of the line lies out of town, and behind up to 61 dolls a city looks crowded.
+- **The strangers are the same few dolls many times,** as on the tracks. They stand apart, so it does not look like a mistake.
+- **The shared picture is drawn in the browser and always by day.** Why: the server needs no image tools, and a day picture shows well in a light and a dark chat.
 
 ## The sound
 

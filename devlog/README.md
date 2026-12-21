@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, everyone you hit on one photo
+
+- The end screen starts with a group photo now: everyone the player hit stands in rows, tied up and with X eyes, behind a wooden board that counts them. “You hit 39 people, a dog and yourself. Also your ex's car and a million dollars.” The broken car and the burst bag lie next to them. A player who hit himself stands in front, and else next to the lever, alive.
+- The photo shows the same dolls as the tracks did, also for a dilemma from the admin page. It fits every number from 1 to 61, on a phone and on a big screen.
+- The verdict, its lines and the three numbers are next to each other under it, so the first screen of a laptop shows all of them.
+- The button shares the photo as a picture of 1200 x 630. A browser that cannot share a picture saves it and copies the text.
+- The dead dolls stand up without new paintings: the script turns each one upright and covers its blood with a mirror of its clean side.
+- A trap: `image.decode()` sometimes never answers in Chrome when the page draws the same pictures into a canvas again, and the share button then hung. The drawing waits for `onload` instead.
+
+![The end screen by day and by night, and the picture to share](images/2026-12-21-group-photo.webp)
+
 ## 2026-12-21, a border for each place
 
 - A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.

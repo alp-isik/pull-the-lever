@@ -21,7 +21,6 @@ The scene looks bare. Fix all of these together:
 - **A sun, a moon and clouds in a sky of their own:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, with the clouds, as one layer behind the city. The window cuts the sky off on most screens (1600 x 900 shows none), so it needs more height or smaller toys first.
 - **Faces that fit the text:** the one who “looks right at you and begs” and the mom who shouts “Pull it!” look calm. The first one begs from the start, and the mom shouts in a speech bubble.
 - **Look at every scene together,** one place at a time, and note what still looks off, before the reviews.
-- **An end screen with toys:** it is only text now. Everyone the player hit lines up, with a count, and the share picture uses it. Mockup first.
 - **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
 
 ## Next
