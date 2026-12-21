@@ -8,6 +8,7 @@
 // - white: their cream walls turn white.
 // A toy: [name, height, options]. Options: before (extra room), white, flip, and crop (the part of the
 // picture from one share of its width to another).
+import { TILE_WIDTH } from "../../client/src/components/scene/geometry.js";
 import { getBox } from "./sheet-map.js";
 
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
@@ -174,8 +175,10 @@ const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
 // Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
 export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height - RIVER_LIFT;
 
-// A harbor that ends in its tile, with a quay end on both sides.
-const HARBOR = getWater({ ...QUAY_STRIP, left: 140, count: 11, ends: "quay" });
+// The end of the river just inside a tile whose neighbor has it, closed by a quay end on its land side. from,
+// to: the part of the tile with the water. After the river of tile 1 it is longer, so its end is out of sight
+// also when the camera has moved on after a vote.
+const getRiverEnd = (from, to) => ({ ...RIVER, span: [from, to], ends: "quay" });
 
 // The river where a bay or a beach opens into it, at mouth: where the bay or the sand starts. There the
 // quay stops, or this much further in (mouthInset), so its ends lie over the round ends of the sand. wall:
@@ -214,11 +217,11 @@ const SAND = {
 // prettier-ignore
 export const CITIES = {
   oslo: [
-    // The fjord: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
+    // The fjord, from edge to edge: the Opera House and the Munch museum on the quay, Barcode between them, and the forest above.
     [
       getFarRow([["nature/4", 42], ["oslo-2/2", 38], ["nature/4", 46], ["oslo-3/6", 36], ["nature/4", 48], ["nature/3", 44]]),
       getMiddleRow([["nature/4", 48], ["oslo-2/3", 66], ["oslo-3/1", 70], ["oslo-3/2", 66], ["oslo-2/3", 66], ["oslo-3/3", 60], ["oslo-3/1", 72], ["nature/2", 42], ["oslo-3/2", 68]]),
-      HARBOR,
+      RIVER,
       getFrontRow(44, [["nature/3", 56], ["nature/2", 44], ["oslo-3/2", 78], ["oslo-2/3", 78], ["oslo-3/4", 76], ["nature/1", 46], ["oslo-2/4", 70], ["oslo-3/2", 76], ["oslo-1/1", 88, { white: true, before: 4 }], ["nature/1", 44, { before: 4 }], ["oslo-2/1", 90], ["oslo-1/6", 88], ["nature/2", 44], ["oslo-2/4", 70], ["nature/4", 56], ["oslo-2/2", 64], ["nature/1", 46], ["oslo-3/2", 78], ["oslo-2/3", 78], ["nature/4", 58], ["oslo-3/6", 60], ["nature/1", 40]]),
       getBoat(1010, "oslo-2/7", 30),
       getBoat(1420, "oslo-2/6", 32),
@@ -227,12 +230,14 @@ export const CITIES = {
     // The centre: the cathedral, the City Hall, Akershus on its green and the palace in its park.
     [
       getFarRow([["nature/4", 44], ["oslo-2/3", 48], ["oslo-3/1", 50], ["nature/4", 46], ["oslo-3/2", 48], ["nature/4", 48], ["oslo-2/2", 40]]),
+      getRiverEnd(0, 190),
       getMiddleRow([["nature/2", 42], ["oslo-3/1", 70], ["oslo-2/3", 68], ["oslo-3/2", 68], ["oslo-3/3", 62], ["oslo-3/1", 72], ["oslo-2/3", 70], ["nature/4", 54]]),
       getFrontRow(44, [["nature/2", 46], ["oslo-2/2", 66], ["nature/1", 46], ["oslo-3/5", 64], ["oslo-2/5", 104], ["oslo-2/3", 80], ["nature/1", 48], ["oslo-1/2", 100, { before: 14 }], ["nature/1", 48], ["oslo-3/1", 86], ["nature/2", 48], ["oslo-1/3", 90], ["nature/3", 58], ["nature/2", 48], ["oslo-1/5", 74], ["nature/2", 48], ["oslo-3/2", 80], ["oslo-2/3", 80], ["nature/1", 46], ["oslo-3/4", 76], ["nature/4", 56], ["oslo-3/6", 62], ["nature/2", 44], ["nature/1", 40]]),
     ],
     // The hills above the city: the ski jump of Holmenkollen in the forest, wooden houses and villas.
     [
       getFarRow([["nature/4", 42], ["nature/3", 50], ["nature/4", 46], ["nature/3", 52], ["nature/4", 44], ["nature/3", 48]]),
+      getRiverEnd(TILE_WIDTH - 62, TILE_WIDTH),
       getMiddleRow([["nature/4", 48], ["oslo-2/2", 48], ["nature/4", 54], ["nature/3", 52], ["oslo-3/6", 48], ["nature/4", 58], ["nature/3", 60], ["nature/4", 56], ["oslo-2/2", 50], ["nature/3", 54]]),
       getFrontRow(44, [["nature/4", 56], ["oslo-2/2", 68], ["nature/3", 58], ["oslo-3/6", 66], ["nature/2", 46], ["oslo-3/6", 68, { flip: true }], ["nature/4", 60], ["oslo-1/4", 108, { before: 3 }], ["nature/4", 62], ["nature/3", 60], ["oslo-2/2", 70], ["nature/2", 48], ["oslo-3/6", 70], ["nature/4", 60], ["oslo-2/2", 68, { flip: true }], ["nature/2", 46], ["oslo-3/6", 66], ["nature/4", 58], ["oslo-2/2", 66], ["nature/3", 56], ["nature/2", 44], ["oslo-3/6", 66]]),
     ],

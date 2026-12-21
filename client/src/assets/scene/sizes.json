@@ -76,8 +76,8 @@
           }
         ],
         "water": {
-          "left": false,
-          "right": false
+          "left": true,
+          "right": true
         },
         "border": 1
       },
@@ -95,7 +95,7 @@
           }
         ],
         "water": {
-          "left": false,
+          "left": true,
           "right": false
         },
         "border": 2
@@ -115,9 +115,9 @@
         ],
         "water": {
           "left": false,
-          "right": false
+          "right": true
         },
-        "border": 2
+        "border": 3
       }
     ],
     "istanbul": [

@@ -224,7 +224,7 @@ test("with reduced motion the backdrop changes at once", async () => {
 });
 
 test("after a derail the next tram drives from the old land into its own, when that is there", async () => {
-  await openPage("/play", { tram: "lisbon" });
+  await openPage("/play", { tram: "countryside" });
   const letGo = await holdPictures("oslo");
   await getAnswer("bottom").click();
   const next = page.getByRole("button", { name: "Next dilemma" });
@@ -235,8 +235,8 @@ test("after a derail the next tram drives from the old land into its own, when t
   assert.ok(await page.getByText("First?").isVisible());
   letGo();
   await page.getByText("Second?").waitFor();
-  assert.deepEqual(await getShown(), ["lisbon/day-1", "oslo/day-2"]);
-  // Lisbon has its river at the edge, and Oslo has land there: a quay end closes the river.
+  assert.deepEqual(await getShown(), ["hills/day-1", "oslo/day-2"]);
+  // Oslo has its river at the edge, and the hills have land there: a quay end closes the river.
   const joinEnd = page.locator(".scene-join-end");
   assert.equal(await joinEnd.count(), 1);
   assert.match(await joinEnd.evaluate((end) => getComputedStyle(end).backgroundImage), /water-end/);
@@ -334,8 +334,9 @@ test("the outer edges of a city are those of the hills, and its water there is t
       }
     }
   }
-  // Istanbul, Lisbon and Melbourne have water at both edges of all 3 tiles, by day and by night.
-  assert.equal(waterCount, 3 * 3 * 2 * 2);
+  // By day and by night: Istanbul, Lisbon and Melbourne have water at both edges of all 3 tiles, and Oslo
+  // at the 2 edges of tile 1 and at the edges of its neighbors there.
+  assert.equal(waterCount, (3 * 3 * 2 + 4) * 2);
 });
 
 // Runs in the page. For each border picture of the tiles of one place in order: the columns with no solid
