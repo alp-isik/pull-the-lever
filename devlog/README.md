@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, one begs and one shouts
+
+- The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.
+- Both keep that face until the vote, wriggle a little more than the others, and never say “phew” when the player points away.
+- The bubble is a small sign with a gray rim, next to her head. It pops in after the trolley has arrived, goes at the vote, and stays clear of the dolls, the trolley and the edges on every screen, by day and by night.
+
+![One person begs in tears by day, and the mom shouts in a speech bubble at night](images/2026-12-21-begs-and-shouts.webp)
+
 ## 2026-12-21, a border for each place
 
 - A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.

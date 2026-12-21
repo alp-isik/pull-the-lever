@@ -24,10 +24,11 @@ const BLOOD_SCALE = 0.0039;
 const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
 
 // item: see lineup.js. state: "waiting" in the current round, or the end of a round: "left"
-// (not hit) or "dead". leftFace: how the dolls that are left look.
+// (not hit) or "dead". firstFace: how it looks at the start of the round. leftFace: how the dolls that are
+// left look.
 // The outer groups place the doll and knock it off. The inner ones wriggle it. The blood and the dead
 // doll lie hidden where it comes to rest, until the hit shows them.
-export default function Doll({ item, state, leftFace }) {
+export default function Doll({ item, state, firstFace, leftFace }) {
   const { name, folder, side, index, voice, lying, isTied, isHiddenUntilHit } = item;
   if (state === "left" && isHiddenUntilHit) {
     return null;
@@ -41,7 +42,13 @@ export default function Doll({ item, state, leftFace }) {
   const blood = getSprite(bloodName);
   const bloodShare = BLOOD_SHARES[name] ?? 1;
   const pictures = (
-    <DollPictures folder={folder} voice={voice} index={index} onlyPicture={onlyPicture} />
+    <DollPictures
+      folder={folder}
+      voice={voice}
+      index={index}
+      firstFace={firstFace}
+      onlyPicture={onlyPicture}
+    />
   );
   const dead = getSprite(`${folder}/dead`);
   return (

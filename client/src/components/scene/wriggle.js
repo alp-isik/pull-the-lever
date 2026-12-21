@@ -1,5 +1,5 @@
 // How a tied doll wriggles to get out of its rope. scene.css plays it: while the doll is calm it tries
-// again and again, with a rest after each try, and while it is scared it never rests. From the vote until
+// again and again, with a rest after each try, and while it is scared, begs or shouts it never rests. From the vote until
 // the tram hits it, animateStruggle makes it harder and faster. While the doll is scared, two parts of the
 // motion, a lean and a twist, have their own length, so it never looks like a loop.
 import { getMiddleY } from "./flight.js";

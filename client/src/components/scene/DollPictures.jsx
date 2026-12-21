@@ -49,8 +49,15 @@ export function getStepsStyle(folder, voice, index) {
   };
 }
 
+// firstFace: the one it has at the start of the round, whose picture loads first.
 // onlyPicture: the one picture it needs when it never changes, or null for all of them.
-export default function DollPictures({ folder, voice, index, onlyPicture = null }) {
+export default function DollPictures({
+  folder,
+  voice,
+  index,
+  firstFace = "calm",
+  onlyPicture = null,
+}) {
   if (onlyPicture) {
     return (
       <StandingSprite
@@ -73,7 +80,7 @@ export default function DollPictures({ folder, voice, index, onlyPicture = null 
           className="scene-picture"
           style={{ "--number": number }}
           data-face={picture}
-          isHidden={picture !== "calm"}
+          isHidden={picture !== firstFace}
           isAfterHit={picture === "crying"}
         />
       ))}
