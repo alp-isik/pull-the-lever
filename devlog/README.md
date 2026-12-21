@@ -2,6 +2,12 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, single flowers
+
+- The flower clumps are gone: 8 kinds of single toy flowers with their own leaves (daisy, buttercup, poppy, cornflower, cosmos, violet, marigold and tulip) stand here and there in the free grass, mostly alone and now and then 2 or 3 together, with open grass between them, and all 8 kinds on each tile.
+
+![The single flowers by day and by night](images/2026-12-21-single-flowers.webp)
+
 ## 2026-12-21, a real turnout and soft grass edges
 
 - The turnout is a real one now, cut from its painting: fixed stock rails, the frog where the rails cross, and two switch blades. A pull of the lever turns both blades on their heel, in step with the arm: the curved blade closes on the far rail, and a gap opens at the straight one. The blades move about a third of the width of the track, far more than real ones, so the gap is easy to see.
