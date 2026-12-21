@@ -18,6 +18,7 @@
 // its player fades out: the player is only at the current turnout. Passengers who lived fade out
 // too.
 // After a crash the wreck stays and the next tram comes.
+// Before the vote, a click on the waiting tram brings the tram of the next city (TramButton.jsx).
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import Backdrop from "./Backdrop.jsx";
@@ -118,22 +119,34 @@ function getRoundEnd({ stakes, pickedSide }) {
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
-// onTramChange: for the front page, where a click on the tram brings the next one. It gets the new city.
+// onTramChange: gets the new city after a click on the tram. null while the tram can not change now.
+// onTramChangeStart: gets a promise of the time when the new tram is there (TramButton.jsx), or null.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 // act: what a person on a track does before the vote (acts.js), or null.
 export default function PaintedScene({
-  pickedSide = null,
+  pickedSide: answeredSide = null,
   stakes,
   tram,
   onTramChange = null,
-  atRiskSide = null,
+  onTramChangeStart = null,
+  atRiskSide: pointedSide = null,
   tile = 0,
   arrivingFrom = null,
   act = null,
 }) {
   const stageRef = useRef(null);
-  const changeTram = useTramChange(stageRef, onTramChange);
+  const { isChanging, loadNextTram, pressTram } = useTramChange({
+    stageRef,
+    tile,
+    tramBefore: arrivingFrom?.tram ?? null,
+    onTramChange,
+    onChangeStart: onTramChangeStart,
+  });
+  // An answer that comes while the tram changes waits for the new one. Until then, the people on its track
+  // stay in fear.
+  const pickedSide = isChanging ? null : answeredSide;
+  const atRiskSide = isChanging ? (answeredSide ?? pointedSide) : pointedSide;
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
@@ -403,7 +416,7 @@ export default function PaintedScene({
             )}
           </div>
         </div>
-        {onTramChange && <TramButton onPress={changeTram} />}
+        {onTramChange && <TramButton onPress={pressTram} onComeNear={loadNextTram} />}
       </div>
     </div>
   );

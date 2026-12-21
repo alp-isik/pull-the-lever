@@ -116,13 +116,13 @@ function waitForShown(pictures) {
   );
 }
 
-// Holds back these backdrop pictures until the test calls the function that comes back.
-async function holdPictures(name) {
+// Holds back the pictures of a folder in assets/scene/ until the test calls the function that comes back.
+async function holdPictures(folder) {
   let letGo;
   const isFree = new Promise((resolve) => {
     letGo = resolve;
   });
-  await page.route(`**/backdrops/${name}/**`, async (route) => {
+  await page.route(`**/${folder}/**`, async (route) => {
     await isFree;
     await route.continue();
   });
@@ -199,7 +199,7 @@ test("a click on the tram changes the backdrop with it", async () => {
 
 test("the old tram and its backdrop stay until the new picture is there", async () => {
   await openPage("/", { tram: "istanbul" });
-  const letGo = await holdPictures("oslo");
+  const letGo = await holdPictures("backdrops/oslo");
   await getTramButton().click();
   await page.waitForTimeout(500);
   assert.deepEqual(await getShown(), ["istanbul/day-1", "istanbul/day-1"]);
@@ -225,7 +225,7 @@ test("with reduced motion the backdrop changes at once", async () => {
 
 test("after a derail the next tram drives from the old land into its own, when that is there", async () => {
   await openPage("/play", { tram: "countryside" });
-  const letGo = await holdPictures("oslo");
+  const letGo = await holdPictures("backdrops/oslo");
   await getAnswer("bottom").click();
   const next = page.getByRole("button", { name: "Next dilemma" });
   await next.waitFor();
@@ -258,6 +258,60 @@ test("after a derail the next tram drives from the old land into its own, when t
     footRow > BORDER_FOOT && footRow < BORDER_ROWS[1],
     `its picture ends at row ${footRow}`,
   );
+});
+
+test("a new tram on a question gets the tile of that question, and joins the old city before it", async () => {
+  await openPage("/play", { tram: "melbourne" });
+  await getAnswer("top").click();
+  await page.getByRole("button", { name: "Next dilemma" }).click();
+  await getTramButton().waitFor();
+  assert.deepEqual(await getShown(), ["melbourne/day-1", "melbourne/day-2"]);
+  page.backdrops = [];
+
+  const joinEnd = page.locator(".scene-join-end");
+  const pillar = page.locator(".scene-border-pillar");
+  await getTramButton().click();
+  // While the two blend, only the new one has the quay end that closes the river, and the pillar.
+  const joins = await page.waitForFunction(
+    () => {
+      const layers = [...document.querySelectorAll(".is-blending > .scene-backdrop")];
+      return (
+        layers.length > 0 &&
+        layers.map(
+          (layer) => layer.querySelectorAll(".scene-join-end, .scene-border-pillar").length,
+        )
+      );
+    },
+    undefined,
+    { polling: "raf" },
+  );
+  assert.deepEqual(await joins.jsonValue(), [0, 2]);
+  await waitForShown(["melbourne/day-1", "hills/day-2"]);
+  assert.deepEqual([await joinEnd.count(), await pillar.count()], [1, 1]);
+  assert.deepEqual(new Set(page.backdrops), new Set(["hills/day-2"]));
+
+  // The river runs on from Melbourne to Istanbul, so only the pillar stays.
+  await page.waitForTimeout(1200);
+  await getTramButton().click();
+  await waitForShown(["melbourne/day-1", "istanbul/day-2"]);
+  assert.deepEqual([await joinEnd.count(), await pillar.count()], [0, 1]);
+});
+
+test("after a change and a derail, the next question waits for the join with the new tram's land", async () => {
+  await openPage("/play", { tram: "melbourne" });
+  const letGo = await holdPictures("water-end");
+  // The answer comes while the tram of Melbourne still backs out, and the one of the countryside derails.
+  await getTramButton().click();
+  await getAnswer("bottom").click();
+  await waitForShown(["hills/day-1", "hills/day-1", "hills/day-2"]);
+  const next = page.getByRole("button", { name: "Next dilemma" });
+  await next.click();
+  await page.waitForTimeout(400);
+  assert.ok(await page.getByText("First?").isVisible());
+  letGo();
+  await page.getByText("Second?").waitFor();
+  assert.deepEqual(await getShown(), ["hills/day-1", "oslo/day-2"]);
+  assert.equal(await page.locator(".scene-join-end").count(), 1);
 });
 
 test("a new game has the backdrop of its new tram", async () => {

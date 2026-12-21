@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, another trolley inside a question
+
+- A click on the waiting trolley now works on every question before the vote, as on the front page: it backs out, the trolley of the next city rolls in, and the city behind it changes at the same part of the panorama. The question, the answers, the people and the speech bubble stay as they are.
+- An answer in the middle of it counts at once. The people on its track stay in fear, and the new trolley takes the track when it is there. While the next trolley still loads, the old one drives.
+- In the question with two passengers, they sit in the new trolley too, and that one derails.
+- Where the scene before is of another city, a quay end closes the river and a pillar stands between the two borders, as after a derail.
+
+![A trolley of Oslo with two passengers backs out, and one of Lisbon rolls in with them](images/2026-12-22-trolley-change.webp)
+
 ## 2026-12-21, one begs and one shouts
 
 - The one who “looks right at you and begs” now cries from the start of the round, and the mom who shouts “Pull it!” has an open mouth and a speech bubble. In the question before it she is still calm and silent.

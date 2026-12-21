@@ -16,9 +16,10 @@ export function getBackdrop(tram) {
   return tram in sizes.backdrops ? tram : "hills";
 }
 
-// After a derail, the tile before this dilemma's tile can be of another backdrop. Where only one of the
-// two has water at their join, a quay end closes it (Backdrop.jsx). Returns the side of the join with the
-// water: "before" or "this", or null when both have water there, or neither. tile: this dilemma's, from 0.
+// After a derail or a change of the tram, the tile before this dilemma's tile can be of another backdrop.
+// Where only one of the two has water at their join, a quay end closes it (Backdrop.jsx). Returns the side of
+// the join with the water: "before" or "this", or null when both have water there, or neither. tile: this
+// dilemma's, from 0.
 export function getJoinWater(tramBefore, tram, tile) {
   const before = sizes.backdrops[getBackdrop(tramBefore)][getTileNumber(tile, -1)].water.right;
   const here = sizes.backdrops[getBackdrop(tram)][tile].water.left;
@@ -28,8 +29,8 @@ export function getJoinWater(tramBefore, tram, tile) {
   return before ? "before" : "this";
 }
 
-// After a derail, the tile before can be of another backdrop with another border. Then a stone pillar
-// stands on their join (Backdrop.jsx), so each border ends against it.
+// Two backdrops also have two borders. Then a stone pillar stands on their join (Backdrop.jsx), so each border
+// ends against it.
 export function hasBorderPillar(tramBefore, backdrop) {
   return getBackdrop(tramBefore) !== backdrop;
 }
