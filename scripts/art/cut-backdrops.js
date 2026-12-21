@@ -137,8 +137,8 @@ async function cutFarTile({
   return { day, night: drawFaded(pixels) };
 }
 
-// Runs in the browser. Builds a city on a land tile: draws each toy on both versions of it, from far to
-// near, and then fades the land out at the horizon. urls: the picture of each toy by its name.
+// Runs in the browser. Builds a city on a land tile: fades the land out at the horizon, and draws each toy
+// on both versions of it, from far to near. urls: the picture of each toy by its name.
 async function placeToys(
   tile,
   { toys, urls, horizon, landPaints, whitePaints, nightLand, haze, shadow, helpers },
@@ -247,6 +247,20 @@ async function placeToys(
     return { day, night };
   }
 
+  // The land fades out at the horizon before the toys come. Only the water and what is on it reach
+  // that low, and they stay whole down to the border: so the river shows whole, and where two tiles
+  // overlap at a join, no water shows twice as thick.
+  for (const canvas of [tile.day, tile.night]) {
+    const context = canvas.getContext("2d");
+    const fade = context.createLinearGradient(0, horizon[0], 0, horizon[1]);
+    fade.addColorStop(0, "rgb(0 0 0 / 0)");
+    fade.addColorStop(1, "rgb(0 0 0)");
+    context.globalCompositeOperation = "destination-out";
+    context.fillStyle = fade;
+    context.fillRect(0, horizon[0], canvas.width, horizon[1] - horizon[0]);
+    context.globalCompositeOperation = "source-over";
+  }
+
   const images = {};
   for (const [name, url] of Object.entries(urls)) images[name] = await load(url);
   for (const toy of toys) {
@@ -262,15 +276,6 @@ async function placeToys(
       }
       context.drawImage(pictures[mode], toy.left, toy.top);
     }
-  }
-  for (const canvas of [tile.day, tile.night]) {
-    const context = canvas.getContext("2d");
-    const fade = context.createLinearGradient(0, horizon[0], 0, horizon[1]);
-    fade.addColorStop(0, "rgb(0 0 0 / 0)");
-    fade.addColorStop(1, "rgb(0 0 0)");
-    context.globalCompositeOperation = "destination-out";
-    context.fillStyle = fade;
-    context.fillRect(0, horizon[0], canvas.width, horizon[1] - horizon[0]);
   }
 }
 
@@ -512,7 +517,7 @@ export async function cutBackdrops(
         url: readSheet(place.sheet),
         edgeUrl: city ? readSheet(HILLS[index].sheet) : null,
         edge: BACKDROP_EDGE,
-        // The land of a city fades out later, together with its toys.
+        // The land of a city fades out later, under its toys (placeToys).
         horizon: city ? [HORIZON[1], HORIZON[1]] : HORIZON,
         landPaints: LAND_PAINTS,
         cloudPaints: CLOUD_PAINTS,

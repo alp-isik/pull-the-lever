@@ -7,8 +7,9 @@ One short entry per work session, newest first, with a picture when the look cha
 - A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.
 - The border runs along the whole band as one piece: across each tile, over each join and into the mirrored tile before the first one, with no gap, seam or jump in height. It lies behind the dolls, the trams and the tracks. After a derail into another place, a stone pillar stands where the two borders meet.
 - The city lies 100 units higher now instead of 70, so the band of grass is taller. A window too low for the whole city loses the top of the city first, and never the dolls at the bottom.
+- A place with water lies 12 units higher on that tile, so the river is wide and clear between the city and the border, with its boats on it. The thin light line in the river and in the border where two tiles meet is gone.
 
-![The border of Oslo, where its quay meets the kerb, and of Lisbon at night](images/2026-12-21-city-borders.webp)
+![The harbor of Oslo, where its quay meets the kerb, and the river of Lisbon at night](images/2026-12-21-city-borders.webp)
 
 ## 2026-12-21, grass behind the main track
 

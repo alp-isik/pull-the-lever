@@ -141,8 +141,14 @@ const getWater = ({ name, height, count, parts, ...row }) => ({
   toys: Array.from({ length: count }, (_, index) => [name, height, { crop: parts[index % 2] }]),
 });
 
-// Water with a low quay, at the front of a city.
+// A tile with a river or a harbor lies this much higher: all its toys, also the water and its quay, so a
+// wide river shows between the quay and the border. The land under the water fades out (HORIZON), but the
+// water stays whole down behind the border, so there is no gap and no line at a join.
+export const RIVER_LIFT = 12;
+
+// Water with a low quay, at the front of a city. lift: see RIVER_LIFT.
 const QUAY_STRIP = {
+  lift: RIVER_LIFT,
   base: 284,
   shore: CITY_GROUND,
   name: "shore/1",
@@ -157,7 +163,7 @@ const QUAY_STRIP = {
 // same in every city, so after a derail the tiles of two cities with water join too.
 const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
 // Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
-export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height;
+export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height - RIVER_LIFT;
 
 // A harbor that ends in its tile, with a quay end on both sides.
 const HARBOR = getWater({ ...QUAY_STRIP, left: 140, count: 11, ends: "quay" });

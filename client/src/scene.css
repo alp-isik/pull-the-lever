@@ -219,9 +219,11 @@
    (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
    Each tile goes 2 units under the next one, or a thin line shows where they meet.
    --day, --night: the pictures of the land, 272 rows high. --border-day, --border-night: the border
-   in front of it, in rows 244 to 288 and exactly as wide as a tile, so it runs on into the next tile
-   (geometry.js: BORDER_ROWS). It repeats, so it fills the 2 units under the next tile too. Only the tiles on the stage load, in the current mode: the browser
-   fetches a background image only when a rule that applies uses it. */
+   in front of it, in rows 244 to 288 (geometry.js: BORDER_ROWS). Both span the tile with the 2 units
+   under the next tile. The land starts 1 unit after the left edge (padding, background-clip): the
+   browser smooths each layer on its own at that edge, so the river there showed through the border as
+   a thin line. The land of the tile before fills that unit. Only the tiles on the stage load, in the
+   current mode: the browser fetches a background image only when a rule that applies uses it. */
 .scene-tile {
   --hide-clouds: max(0px, (816 * var(--unit) - 100cqh) * 1000);
   position: absolute;
@@ -230,12 +232,14 @@
   height: calc(288 * var(--unit));
   background-image: var(--border-day), var(--day);
   background-size:
-    calc(2172 * var(--unit)) calc(44 * var(--unit)),
+    100% calc(44 * var(--unit)),
     100% calc(272 * var(--unit));
   background-position:
     0 calc(244 * var(--unit)),
     0 0;
-  background-repeat: repeat-x, no-repeat;
+  background-repeat: no-repeat;
+  padding-left: var(--unit);
+  background-clip: border-box, content-box;
   mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
   mask-position:
     calc(var(--cloud-1-left) * var(--unit)) 0,
@@ -255,13 +259,12 @@
   background-image: var(--border-night), var(--night);
 }
 
-/* The tile before the first one of a round, mirrored (Backdrop.jsx). Its border lies at its right
-   side, so after the mirror it ends exactly where the next tile starts. */
+/* The tile before the first one of a round, mirrored (Backdrop.jsx). No tile lies before it, so its land
+   needs no clipped unit. With one, a light line showed at the join: the browser left the clipped unit
+   at the near side of the next tile after the mirror. */
 .scene-tile.is-mirrored {
-  transform: scaleX(-1);
-  background-position:
-    100% calc(244 * var(--unit)),
-    0 0;
+  scale: -1 1;
+  padding-left: 0;
 }
 
 /* The quay end and the border pillar over the join of two tiles after a derail (Backdrop.jsx). */

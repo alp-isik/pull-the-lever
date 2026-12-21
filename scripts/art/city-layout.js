@@ -396,9 +396,17 @@ export function layOutTile(rows, { ground, facts, plants, trees }) {
     }
   });
   fillEnds(placed, rows, trees);
-  const mistakes = findMistakes(placed, { facts, plants });
+  const lift = Math.max(0, ...rows.map((row) => row.lift ?? 0));
+  const lifted = placed.map((row) => row.map((toy) => liftToy(toy, lift)));
+  const mistakes = findMistakes(lifted, { facts, plants });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
-  return placed.flat();
+  return lifted.flat();
+}
+
+// A toy this many units higher, with the shore line of its water.
+function liftToy(toy, lift) {
+  const shore = toy.shore === undefined ? {} : { shore: toy.shore - lift };
+  return { ...toy, top: toy.top - lift, base: toy.base - lift, ...shore };
 }
 
 // The piece of water at one edge of a tile (x 0 or TILE_WIDTH), or null where the tile has land there.
