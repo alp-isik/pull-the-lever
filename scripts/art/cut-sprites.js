@@ -1,7 +1,7 @@
 // Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
 // scared, crying and others) on the same spot at one size, makes the backdrops (cut-backdrops.js),
-// makes the repeated felt grass of the ground and the flower clumps in it, makes the night version of
+// makes the repeated felt grass of the ground and the single flowers in it, makes the night version of
 // the dolls, the ground and the flowers by turning the light off, cuts the track parts (a straight
 // piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
 // grass blades in front of what lies on the grass and along the gravel of the tracks
@@ -17,10 +17,13 @@ import { TRACK_GRASS_PIECES } from "../../client/src/components/scene/geometry.j
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
   BLADE_PARTS,
+  DAISY_HEIGHT,
   DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
-  FLOWER_UNITS_PER_PIXEL,
+  FLOWER_COLUMNS,
+  FLOWER_ROWS,
+  FLOWER_SHEET,
   FLOWERS,
   GRASS_BLADES,
   GRASS_STRIPS,
@@ -464,33 +467,41 @@ async function makeGround({ url, ground, color, nightLand, helpers }) {
   return { day, night: await save() };
 }
 
-// Runs in the browser. Makes a flower clump from its PNG, which has a clear background already: cut to
-// its paint, so its base is the bottom edge, at its size in the scene. The night picture is the day one
-// with the light off, like the grass it stands on. Returns WebP for each mode, and the size.
-async function makeFlower({ url, unitsPerPixel, pxPerUnit, nightLand, quality, helpers }) {
-  const { load, resize, toWebp, turnLightOff } = new Function(`return (${helpers})()`)();
-  const image = await load(url);
-  const whole = new OffscreenCanvas(image.width, image.height);
-  whole.getContext("2d").drawImage(image, 0, 0);
-  const { data } = whole.getContext("2d").getImageData(0, 0, image.width, image.height);
-  let [left, top, right, bottom] = [image.width, image.height, 0, 0];
-  for (let y = 0; y < image.height; y++) {
-    for (let x = 0; x < image.width; x++) {
-      if (data[(y * image.width + x) * 4 + 3] > 10) {
-        [left, top] = [Math.min(left, x), Math.min(top, y)];
-        [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+// Runs in the browser. Cuts the single flowers off their sheet: keys out the green, cuts each cell to
+// its paint, so the base of a flower is the bottom edge, and gives them all one scale, with the daisy
+// (the first) daisyHeight pixels tall. The night picture is the day one with the light off, like the
+// grass it stands on. Returns WebP for each mode, and the size, for each flower.
+async function cutFlowers({ url, names, columns, rows, daisyHeight, nightLand, quality, helpers }) {
+  const { load, resize, toWebp, keyGreen, turnLightOff } = new Function(`return (${helpers})()`)();
+  const sheet = keyGreen(await load(url), false);
+  const { width, height, pixels } = sheet;
+  const cuts = names.map((name, index) => {
+    const cellLeft = Math.round(((index % columns) * width) / columns);
+    const cellTop = Math.round((Math.floor(index / columns) * height) / rows);
+    let [left, top, right, bottom] = [width, height, 0, 0];
+    for (let y = cellTop; y < Math.round(cellTop + height / rows); y++) {
+      for (let x = cellLeft; x < Math.round(cellLeft + width / columns); x++) {
+        if (pixels[(y * width + x) * 4 + 3] > 10) {
+          [left, top] = [Math.min(left, x), Math.min(top, y)];
+          [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+        }
       }
     }
+    const cut = new OffscreenCanvas(right - left, bottom - top);
+    cut.getContext("2d").drawImage(sheet.canvas, -left, -top);
+    return { name, cut };
+  });
+  const scale = daisyHeight / cuts[0].cut.height;
+  const results = [];
+  for (const { name, cut } of cuts) {
+    const small = resize(cut, Math.round(cut.width * scale), Math.round(cut.height * scale));
+    const size = { width: small.width, height: small.height };
+    const day = await toWebp(small, quality);
+    const { data } = small.getContext("2d").getImageData(0, 0, size.width, size.height);
+    turnLightOff({ canvas: small, pixels: data, ...size }, nightLand);
+    results.push({ name, size, day, night: await toWebp(small, quality) });
   }
-  const cut = new OffscreenCanvas(right - left, bottom - top);
-  cut.getContext("2d").drawImage(whole, -left, -top);
-  const scale = unitsPerPixel * pxPerUnit;
-  const small = resize(cut, Math.round(cut.width * scale), Math.round(cut.height * scale));
-  const { width, height } = small;
-  const day = await toWebp(small, quality);
-  const { data: pixels } = small.getContext("2d").getImageData(0, 0, width, height);
-  turnLightOff({ canvas: small, pixels, width, height }, nightLand);
-  return { day, night: await toWebp(small, quality), size: { width, height } };
+  return results;
 }
 
 // Runs in the browser. Cuts the track parts off the track sheet, each at its width in the scene
@@ -559,15 +570,17 @@ try {
   sizes.backdrops = boxes;
   for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
 
-  for (const { file, name } of FLOWERS) {
-    const { day, night, size } = await page.evaluate(makeFlower, {
-      url: readSheet(file),
-      unitsPerPixel: FLOWER_UNITS_PER_PIXEL,
-      pxPerUnit: PX_PER_UNIT,
-      nightLand: NIGHT_LAND,
-      quality: SPRITE_QUALITY,
-      helpers,
-    });
+  const flowers = await page.evaluate(cutFlowers, {
+    url: readSheet(FLOWER_SHEET),
+    names: FLOWERS,
+    columns: FLOWER_COLUMNS,
+    rows: FLOWER_ROWS,
+    daisyHeight: DAISY_HEIGHT,
+    nightLand: NIGHT_LAND,
+    quality: SPRITE_QUALITY,
+    helpers,
+  });
+  for (const { name, size, day, night } of flowers) {
     for (const [mode, base64] of Object.entries({ day, night })) {
       saveImage(`flowers/${name}/${mode}`, base64);
       sizes.sprites[`flowers/${name}/${mode}`] = size;

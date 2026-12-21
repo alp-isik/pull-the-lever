@@ -1,4 +1,4 @@
-// The flower clumps in the grass of one tile (geometry.js: FLOWER_SPOTS). They get no grass blades in
+// The single flowers in the grass of one tile (geometry.js: FLOWER_SPOTS). They get no grass blades in
 // front of their base, because those hide their leaves and make each flower look like a tuft of grass.
 // They lie on the ground under the tracks and the sprites. Like the backdrop, they are CSS backgrounds,
 // so only the pictures of the current mode load (scene.css).
@@ -15,7 +15,7 @@ function toUnits(units) {
 // the tile lies lower on the stage.
 export default function Flowers({ tile, place, y }) {
   const tileLeft = place * TILE_WIDTH - STAGE.left;
-  // The far ones first, so a near clump stands in front of them.
+  // The far ones first, so a near flower stands in front of them.
   const spots = [...FLOWER_SPOTS[getTileNumber(tile, place)]].sort((a, b) => a.y - b.y);
   return spots.map((spot) => {
     const folder = `flowers/${spot.flower}`;

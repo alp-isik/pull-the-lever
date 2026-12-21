@@ -390,19 +390,23 @@ export const GRASS_STRIPS = [
   [1, 2, 3].map((number) => ({ name: `${size}-${number}`, width, seed: width * 10 + number })),
 );
 
-// The flower clumps in the grass: one PNG each on a clear background, in art-source/raw/flowers/, by
-// its number on the sheet flowers-sheet.png. They all get one scale, so each clump is smaller than the
-// head of a doll. Number 4, the purple bells, is left out: its cut lost the purple of the bells. Number
-// 5, a tuft of grass, is left out: it looked like a tuft and not like a flower.
-export const FLOWER_UNITS_PER_PIXEL = 0.12;
+// The single flowers in the grass, each with its own leaves: one green-screen sheet of 4 columns and
+// 2 rows, a flower in each cell, in this order. They all get one scale: the daisy is this many sprite
+// pixels tall.
+export const FLOWER_SHEET = "round17/single-flowers-leaves";
 export const FLOWERS = [
-  { file: "flowers/1", name: "daisies" },
-  { file: "flowers/2", name: "buttercups" },
-  { file: "flowers/3", name: "poppies" },
-  { file: "flowers/6", name: "pink-bush" },
-  { file: "flowers/7", name: "daisy-tuft" },
-  { file: "flowers/8", name: "blue-flowers" },
+  "daisy",
+  "buttercup",
+  "poppy",
+  "cornflower",
+  "cosmos",
+  "violet",
+  "marigold",
+  "tulip",
 ];
+export const FLOWER_COLUMNS = 4;
+export const FLOWER_ROWS = 2;
+export const DAISY_HEIGHT = 28;
 
 // The track sheet: a turnout with straight ends, and a buffer stop on a short end piece. Each part
 // is a box in sheet pixels, cut at gaps between sleepers, with the rails' middle line at railsY.
