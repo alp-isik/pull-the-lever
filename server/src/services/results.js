@@ -166,6 +166,9 @@ export async function getPlayerSummary(playerId) {
       dilemmaText: vote.Dilemma.text,
       pickedText: vote.Option.text,
       pickedPosition: vote.Option.position,
+      // Who or what was on the picked track: the tram hit them.
+      trackLabel: vote.Option.trackLabel,
+      peopleOnTrack: vote.Option.peopleOnTrack,
       agreePercent,
       agreeVotes,
       totalVotes,
