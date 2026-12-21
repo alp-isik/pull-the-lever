@@ -1,6 +1,7 @@
 // Check the faces of the dolls in the built game in Chrome. Calm, they look at the player. When the player
 // points at the answer that hits them (mouse, keyboard or finger), they look at the player in fear, and when
-// the player points away they breathe out, "phew", and are calm again. From the vote to the hit they look at
+// the player points away they breathe out, "phew", and are calm again (not after a quick touch, and not in a
+// sweep). From the vote to the hit they look at
 // the tram. After the first hit the others cry, or are in shock when the tram hit a thing or derailed. The
 // tied dolls change one after the other. The passengers are not tied: their hands go up and down in steps,
 // and turn back halfway. It also checks that a doll does not jump when its face changes, that children and
@@ -259,6 +260,34 @@ test("after a quick touch, the dolls do not breathe out: they are calm again, as
   await page.context().close();
   assert.ok(!seen.flat().includes("relieved"), "a doll breathes out");
   assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+});
+
+test("after 3 frights in 3 seconds, the dolls are still scared at each point, but breathe out only after a rest", async () => {
+  const page = await openPlayPage();
+  const pointAndAway = async (side) => {
+    await page.getByRole("button", { name: ANSWERS[side] }).hover();
+    await page.waitForTimeout(700);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(150);
+  };
+  await pointAndAway("top");
+  await pointAndAway("bottom");
+  // The third fright: from now on the mouse sweeps.
+  await recordPictures(page, "top");
+  await pointAndAway("top");
+  await waitForFaces(page);
+  const seen = await page.evaluate(() => window.seenPictures);
+  assert.ok(seen.flat().includes("scared"), "the dolls get no fright");
+  assert.ok(!seen.flat().includes("relieved"), "a doll breathes out in a sweep");
+  assert.deepEqual(seen.at(-1), Array(5).fill("calm"));
+  // A rest of a second, and they breathe out again.
+  await page.waitForTimeout(1100);
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await page.waitForTimeout(700);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(150);
+  assert.equal((await getFaces(page)).top, "relieved");
+  await page.context().close();
 });
 
 // The recorded steps as numbers: 0 is calm and 4 is scared. A list of moments, each with the step

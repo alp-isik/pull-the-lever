@@ -26,8 +26,8 @@ const MAX_LATE_MS = 50;
 const MAX_OVER_MS = 100 + MAX_LATE_MS;
 // The shortest time between two voices of fear.
 const FEAR_GAP_MS = 200;
-// After this many frights, a mouse that does not rest gets no more voices.
-const FEARS_TO_GET_USED = 3;
+// After this many frights in a sweep, the frights go on, but the people say no "phew".
+const SWEEP_FEARS = 3;
 // The voices of 5 people start in this time, each one a bit after the one before.
 const NEXT_VOICE_MS = 15;
 const ROW_MS = 70;
@@ -235,7 +235,7 @@ test("no sound and no warning before the first click, then the music from the Pl
 
 test("the mouse on an answer and away: fear, then relief, never the same file twice", async () => {
   const page = await openLoudPage();
-  // Over a second away is a rest, so the people never get used to the mouse.
+  // Over a second away is a rest, so the mouse never sweeps.
   for (let round = 0; round < 4; round++) {
     await getAnswer(page, "top").hover();
     await page.waitForTimeout(700);
@@ -422,19 +422,23 @@ test("away in the middle of a fright: no relief, and the next fright goes softly
   await closePage(page);
 });
 
-test("a fast mouse over both answers: a few frights, and no relief after them", async () => {
+test("a fast mouse over both answers: frights that go on, never closer than 200 ms, and no relief", async () => {
   const page = await openLoudPage();
   const top = await getAnswer(page, "top").boundingBox();
   const bottom = await getAnswer(page, "bottom").boundingBox();
   const y = top.y + top.height / 2;
+  const startTime = await page.evaluate(() => performance.now());
   for (let sweep = 0; sweep < 8; sweep++) {
     await page.mouse.move(top.x - 20, y);
     await page.mouse.move(bottom.x + bottom.width + 20, y, { steps: 12 });
+    await page.waitForTimeout(100);
   }
+  const sweepMs = (await page.evaluate(() => performance.now())) - startTime;
   await page.waitForTimeout(800);
   const sounds = await getSounds(page);
   const fears = getRows(sounds);
-  assert.ok(fears.length >= 1 && fears.length <= FEARS_TO_GET_USED, `${fears.length} frights`);
+  // A fright for at least every second time over both answers, also after the first ones.
+  assert.ok(fears.length > SWEEP_FEARS, `${fears.length} frights in ${sweepMs} ms`);
   assert.ok(sounds.every((sound) => getMood(sound) === "scared"));
   assert.ok(
     fears.every(
@@ -446,6 +450,26 @@ test("a fast mouse over both answers: a few frights, and no relief after them", 
     const next = fears[index + 1][0].at;
     assert.ok(row.every(({ end }) => end <= next + VOICE_FADE_MS + 10));
   });
+  await closePage(page);
+});
+
+test("a slow sweep: after 3 frights in 3 seconds, a fright on each answer and no relief, until a rest", async () => {
+  const page = await openLoudPage();
+  const pointAndAway = async (side) => {
+    await getAnswer(page, side).hover();
+    await page.waitForTimeout(700);
+    await page.mouse.move(5, 5);
+  };
+  for (const side of ["top", "bottom", "top", "bottom"]) {
+    await pointAndAway(side);
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(1100);
+  await pointAndAway("top");
+  await page.waitForTimeout(1100);
+  const moods = getRows(await getSounds(page)).map(([first]) => getMood(first));
+  const withRelief = ["scared", "relieved"];
+  assert.deepEqual(moods, [...withRelief, ...withRelief, "scared", "scared", ...withRelief]);
   await closePage(page);
 });
 
