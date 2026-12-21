@@ -19,15 +19,16 @@ import { NEXT_VOICE_MS, RELIEF_WAIT_MS } from "./voices.js";
 // One touch gives one fright and one release gives one "phew", each as one unbroken sound. Only the
 // start of a voice belongs to the scared face: it speaks to its end, also when the face is there before.
 // The next fright comes at least this long after the last one, so a fast mouse over both answers does
-// not make a row of sounds.
+// not make a stutter. A touch that ends before its turn gets no fright.
 const FEAR_GAP_MS = 200;
 // A "phew" comes only after a fright that is over: the longest fright file is about half a second, and
 // a fright with a "phew" right after it sounds like one rude word.
 const HEARD_FEAR_MS = 500;
-// After this many frights in this time the people are used to the mouse, and their voices stay quiet.
-const FEARS_TO_GET_USED = 3;
-const GET_USED_MS = 3000;
-// They speak again after the mouse rests this long, on an answer or away: a sweep has no rests.
+// After this many frights in this time the mouse sweeps over the answers: the frights go on, but the
+// people say no "phew".
+const SWEEP_FEARS = 3;
+const SWEEP_MS = 3000;
+// The "phew" comes back after the mouse rests this long, on an answer or away: a sweep has no rests.
 const REST_MS = 1000;
 // A voice that still speaks when the next one starts goes softly into it.
 const VOICE_FADE_SECONDS = 0.12;
@@ -40,7 +41,7 @@ let fadeOutVoices = () => {};
 // Who was heard in fear and is not relieved yet, as { side, voices, at }, or null. at: when the fright
 // started.
 let scared = null;
-// When the frights started since the last rest, in the last GET_USED_MS.
+// When the frights started since the last rest, in the last SWEEP_MS.
 let fearTimes = [];
 let lastMoveTime = -REST_MS;
 
@@ -76,11 +77,11 @@ function noteMove() {
 
 function noteFear(now) {
   lastFearTime = now;
-  fearTimes = [...fearTimes, now].filter((time) => now - time < GET_USED_MS);
+  fearTimes = [...fearTimes, now].filter((time) => now - time < SWEEP_MS);
 }
 
-function isUsedToMouse() {
-  return fearTimes.length >= FEARS_TO_GET_USED;
+function isSweeping() {
+  return fearTimes.length >= SWEEP_FEARS;
 }
 
 // The people on this side get scared. voices: see getVoices in voices.js, empty for a thing.
@@ -96,9 +97,6 @@ export function scarePeople(side, voices) {
   }
   // The people on the other side are not relieved: the fright here comes first.
   scared = null;
-  if (isUsedToMouse()) {
-    return;
-  }
   waitingVoices = setTimeout(
     () => {
       const now = performance.now();
@@ -119,7 +117,7 @@ export function relievePeople() {
     return null;
   }
   const { side, voices, at } = scared;
-  const isHeard = !isUsedToMouse() && performance.now() - at >= HEARD_FEAR_MS;
+  const isHeard = !isSweeping() && performance.now() - at >= HEARD_FEAR_MS;
   // Also without a "phew" they stay in fear for a moment, so a mouse that comes back gets no new
   // fright.
   waitingVoices = setTimeout(() => {
