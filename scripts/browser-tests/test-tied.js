@@ -3,7 +3,7 @@
 // over the near one. The player at the lever, the passengers and the things are not tied. Calm, they try
 // again and again to get loose, with a rest after each try. Scared, they wriggle much more and never rest,
 // each in its own rhythm, and from the vote on harder and harder until the tram hits them. With reduced
-// motion nobody moves. The dead lie with both arms out. It uses a database in memory.
+// motion nobody moves. The dead keep their rope. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {

@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, the dead keep their rope
+
+- Every doll on a track has a new rope: 2 coils on the upper chest with a small knot in front, 2 at the elbows over both arms, and 2 at the ankles. The arms hang straight down at the sides, and the small hands show below the elbow pair. The dog wears the same 3 pairs, around its chest, its belly and front legs, and its hind legs.
+- The dead keep the same rope. The 2 or 3 small rope bits that looked like bones are gone: a dead doll lies there tied up as it was, with X eyes, in its blood. Children, the baby and the dog get no blood.
+- All 33 dolls got new pictures in all 6 states, and their faces, hair, clothes and poses stay as before.
+
+![A family dead after the hit and 5 tied people crying, by day and by night](images/2026-12-21-tied-rope.webp)
+
 ## 2026-12-21, grass behind the main track
 
 - The city lies 70 units higher now, so a band of grass lies between it and the main track. The dolls, the car and the bag that the tram throws off the main track land on that grass, and no longer lie on the city as big as its houses. They fly a little higher on the way, and the wreck of the car and the burst bag get grass blades in front, like on the other side.
