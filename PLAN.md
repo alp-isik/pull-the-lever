@@ -24,7 +24,7 @@ The scene looks bare. Fix all of these together:
 - **A sun and a moon in the sky:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, and placed so the clouds and the window do not cut them.
 - **The lights of the houses only at night:** by day the windows of the city strip shine yellow. By day they are dark glass, and only at night they light up.
 - **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
-- **Redraw the dead picture of every tied doll (all 33):** alive, a doll wears thick coils of rope around its body and ankles. Dead, the coils are gone, and only 2 or 3 small rope bits lie on it, which look like bones. So the rope seems to vanish. Each dead doll must show what happened to its rope: torn, with frayed ends, in the same thick rope as when alive.
+- **Redraw the dead picture of every tied doll (all 33):** alive, a doll wears thick coils of rope around its body and ankles. Dead, the coils are gone, and only 2 or 3 small rope bits lie on it, which look like bones. So the rope seems to vanish. Each dead doll must show what happened to its rope: torn, with frayed ends, in the same thick rope as when alive. Test 1 (2026-12-21, the mother and the dad): of A (torn coils stay on the body), B (long pieces on the ground around it) and C (a loop at the ankles, one piece on the ground), A was the best, but none was good enough. Try again from A.
 
 ## Next
 
