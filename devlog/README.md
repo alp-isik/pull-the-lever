@@ -2,6 +2,14 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-21, a border for each place
+
+- A border now splits each place from the band of grass, so the water of a city no longer fades into the grass of the tracks. Istanbul has a stone quay with an iron railing, Lisbon a stone quay with the black and white wave pavement and bollards, Melbourne a bluestone wall with an iron railing, and the countryside a dry stone wall. Oslo has a granite quay along its harbor, and a low granite kerb on land comes out from under the last block of the quay as a step.
+- The border runs along the whole band as one piece: across each tile, over each join and into the mirrored tile before the first one, with no gap, seam or jump in height. It lies behind the dolls, the trams and the tracks. After a derail into another place, a stone pillar stands where the two borders meet.
+- The city lies 100 units higher now instead of 70, so the band of grass is taller. A window too low for the whole city loses the top of the city first, and never the dolls at the bottom.
+
+![The border of Oslo, where its quay meets the kerb, and of Lisbon at night](images/2026-12-21-city-borders.webp)
+
 ## 2026-12-21, grass behind the main track
 
 - The city lies 70 units higher now, so a band of grass lies between it and the main track. The dolls, the car and the bag that the tram throws off the main track land on that grass, and no longer lie on the city as big as its houses. They fly a little higher on the way, and the wreck of the car and the burst bag get grass blades in front, like on the other side.
