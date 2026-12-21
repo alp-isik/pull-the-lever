@@ -21,6 +21,15 @@ The flowers over the whole tile in small groups.
 
 The blade strips along the gravel of the tracks read as a line, not as grass, and break the illusion. Make them uneven and soft.
 
+## A fuller scene (before the live steps)
+
+The scene looks bare. Fix all of these together:
+
+- **Plants near the tracks,** not only flowers: small bushes, tall grass, ferns and such along the tracks, so the ground is not empty.
+- **Grass above the top track:** a dead doll from the top track now lies over the city strip, so it looks as big as the houses. Give the top track a strip of grass above it, wide enough for a doll to land on.
+- **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
+- **The button sound:** the sound of a button that is pressed and let go sounds like a rude word. Find which sound it is and change it.
+
 ## A real turnout (before the live steps)
 
 The track looks like a real track, like the painted turnout sheet of round 4: fixed rails, switch blades and a frog. A pull of the lever moves the blades, so they make the connection, and the tram changes course. The blades move farther than real ones, so a player sees it at game size. This replaces the swinging piece of track (`docs/decisions.md`).
