@@ -4,7 +4,7 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-21, the toys stand in the grass
 
-- Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the dead and the things that lie in front of the side track, like real grass hides feet. A thing in the air never goes behind them: they grow when it lies still.
+- Short grass blades stand in front of the shoes of the player, the box of the lever, the flowers, the wreck of the trolley, and the things that lie in front of the side track, like real grass hides feet. The dead get none, so their blood shows in full. A thing in the air never goes behind them: they grow when it lies still.
 - Blades grow along the edges of the gravel too, so the tracks lie in the grass and not on it.
 - The blades have the colors of the grass under them, also at night.
 - The grass in front of the hills and the cities has the same small blades as the ground now, so the grass looks the same all over.

@@ -6,7 +6,6 @@
 import DollPictures from "./DollPictures.jsx";
 import { swapOpacity } from "./effects.js";
 import { getFlightKeyframes, getMiddleY } from "./flight.js";
-import GrassFringe from "./GrassFringe.jsx";
 import { Picture } from "./Sprite.jsx";
 import { getSprite, HIDDEN } from "./sprites.js";
 import { prefersReducedMotion } from "./timing.js";
@@ -18,14 +17,12 @@ const SWAP_MS = 80;
 const BLOOD_MS = 260;
 
 // The blood pieces, one under each dead doll. A big doll gets a bigger one: the dead doll's width
-// times this.
+// times this. A dead doll gets no grass blades in front of it, so its blood shows in full.
 const BLOOD_PIECES = ["effects/blood-splash", "effects/blood-smear", "effects/blood-splat"];
 const BLOOD_SCALE = 0.0039;
 // How big the blood piece of these dolls is. Children and animals get no blood: they lie there
 // like a toy that fell over.
 const BLOOD_SHARES = { pregnant: 0.5, child: 0, baby: 0, dog: 0 };
-// The grass in front of a dead doll is this share of its width.
-const GRASS_SHARE = 0.85;
 
 // item: see lineup.js. state: "waiting" in the current round, or the end of a round: "left"
 // (not hit) or "dead". leftFace: how the dolls that are left look.
@@ -106,22 +103,6 @@ export default function Doll({ item, state, leftFace }) {
           {...data}
         />
       </g>
-      {/* In front of the lower track, the grass hides the lower side of the body. It turns with the
-          body, but is not mirrored. It shows only when the doll lies still, so a doll in the air never
-          flies behind it. Behind the main track a city can have its quay and its water. */}
-      {side === "bottom" && (
-        <g transform={`translate(${lying.x} ${lying.y}) rotate(${lying.tilt})`}>
-          <GrassFringe
-            width={dead.width * GRASS_SHARE}
-            variant={index}
-            isHidden={!isDead}
-            isAfterHit
-            className="scene-dead-grass"
-            transform={`translate(${dead.middleX - dead.width / 2} ${dead.middleY})`}
-            style={{ opacity: isDead ? 1 : HIDDEN }}
-          />
-        </g>
-      )}
     </>
   );
 }
@@ -143,7 +124,7 @@ export function animateDollHit(element, item, hitMs) {
       duration: SWAP_MS,
       fill: "both",
     }),
-    ...[...element.querySelectorAll(".scene-dead, .scene-dead-grass")].map((part) =>
+    ...[...element.querySelectorAll(".scene-dead")].map((part) =>
       part.animate([{ opacity: HIDDEN }, { opacity: 1 }], {
         delay: landedMs,
         duration: SWAP_MS,
