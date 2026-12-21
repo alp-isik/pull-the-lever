@@ -183,32 +183,131 @@ export function getPassengerLyingSpot(index) {
 }
 
 // The flower clumps in the grass (Flowers.jsx), a list for each panorama tile (backdrops.js), so
-// two tiles side by side do not look copied. flower: its pictures in assets/scene/flowers/. x, y:
-// the middle of its base. isMirrored: it is drawn mirrored. They stand only where nothing else ever
-// comes: in front of the main track left of the player, and in front of the turnout's curve between
-// the player and the derailed tram. The rest of the grass gets the dolls, the things and the tram,
-// or they fly over it (test-hit.js checks this for every kind of round).
+// two tiles side by side do not look copied. A blank line starts a new small group. flower: its
+// pictures in assets/scene/flowers/. x, y: the middle of its base. size: its share of the painted
+// size, 1 if there is none. isMirrored: it is drawn mirrored. They stand only where nothing else
+// ever comes: in front of the main track left of the turnout's curve (not on the player), and in a
+// strip along the bottom edge, in front of the lower track and the wreck. The rest of the grass gets
+// the dolls, the things and the tram, or they fly over it (test-hit.js checks this for every kind
+// of round). The first tile has only 5 of the kinds: each kind is one more picture, and the first
+// dilemma is at its image limit (docs/code.md, npm run speed).
 export const FLOWER_SPOTS = [
   [
-    { flower: "daisies", x: 95, y: 520 },
-    { flower: "grass-tuft", x: 250, y: 450, isMirrored: true },
-    { flower: "poppies", x: 385, y: 585 },
-    { flower: "buttercups", x: 705, y: 500 },
-    { flower: "daisy-tuft", x: 780, y: 595, isMirrored: true },
+    { flower: "daisies", x: 50, y: 598, size: 0.85 },
+    { flower: "daisies", x: 75, y: 596, size: 0.85, isMirrored: true },
+    { flower: "grass-tuft", x: 99, y: 608, size: 0.85, isMirrored: true },
+
+    { flower: "daisy-tuft", x: 70, y: 460, isMirrored: true },
+    { flower: "daisy-tuft", x: 40, y: 450, size: 0.85 },
+    { flower: "grass-tuft", x: 98, y: 465, size: 0.9 },
+
+    { flower: "daisies", x: 220, y: 707, size: 0.95, isMirrored: true },
+    { flower: "daisies", x: 243, y: 709, size: 1.1, isMirrored: true },
+    { flower: "buttercups", x: 247, y: 695, size: 1.1, isMirrored: true },
+
+    { flower: "daisy-tuft", x: 405, y: 583, size: 1.05, isMirrored: true },
+    { flower: "daisy-tuft", x: 383, y: 596, size: 1.05 },
+    { flower: "daisy-tuft", x: 363, y: 593, size: 0.95, isMirrored: true },
+
+    { flower: "daisies", x: 434, y: 426, isMirrored: true },
+    { flower: "grass-tuft", x: 409, y: 422, size: 0.9, isMirrored: true },
+
+    { flower: "daisies", x: 655, y: 488, size: 0.8, isMirrored: true },
+    { flower: "daisy-tuft", x: 677, y: 500, size: 0.9 },
+
+    { flower: "buttercups", x: 728, y: 634 },
+    { flower: "buttercups", x: 754, y: 646, isMirrored: true },
+    { flower: "poppies", x: 773, y: 635 },
+
+    { flower: "grass-tuft", x: 1517, y: 671 },
+    { flower: "daisy-tuft", x: 1544, y: 678, size: 0.85 },
+    { flower: "daisies", x: 1562, y: 688, size: 0.8, isMirrored: true },
+    { flower: "daisies", x: 1583, y: 692, size: 0.8 },
+
+    { flower: "buttercups", x: 1745, y: 709 },
+    { flower: "poppies", x: 1766, y: 698, size: 0.9, isMirrored: true },
+    { flower: "poppies", x: 1720, y: 707 },
+
+    { flower: "buttercups", x: 2004, y: 689, size: 0.95, isMirrored: true },
+    { flower: "buttercups", x: 1978, y: 701, size: 0.8, isMirrored: true },
+    { flower: "buttercups", x: 2025, y: 685, size: 0.85 },
   ],
   [
-    { flower: "pink-bush", x: 70, y: 460 },
-    { flower: "daisy-tuft", x: 205, y: 590 },
-    { flower: "blue-flowers", x: 345, y: 470, isMirrored: true },
-    { flower: "poppies", x: 690, y: 575, isMirrored: true },
-    { flower: "grass-tuft", x: 750, y: 510 },
+    { flower: "grass-tuft", x: 108, y: 497, size: 1.1, isMirrored: true },
+    { flower: "grass-tuft", x: 82, y: 499, size: 0.85, isMirrored: true },
+    { flower: "grass-tuft", x: 56, y: 508, size: 0.85, isMirrored: true },
+
+    { flower: "blue-flowers", x: 190, y: 698, size: 1.05, isMirrored: true },
+    { flower: "blue-flowers", x: 210, y: 699, size: 0.85 },
+    { flower: "daisies", x: 184, y: 688, size: 0.8, isMirrored: true },
+
+    { flower: "poppies", x: 396, y: 437, size: 1.05, isMirrored: true },
+    { flower: "poppies", x: 371, y: 432, size: 0.9, isMirrored: true },
+
+    { flower: "daisy-tuft", x: 447, y: 635, size: 1.05, isMirrored: true },
+    { flower: "daisy-tuft", x: 423, y: 637, size: 0.8, isMirrored: true },
+    { flower: "grass-tuft", x: 472, y: 646, size: 0.8, isMirrored: true },
+    { flower: "pink-bush", x: 444, y: 647 },
+
+    { flower: "grass-tuft", x: 651, y: 479, size: 0.85 },
+    { flower: "grass-tuft", x: 633, y: 467, size: 0.8 },
+
+    { flower: "daisies", x: 712, y: 658, size: 0.85, isMirrored: true },
+    { flower: "poppies", x: 740, y: 654, size: 0.95 },
+
+    { flower: "blue-flowers", x: 988, y: 707, size: 0.85, isMirrored: true },
+    { flower: "blue-flowers", x: 1011, y: 714, size: 1.05 },
+
+    { flower: "blue-flowers", x: 1232, y: 683, size: 0.85 },
+    { flower: "grass-tuft", x: 1261, y: 690, size: 0.95, isMirrored: true },
+
+    { flower: "pink-bush", x: 1646, y: 684, isMirrored: true },
+    { flower: "daisies", x: 1622, y: 694, size: 0.95 },
+
+    { flower: "poppies", x: 1981, y: 697, size: 0.95 },
+    { flower: "poppies", x: 1961, y: 684 },
   ],
   [
-    { flower: "blue-flowers", x: 130, y: 445 },
-    { flower: "daisies", x: 290, y: 560, isMirrored: true },
-    { flower: "buttercups", x: 405, y: 455 },
-    { flower: "pink-bush", x: 700, y: 490, isMirrored: true },
-    { flower: "grass-tuft", x: 775, y: 600 },
+    { flower: "blue-flowers", x: 53, y: 484, size: 0.9, isMirrored: true },
+    { flower: "buttercups", x: 79, y: 496, size: 0.95, isMirrored: true },
+    { flower: "blue-flowers", x: 74, y: 476, size: 0.9 },
+    { flower: "grass-tuft", x: 59, y: 502, size: 1.05 },
+
+    { flower: "blue-flowers", x: 121, y: 702, size: 1.05, isMirrored: true },
+    { flower: "blue-flowers", x: 92, y: 692, size: 1.05 },
+
+    { flower: "daisies", x: 254, y: 560, size: 0.9, isMirrored: true },
+    { flower: "daisies", x: 282, y: 559, size: 0.95 },
+
+    { flower: "buttercups", x: 387, y: 449, isMirrored: true },
+    { flower: "buttercups", x: 409, y: 449, size: 0.85 },
+    { flower: "buttercups", x: 362, y: 448 },
+    { flower: "grass-tuft", x: 382, y: 460, size: 0.9, isMirrored: true },
+
+    { flower: "daisies", x: 512, y: 688, size: 0.85 },
+    { flower: "daisies", x: 534, y: 677, size: 1.05 },
+
+    { flower: "blue-flowers", x: 705, y: 499, size: 0.95, isMirrored: true },
+    { flower: "poppies", x: 726, y: 493, size: 1.05, isMirrored: true },
+    { flower: "poppies", x: 687, y: 508, size: 1.05 },
+    { flower: "blue-flowers", x: 703, y: 484, size: 0.95, isMirrored: true },
+
+    { flower: "pink-bush", x: 785, y: 635, size: 0.95, isMirrored: true },
+    { flower: "daisy-tuft", x: 764, y: 645, size: 0.95 },
+    { flower: "poppies", x: 762, y: 633, size: 0.9, isMirrored: true },
+
+    { flower: "daisies", x: 1335, y: 702, size: 1.05, isMirrored: true },
+    { flower: "daisies", x: 1360, y: 704, size: 1.05 },
+    { flower: "daisies", x: 1377, y: 695 },
+    { flower: "buttercups", x: 1316, y: 714, size: 1.1 },
+
+    { flower: "buttercups", x: 1663, y: 655, size: 0.8 },
+    { flower: "daisies", x: 1634, y: 667, size: 0.95, isMirrored: true },
+    { flower: "buttercups", x: 1608, y: 671, isMirrored: true },
+    { flower: "daisies", x: 1631, y: 680, size: 0.9 },
+
+    { flower: "daisies", x: 1949, y: 695, size: 0.95, isMirrored: true },
+    { flower: "daisies", x: 1969, y: 707, size: 0.95, isMirrored: true },
   ],
 ];
 

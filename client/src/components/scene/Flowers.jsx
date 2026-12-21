@@ -21,15 +21,20 @@ function toUnits(units) {
 // the tile lies lower on the stage.
 export default function Flowers({ tile, place, y }) {
   const tileLeft = place * TILE_WIDTH - STAGE.left;
-  return FLOWER_SPOTS[getTileNumber(tile, place)].map((spot) => {
+  // The far ones first, so a near clump and its grass stand in front of them.
+  const spots = [...FLOWER_SPOTS[getTileNumber(tile, place)]].sort((a, b) => a.y - b.y);
+  return spots.map((spot) => {
     const folder = `flowers/${spot.flower}`;
-    const { href, width, height } = getSprite(`${folder}/day`);
+    const sprite = getSprite(`${folder}/day`);
+    const size = spot.size ?? 1;
+    const width = sprite.width * size;
+    const height = sprite.height * size;
     const grassWidth = width * GRASS_WIDTH_SHARE;
     // All of them have the same strip: it is small, so no one sees a copy, and only one picture loads.
     const grassFolder = getStripFolder(grassWidth, 0);
     const grass = getSprite(`${grassFolder}/day`);
     return (
-      <Fragment key={spot.x}>
+      <Fragment key={`${spot.x},${spot.y}`}>
         <div
           className={`scene-flower ${spot.isMirrored ? "-scale-x-100" : ""}`}
           data-flower={spot.flower}
@@ -38,7 +43,7 @@ export default function Flowers({ tile, place, y }) {
             top: toUnits(y + spot.y - height),
             width: toUnits(width),
             height: toUnits(height),
-            "--day": `url("${href}")`,
+            "--day": `url("${sprite.href}")`,
             "--night": `url("${getPictureUrl(`${folder}/night`)}")`,
           }}
         />
