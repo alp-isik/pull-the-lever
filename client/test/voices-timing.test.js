@@ -63,6 +63,10 @@ function sweep(times, onMs, gapMs) {
   }
 }
 
+function getFearTimes() {
+  return heard.filter(({ mood }) => mood === "scared").map(({ at }) => at);
+}
+
 test("a slow point and away: one fright, then one phew, with the relieved faces", () => {
   pointAt("top", 800);
   expect(pointAway(1000)).toBe("top");
@@ -76,33 +80,54 @@ test("a quick touch: a fright, but no phew, and the faces do not breathe out", (
 });
 
 test.each([
-  [40, 20],
-  [120, 60],
+  [200, 100],
+  [250, 50],
   [300, 100],
 ])(
-  "a fast sweep over both answers (%i ms on each): at most 3 frights and no phew",
+  "a sweep over both answers (%i ms on each): a fright for each answer, and no phew",
   (onMs, gapMs) => {
     sweep(10, onMs, gapMs);
     vi.advanceTimersByTime(2000);
-    const moods = getMoods();
-    expect(moods.filter((mood) => mood === "scared").length).toBeLessThanOrEqual(3);
-    expect(moods).not.toContain("relieved");
+    expect(getMoods()).toEqual(Array(20).fill("scared"));
   },
 );
 
-test("after 3 frights in 3 seconds the voices are quiet, also when the mouse slows down", () => {
-  sweep(2, 600, 200);
-  expect(getMoods()).toEqual(["scared", "relieved", "scared", "relieved", "scared"]);
-  pointAt("bottom", 900);
-  expect(pointAway(900)).toBe(null);
-  expect(getMoods()).toHaveLength(5);
+test("a very fast sweep (40 ms on each): a fright every 200 ms, never closer, and no phew", () => {
+  sweep(10, 40, 20);
+  vi.advanceTimersByTime(2000);
+  const fearTimes = getFearTimes();
+  // 10 times over both answers take 1.2 seconds.
+  expect(fearTimes.length).toBeGreaterThanOrEqual(5);
+  fearTimes.slice(1).forEach((at, index) => {
+    const gap = at - fearTimes[index];
+    expect(gap).toBeGreaterThanOrEqual(200);
+    expect(gap).toBeLessThan(260);
+  });
+  expect(getMoods()).not.toContain("relieved");
 });
 
-test("after a rest of a second they speak again", () => {
+test("after 3 frights in 3 seconds the frights go on, but the phew and the relieved faces stop", () => {
+  sweep(2, 600, 200);
+  expect(getMoods()).toEqual(["scared", "relieved", "scared", "relieved", "scared", "scared"]);
+  // Also when the mouse slows down, as long as it does not rest.
+  pointAt("bottom", 900);
+  expect(pointAway(900)).toBe(null);
+  expect(getMoods().slice(6)).toEqual(["scared"]);
+});
+
+test("after a rest of a second away, a slow point and away gives a phew again", () => {
   sweep(5, 100, 50);
   vi.advanceTimersByTime(1000);
   heard = [];
   pointAt("top", 800);
+  expect(pointAway(1000)).toBe("top");
+  expect(getMoods()).toEqual(["scared", "relieved"]);
+});
+
+test("after a rest of a second on an answer, the leave gives a phew again", () => {
+  sweep(2, 600, 200);
+  heard = [];
+  pointAt("top", 1100);
   expect(pointAway(1000)).toBe("top");
   expect(getMoods()).toEqual(["scared", "relieved"]);
 });
