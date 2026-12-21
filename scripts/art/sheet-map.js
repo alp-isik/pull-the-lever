@@ -630,7 +630,7 @@ export const BORDER_PILLAR = {
 };
 // The border is near the grass band, so it is sharper than the far land.
 export const BORDER_PX_PER_UNIT = 2;
-export const BORDER_QUALITY = 0.8;
+export const BORDER_QUALITY = 0.9;
 
 export function getBox(left, top, right, bottom) {
   return { left, top, right, bottom };

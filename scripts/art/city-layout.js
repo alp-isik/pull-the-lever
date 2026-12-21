@@ -16,7 +16,7 @@ import { PX_PER_UNIT } from "./sheet-map.js";
 
 // A toy stays this far inside its tile, so the next tile never cuts it. Only water that runs on into
 // the next tile (through) goes up to the edges.
-const FREE_EDGE = 2;
+const FREE_EDGE = 4;
 // How many units of a toy a nearer one may cover at the bottom, when both are near.
 const MAX_COVERED = 6;
 // How far apart the end of a bridge and the land may be, and how much higher or lower, in scene units.

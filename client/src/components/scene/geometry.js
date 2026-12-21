@@ -126,7 +126,7 @@ const LYING_OFFSETS = [
 export function getLyingSpot(side, count, index) {
   const { dx, dy, tilt } = LYING_OFFSETS[index];
   return {
-    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx,
+    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx * LYING_LOOSE[side],
     y: LYING_Y[side] + dy * LYING_LOOSE[side],
     tilt: tilt * LYING_LOOSE[side],
   };
