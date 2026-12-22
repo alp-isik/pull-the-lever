@@ -1,0 +1,71 @@
+// What the screen really shows during a rewind. The browser moves the tram outside of the page's own code, so the
+// styles can be right while the picture stands still.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { getRewind, openQuestion, page, PHONE, vote, waitForQuestion } from "./player.js";
+
+// The place in a phone's window where the tram lands after a derail, with no doll in it.
+const LANDING = { x: 180, y: 440, width: 120, height: 100 };
+const LONGEST_STILL_MS = 400;
+
+// Every picture that the browser shows while run() runs, as { data, ms }.
+async function filmScreen(run) {
+  const session = await page.context().newCDPSession(page);
+  const frames = [];
+  session.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+    frames.push({ data, ms: metadata.timestamp * 1000 });
+    session.send("Page.screencastFrameAck", { sessionId });
+  });
+  await session.send("Page.startScreencast", { format: "jpeg", quality: 80 });
+  await run();
+  await session.send("Page.stopScreencast");
+  return frames;
+}
+
+// The longest time that the area shows the same picture, other than its picture at the end.
+async function getLongestStill({ frames, area, windowWidth }) {
+  const canvas = new OffscreenCanvas(area.width, area.height);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const readArea = async ({ data }) => {
+    const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+    const picture = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+    const scale = picture.width / windowWidth;
+    const { x, y, width, height } = area;
+    const from = [x, y, width, height].map((length) => length * scale);
+    context.drawImage(picture, ...from, 0, 0, width, height);
+    return context.getImageData(0, 0, width, height).data;
+  };
+  const isSame = (one, other) => one.every((value, at) => Math.abs(value - other[at]) < 24);
+
+  const pictures = [];
+  for (const frame of frames) {
+    pictures.push(await readArea(frame));
+  }
+  let longest = 0;
+  let start = 0;
+  for (let index = 1; index < pictures.length; index++) {
+    if (!isSame(pictures[index], pictures[start])) {
+      start = index;
+    } else if (!isSame(pictures[index], pictures.at(-1))) {
+      longest = Math.max(longest, frames[index].ms - frames[start].ms);
+    }
+  }
+  return longest;
+}
+
+test("after a derail, the trolley never stands still on its way back", async () => {
+  await openQuestion({ viewport: PHONE, bottom: { label: "2 passengers", people: 2 } });
+  await vote("bottom");
+  const frames = await filmScreen(async () => {
+    await getRewind().click();
+    await waitForQuestion();
+    await page.waitForTimeout(200);
+  });
+  assert.ok(frames.length > 20, `only ${frames.length} pictures`);
+  const still = await page.evaluate(getLongestStill, {
+    frames,
+    area: LANDING,
+    windowWidth: PHONE.width,
+  });
+  assert.ok(still < LONGEST_STILL_MS, `it stands still for ${Math.round(still)} ms`);
+});

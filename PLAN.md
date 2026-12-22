@@ -2,10 +2,6 @@
 
 What comes next. What was decided, and why: [Decisions](docs/decisions.md). Done work moves to the [devlog](devlog/README.md).
 
-## Now
-
-- **Rewind and choose again:** next to “Next dilemma”, a button that runs the same question backwards in real time (the trolley back up the track, the dolls up, the lever back) and lets the player choose again, for a wrong press. The new vote takes the place of the old one, so a player still counts once. The result hides again until the new vote. Less motion: a plain cut back.
-
 ## Next
 
 1. **The player catches the trolley to the next question, after each one,** in place of the slide: it stops, he sprints, squeezes in, waves, and hops out at the next lever. The run, the door and the wave of the ride are there to use. About 2.5 seconds, and a press makes him hurry, so 21 of them never feel like waiting. Not when he lies on the track himself, after a derail or with less motion.

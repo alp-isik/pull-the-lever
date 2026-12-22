@@ -100,24 +100,27 @@ for (const [name, { side, ...tracks }] of Object.entries(QUESTIONS)) {
     await waitForDrive(page);
     // The faces of the vote come in the first moments, on a clock of their own.
     await page.waitForTimeout(200);
-    const readFilm = () =>
-      page.evaluate(() => {
+    // drivenMs: how long the drive took when the film runs back, or null when it runs forward.
+    const readFilm = (drivenMs) =>
+      page.evaluate((drivenMs) => {
         window.scene.pause();
+        const { drive } = window.scene;
         const times = [300, 700, 1100, 1500, 1900, 2300];
         const pictures = times.map((ms) => {
-          window.scene.showTime(ms);
+          window.scene.showTime(drivenMs === null ? ms : drivenMs - ms);
           return window.readScene();
         });
-        const speeds = window.scene.drive.map(({ playbackRate }) => playbackRate);
-        window.scene.drive.forEach((animation) => animation.finish());
-        return { pictures, speeds };
-      });
-    const { pictures: forward } = await readFilm();
+        const speeds = drive.map(({ playbackRate }) => playbackRate);
+        const endMs = Math.max(...drive.map(({ effect }) => effect.getComputedTiming().endTime));
+        drive.forEach((animation) => animation.finish());
+        return { pictures, speeds, endMs };
+      }, drivenMs);
+    const { pictures: forward, endMs } = await readFilm(null);
     await getNext().waitFor();
     await getRewind().click();
-    const { pictures: backward, speeds } = await readFilm();
+    const { pictures: backward, speeds } = await readFilm(endMs);
     assert.deepEqual(backward, forward);
-    assert.ok(speeds.length > 5 && speeds.every((speed) => speed === speeds[0] && speed <= -1));
+    assert.ok(speeds.length > 5 && speeds.every((speed) => speed === speeds[0] && speed >= 1));
   });
 }
 

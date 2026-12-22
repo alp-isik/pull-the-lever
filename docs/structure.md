@@ -56,7 +56,7 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | The tram, its 4 views, its cities, its wreck                            | `tram/`                                                                                                  |
 | The ride of the player to the next city, after a press on its button    | `ride/`: start at `rideTimes.js`. The button: `layout/RideButton.jsx`, `tram/rideControl.js`             |
 | The city or the hills, the sky, the tracks and their blades, the plants | `land/`                                                                                                  |
-| The motion after a vote and to the next dilemma, its times, the camera  | `motion/`: start at `drive.js`                                                                           |
+| The motion after a vote, back, and to the next dilemma, the camera      | `motion/`: start at `drive.js`                                                                           |
 | Loading a picture, and drawing one                                      | `pictures/`                                                                                              |
 | Which sound comes when, and the voice of each doll                      | `sound/`                                                                                                 |
 

@@ -22,6 +22,8 @@ After the vote the trolley drives over the picked track. The dolls it hits fly o
 
 Then you see what share of players chose the same, and “Next dilemma” drives the trolley on to the next scene. You can answer at once: the trolley drives there first.
 
+A wrong press? “Rewind” runs the question backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
+
 ## Results
 
 The results include your own vote. The API rounds each share to a whole percent, and the two always add up to 100. A share that rounds to 0 but has votes shows as “<1%”, and one that rounds to 100 while the other answer has votes as “>99%”.

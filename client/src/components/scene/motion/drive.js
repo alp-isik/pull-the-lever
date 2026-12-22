@@ -50,6 +50,8 @@ const DERAIL_HOP = 55;
 // A rewind is a bit faster than the drive, and it never takes longer than this.
 const REWIND_SPEED = 1.3;
 const LONGEST_REWIND_MS = 2600;
+// What an animation shows after its end, it shows before its start when it runs back.
+const REVERSED_FILLS = { forwards: "backwards", backwards: "forwards", both: "both" };
 const DERAIL_TURN = 12;
 
 // The poses of a whole drive on a route, each with its time as a share of the drive (offset). There is
@@ -261,16 +263,26 @@ export function rewindDrive(animations) {
   // They all started together, and each one stands still at its own end. So the furthest one knows the time.
   const drivenMs = Math.max(...animations.map(({ currentTime }) => currentTime));
   const speed = Math.max(REWIND_SPEED, drivenMs / LONGEST_REWIND_MS);
-  const rewindMs = drivenMs / speed;
-  const startTime = document.timeline.currentTime + rewindMs;
+  const startTime = document.timeline.currentTime;
   for (const animation of animations) {
     // The browser drops an animation that is over when a later one covers it. Backwards it shows again.
     animation.persist();
-    animation.playbackRate = -speed;
-    // Not reverse(): it starts each one at its own end, and then they are out of step.
+    turnAround(animation, drivenMs);
+    animation.playbackRate = speed;
     animation.startTime = startTime;
   }
-  return rewindMs;
+  return drivenMs / speed;
+}
+
+// Turns an animation around: what it did at a time, it does as long before drivenMs.
+// Not with reverse() or a speed below 0: Chrome then holds the tram on one spot and lets it jump.
+function turnAround({ effect }, drivenMs) {
+  const { delay, activeDuration, fill } = effect.getComputedTiming();
+  effect.updateTiming({
+    direction: "reverse",
+    delay: drivenMs - delay - activeDuration,
+    fill: REVERSED_FILLS[fill],
+  });
 }
 
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
