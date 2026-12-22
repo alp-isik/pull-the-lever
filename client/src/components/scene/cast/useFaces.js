@@ -4,7 +4,7 @@
 import { useEffectEvent, useLayoutEffect, useState } from "react";
 import { forgetVoices, relievePeople, scarePeople } from "../sound/sceneSounds.js";
 
-// act: what a person does before the vote (acts.js), or null. atRiskSide: the side that the player points at, or
+// act: what the people do before the vote (acts.js), or null. atRiskSide: the side that the player points at, or
 // null. waitingSide: the picked side while the tram can not go yet, or null. pickedSide: null until it goes.
 // isRiderGone: the player is on a ride (ride/). lineups: of both tracks (lineup.js).
 // Returns functions of a side: getFace: the face now. getFirstFace: the one at the start of the round.
@@ -27,12 +27,13 @@ export default function useFaces({
     setAfterLeave(null);
   }
   // Somebody who begs or shouts does it until the vote: pointing only makes them wriggle more.
-  const getFirstFace = (side) => (side === act?.side ? act.face : "calm");
+  const isActing = (side) => act !== null && act.sides.includes(side);
+  const getFirstFace = (side) => (isActing(side) ? act.face : "calm");
   const getFace = (side) => {
     if (side === pickedSide) {
       return "watching";
     }
-    if (side === act?.side) {
+    if (isActing(side)) {
       return act.face;
     }
     if (side === endangeredSide) {
@@ -43,7 +44,7 @@ export default function useFaces({
     }
     return side === afterLeave?.side ? afterLeave.face : "calm";
   };
-  const isPleading = (side) => side === act?.side && side !== endangeredSide;
+  const isPleading = (side) => isActing(side) && side !== endangeredSide;
 
   // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
   // first, and the drive sounds take it back. The faces change in the same frame, before the browser
@@ -52,7 +53,7 @@ export default function useFaces({
     scarePeople(
       atRiskSide,
       lineups[atRiskSide].items.flatMap(({ voice }) => voice ?? []),
-      atRiskSide !== act?.side,
+      !isActing(atRiskSide),
     ),
   );
   useLayoutEffect(() => {

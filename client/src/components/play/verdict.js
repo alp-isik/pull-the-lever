@@ -16,14 +16,11 @@ const START_KEY = "classic";
 const END_KEY = "classic-again";
 
 // The answer that saves the bigger group, for each dilemma with more people on one track.
-// The dog is not here: it is not a person.
+// The dogs are not here: they are not people.
 const BIGGER_GROUP_ANSWERS = {
   classic: PULL,
   "workers-or-teenager": PULL,
-  "helpers-or-scientist": PULL,
   "family-or-strangers": LEAVE,
-  "influencers-or-worker": PULL,
-  "nobody-knows": PULL,
   "one-begs": PULL,
   "strangers-or-mom": PULL,
   "mom-shouts": PULL,
@@ -33,12 +30,25 @@ const BIGGER_GROUP_ANSWERS = {
 };
 
 // What stands on the side track against strangers. "Leave it" saves it.
+// describeMore: a line that tells more about it, for some players. They get only that one.
 const THINGS_AGAINST_STRANGERS = [
-  { key: "strangers-or-dog", name: "your dog", strangers: "two strangers" },
+  {
+    key: "strangers-or-dog",
+    name: "your dog",
+    strangers: "two strangers",
+    describeMore: describeDogs,
+  },
   { key: "stranger-or-money", name: "a million dollars", strangers: "a stranger" },
-  { key: "stranger-or-car", name: "your ex's car", strangers: "a stranger" },
-  { key: "stranger-or-boss", name: "your boss", strangers: "a stranger" },
+  {
+    key: "stranger-or-car",
+    name: "your ex's car",
+    strangers: "a stranger",
+    describeMore: describeEx,
+  },
 ];
+
+// The robber is on the main track, so "Leave it" saves the boss.
+const BOSS_KEY = "robber-or-boss";
 
 // Things named "a", "b" and "c" become "a, b and c".
 function joinNames(things) {
@@ -110,7 +120,11 @@ const TITLES = [
     fits: (player) => hasKeptMom(player) && player.answers.get("grandma-or-baby") === PULL,
   },
   { title: "Mom's bodyguard", fits: hasKeptMom },
-  { title: "Dog person", fits: ({ answers }) => answers.get("strangers-or-dog") === LEAVE },
+  {
+    title: "Dog person",
+    fits: ({ answers }) =>
+      answers.get("strangers-or-dog") === LEAVE && answers.get("dogs-or-hater") !== LEAVE,
+  },
   { title: "Still thinking about it", fits: hasChangedMind },
   // Never and always are ruled out above, so this player did both.
   { title: "Case by case", fits: ({ picks }) => picks.length >= MIN_ANSWERS_FOR_HABIT },
@@ -209,29 +223,55 @@ function describeGrandma({ answers }) {
   return "You chose the baby both times, even over your own grandma.";
 }
 
+// The car of the ex, first against a stranger and then against the ex. Nothing when it lost both times.
+function describeEx({ answers }) {
+  const stranger = answers.get("stranger-or-car");
+  const ex = answers.get("ex-or-car");
+  if (stranger === PULL && ex === LEAVE) {
+    return "You gave up your ex's car for a stranger, but not for your ex.";
+  }
+  if (stranger === LEAVE && ex === PULL) {
+    return "A stranger was not worth your ex's car. Your ex was.";
+  }
+  if (stranger === LEAVE && ex === LEAVE) {
+    return "You chose your ex's car over a stranger, and then over your ex. It must be a nice car.";
+  }
+  return null;
+}
+
+// Your dog and the five others. Only for a player who saved all of them, or none.
+function describeDogs({ answers }) {
+  const ownDog = answers.get("strangers-or-dog");
+  const fiveDogs = answers.get("dogs-or-hater");
+  if (ownDog === LEAVE && fiveDogs === PULL) {
+    return "You saved all six dogs. It cost three people.";
+  }
+  if (ownDog === PULL && fiveDogs === LEAVE) {
+    return "Six dogs, and you saved none of them. The dog hater says hi.";
+  }
+  return null;
+}
+
 // Two or more things, each against its own strangers, are just "strangers".
 function describeStrangers(things) {
   return things.length === 1 ? things[0].strangers : "strangers";
 }
 
-function describeThings({ answers }) {
-  const answered = THINGS_AGAINST_STRANGERS.filter(({ key }) => answers.has(key));
+function describeThings(player) {
+  const { answers } = player;
+  const answered = THINGS_AGAINST_STRANGERS.filter(
+    ({ key, describeMore }) => answers.has(key) && !describeMore?.(player),
+  );
   if (answered.length === 0) {
     return null;
   }
   const saved = answered.filter(({ key }) => answers.get(key) === LEAVE);
   if (saved.length === 0) {
-    return `You gave up ${joinNames(answered)} to save ${describeStrangers(answered)}.`;
+    const start = `You gave up ${joinNames(answered)} to save ${describeStrangers(answered)}.`;
+    return answers.get(BOSS_KEY) === LEAVE ? `${start} Your boss is fine.` : start;
   }
-
   const start = `You chose ${joinNames(saved)} over ${describeStrangers(saved)}.`;
-  if (answers.get("stranger-or-boss") === PULL) {
-    return `${start} Your boss was not so lucky.`;
-  }
-  if (saved.length === 1 && saved[0].key === "stranger-or-boss") {
-    return `${start} Time to ask for a raise.`;
-  }
-  return start;
+  return answers.get(BOSS_KEY) === PULL ? `${start} Your boss was not so lucky.` : start;
 }
 
 function hasChangedMind({ answers }) {
@@ -290,7 +330,8 @@ function describeGrandmaLeft({ answers }) {
 }
 
 function describeThingsSpared({ answers }) {
-  const spared = THINGS_AGAINST_STRANGERS.filter(({ key }) => answers.has(key));
+  const boss = { key: BOSS_KEY, name: "your boss" };
+  const spared = [...THINGS_AGAINST_STRANGERS, boss].filter(({ key }) => answers.has(key));
   if (spared.length === 0) {
     return null;
   }
@@ -321,8 +362,10 @@ const LINES = [
   describeMom,
   describeYourself,
   describeGrandma,
-  describeThings,
   describeChangedMind,
+  describeEx,
+  describeDogs,
+  describeThings,
   describeThreeOrThree,
   describeSameAnswer,
 ];

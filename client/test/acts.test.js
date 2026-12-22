@@ -4,10 +4,13 @@ import { expect, test } from "vitest";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import { getAct } from "../src/components/scene/cast/acts.js";
 
-test("only the one who begs and the mom who shouts act, both on the side track", () => {
+test("the brother and his husband, the one who begs and the mom who shouts act, and nobody else", () => {
   const acting = starterDilemmas.filter(({ key }) => getAct(key) !== null);
-  expect(acting.map(({ key }) => key)).toEqual(["one-begs", "mom-shouts"]);
-  expect(acting.map(({ key }) => getAct(key).side)).toEqual(["bottom", "bottom"]);
+  expect(acting.map(({ key }) => [key, getAct(key).sides, getAct(key).face])).toEqual([
+    ["brother-or-husband", ["top", "bottom"], "crying"],
+    ["one-begs", ["bottom"], "crying"],
+    ["mom-shouts", ["bottom"], "scared"],
+  ]);
 });
 
 test("the bubble has the words of the question", () => {

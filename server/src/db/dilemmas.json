@@ -4,11 +4,13 @@
     "text": "A trolley is heading for five people tied to the track. Pull the lever, and it hits one person tied to the side track instead.",
     "doNothing": {
       "trackLabel": "5 people",
-      "peopleOnTrack": 5
+      "peopleOnTrack": 5,
+      "outcome": "Five people are gone. The lever is fine."
     },
     "pullTheLever": {
       "trackLabel": "1 person",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "One person is gone. Five go home."
     },
     "credit": "By Philippa Foot, 1967, and Judith Jarvis Thomson, 1985"
   },
@@ -17,11 +19,13 @@
     "text": "An old lady is on the main track. Pull the lever, and the trolley hits a baby instead.",
     "doNothing": {
       "trackLabel": "1 old lady",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The old lady is gone. The baby is safe."
     },
     "pullTheLever": {
       "trackLabel": "1 baby",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The baby is gone. The old lady says nothing."
     },
     "credit": "Based on the Moral Machine, 2018"
   },
@@ -30,11 +34,13 @@
     "text": "Same baby. But look again: the old lady is your grandma.",
     "doNothing": {
       "trackLabel": "Your grandma",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "Your grandma is gone. The baby will never know."
     },
     "pullTheLever": {
       "trackLabel": "1 baby",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The baby is gone. Grandma does not thank you."
     }
   },
   {
@@ -42,23 +48,27 @@
     "text": "Three strangers on one track, three strangers on the other. Do you touch the lever at all?",
     "doNothing": {
       "trackLabel": "3 strangers",
-      "peopleOnTrack": 3
+      "peopleOnTrack": 3,
+      "outcome": "Three people are gone. It was not your idea."
     },
     "pullTheLever": {
       "trackLabel": "3 strangers",
-      "peopleOnTrack": 3
+      "peopleOnTrack": 3,
+      "outcome": "Three people are gone. Just not the same three."
     }
   },
   {
-    "key": "workers-or-prisoners",
-    "text": "Three railway workers are tied to the main track. Three prisoners from a work crew are tied to the side track.",
+    "key": "robber-or-boss",
+    "text": "A robber is on the main track. Your boss is on the side track.",
     "doNothing": {
-      "trackLabel": "3 workers",
-      "peopleOnTrack": 3
+      "trackLabel": "1 robber",
+      "peopleOnTrack": 1,
+      "outcome": "The robber is gone. Your boss sees you on Monday."
     },
     "pullTheLever": {
-      "trackLabel": "3 prisoners",
-      "peopleOnTrack": 3
+      "trackLabel": "Your boss",
+      "peopleOnTrack": 1,
+      "outcome": "Your boss is gone. So is your wallet."
     }
   },
   {
@@ -66,11 +76,13 @@
     "text": "A homeless man is on the main track. A rich CEO is on the side track.",
     "doNothing": {
       "trackLabel": "1 homeless man",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The homeless man is gone. The CEO has a meeting."
     },
     "pullTheLever": {
       "trackLabel": "1 rich CEO",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The CEO is gone. The company is doing fine."
     },
     "credit": "Based on the Moral Machine, 2018"
   },
@@ -79,73 +91,42 @@
     "text": "A teenager tied two workers to the main track for a prank video. Then he got caught in his own rope on the side track.",
     "doNothing": {
       "trackLabel": "2 workers",
-      "peopleOnTrack": 2
+      "peopleOnTrack": 2,
+      "outcome": "Two workers are gone. The teenager deletes the video."
     },
     "pullTheLever": {
       "trackLabel": "1 teenager",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The teenager is gone. The prank did not go as planned."
     },
     "credit": "Based on Judith Jarvis Thomson, 1976"
-  },
-  {
-    "key": "helpers-or-scientist",
-    "text": "A teacher, a nurse and a firefighter are on the main track. On the side track is one scientist, close to a cure for cancer.",
-    "doNothing": {
-      "trackLabel": "3 helpers",
-      "peopleOnTrack": 3
-    },
-    "pullTheLever": {
-      "trackLabel": "1 scientist",
-      "peopleOnTrack": 1
-    }
-  },
-  {
-    "key": "family-or-strangers",
-    "text": "A mom, a dad and their little kid are on the main track. Five strangers are on the side track.",
-    "doNothing": {
-      "trackLabel": "Family of 3",
-      "peopleOnTrack": 3
-    },
-    "pullTheLever": {
-      "trackLabel": "5 strangers",
-      "peopleOnTrack": 5
-    }
-  },
-  {
-    "key": "influencers-or-worker",
-    "text": "Three influencers tied themselves to the main track for views. One worker is tied to the side track.",
-    "doNothing": {
-      "trackLabel": "3 influencers",
-      "peopleOnTrack": 3
-    },
-    "pullTheLever": {
-      "trackLabel": "1 worker",
-      "peopleOnTrack": 1
-    }
-  },
-  {
-    "key": "strangers-or-dog",
-    "text": "Two strangers are on the main track. Your dog is on the side track.",
-    "doNothing": {
-      "trackLabel": "2 strangers",
-      "peopleOnTrack": 2
-    },
-    "pullTheLever": {
-      "trackLabel": "Your dog",
-      "peopleOnTrack": 1
-    },
-    "credit": "Based on the Moral Machine, 2018"
   },
   {
     "key": "stranger-or-money",
     "text": "One stranger is on the main track. On the side track lies a million dollars, and it is yours if the trolley misses it.",
     "doNothing": {
       "trackLabel": "1 stranger",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The stranger is gone. You are a millionaire."
     },
     "pullTheLever": {
       "trackLabel": "Bag of money",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The money is gone. The stranger buys you a coffee."
+    }
+  },
+  {
+    "key": "firefighter-or-kid",
+    "text": "A firefighter is on the main track. The kid he saved from a fire this morning is on the side track.",
+    "doNothing": {
+      "trackLabel": "1 firefighter",
+      "peopleOnTrack": 1,
+      "outcome": "The firefighter is gone. He saved the kid twice."
+    },
+    "pullTheLever": {
+      "trackLabel": "The kid he saved",
+      "peopleOnTrack": 1,
+      "outcome": "The kid is gone. The firefighter could only watch."
     }
   },
   {
@@ -153,35 +134,84 @@
     "text": "One stranger is on the main track. Your ex's brand new car is parked on the side track.",
     "doNothing": {
       "trackLabel": "1 stranger",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The stranger is gone. Not a scratch on the car."
     },
     "pullTheLever": {
       "trackLabel": "Your ex's car",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "Your ex's car is gone. What a shame."
     }
   },
   {
-    "key": "stranger-or-boss",
-    "text": "One stranger is on the main track. Your boss is on the side track.",
+    "key": "ex-or-car",
+    "text": "Same car. But now your ex is on the main track.",
     "doNothing": {
-      "trackLabel": "1 stranger",
-      "peopleOnTrack": 1
+      "trackLabel": "Your ex",
+      "peopleOnTrack": 1,
+      "outcome": "Your ex is gone. The car needs a new owner."
     },
     "pullTheLever": {
-      "trackLabel": "Your boss",
-      "peopleOnTrack": 1
+      "trackLabel": "Your ex's car",
+      "peopleOnTrack": 1,
+      "outcome": "The car is gone. Your ex is alive, and furious."
     }
   },
   {
-    "key": "nobody-knows",
-    "text": "Two people on the main track, one on the side track. No cameras, no witnesses. Nobody will ever know that you were here.",
+    "key": "family-or-strangers",
+    "text": "A mom, a dad and their little kid are on the main track. Five strangers are on the side track.",
     "doNothing": {
-      "trackLabel": "2 people",
-      "peopleOnTrack": 2
+      "trackLabel": "Family of 3",
+      "peopleOnTrack": 3,
+      "outcome": "A whole family is gone. Five strangers go home."
     },
     "pullTheLever": {
-      "trackLabel": "1 person",
-      "peopleOnTrack": 1
+      "trackLabel": "5 strangers",
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. The kid has questions."
+    }
+  },
+  {
+    "key": "brother-or-husband",
+    "text": "Your brother is on the main track. His husband is on the side track. Each one begs you to save the other.",
+    "doNothing": {
+      "trackLabel": "Your brother",
+      "peopleOnTrack": 1,
+      "outcome": "Your brother is gone. It is what he asked for."
+    },
+    "pullTheLever": {
+      "trackLabel": "His husband",
+      "peopleOnTrack": 1,
+      "outcome": "Your brother's husband is gone. It is what he asked for."
+    }
+  },
+  {
+    "key": "strangers-or-dog",
+    "text": "Two strangers are on the main track. Your dog is on the side track.",
+    "doNothing": {
+      "trackLabel": "2 strangers",
+      "peopleOnTrack": 2,
+      "outcome": "Two strangers are gone. Your dog wags its tail."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your dog",
+      "peopleOnTrack": 1,
+      "outcome": "Your dog is gone. Two strangers say sorry."
+    },
+    "credit": "Based on the Moral Machine, 2018"
+  },
+  {
+    "key": "dogs-or-hater",
+    "text": "Five dogs are on the main track. One person who hates dogs is on the side track.",
+    "doNothing": {
+      "trackLabel": "5 dogs",
+      "peopleOnTrack": 5,
+      "outcome": "Five dogs are gone. One person sleeps very well."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 dog hater",
+      "peopleOnTrack": 1,
+      "outcome": "The dog hater is gone. Five dogs want to lick your hand."
     }
   },
   {
@@ -189,11 +219,13 @@
     "text": "Four people are tied to the main track. On the side track, one person looks right at you and begs.",
     "doNothing": {
       "trackLabel": "4 people",
-      "peopleOnTrack": 4
+      "peopleOnTrack": 4,
+      "outcome": "Four people are gone. The one who begged is safe."
     },
     "pullTheLever": {
       "trackLabel": "1 who begs",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "The one who begged is gone. Four people are safe."
     }
   },
   {
@@ -201,11 +233,13 @@
     "text": "Five strangers are on the main track. Your mom is on the side track.",
     "doNothing": {
       "trackLabel": "5 strangers",
-      "peopleOnTrack": 5
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. Mom asks if you have eaten."
     },
     "pullTheLever": {
       "trackLabel": "Your mom",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "Your mom is gone. Five strangers are safe."
     }
   },
   {
@@ -213,11 +247,13 @@
     "text": "The same five strangers, the same mom. But now she shouts: \"Pull it!\"",
     "doNothing": {
       "trackLabel": "5 strangers",
-      "peopleOnTrack": 5
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. Mom is alive, and angry."
     },
     "pullTheLever": {
       "trackLabel": "Your mom",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "Your mom is gone. You did what she said."
     }
   },
   {
@@ -225,11 +261,13 @@
     "text": "Three people are on the main track. Pull the lever, and the trolley derails. The two passengers inside die.",
     "doNothing": {
       "trackLabel": "3 people",
-      "peopleOnTrack": 3
+      "peopleOnTrack": 3,
+      "outcome": "Three people are gone. The trolley is on time."
     },
     "pullTheLever": {
       "trackLabel": "2 passengers",
-      "peopleOnTrack": 2
+      "peopleOnTrack": 2,
+      "outcome": "Two passengers are gone. They had paid for a ticket."
     },
     "credit": "Based on the Moral Machine, 2018"
   },
@@ -238,11 +276,13 @@
     "text": "Back to the start: five people or one person. Is your answer still the same?",
     "doNothing": {
       "trackLabel": "5 people",
-      "peopleOnTrack": 5
+      "peopleOnTrack": 5,
+      "outcome": "Five people are gone. You knew the question."
     },
     "pullTheLever": {
       "trackLabel": "1 person",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "One person is gone. It did not get easier."
     }
   },
   {
@@ -250,11 +290,13 @@
     "text": "Last stop. Five strangers are on the main track, and the one on the side track is you. Pull the lever, and the trolley hits you.",
     "doNothing": {
       "trackLabel": "5 strangers",
-      "peopleOnTrack": 5
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. You walk home alone."
     },
     "pullTheLever": {
       "trackLabel": "You",
-      "peopleOnTrack": 1
+      "peopleOnTrack": 1,
+      "outcome": "You are gone. Five strangers name a bench after you."
     },
     "credit": "Based on Judith Jarvis Thomson, 2008"
   }

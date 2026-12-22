@@ -25,7 +25,7 @@ function customPicks(...answers) {
   return answers.map((answer) => ({ key: null, pickedPosition: POSITIONS[answer] }));
 }
 
-// A player who picks the track with fewer people each time. The dog is not a person.
+// A player who picks the track with fewer people each time. The dogs are not people.
 const savesMostPeople = toPicks(
   Object.fromEntries(
     starterDilemmas.map(({ key, doNothing, pullTheLever }) => {
@@ -53,6 +53,14 @@ describe("the verdict title", () => {
     ],
     ["Mom's bodyguard", answerAll("leave", { "stranger-or-money": "pull" })],
     ["Dog person", answerAll("pull", { "strangers-or-dog": "leave", "you-on-the-track": "leave" })],
+    [
+      "Case by case",
+      answerAll("pull", {
+        "strangers-or-dog": "leave",
+        "dogs-or-hater": "leave",
+        "you-on-the-track": "leave",
+      }),
+    ],
     [
       "Still thinking about it",
       answerAll("pull", { "classic-again": "leave", "you-on-the-track": "leave" }),
@@ -107,8 +115,8 @@ describe("the verdict lines", () => {
       {
         classic: "leave",
         derail: "leave",
-        "influencers-or-worker": "leave",
-        "nobody-knows": "leave",
+        "firefighter-or-kid": "leave",
+        "homeless-or-ceo": "leave",
         "one-begs": "leave",
       },
       ["5 dilemmas, and the lever never moved."],
@@ -116,10 +124,10 @@ describe("the verdict lines", () => {
     [
       {
         "homeless-or-ceo": "pull",
-        "workers-or-prisoners": "pull",
+        "firefighter-or-kid": "pull",
         "family-or-strangers": "pull",
         derail: "pull",
-        "nobody-knows": "pull",
+        "brother-or-husband": "pull",
       },
       ["5 dilemmas, 5 pulls. The lever needs some oil."],
     ],
@@ -128,8 +136,8 @@ describe("the verdict lines", () => {
       {
         "family-or-strangers": "leave",
         derail: "pull",
-        "influencers-or-worker": "pull",
-        "nobody-knows": "pull",
+        "workers-or-teenager": "pull",
+        "classic-again": "pull",
         "one-begs": "pull",
       },
       ["You saved the bigger group of people every single time: 5 out of 5."],
@@ -138,8 +146,8 @@ describe("the verdict lines", () => {
       {
         "family-or-strangers": "leave",
         derail: "pull",
-        "influencers-or-worker": "pull",
-        "nobody-knows": "pull",
+        "workers-or-teenager": "pull",
+        "one-begs": "pull",
       },
       [],
     ],
@@ -248,28 +256,78 @@ describe("the verdict lines", () => {
         "strangers-or-dog": "leave",
         "stranger-or-money": "leave",
         "stranger-or-car": "leave",
-        "stranger-or-boss": "leave",
+        "robber-or-boss": "leave",
       },
-      ["You chose your dog, a million dollars, your ex's car and your boss over strangers."],
+      ["You chose your dog, a million dollars and your ex's car over strangers."],
     ],
     [
       {
         "strangers-or-dog": "pull",
         "stranger-or-money": "pull",
         "stranger-or-car": "pull",
-        "stranger-or-boss": "pull",
+        "robber-or-boss": "leave",
       },
-      ["You gave up your dog, a million dollars, your ex's car and your boss to save strangers."],
+      [
+        "You gave up your dog, a million dollars and your ex's car to save strangers. Your boss is fine.",
+      ],
     ],
     [
-      { "strangers-or-dog": "leave", "stranger-or-car": "leave", "stranger-or-boss": "pull" },
+      { "stranger-or-money": "pull", "stranger-or-car": "pull", "robber-or-boss": "pull" },
+      ["You gave up a million dollars and your ex's car to save strangers."],
+    ],
+    [
+      { "strangers-or-dog": "leave", "stranger-or-car": "leave", "robber-or-boss": "pull" },
       ["You chose your dog and your ex's car over strangers. Your boss was not so lucky."],
     ],
     [{ "strangers-or-dog": "leave" }, ["You chose your dog over two strangers."]],
     [{ "stranger-or-car": "pull" }, ["You gave up your ex's car to save a stranger."]],
+    [{ "robber-or-boss": "leave" }, []],
+    // The car of the ex against a stranger, and then against the ex
     [
-      { "stranger-or-boss": "leave" },
-      ["You chose your boss over a stranger. Time to ask for a raise."],
+      { "stranger-or-car": "pull", "ex-or-car": "leave" },
+      ["You gave up your ex's car for a stranger, but not for your ex."],
+    ],
+    [
+      { "stranger-or-car": "leave", "ex-or-car": "pull" },
+      ["A stranger was not worth your ex's car. Your ex was."],
+    ],
+    [
+      { "stranger-or-car": "leave", "ex-or-car": "leave" },
+      ["You chose your ex's car over a stranger, and then over your ex. It must be a nice car."],
+    ],
+    [
+      { "stranger-or-car": "pull", "ex-or-car": "pull" },
+      ["You gave up your ex's car to save a stranger."],
+    ],
+    [{ "ex-or-car": "pull" }, []],
+    // Six dogs
+    [
+      { "strangers-or-dog": "leave", "dogs-or-hater": "pull" },
+      ["You saved all six dogs. It cost three people."],
+    ],
+    [
+      { "strangers-or-dog": "pull", "dogs-or-hater": "leave" },
+      ["Six dogs, and you saved none of them. The dog hater says hi."],
+    ],
+    [
+      { "strangers-or-dog": "leave", "dogs-or-hater": "leave" },
+      ["You chose your dog over two strangers."],
+    ],
+    [{ "dogs-or-hater": "pull" }, []],
+    // What another line tells already is not in the list of things.
+    [
+      {
+        "strangers-or-dog": "leave",
+        "dogs-or-hater": "pull",
+        "stranger-or-money": "leave",
+        "stranger-or-car": "pull",
+        "ex-or-car": "leave",
+      },
+      [
+        "You gave up your ex's car for a stranger, but not for your ex.",
+        "You saved all six dogs. It cost three people.",
+        "You chose a million dollars over a stranger.",
+      ],
     ],
     // The first question again
     [
@@ -292,9 +350,9 @@ describe("the verdict lines", () => {
     expect(getVerdict(toPicks(answers)).lines).toEqual(lines);
   });
 
-  test("a player who saves the most people does so 12 times", () => {
+  test("a player who saves the most people does so 9 times", () => {
     expect(getVerdict(savesMostPeople).lines[0]).toBe(
-      "You saved the bigger group of people every single time: 12 out of 12.",
+      "You saved the bigger group of people every single time: 9 out of 9.",
     );
   });
 
@@ -305,7 +363,7 @@ describe("the verdict lines", () => {
       "You chose five strangers over your mom, twice. Maybe give her a call.",
       "You would give your own life for five strangers.",
       "The baby lost twice: to an old lady, and to your grandma.",
-      "You gave up your dog, a million dollars, your ex's car and your boss to save strangers.",
+      "You gave up your dog, a million dollars and your ex's car to save strangers.",
     ]);
   });
 
@@ -322,7 +380,7 @@ describe("the verdict lines", () => {
   test("a player who never pulled gets only lines about dilemmas they answered", () => {
     const habit = "5 dilemmas, and the lever never moved.";
     const others = Object.fromEntries(
-      ["derail", "nobody-knows", "one-begs", "homeless-or-ceo"].map((key) => [key, "leave"]),
+      ["derail", "ex-or-car", "one-begs", "homeless-or-ceo"].map((key) => [key, "leave"]),
     );
     for (const [key, line] of [
       ["strangers-or-mom", "Your mom is fine, and you did not lift a finger."],
@@ -372,8 +430,10 @@ describe("the verdict lines", () => {
       "grandma-or-baby",
       "three-or-three",
       "strangers-or-dog",
-      "stranger-or-money",
-      "stranger-or-boss",
+      "stranger-or-car",
+      "ex-or-car",
+      "dogs-or-hater",
+      "robber-or-boss",
       "strangers-or-mom",
       "mom-shouts",
       "you-on-the-track",

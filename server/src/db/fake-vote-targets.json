@@ -20,8 +20,8 @@
     "source": "estimate"
   },
   {
-    "key": "workers-or-prisoners",
-    "pullTheLeverPercent": 68,
+    "key": "robber-or-boss",
+    "pullTheLeverPercent": 34,
     "source": "estimate"
   },
   {
@@ -35,28 +35,13 @@
     "source": "estimate"
   },
   {
-    "key": "helpers-or-scientist",
-    "pullTheLeverPercent": 40,
-    "source": "estimate"
-  },
-  {
-    "key": "family-or-strangers",
-    "pullTheLeverPercent": 30,
-    "source": "estimate"
-  },
-  {
-    "key": "influencers-or-worker",
-    "pullTheLeverPercent": 36,
-    "source": "estimate"
-  },
-  {
-    "key": "strangers-or-dog",
-    "pullTheLeverPercent": 52,
-    "source": "estimate"
-  },
-  {
     "key": "stranger-or-money",
     "pullTheLeverPercent": 80,
+    "source": "estimate"
+  },
+  {
+    "key": "firefighter-or-kid",
+    "pullTheLeverPercent": 22,
     "source": "estimate"
   },
   {
@@ -65,13 +50,28 @@
     "source": "estimate"
   },
   {
-    "key": "stranger-or-boss",
-    "pullTheLeverPercent": 42,
+    "key": "ex-or-car",
+    "pullTheLeverPercent": 61,
     "source": "estimate"
   },
   {
-    "key": "nobody-knows",
-    "pullTheLeverPercent": 74,
+    "key": "family-or-strangers",
+    "pullTheLeverPercent": 30,
+    "source": "estimate"
+  },
+  {
+    "key": "brother-or-husband",
+    "pullTheLeverPercent": 41,
+    "source": "estimate"
+  },
+  {
+    "key": "strangers-or-dog",
+    "pullTheLeverPercent": 52,
+    "source": "estimate"
+  },
+  {
+    "key": "dogs-or-hater",
+    "pullTheLeverPercent": 58,
     "source": "estimate"
   },
   {

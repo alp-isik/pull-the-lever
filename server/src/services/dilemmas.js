@@ -1,3 +1,5 @@
+// "with { type: 'json' }" tells Node to load the file as JSON data, not as code.
+import starterDilemmas from "../db/dilemmas.json" with { type: "json" };
 import { Dilemma, Option, Vote } from "../models/index.js";
 import { deleteRow } from "./rows.js";
 
@@ -6,6 +8,15 @@ const TOP_TRACK_FIRST = [Option, "position", "ASC"];
 
 // Every dilemma has the same two answers. The first takes the top (straight) track.
 const ANSWERS = ["Leave it", "Pull it"];
+
+// What each answer to a starter dilemma did, in one line for the result: key -> [Leave it, Pull it]. It comes
+// from the file and not from the database, so a better line needs no new database.
+const OUTCOMES = new Map(
+  starterDilemmas.map(({ key, doNothing, pullTheLever }) => [
+    key,
+    [doNothing.outcome, pullTheLever.outcome],
+  ]),
+);
 
 // One dilemma with the top track's option first, or null.
 async function findDilemma(dilemmaId, transaction) {
@@ -90,6 +101,8 @@ export function toDilemmaJson(dilemma) {
       position: option.position,
       trackLabel: option.trackLabel,
       peopleOnTrack: option.peopleOnTrack,
+      // null for a dilemma from the admin page. The result then only says how many agree.
+      outcome: OUTCOMES.get(dilemma.key)?.[option.position] ?? null,
     })),
   };
 }

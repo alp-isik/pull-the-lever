@@ -88,19 +88,19 @@ function countToys() {
   });
 }
 
-// Pulls for the dog, the money, the car, the boss, mom and the player. What the trolley hits then,
-// counted by hand from dilemmas.json: 1 person, an old lady, a baby, 3 strangers, 3 prisoners, a CEO, a
-// teenager, 3 helpers, 5 strangers, 3 influencers, the dog, the money, the car, the boss, 1 person, 1 who
-// begs, 5 strangers, mom, 3 people, the player and 5 people.
+// Pulls for the dog, the money, the car both times, the boss, mom and the player. What the trolley hits
+// then, counted by hand from dilemmas.json: 1 person, an old lady, a baby, 3 strangers, the boss, a CEO, a
+// teenager, the money, a firefighter, the car, the car again, 5 strangers, the husband, the dog, a dog hater,
+// 1 who begs, 5 strangers, mom, 3 people, 5 people and the player.
 const MIXED_PULLS = [
-  ...["classic", "grandma-or-baby", "workers-or-prisoners", "homeless-or-ceo"],
-  ...["workers-or-teenager", "family-or-strangers", "strangers-or-dog", "stranger-or-money"],
-  ...["stranger-or-car", "stranger-or-boss", "nobody-knows", "one-begs", "mom-shouts"],
+  ...["classic", "grandma-or-baby", "robber-or-boss", "homeless-or-ceo", "workers-or-teenager"],
+  ...["stranger-or-money", "stranger-or-car", "ex-or-car", "family-or-strangers"],
+  ...["brother-or-husband", "strangers-or-dog", "dogs-or-hater", "one-begs", "mom-shouts"],
   "you-on-the-track",
 ];
 const MIXED_BOARD = [
-  "You hit 39 people, a dog and yourself.",
-  "Also your ex's car and a million dollars.",
+  "You hit 32 people, a dog and yourself.",
+  "Also your ex's car twice and a million dollars.",
 ];
 
 test("everyone the player hit is on the photo, and the board counts them", async () => {
@@ -110,14 +110,13 @@ test("everyone the player hit is on the photo, and the board counts them", async
 
   assert.deepEqual(await getBoard(), MIXED_BOARD);
   assert.deepEqual(await countToys(), {
-    // The single persons are doll-6, the 5 strangers of the family question doll-6 to doll-2, and the
-    // others on the main track doll-1 to doll-3 or doll-5.
-    ...{ "tied/doll-1": 4, "tied/doll-2": 5, "tied/doll-3": 5, "tied/doll-4": 3, "tied/doll-5": 3 },
-    ...{ "tied/doll-6": 3, "tied/old": 1, "tied/baby": 1, "tied/prisoner": 3, "tied/ceo": 1 },
-    ...{ "tied/teenager": 1, "tied/teacher": 1, "tied/nurse": 1, "tied/firefighter": 1 },
-    ...{ "tied/influencer-1": 1, "tied/influencer-2": 1, "tied/influencer-3": 1, "tied/dog": 1 },
-    ...{ "tied/boss": 1, "tied/beggar": 1, "tied/mother": 1, "untied/you": 1 },
-    ...{ "things/car-wreck": 1, "things/bag-burst": 1, "player/lever-pulled": 1 },
+    // The first person and the dog hater are doll-6, the husband doll-5, the 5 strangers of the family question
+    // doll-6 to doll-2, and the others on the main track doll-1 to doll-3 or doll-5.
+    ...{ "tied/doll-1": 4, "tied/doll-2": 5, "tied/doll-3": 5, "tied/doll-4": 3, "tied/doll-5": 4 },
+    ...{ "tied/doll-6": 3, "tied/old": 1, "tied/baby": 1, "tied/ceo": 1, "tied/teenager": 1 },
+    ...{ "tied/firefighter": 1, "tied/dog": 1, "tied/boss": 1, "tied/beggar": 1 },
+    ...{ "tied/mother": 1, "untied/you": 1 },
+    ...{ "things/car-wreck": 2, "things/bag-burst": 1, "player/lever-pulled": 1 },
   });
   assert.equal(await page.locator(".photo-tag").innerText(), "YOU");
 });
@@ -126,8 +125,8 @@ test("a player who never pulled stands next to the photo, alive", async () => {
   await startNewGame();
   await answer([]);
   await openEndScreen();
-  assert.deepEqual(await getBoard(), ["You hit 59 people.", "The money is fine."]);
-  assert.equal(await dolls().count(), 59);
+  assert.deepEqual(await getBoard(), ["You hit 51 people and 5 dogs.", "The money is fine."]);
+  assert.equal(await dolls().count(), 56);
   assert.equal((await countToys())["player/rest"], 1);
   assert.equal(await page.locator(".photo-tag").count(), 0);
 });
@@ -168,13 +167,13 @@ test("a screen reader hears who is there, and the board with the heading", async
   const label = await photo().getByRole("img").getAttribute("aria-label");
   assert.match(
     label,
-    /^A group photo of everyone you hit, standing in rows with X eyes: you, 37 strangers/,
+    /^A group photo of everyone you hit, standing in rows with X eyes: you, 36 strangers/,
   );
   const described = await page.evaluate(() => {
     const id = document.querySelector("h1").getAttribute("aria-describedby");
     return document.getElementById(id).textContent;
   });
-  assert.match(described, /^You hit 54 people and yourself\./);
+  assert.match(described, /^You hit 46 people, 5 dogs and yourself\./);
 });
 
 test("the photo shows when all its pictures are there, and also when one never comes", async () => {
@@ -187,12 +186,12 @@ test("the photo shows when all its pictures are there, and also when one never c
     await route.abort();
   });
   await page.goto(`${origin}/play`);
-  await page.getByText("You hit 59 people.").waitFor();
+  await page.getByText("You hit 51 people and 5 dogs.").waitFor();
   await page.waitForTimeout(500);
   assert.equal(await dolls().count(), 0);
   letGo();
   await dolls().first().waitFor();
-  assert.equal(await dolls().count(), 59);
+  assert.equal(await dolls().count(), 56);
 });
 
 test("the last vote asks for the pictures, so the photo is there at once", async () => {
@@ -249,11 +248,11 @@ test("labels from the admin page: every doll and thing that they bring", async (
   }
   await answer([]);
   await openEndScreen();
-  // The first 5 starter dilemmas had 13 people on the main track, and now 8 people, 3 dogs and a car.
-  assert.deepEqual(await getBoard(), ["You hit 54 people and 3 dogs.", "Also a car."]);
+  // The first 5 starter dilemmas had 11 people on the main track, and now 8 people, 3 dogs and a car.
+  assert.deepEqual(await getBoard(), ["You hit 48 people and 8 dogs.", "Also a car."]);
   const counts = await countToys();
   assert.equal(counts["tied/villain"], 1);
-  assert.equal(counts["tied/dog"], 3);
+  assert.equal(counts["tied/dog"], 8);
   assert.equal(counts["things/car-wreck"], 1);
 });
 
@@ -299,8 +298,8 @@ test("the picture to share is 1200 x 630, also at night, and says I", async () =
   assert.ok(picture.corner.every((value) => value > 235));
   assert.ok(file.length < 500000, `${file.length} bytes`);
   assert.deepEqual(await page.evaluate(() => window.drawnTexts), [
-    "I hit 39 people, a dog and myself.",
-    "Also my ex's car and a million dollars.",
+    "I hit 32 people, a dog and myself.",
+    "Also my ex's car twice and a million dollars.",
     "ME",
     "Pull the Lever",
     "Does what mom says.",

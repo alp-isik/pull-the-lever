@@ -33,19 +33,43 @@ function describeAgreement(category, pickedResult, totalVotes) {
   return `${agreePercent} agree with you. People are split on this one.`;
 }
 
-// The result of a vote in words: how many agree with the kept pick, and below it the number of
-// votes, with a note when the server kept an earlier vote. Then two parts that are often null: if
-// the answer is the same as at the start, and who thought of the dilemma.
-export function describeResults(results, dilemma, dilemmas) {
-  const pickedResult = findOptionResult(results, results.pickedOptionId);
-  const votes = results.totalVotes === 1 ? "vote" : "votes";
-  let details = `${results.totalVotes} ${votes} so far.`;
-  if (results.isEarlierVote) {
-    details = `${details} ${EARLIER_VOTE_NOTE}`;
+function countVotes(totalVotes) {
+  return `${totalVotes} ${totalVotes === 1 ? "vote" : "votes"}`;
+}
+
+// The small line under the line that says what the answer did: "Only 12% would do the same. 340 votes." It is one
+// row on a small phone, so with an earlier vote it has only that note: the share is on the card too.
+function describeOthers({ category, totalVotes, isEarlierVote }, pickedResult) {
+  if (isEarlierVote) {
+    return EARLIER_VOTE_NOTE;
   }
+  if (totalVotes <= 1) {
+    return "You are the first to answer this one.";
+  }
+  const agreePercent =
+    category === "hotTake"
+      ? formatSmallPercent(pickedResult.percent, pickedResult.votes)
+      : formatPercentAtStart(pickedResult.percent, pickedResult.votes, totalVotes);
+  return `${agreePercent} would do the same. ${countVotes(totalVotes)}.`;
+}
+
+// The small line under the sentence that says how many agree.
+function describeVotes({ totalVotes, isEarlierVote }) {
+  const votes = `${countVotes(totalVotes)} so far.`;
+  return isEarlierVote ? `${votes} ${EARLIER_VOTE_NOTE}` : votes;
+}
+
+// The result of a vote in words, as a big sentence and a small line below it. A starter dilemma says what the
+// kept pick did, and below it how many would do the same. Any other one says how many agree, and below it the
+// number of votes. Then two parts that are often null: if the answer is the same as at the start, and who
+// thought of the dilemma.
+export function describeResults(results, dilemma, dilemmas) {
+  const { category, pickedOptionId, totalVotes } = results;
+  const pickedResult = findOptionResult(results, pickedOptionId);
+  const { outcome } = dilemma.options.find(({ id }) => id === pickedOptionId);
   return {
-    sentence: describeAgreement(results.category, pickedResult, results.totalVotes),
-    details,
+    sentence: outcome ?? describeAgreement(category, pickedResult, totalVotes),
+    details: outcome ? describeOthers(results, pickedResult) : describeVotes(results),
     comparison: compareWithStart(dilemmas, dilemma.id),
     credit: dilemma.credit,
   };

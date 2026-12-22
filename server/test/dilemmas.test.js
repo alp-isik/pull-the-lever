@@ -64,7 +64,7 @@ describe("a dilemma that is not whole", () => {
   });
 });
 
-describe("the key and the credit of a starter dilemma", () => {
+describe("the key, the credit and the outcomes of a starter dilemma", () => {
   const tracks = {
     doNothing: { trackLabel: "2 strangers", peopleOnTrack: 2 },
     pullTheLever: { trackLabel: "Your dog", peopleOnTrack: 1 },
@@ -98,6 +98,19 @@ describe("the key and the credit of a starter dilemma", () => {
     ]);
   });
 
+  test("each option says what it did, and nothing in a dilemma without a key", async () => {
+    const list = await newPlayer(app).get("/api/dilemmas").expect(200);
+    const outcomes = list.body.map(({ options }) => options.map(({ outcome }) => outcome));
+    expect(outcomes).toEqual([
+      [null, null],
+      [null, null],
+      [
+        "Two strangers are gone. Your dog wags its tail.",
+        "Your dog is gone. Two strangers say sorry.",
+      ],
+    ]);
+  });
+
   test("the admin form can not set them", async () => {
     const admin = await loginAsAdmin(app);
     const added = await admin
@@ -114,13 +127,14 @@ describe("the key and the credit of a starter dilemma", () => {
       key: "strangers-or-dog",
       credit: "Based on the Moral Machine, 2018",
     });
+    expect(edited.options[1].outcome).toBe("Your dog is gone. Two strangers say sorry.");
   });
 
   test("go when the admin puts something else on a track", async () => {
     const otherAnimal = { trackLabel: "Your cat", peopleOnTrack: 1 };
     const edited = await editStarterDilemma({ pullTheLever: otherAnimal });
     expect(edited).toMatchObject({ key: null, credit: null });
-    expect(edited.options[1]).toMatchObject(otherAnimal);
+    expect(edited.options[1]).toMatchObject({ ...otherAnimal, outcome: null });
   });
 
   test("go when the admin changes the number of people", async () => {

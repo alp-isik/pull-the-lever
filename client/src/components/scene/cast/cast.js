@@ -11,7 +11,8 @@ const THING_RULES = [
 // The first rule that matches the label wins, and its dolls repeat to fill the track. "you" only
 // matches the whole label, so "Your child" is a child and "1 + your trial" gets plain dolls.
 // "pregnant" comes before "mother", so "Mother-to-be" is the pregnant doll. The dog comes first, so
-// "Your family dog" is a dog. A person with a dog is not.
+// "Your family dog" is a dog. A person with a dog is not. The ex and the husband are plain people, each with a
+// face that the plain dolls of the questions before them do not have.
 const DOLL_RULES = [
   { dolls: ["dog"], pattern: /^(?!.*\b(and|with)\b).*\bdogs?\s*$/i },
   { dolls: ["villain"], pattern: /\b(man who tied|captors?|enemy|enemies)\b/i },
@@ -39,6 +40,8 @@ const DOLL_RULES = [
   { dolls: ["mother"], pattern: /\b(mothers?|moms?)\b/i },
   { dolls: ["dad"], pattern: /\b(fathers?|dads?)\b/i },
   { dolls: ["beggar"], pattern: /\bbegs?\b/i },
+  { dolls: ["doll-4"], pattern: /\bex\s*$/i },
+  { dolls: ["doll-5"], pattern: /\bhusbands?\b/i },
   { dolls: ["you"], pattern: /^\s*you\s*$/i },
 ];
 

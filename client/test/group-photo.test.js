@@ -28,19 +28,20 @@ function playGame(pulledKeys) {
   );
 }
 
-// Pulls for the dog, the money, the car and the boss, for mom when she shouts, and for the player.
+// Pulls for the dog, the money, the car both times and the boss, for mom when she shouts, and for the player.
 const MIXED_GAME = playGame([
   "classic",
   "grandma-or-baby",
-  "workers-or-prisoners",
+  "robber-or-boss",
   "homeless-or-ceo",
   "workers-or-teenager",
-  "family-or-strangers",
-  "strangers-or-dog",
   "stranger-or-money",
   "stranger-or-car",
-  "stranger-or-boss",
-  "nobody-knows",
+  "ex-or-car",
+  "family-or-strangers",
+  "brother-or-husband",
+  "strangers-or-dog",
+  "dogs-or-hater",
   "one-begs",
   "mom-shouts",
   "you-on-the-track",
@@ -50,7 +51,7 @@ describe("who is on the photo", () => {
   test("the same dolls and things as on the picked tracks", () => {
     expect(
       getNames([
-        pickStarter("helpers-or-scientist", "leave"),
+        pickCustom("3 helpers", 3),
         pickStarter("strangers-or-dog", "pull"),
         pickStarter("stranger-or-car", "pull"),
         pickStarter("three-or-three", "pull"),
@@ -92,6 +93,18 @@ describe("the board", () => {
       "Nobody got hurt.",
     ],
     [
+      "the car of the ex both times",
+      [pickStarter("stranger-or-car", "pull"), pickStarter("ex-or-car", "pull")],
+      "You hit your ex's car twice.",
+      "Nobody got hurt.",
+    ],
+    [
+      "the car of the ex and another one",
+      [pickStarter("ex-or-car", "pull"), pickCustom("A car", 1)],
+      "You hit 2 cars.",
+      "Nobody got hurt.",
+    ],
+    [
       "both things, and nobody else",
       [pickStarter("stranger-or-car", "pull"), pickStarter("stranger-or-money", "pull")],
       "You hit your ex's car and a million dollars.",
@@ -116,6 +129,12 @@ describe("the board", () => {
       "Your ex's car is fine.",
     ],
     [
+      "the ex, and not the car",
+      [pickStarter("ex-or-car", "leave")],
+      "You hit 1 person.",
+      "Your ex's car is fine.",
+    ],
+    [
       "one thing was hit and the other one spared",
       [pickStarter("stranger-or-money", "leave"), pickStarter("stranger-or-car", "pull")],
       "You hit 1 person.",
@@ -128,19 +147,19 @@ describe("the board", () => {
 
   test("a whole game", () => {
     expect(getBoard(MIXED_GAME)).toEqual({
-      main: "You hit 39 people, a\u00a0dog and yourself.",
-      more: "Also your ex's car and a million dollars.",
+      main: "You hit 32 people, a\u00a0dog and yourself.",
+      more: "Also your ex's car twice and a million dollars.",
     });
     expect(getBoard(playGame([]))).toEqual({
-      main: "You hit 59 people.",
+      main: "You hit 51 people and 5 dogs.",
       more: "The money is fine.",
     });
   });
 
   test("on the shared picture, the player speaks", () => {
     expect(getBoard(MIXED_GAME, "me")).toEqual({
-      main: "I hit 39 people, a\u00a0dog and myself.",
-      more: "Also my ex's car and a million dollars.",
+      main: "I hit 32 people, a\u00a0dog and myself.",
+      more: "Also my ex's car twice and a million dollars.",
     });
     expect(getBoard([pickStarter("stranger-or-car", "leave")], "me").more).toBe(
       "My ex's car is fine.",
@@ -211,7 +230,7 @@ describe("the description for screen readers", () => {
   test("says who stands there, the biggest groups first", () => {
     const picks = [
       pickStarter("old-lady-or-baby", "leave"),
-      pickStarter("workers-or-prisoners", "pull"),
+      pickCustom("3 prisoners", 3, 1),
       pickStarter("strangers-or-mom", "leave"),
       pickStarter("stranger-or-car", "pull"),
       pickStarter("you-on-the-track", "pull"),

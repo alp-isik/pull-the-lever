@@ -147,6 +147,7 @@ describe("admin", () => {
           position: 0,
           trackLabel: "3 people",
           peopleOnTrack: 3,
+          outcome: null,
         },
         {
           id: pullTheLever.id,
@@ -154,6 +155,7 @@ describe("admin", () => {
           position: 1,
           trackLabel: "2 people",
           peopleOnTrack: 2,
+          outcome: null,
         },
       ],
     });

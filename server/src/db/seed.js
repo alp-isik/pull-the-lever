@@ -6,9 +6,13 @@ import starterDilemmas from "./dilemmas.json" with { type: "json" };
 
 await sequelize.sync();
 
-const existingCount = await Dilemma.count();
-if (existingCount > 0) {
-  console.log(`The database already has ${existingCount} dilemmas. Nothing was added.`);
+const existing = await Dilemma.findAll();
+if (existing.length > 0) {
+  console.log(`The database already has ${existing.length} dilemmas. Nothing was added.`);
+  const missing = starterDilemmas.filter(({ key }) => !existing.some((item) => item.key === key));
+  if (missing.length > 0) {
+    console.log(`${missing.length} starter dilemmas are not in it. How to get them: docs/setup.md`);
+  }
 } else {
   // All or none: after a stop halfway, the next run starts again from an empty database.
   await sequelize.transaction(async (transaction) => {

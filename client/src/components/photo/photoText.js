@@ -15,9 +15,9 @@ const VOICES = {
   me: { subject: "I", self: "myself", owner: "my" },
 };
 
-// The two things of the starter dilemmas, with a name of their own. Any other car or bag, from the admin
-// form, is just "a car" or "a bag of money".
-const STARTER_CAR = "stranger-or-car";
+// The two things of the starter dilemmas, with a name of their own. The car of the ex is in two of them. Any
+// other car or bag, from the admin form, is just "a car" or "a bag of money".
+const STARTER_CARS = ["stranger-or-car", "ex-or-car"];
 const STARTER_MONEY = "stranger-or-money";
 
 // What each kind of doll is called in the description.
@@ -69,10 +69,11 @@ function nameThings(hits, owner) {
   const parts = [];
   const cars = hits.filter(({ name }) => name === "car");
   const bags = hits.filter(({ name }) => name === "bag");
-  if (cars.length === 1) {
-    parts.push(cars[0].key === STARTER_CAR ? `${owner} ex's car` : "a car");
-  } else if (cars.length > 1) {
-    parts.push(`${cars.length} cars`);
+  if (cars.length > 0 && cars.every(({ key }) => STARTER_CARS.includes(key))) {
+    // It is the same car.
+    parts.push(`${owner} ex's car${cars.length === 1 ? "" : " twice"}`);
+  } else if (cars.length > 0) {
+    parts.push(cars.length === 1 ? "a car" : `${cars.length} cars`);
   }
   if (bags.length === 1) {
     parts.push(bags[0].key === STARTER_MONEY ? "a million dollars" : "a bag of money");
@@ -106,7 +107,7 @@ function describeSpared(picks, owner) {
   if (hasAnswered(STARTER_MONEY)) {
     return "The money is fine.";
   }
-  if (hasAnswered(STARTER_CAR)) {
+  if (STARTER_CARS.some(hasAnswered)) {
     return `${owner.charAt(0).toUpperCase()}${owner.slice(1)} ex's car is fine.`;
   }
   return null;

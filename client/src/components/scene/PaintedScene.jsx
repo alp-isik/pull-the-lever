@@ -58,7 +58,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 // steps: how many steps down the tracks have gone in this game. With it and the tile, the grass stays in its place
 // when the stage moves on to the next tile.
-// act: what a person on a track does before the vote (acts.js), or null.
+// act: what the people on a track do before the vote (acts.js), or null.
 //
 // When the player turns the phone and the staging changes with it, the scene mounts again. It then cuts to where it
 // was: no tram drives the same way twice.
@@ -391,7 +391,7 @@ function Scene({
             </svg>
             {act?.shout && (
               <Shout
-                item={lineups[act.side].items[0]}
+                item={lineups[act.sides[0]].items[0]}
                 text={act.shout}
                 delaySeconds={arrivalSeconds}
                 isOver={pickedSide !== null}

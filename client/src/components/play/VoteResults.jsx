@@ -21,7 +21,7 @@ export default function VoteResults({
       <div
         className={`${inQuestionRoom} flex flex-col items-center gap-2 max-sm:z-1 max-sm:justify-center max-sm:gap-0.5 sm:short:gap-1.5`}
       >
-        <p className="text-lg leading-tight font-bold text-balance sm:text-2xl sm:leading-8 short-wide:text-base short-wide:leading-snug short-wide:max-[52rem]:text-sm">
+        <p className="text-lg leading-tight font-bold text-balance sm:text-xl sm:leading-8 md:text-2xl short-wide:text-base short-wide:leading-snug short-wide:max-[52rem]:text-sm">
           {texts.sentence}
         </p>
         {/* One row on a wide screen. On a phone, the credit gets its own row, and -mx-3 lets the
