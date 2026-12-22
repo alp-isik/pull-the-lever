@@ -1,10 +1,10 @@
 // The sound button and the volume slider.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getAnswer } from "../helpers/steps.js";
 import {
   closePage,
   forgetSounds,
-  getAnswer,
   getSounds,
   MUSIC,
   openLoudPage,

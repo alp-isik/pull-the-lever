@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANSWERS, FIVE_PEOPLE, toTrack, updateDilemma, Vote } from "../../scripts/start-game.js";
-import { getAnswer, holdRequests, waitForDrive } from "../helpers/steps.js";
+import { getAnswer, holdRequests } from "../helpers/steps.js";
 import {
   CITIES,
   dilemmas,
@@ -12,6 +12,7 @@ import {
   openFrontPage,
   origin,
   page,
+  waitForStart,
   waitForStop,
   waitForTram,
 } from "./player.js";
@@ -160,7 +161,7 @@ for (const waitMs of ANSWER_MOMENTS) {
     await page.waitForTimeout(300);
     await recordQuestion();
     await getButton().click();
-    await waitForDrive();
+    await waitForStart();
     await page.waitForTimeout(waitMs);
     await getAnswer(page, "bottom").click();
     await page.getByText("Your pick").waitFor({ timeout: 300 });
@@ -255,7 +256,7 @@ test("a vote that fails while the tram changes: the new tram comes, and the play
   await openQuestion();
   await page.route("**/votes", (route) => route.abort());
   await getButton().click();
-  await waitForDrive();
+  await waitForStart();
   await getAnswer(page, "top").click();
   await page.getByRole("alert").or(page.getByText("Pick a track again")).first().waitFor({
     state: "attached",
@@ -275,7 +276,7 @@ test("a question that is removed while the tram changes: the next one has the ne
     route.fulfill({ status: 404, json: { error: "This dilemma does not exist." } }),
   );
   await getButton().click();
-  await waitForDrive();
+  await waitForStart();
   await recordQuestion();
   await getAnswer(page, "top").click();
   await page.getByText("Second?").waitFor();

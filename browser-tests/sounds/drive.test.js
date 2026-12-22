@@ -1,12 +1,12 @@
 // The sounds of a drive: each starts with its motion, and the music leaves the hits alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getAnswer } from "../helpers/steps.js";
 import {
   assertAt,
   checkVoicesAndFaces,
   closePage,
   forgetSounds,
-  getAnswer,
   getKind,
   getKinds,
   getMood,

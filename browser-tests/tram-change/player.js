@@ -103,6 +103,7 @@ async function waitForMotion(isDriving) {
   );
 }
 
-export const waitForDrive = () => waitForMotion(true);
+// Waits until the old tram backs out.
+export const waitForStart = () => waitForMotion(true);
 // For a tram that is on its way in.
 export const waitForStop = () => waitForMotion(false);

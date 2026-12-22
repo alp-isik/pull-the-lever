@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FIVE_PEOPLE } from "../../scripts/start-game.js";
+import { getAnswer } from "../helpers/steps.js";
 import {
   checkVoicesAndFaces,
   closePage,
   forgetSounds,
-  getAnswer,
   getKind,
   getKinds,
   getMood,

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TRAMS } from "../../client/src/components/scene/tram/trams.js";
 import { ANSWERS, waitForPictures } from "../../scripts/start-game.js";
-import { holdRequests, waitForDrive } from "../helpers/steps.js";
+import { holdRequests } from "../helpers/steps.js";
 import {
   CITIES,
   getButton,
@@ -13,6 +13,7 @@ import {
   LAPTOP,
   openFrontPage,
   page,
+  waitForStart,
   waitForStop,
   waitForTram,
 } from "./player.js";
@@ -65,7 +66,7 @@ test("five clicks show all five trams, in the order of the list", async () => {
 test("a click while a tram drives does nothing", async () => {
   await openFrontPage();
   await getButton().click();
-  await waitForDrive();
+  await waitForStart();
   assert.deepEqual(await getTrams(), [CITIES[0]]);
   await getButton().click();
   await getButton().dblclick();

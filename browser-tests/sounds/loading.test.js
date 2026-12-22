@@ -1,10 +1,10 @@
 // No sound before the first click, a hidden tab, and a game without its sound files.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getAnswer } from "../helpers/steps.js";
 import {
   closePage,
   forgetSounds,
-  getAnswer,
   getKinds,
   getNextButton,
   getSounds,
