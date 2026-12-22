@@ -1,7 +1,7 @@
 // The colors of the painted pictures. The source art keeps the colors it was painted in, and the cut
 // scripts paint each part over with its color here (paint-tools.js), so a new color is a
-// change in this file and a new cut. The colors of the page are in client/src/index.css, and the
-// night light on the sprites is in client/src/components/scene/moonlight.js.
+// change in this file and a new cut. The colors of the page are in client/src/styles/index.css, and the
+// night light on the sprites is in client/src/components/scene/pictures/moonlight.js.
 //
 // A paint turns the color "from", as it is in the source art, into the color "to". A lighter or
 // darker spot of the part stays as much lighter or darker, so the light and the grain stay.
@@ -189,7 +189,7 @@ export const LEVER_COLORS = {
 // The wooden signs around the scene (cut-toy-parts.js): the face of the sign, and a rim for each use.
 // The night is the mirror of the day, and no part has a hue. The rim says what a part is: black (white
 // at night) is a part to press, gray is a sign to read, and a wide black one is the player's pick.
-// client/src/index.css has the same colors, for the moment before a picture loads.
+// client/src/styles/index.css has the same colors, for the moment before a picture loads.
 export const SIGN_COLORS = {
   day: { face: "#ffffff", main: "#2b2b2b", quiet: "#bdbdbd" },
   night: { face: "#1f1f1f", main: "#f2f2f2", quiet: "#4a4a4a" },

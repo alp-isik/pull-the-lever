@@ -1,6 +1,6 @@
 // The sound of the game, with the Web Audio that every browser has. From top to bottom: the files,
 // loading, playing, the music, the volume, and the first click.
-// When the scene makes which sound: components/scene/sceneSounds.js.
+// When the scene makes which sound: components/scene/sound/sceneSounds.js.
 //
 // The way of a sound, from the file to the speakers:
 //   MP3 file -> buffer (the sound itself, loaded once) -> source (one play of it)

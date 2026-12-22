@@ -1,9 +1,9 @@
 // The dolls and things the Play page draws on each track, picked from the track's label
-// (client/src/components/scene/cast.js).
+// (client/src/components/scene/cast/cast.js).
 import { describe, expect, test } from "vitest";
-import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
-import { getCast, getPlace } from "../src/components/scene/cast.js";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
+import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
+import { getCast, getPlace } from "../src/components/scene/cast/cast.js";
 
 // What stands on the two tracks of each starter dilemma, in play order.
 const STARTER_CASTS = {

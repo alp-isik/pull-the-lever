@@ -4,7 +4,7 @@ import App from "./App.jsx";
 // The font files come with the app, not from Google Fonts. "opsz" has the weight and the optical
 // size axes: big headings get the tighter letter shapes made for big text.
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
-import "./index.css";
+import "./styles/index.css";
 import { sinkOnEnter } from "./browser/sinkOnEnter.js";
 import { startSounds } from "./sounds.js";
 
@@ -17,7 +17,7 @@ const app = (
     <App />
   </StrictMode>
 );
-// The front page is there already, drawn at the build (front-page-plugin.js): the app takes it over.
+// The front page is there already, drawn at the build (vite-plugins/front-page.js): the app takes it over.
 if (root.hasChildNodes()) {
   hydrateRoot(root, app);
 } else {

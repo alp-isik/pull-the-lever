@@ -1,7 +1,7 @@
 // The tabs on the admin page, by the ARIA tabs pattern: only the selected tab is in the Tab order,
 // and the arrow keys, Home and End move to another tab.
 
-import { selectedTab, tabTray, unselectedTab } from "../styles.js";
+import { selectedTab, tabTray, unselectedTab } from "../../styles/classes.js";
 
 function tabId(key) {
   return `admin-tab-${key}`;

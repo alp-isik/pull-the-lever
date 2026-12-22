@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { focusHeading } from "../browser/pageStart.js";
+import { secondaryButton } from "../styles/classes.js";
 import ActionButton from "./ActionButton.jsx";
 import Notice from "./Notice.jsx";
-import { secondaryButton } from "./styles.js";
 
 // Shown when a page could not load its data: the error and a button to load it again.
 // onTryAgain() loads it again. It returns a promise and handles its own errors. When it works, the

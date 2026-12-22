@@ -1,16 +1,22 @@
 import { useId, useState } from "react";
-import { addDilemma, updateDilemma } from "../../api.js";
 import {
   MAX_DILEMMA_LENGTH,
   MAX_PEOPLE_ON_TRACK,
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
 } from "../../../../shared/limits.js";
+import { addDilemma, updateDilemma } from "../../api.js";
+import {
+  card,
+  choiceArrow,
+  primaryButton,
+  secondaryButton,
+  textField,
+} from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
-import FieldError from "../FieldError.jsx";
-import Notice from "../Notice.jsx";
+import FieldError from "../forms/FieldError.jsx";
 import { ChevronDownIcon } from "../icons.jsx";
-import { card, choiceArrow, primaryButton, secondaryButton, textField } from "../styles.js";
+import Notice from "../Notice.jsx";
 import { isSessionEnded } from "./session.js";
 
 const peopleChoices = [];

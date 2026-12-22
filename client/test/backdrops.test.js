@@ -1,7 +1,7 @@
 // Where a quay end closes the river at the join of two tiles after a derail
-// (client/src/components/scene/backdrops.js).
+// (client/src/components/scene/land/backdrops.js).
 import { expect, test } from "vitest";
-import { getJoinWater } from "../src/components/scene/backdrops.js";
+import { getJoinWater } from "../src/components/scene/land/backdrops.js";
 
 // Every city has its river at every tile edge, and the countryside has only land.
 test("the river of the tile before ends at the land of the countryside", () => {

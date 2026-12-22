@@ -21,9 +21,10 @@
 // Before the vote, a click on the waiting tram brings the tram of the next city (TramButton.jsx).
 // The sounds start and stop together with the motion (sceneSounds.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
-import Backdrop from "./Backdrop.jsx";
-import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./camera.js";
-import { getArrivalSeconds, isDerailed, startArrival, startDrive } from "./drive.js";
+import { getLineups, getRoundEnd } from "./cast/lineup.js";
+import Player, { animateLever } from "./cast/Player.jsx";
+import Shout from "./cast/Shout.jsx";
+import TrackItems from "./cast/TrackItems.jsx";
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
@@ -32,88 +33,25 @@ import {
   STEP,
   TILE_WIDTH,
 } from "./geometry.js";
-import { KINDS } from "./kinds.js";
-import { getLineup, getReaction } from "./lineup.js";
-import { MOONLIGHT_MATRIX } from "./moonlight.js";
-import Plants from "./Plants.jsx";
-import Player, { animateLever } from "./Player.jsx";
-import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
-import Shout from "./Shout.jsx";
-import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./Tracks.jsx";
-import Tram from "./Tram.jsx";
-import TramButton, { useTramChange } from "./TramButton.jsx";
-import { getTramPose } from "./tram-pose.js";
-import Wreck from "./Wreck.jsx";
+import Backdrop from "./land/Backdrop.jsx";
+import Plants from "./land/Plants.jsx";
+import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
+import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./motion/camera.js";
+import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
+import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
+import {
+  playArrivalSounds,
+  playDriveSounds,
+  relievePeople,
+  scarePeople,
+} from "./sound/sceneSounds.js";
+import Tram from "./tram/Tram.jsx";
+import TramButton from "./tram/TramButton.jsx";
+import { getTramPose } from "./tram/tramPose.js";
+import useTramChange from "./tram/useTramChange.js";
+import Wreck from "./tram/Wreck.jsx";
 
 const WAITING_POSE = getTramPose("top", 0);
-
-// The people and things of one round on one track. lineup: see lineup.js.
-// state: "waiting" in the current round, or the end of a round: "left" (not hit) or "dead".
-// face: the face the dolls show now. After the vote, drive.js changes the ones that are left.
-// firstFace: the one they have at the start of the round.
-// isPleading: they are not in danger now, but they beg or shout (acts.js), so they wriggle without a rest.
-function TrackItems({
-  side,
-  lineup,
-  state,
-  face,
-  firstFace = "calm",
-  isPleading = false,
-  shadowFill,
-}) {
-  const items = lineup.items.map((item) => {
-    const { Component } = KINDS[item.kind];
-    return (
-      <g
-        key={`${item.name}-${item.index}`}
-        className="scene-item"
-        data-side={side}
-        data-index={item.index}
-      >
-        <Component
-          item={item}
-          state={state}
-          firstFace={firstFace}
-          leftFace={face}
-          shadowFill={shadowFill}
-        />
-      </g>
-    );
-  });
-  // A hit doll flies past the dolls after it. On the main track it flies behind them, and on the
-  // lower track in front of them, so there the first doll is drawn last.
-  if (side === "bottom") {
-    items.reverse();
-  }
-  return (
-    <g
-      className={`scene-dolls ${isPleading ? "is-pleading" : ""}`}
-      data-side={side}
-      data-face={face}
-    >
-      {items}
-    </g>
-  );
-}
-
-function getLineups(stakes) {
-  return { top: getLineup("top", stakes.top), bottom: getLineup("bottom", stakes.bottom) };
-}
-
-// How a round ended: which track's dolls are dead, how the others look, and if the tram crashed.
-function getRoundEnd({ stakes, pickedSide }) {
-  const lineups = getLineups(stakes);
-  return {
-    lineups,
-    isPulled: pickedSide === "bottom",
-    isCrashed: isDerailed(stakes, pickedSide),
-    states: {
-      top: pickedSide === "top" ? "dead" : "left",
-      bottom: pickedSide === "bottom" ? "dead" : "left",
-    },
-    face: getReaction(lineups[pickedSide]),
-  };
-}
 
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.

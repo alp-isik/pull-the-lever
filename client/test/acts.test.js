@@ -1,8 +1,8 @@
 // What a person on a track does before the vote, because the question says it
-// (client/src/components/scene/acts.js).
+// (client/src/components/scene/cast/acts.js).
 import { expect, test } from "vitest";
-import { getAct } from "../src/components/scene/acts.js";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
+import { getAct } from "../src/components/scene/cast/acts.js";
 
 test("only the one who begs and the mom who shouts act, both on the side track", () => {
   const acting = starterDilemmas.filter(({ key }) => getAct(key) !== null);

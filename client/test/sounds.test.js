@@ -3,8 +3,8 @@
 // browser: scripts/browser-tests/test-sounds.js.
 import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getCast } from "../src/components/scene/cast.js";
-import { getVoices } from "../src/components/scene/voices.js";
+import { getCast } from "../src/components/scene/cast/cast.js";
+import { getVoices } from "../src/components/scene/sound/voices.js";
 
 // A browser's storage with these values in it.
 function stubStorage(values = {}) {

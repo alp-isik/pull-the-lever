@@ -10,6 +10,8 @@ import {
   getSuggestions,
   logoutAdmin,
 } from "../api.js";
+import { passFocusToHeading } from "../browser/pageStart.js";
+import usePageTitle from "../browser/usePageTitle.js";
 import ActionButton from "../components/ActionButton.jsx";
 import AdminTabs, { focusTab, TabPanel } from "../components/admin/AdminTabs.jsx";
 import DilemmaForm from "../components/admin/DilemmaForm.jsx";
@@ -17,12 +19,10 @@ import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import MessageList from "../components/admin/MessageList.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
-import { passFocusToHeading } from "../browser/pageStart.js";
-import { describeReportFacts } from "../components/report/reportFacts.js";
-import usePageTitle from "../browser/usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
-import { secondaryButton } from "../components/styles.js";
+import { describeReportFacts } from "../components/report/reportFacts.js";
+import { secondaryButton } from "../styles/classes.js";
 
 // A report in the shape MessageList shows. The dilemma's number is its place in the list now.
 function toReportMessage(report, dilemmas) {

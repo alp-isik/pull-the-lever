@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import DeleteQuestion from "../DeleteQuestion.jsx";
+import { iconButton } from "../../styles/classes.js";
+import DeleteQuestion from "../delete/DeleteQuestion.jsx";
 import { TrashIcon } from "../icons.jsx";
-import { iconButton } from "../styles.js";
 
 // The rows that can take the focus after this row's delete: first the rows after it, nearest first,
 // then the rows before it, nearest first. Read them before the delete, while the row is in the list.

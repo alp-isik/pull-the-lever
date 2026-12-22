@@ -14,7 +14,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { TRAMS } from "../client/src/components/scene/trams.js";
+import { TRAMS } from "../client/src/components/scene/tram/trams.js";
 
 const CPU_SLOWDOWN = 4;
 const PHONE = {

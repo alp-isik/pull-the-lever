@@ -1,5 +1,5 @@
+import { card, rowActions } from "../../styles/classes.js";
 import Notice from "../Notice.jsx";
-import { card, rowActions } from "../styles.js";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 
 function formatDate(isoDate) {

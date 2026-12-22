@@ -3,8 +3,8 @@
 // It shows when all its pictures are there, so nobody pops in one by one. The board is there at once.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useTheme from "../../browser/useTheme.js";
-import { MOONLIGHT_MATRIX } from "../scene/moonlight.js";
-import { getPictureUrl, loadPictures } from "../scene/sprites.js";
+import { MOONLIGHT_MATRIX } from "../scene/pictures/moonlight.js";
+import { getPictureUrl, loadPictures } from "../scene/pictures/sprites.js";
 import { getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
 import { describePhoto } from "./photoText.js";
 

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
-import { sendReport } from "../api.js";
-import TextForm from "../components/TextForm.jsx";
 import { MAX_REPORT_LENGTH } from "../../../shared/limits.js";
-import { collectReportFacts, describeReportFacts } from "../components/report/reportFacts.js";
+import { sendReport } from "../api.js";
 import usePageTitle from "../browser/usePageTitle.js";
+import TextForm from "../components/forms/TextForm.jsx";
+import { collectReportFacts, describeReportFacts } from "../components/report/reportFacts.js";
 
 // Players tell what is broken. Some facts that help to find the problem go with the text, and the
 // page shows each one before the player sends it.

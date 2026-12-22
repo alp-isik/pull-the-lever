@@ -6,7 +6,7 @@
 //    "The money is fine."
 // 3. When only things were hit, they are the big line, and the small one says "Nobody got hurt."
 // Plain JavaScript without React, so the tests can run it without a browser.
-import { isThing } from "../scene/cast.js";
+import { isThing } from "../scene/cast/cast.js";
 import { getKind } from "./hits.js";
 
 // The board on the page speaks to the player, and the one on the shared picture is the player who speaks.

@@ -1,10 +1,10 @@
 // The group photo on the end screen: who is on it (hits.js), the words of its board and its description
 // (photoText.js), and where everyone stands (photoLayout.js).
 import { describe, expect, test } from "vitest";
-import { getHits } from "../src/components/photo/hits.js";
-import { describePhoto, getBoardText } from "../src/components/photo/photoText.js";
-import { getPhotoLayout } from "../src/components/photo/photoLayout.js";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
+import { getHits } from "../src/components/photo/hits.js";
+import { getPhotoLayout } from "../src/components/photo/photoLayout.js";
+import { describePhoto, getBoardText } from "../src/components/photo/photoText.js";
 
 // The pick of one track of a starter dilemma, as the summary API sends it.
 function pickStarter(key, answer) {

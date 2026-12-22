@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import backdropLinks from "./backdrop-links-plugin.js";
-import frontPage from "./front-page-plugin.js";
+import backdropLinks from "./vite-plugins/backdrop-links.js";
+import frontPage from "./vite-plugins/front-page.js";
 
 // The scene images and the sounds keep their folders in the build, so "dolls/robber/calm.webp" still
 // says whose calm picture it is.

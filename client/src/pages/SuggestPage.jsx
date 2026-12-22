@@ -1,8 +1,8 @@
-import { sendSuggestion } from "../api.js";
-import GoodQuestion from "../components/GoodQuestion.jsx";
-import TextForm from "../components/TextForm.jsx";
 import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
+import { sendSuggestion } from "../api.js";
 import usePageTitle from "../browser/usePageTitle.js";
+import GoodQuestion from "../components/forms/GoodQuestion.jsx";
+import TextForm from "../components/forms/TextForm.jsx";
 
 // Players send ideas in their own words. The admin reads them and may turn one into a dilemma.
 export default function SuggestPage() {

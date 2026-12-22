@@ -1,7 +1,7 @@
 // Draws the group photo as a picture of 1200 x 630 to share, with the title of the verdict over it. It is
 // always the day, with the same places as on the page (photoLayout.js). The board and the title speak as
 // the player: "I hit 39 people".
-import { getPictureUrl } from "../scene/sprites.js";
+import { getPictureUrl } from "../scene/pictures/sprites.js";
 import { BOARD_BOTTOM, getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
 
 const WIDTH = 1200;

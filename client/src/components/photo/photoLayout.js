@@ -3,7 +3,7 @@
 // (GroupPhoto.jsx), and photoFile.js draws the same places into the picture to share.
 // The places are in scene units (geometry.js): x from the middle of the photo, y up from the feet of the
 // row in front. The result is in CSS px, from the top left corner of the photo.
-import { getBorderPicture, getClouds, getTilePicture } from "../scene/backdrops.js";
+import { isThing } from "../scene/cast/cast.js";
 import {
   BORDER_FOOT,
   BORDER_ROWS,
@@ -13,8 +13,8 @@ import {
   TILE_WIDTH,
   TRACK_PIECE_WIDTH,
 } from "../scene/geometry.js";
-import { getDollFolder, getSprite } from "../scene/sprites.js";
-import { isThing } from "../scene/cast.js";
+import { getBorderPicture, getClouds, getTilePicture } from "../scene/land/backdrops.js";
+import { getDollFolder, getSprite } from "../scene/pictures/sprites.js";
 import { getKind } from "./hits.js";
 
 // From this width on, the tram and the lever stand next to the group. On a phone the group fills the

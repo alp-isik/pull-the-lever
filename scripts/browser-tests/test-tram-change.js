@@ -4,7 +4,7 @@
 // tram. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
-import { TRAMS } from "../../client/src/components/scene/trams.js";
+import { TRAMS } from "../../client/src/components/scene/tram/trams.js";
 import {
   ANSWERS,
   createDilemma,

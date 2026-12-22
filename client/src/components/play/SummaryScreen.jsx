@@ -1,20 +1,8 @@
 import { useEffect, useEffectEvent, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { getPlayerSummary } from "../../api.js";
 import { pagePaths } from "../../../../shared/pagePaths.js";
+import { getPlayerSummary } from "../../api.js";
 import { passFocusToHeading } from "../../browser/pageStart.js";
-import { formatPercent, formatSmallPercent } from "./percent.js";
-import { getVerdict } from "./verdict.js";
-import EndButtons from "./EndButtons.jsx";
-import GroupPhoto from "../photo/GroupPhoto.jsx";
-import { getHits } from "../photo/hits.js";
-import { getBoardText } from "../photo/photoText.js";
-import { ChevronDownIcon } from "../icons.jsx";
-import LoadError from "../LoadError.jsx";
-import Notice from "../Notice.jsx";
-import PrivacyLink from "../PrivacyLink.jsx";
-import ReportLink from "../ReportLink.jsx";
-import ShareVerdict from "./ShareVerdict.jsx";
 import {
   card,
   largePrimaryButton,
@@ -23,7 +11,19 @@ import {
   openingLine,
   photoBox,
   quietLinks,
-} from "../styles.js";
+} from "../../styles/classes.js";
+import { ChevronDownIcon } from "../icons.jsx";
+import LoadError from "../LoadError.jsx";
+import Notice from "../Notice.jsx";
+import GroupPhoto from "../photo/GroupPhoto.jsx";
+import { getHits } from "../photo/hits.js";
+import { getBoardText } from "../photo/photoText.js";
+import PrivacyLink from "../PrivacyLink.jsx";
+import ReportLink from "../ReportLink.jsx";
+import EndButtons from "./EndButtons.jsx";
+import { formatPercent, formatSmallPercent } from "./percent.js";
+import ShareVerdict from "./ShareVerdict.jsx";
+import { getVerdict } from "./verdict.js";
 
 const HOT_TAKES_TO_SHOW = 3;
 

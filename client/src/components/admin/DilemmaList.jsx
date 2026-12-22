@@ -1,9 +1,9 @@
 import { Fragment, useState } from "react";
 import { flushSync } from "react-dom";
 import { announce } from "../../browser/announce.js";
-import Notice from "../Notice.jsx";
+import { card, iconButton, rowActions } from "../../styles/classes.js";
 import { PencilIcon } from "../icons.jsx";
-import { card, iconButton, rowActions } from "../styles.js";
+import Notice from "../Notice.jsx";
 import ConfirmDelete from "./ConfirmDelete.jsx";
 import DilemmaForm from "./DilemmaForm.jsx";
 

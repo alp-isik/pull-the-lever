@@ -2,8 +2,12 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
+import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
+import usePageTitle from "../browser/usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
+import { getHits } from "../components/photo/hits.js";
+import { getPhotoPictures } from "../components/photo/photoLayout.js";
 import OptionCard from "../components/play/OptionCard.jsx";
 import Question from "../components/play/Question.jsx";
 import {
@@ -16,8 +20,6 @@ import {
   SIDES,
 } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
-import { getHits } from "../components/photo/hits.js";
-import { getPhotoPictures } from "../components/photo/photoLayout.js";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
 import {
@@ -25,9 +27,11 @@ import {
   findOptionResult,
   getVoteErrorMessage,
 } from "../components/play/voteTexts.js";
-import { getAct } from "../components/scene/acts.js";
-import { getTileNumber } from "../components/scene/backdrops.js";
-import { getArrivalSeconds, getTramChangeSeconds, isDerailed } from "../components/scene/drive.js";
+import { saveLastDilemma } from "../components/report/lastDilemma.js";
+import { getAct } from "../components/scene/cast/acts.js";
+import { isDerailed } from "../components/scene/cast/lineup.js";
+import { getTileNumber } from "../components/scene/land/backdrops.js";
+import { getArrivalSeconds } from "../components/scene/motion/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   getSprite,
@@ -37,13 +41,11 @@ import {
   preloadScene,
   preloadTram,
   waitForPictures,
-} from "../components/scene/sprites.js";
-import { changeTram, getTram } from "../components/scene/trams.js";
-import { sceneBox } from "../components/styles.js";
-import { saveLastDilemma } from "../components/report/lastDilemma.js";
+} from "../components/scene/pictures/sprites.js";
+import { getTramChangeSeconds } from "../components/scene/tram/tramChange.js";
+import { changeTram, getTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
-import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
-import usePageTitle from "../browser/usePageTitle.js";
+import { sceneBox } from "../styles/classes.js";
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",

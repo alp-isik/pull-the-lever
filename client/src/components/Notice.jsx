@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { announce } from "../browser/announce.js";
-import { errorBox, messageBox } from "./styles.js";
+import { errorBox, messageBox } from "../styles/classes.js";
 
 // A short message on a small sign: an error, or a plain note, also that something worked.
 // tone: "error" paints the sign soft red. "info" is the plain one.

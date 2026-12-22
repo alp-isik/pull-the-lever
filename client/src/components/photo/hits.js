@@ -1,7 +1,7 @@
 // Who and what the trolley hit in a whole game, from the picks of the player. The group photo of the end
 // screen shows them, and its board counts them.
 // Plain JavaScript without React, so the tests can run it without a browser.
-import { getCast, getPlace } from "../scene/cast.js";
+import { getCast, getPlace } from "../scene/cast/cast.js";
 
 // picks: from the summary, each with key, pickedPosition, trackLabel and peopleOnTrack.
 // Returns one item for each doll or thing, the same ones that lay on the tracks:

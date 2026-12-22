@@ -1,13 +1,13 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
-import Layout from "./components/Layout.jsx";
+import { pagePaths } from "../../shared/pagePaths.js";
+import Layout from "./components/layout/Layout.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PlayPage from "./pages/PlayPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import ReportPage from "./pages/ReportPage.jsx";
 import SuggestPage from "./pages/SuggestPage.jsx";
-import { pagePaths } from "../../shared/pagePaths.js";
 
 // No player needs this page, so its code comes only when it opens. When it does not load,
 // PageErrorBoundary says so.

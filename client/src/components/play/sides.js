@@ -1,5 +1,5 @@
 // The two sides of a dilemma: each option has a track, a label and a lever icon.
-import { getResultsDelaySeconds } from "../scene/timing.js";
+import { getResultsDelaySeconds } from "../scene/motion/timing.js";
 
 // An option's position says its track: 0 is the top track, 1 the bottom track.
 // The top track is the main one: it goes straight on, where the tram goes if nobody acts.

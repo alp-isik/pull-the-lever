@@ -1,4 +1,4 @@
-// Check the two questions whose text says what a person does (client/src/components/scene/acts.js), in the
+// Check the two questions whose text says what a person does (client/src/components/scene/cast/acts.js), in the
 // built game in Chrome. The one who begs cries from the first frame and never calms down before the vote. The
 // mom who shouts has a speech bubble: it comes after the tram, covers no doll, tram or edge on any screen, can
 // be read by day and by night, and goes at the vote. The same tracks without the key show nothing of it. It

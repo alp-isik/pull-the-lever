@@ -1,4 +1,4 @@
-import { sameSpot } from "./styles.js";
+import { sameSpot } from "../styles/classes.js";
 
 // A button that starts something on the server, such as "Send it". While that runs, it shows
 // busyLabel and takes no press. It is then aria-disabled, not disabled: a disabled button loses the

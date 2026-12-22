@@ -1,7 +1,7 @@
-// Which tram a game gets (client/src/components/scene/trams.js).
+// Which tram a game gets (client/src/components/scene/tram/trams.js).
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
-import { TRAMS } from "../src/components/scene/trams.js";
+import { TRAMS } from "../src/components/scene/tram/trams.js";
 
 // A browser's storage with these values in it.
 function stubStorage(values = {}) {
@@ -15,7 +15,7 @@ function stubStorage(values = {}) {
 // The module as a page has it after a load: it knows nothing of the page before.
 async function loadPage() {
   vi.resetModules();
-  return import("../src/components/scene/trams.js");
+  return import("../src/components/scene/tram/trams.js");
 }
 
 beforeEach(() => {

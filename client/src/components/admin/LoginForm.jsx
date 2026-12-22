@@ -1,11 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { loginAsAdmin } from "../../api.js";
+import { card, inFieldButton, primaryButton, textField } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import AppLogo from "../AppLogo.jsx";
-import FieldError from "../FieldError.jsx";
+import FieldError from "../forms/FieldError.jsx";
 import { EyeIcon, EyeOffIcon } from "../icons.jsx";
 import Notice from "../Notice.jsx";
-import { card, inFieldButton, primaryButton, textField } from "../styles.js";
 
 // A wrong password gets 401. After 20 wrong ones the server sends 429, with the wait time in its message.
 function loginErrorMessage(error) {

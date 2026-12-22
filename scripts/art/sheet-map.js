@@ -23,7 +23,7 @@ export const SPRITE_QUALITY = 0.85;
 export const DOLL_QUALITY = 0.65;
 
 // The edge of a sprite is its outline on one side: one x for each band of this many rows. With the
-// edges, the drive finds when the tram touches a doll or a thing (tram-pose.js).
+// edges, the drive finds when the tram touches a doll or a thing (tramPose.js).
 export const EDGE_BAND = 2;
 
 // The lever of the player on its sheets (repaintLever in paint-tools.js).

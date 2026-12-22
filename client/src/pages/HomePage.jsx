@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { pagePaths } from "../../../shared/pagePaths.js";
 import { getDilemmas } from "../api.js";
+import useIsAppRunning from "../browser/useIsAppRunning.js";
+import usePageTitle from "../browser/usePageTitle.js";
 import PrivacyLink from "../components/PrivacyLink.jsx";
 import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
-import { getTram } from "../components/scene/trams.js";
-import { pagePaths } from "../../../shared/pagePaths.js";
+import { getTram } from "../components/scene/tram/trams.js";
 import {
   gameButton,
   largeSecondaryButton,
   quietLink,
   quietLinks,
   sceneBox,
-} from "../components/styles.js";
-import useIsAppRunning from "../browser/useIsAppRunning.js";
-import usePageTitle from "../browser/usePageTitle.js";
+} from "../styles/classes.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
 const INSPIRATION_URL = "https://neal.fun/absurd-trolley-problems/";

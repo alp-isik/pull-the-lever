@@ -3,10 +3,10 @@
 // saves the picture and copies the text, to paste in a chat.
 import { useId, useState } from "react";
 import { announce } from "../../browser/announce.js";
+import { largePrimaryButton, textField } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import { ShareIcon } from "../icons.jsx";
 import { drawPhotoFile } from "../photo/photoFile.js";
-import { largePrimaryButton, textField } from "../styles.js";
 
 // What the button did with the picture and with the text, and what it says then.
 const MESSAGES = {

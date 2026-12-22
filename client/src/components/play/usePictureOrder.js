@@ -4,7 +4,7 @@
 // until the player points at an answer, so a visit that stops there is lighter. Until the pictures are there,
 // no doll may change and the tram waits, or a doll would be gone for a moment.
 import { useEffect, useState } from "react";
-import { waitForSprites } from "../scene/sprites.js";
+import { waitForSprites } from "../scene/pictures/sprites.js";
 
 // A promise, with the function that resolves it.
 function createSignal() {

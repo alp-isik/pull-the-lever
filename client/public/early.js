@@ -16,7 +16,7 @@ async function askForDilemmas() {
   }
 }
 
-// The tram of the game, as in src/components/scene/trams.js. A player without one gets a random one here,
+// The tram of the game, as in src/components/scene/tram/trams.js. A player without one gets a random one here,
 // and the app takes it over.
 function getTram(trams) {
   const randomTram = trams[Math.floor(Math.random() * trams.length)];
@@ -32,7 +32,7 @@ function getTram(trams) {
   return randomTram;
 }
 
-// The first tile and its border. backdrop-links-plugin.js puts the addresses in the page.
+// The first tile and its border. vite-plugins/backdrop-links.js puts the addresses in the page.
 function loadFirstBackdrop() {
   const { theme } = document.documentElement.dataset;
   const links = [...document.querySelectorAll(`link[rel="backdrop"][data-theme="${theme}"]`)];

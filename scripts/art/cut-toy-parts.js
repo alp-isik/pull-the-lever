@@ -2,7 +2,7 @@
 // art-source/raw/round10/ (not in git): the wooden sign with a gray rim, the answer card with a black
 // one (white at night) and the picked answer with a wide one, each for day and night, and the sun and
 // the moon of the theme switch. Saves them as WebP in client/src/assets/toy/. CSS draws the buttons.
-// The browser cuts a sign in 9 parts and stretches them (border-image in client/src/toy.css), so only
+// The browser cuts a sign in 9 parts and stretches them (border-image in client/src/styles/toy.css), so only
 // the corners of a picture matter: the script takes the long middle out.
 // The pixel work runs in Google Chrome (canvas), so no image library is needed.
 // Run: node scripts/art/cut-toy-parts.js

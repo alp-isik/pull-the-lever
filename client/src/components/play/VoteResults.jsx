@@ -1,6 +1,6 @@
 // What shows under the answers after a vote: the result in words, and the button to the next dilemma.
+import { primaryButton } from "../../styles/classes.js";
 import { ArrowRightIcon } from "../icons.jsx";
-import { primaryButton } from "../styles.js";
 
 // texts: from describeResults in voteTexts.js. isShown: false until the tram hits. Until then the
 // block is invisible, but takes its room.

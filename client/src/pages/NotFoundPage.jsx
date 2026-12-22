@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { primaryButton } from "../components/styles.js";
 import { pagePaths } from "../../../shared/pagePaths.js";
 import usePageTitle from "../browser/usePageTitle.js";
+import { primaryButton } from "../styles/classes.js";
 
 // Any address the app does not know. The server sends this page with status 404.
 export default function NotFoundPage() {
