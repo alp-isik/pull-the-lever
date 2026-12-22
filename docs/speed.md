@@ -18,6 +18,8 @@ Measured on 2026-12-20: a phone screen at 3x density, a 4x slower processor, slo
 
 No vote was lost in any run.
 
+**The Play page trades its first paint for its people.** Measured again on 2026-12-22, for the first dilemma with the trolley of Oslo by day, on the same line and processor, the middle of 5 runs. All the people are there after 4.2 s, 0.5 s sooner than before `early.js` and the order of the pictures (4.7 s), although the page has a sky, plants and borders now. But the first paint comes later: 2.1 s against 1.2 s. Why: the backdrop and the dilemmas load next to the script and take a part of the line. That first paint was only the words “Loading the tracks…”.
+
 ## What made it faster
 
 - **The first request leaves early.** `client/public/early.js` asks for the dilemmas and the first backdrop tile while the app still loads.
