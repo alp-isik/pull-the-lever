@@ -8,7 +8,7 @@ A browser game of trolley problems in a painted toy world, inspired by [Absurd T
 
 - **Pick a track.** Leave the lever, and the trolley goes straight on. Pull it, and the trolley takes the side track.
 - **See the split.** After each vote you see what share of players chose the same.
-- **Five trolleys.** Each new game gets one in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne, or a dark blue one for the countryside. Its shape is inspired by the SL79, the light blue tram of Oslo. Click it, and the next one rolls in.
+- **Five trolleys.** Each new game gets one in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne, or a dark blue one for the countryside. Its shape is inspired by the SL79, the light blue tram of Oslo. Click it, and you run over, hop in and come back with the next one.
 - **Hear it.** The people get a fright when you point at their track, and they are relieved when you point away. One button turns the sound off, and on a computer a slider sets the volume.
 - **Meet everyone you hit.** After 21 dilemmas they all stand for a group photo, and you can share it. Under it is your verdict: a title and a few lines about your own answers, and how many of your picks were mainstream, close calls or hot takes. “Play again” deletes your answers and starts over.
 

@@ -29,6 +29,7 @@ The code finds a picture by its folder and its name, such as `getSprite("dolls/t
 dolls/tied/     the 33 dolls on the tracks, a folder with 7 pictures each
 dolls/untied/   the player and the 5 passengers, a folder with 8 pictures each
 player/         the player from rest to the pulled lever, and that lever alone
+player/ride/    the player on the ride: the run away and back, the hops, and the face and the arm at the window
 lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
 tracks/         a straight piece, the turnout, its two switch blades, and the buffer stop
@@ -45,6 +46,7 @@ effects/        the blood and the dust
 - **Colors.** A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay.
 - **Night** is the day with the light off: the same hues, only darker (`NIGHT_LAND` in the palette). The land, the grass and the plants have a night picture. The sprites get darker in the browser (`pictures/moonlight.js`). By day the windows of the houses are dark glass, and at night they keep their light.
 - **Dolls.** A doll on a track lies on its back, seen from its feet, tied up with 3 pairs of coils, and looks at the player. Its 7 pictures: calm, scared, relieved, watching (it sees the tram), crying, dead, and standing for the group photo. The player and the passengers have their hands free and 3 steps of the hands in place of relieved and watching. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes. The standing one is made from the dead one: turned upright, with a mirror of its clean side over the blood.
+- **The run** is 6 frames each way, two steps, seen from behind on the way to the tram and from the front on the way back. The script gives the frames of a run the same height and one middle line through the head (`sameHeight` and `middles` in `sheet-map/sprites.js`), so a foot in the air stays in the air.
 - **The tram** has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS`). The places of its windows and wheels are in `tram/tramPose.js`.
 - **The turnout.** The script cuts the two switch blades out of the painting (`TURNOUT_ART` in `sheet-map/tracks.js`), and paints the rails and the ground that they covered.
 - **The grass** is three small pictures that repeat and lie on top of each other: the blades, broad waves of sun and shade, and a soft light over the whole stage. The land behind the tracks gets the same grass at half the size.

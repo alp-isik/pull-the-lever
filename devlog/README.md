@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, along for the ride
+
+- A click on the waiting trolley is a small trip now. The player looks up, runs to it over the grass and squeezes in through the front door. Then the player waves from the window and rides away. The trolley of the next city rolls in with the same face at the window, and the player hops out, runs back and puts a hand on the lever. It takes 4.5 seconds, on the front page and on every question.
+- The people on the tracks stare after the player. No answer counts in that time: the cards turn gray, and the line under them says why. A second press on the trolley, or a press on a card, makes the rest go at double speed.
+- In the question where you stand on the track yourself, the trolley still changes without you: you can not leave the track there. With less motion set on the device, it changes at once.
+- 18 new pictures (54 KB) and 5 new sounds (8 KB). They load with their code only when the player comes near the trolley, so the first view loads just 1 KB more.
+
+![The player looks up, runs, squeezes in and waves, and comes back with the trolley of Oslo](images/2026-12-22-ride.webp)
+
 ## 2026-12-22, a tidy house
 
 - The folders say what is in them: the scene is in `cast/`, `tram/`, `land/`, `motion/`, `pictures/` and `sound/`, the styles are in one folder, and the art scripts are split into what lies on the sheets, the cutting, the grass and the backdrops. No code file is much longer than 400 lines now. The game looks and works the same, checked picture by picture, and the art scripts make every picture byte for byte as before.
