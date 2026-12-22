@@ -40,7 +40,7 @@
    behind the far roofs. */
 .scene-sun,
 .scene-moon {
-  top: max(var(--unit), (var(--stage-top) + (2 - 66) * var(--unit)) / 2);
+  top: max(0px, (var(--stage-top) + (2 - 66) * var(--unit)) / 2);
 }
 
 /* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the
