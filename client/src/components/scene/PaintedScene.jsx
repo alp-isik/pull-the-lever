@@ -8,7 +8,8 @@
 //
 // One round:
 // 1. Before the vote the dolls try to get loose, and get scared when the player points at their answer
-//    (useFaces.js). A click on the waiting tram brings the tram of the next city (TramButton.jsx).
+//    (useFaces.js). A click on the waiting tram: the player runs to it, rides away with it, and comes back with
+//    the tram of the next city (ride/).
 // 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
 //    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
 // 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on from the round before, which
@@ -49,18 +50,19 @@ const WAITING_POSE = getTramPose("top", 0);
 // atRiskSide: the side the player points at before the vote, or null.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: gets the new city after a click on the tram. null while the tram can not change now.
-// onTramChangeStart: gets a promise of the time when the new tram is there (TramButton.jsx), or null.
+// onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
+// (useTramChange.js). The parent takes no answer in between.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 // steps: how many steps down the tracks have gone in this game. With it and the tile, the grass stays in its place
 // when the stage moves on to the next tile.
 // act: what a person on a track does before the vote (acts.js), or null.
 export default function PaintedScene({
-  pickedSide: answeredSide = null,
+  pickedSide = null,
   stakes,
   tram,
   onTramChange = null,
-  onTramChangeStart = null,
+  onRide = null,
   atRiskSide: pointedSide = null,
   tile = 0,
   steps = 0,
@@ -68,17 +70,21 @@ export default function PaintedScene({
   act = null,
 }) {
   const stageRef = useRef(null);
-  const { isChanging, loadNextTram, pressTram } = useTramChange({
+  const lineups = getLineups(stakes);
+  // On the lower track the player is a part of the question, so he stays, and the tram changes without him.
+  const canRide = lineups.bottom.place !== "lever";
+  const { rideParts, loadNextTram, pressTram } = useTramChange({
     stageRef,
     tile,
     tramBefore: arrivingFrom?.tram ?? null,
+    hasRider: canRide,
     onTramChange,
-    onChangeStart: onTramChangeStart,
+    onRide,
   });
-  // An answer that comes while the tram changes waits for the new one. Until then, the people on its track
-  // stay in fear.
-  const pickedSide = isChanging ? null : answeredSide;
-  const atRiskSide = isChanging ? (answeredSide ?? pointedSide) : pointedSide;
+  // The player while he is away, or null.
+  const rider = canRide ? rideParts : null;
+  // Nobody is in danger while no answer counts.
+  const atRiskSide = rideParts ? null : pointedSide;
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
@@ -120,8 +126,13 @@ export default function PaintedScene({
     };
   }, [pickedSide]);
 
-  const lineups = getLineups(stakes);
-  const { getFirstFace, getFace, isPleading } = useFaces({ act, atRiskSide, pickedSide, lineups });
+  const { getFirstFace, getFace, isPleading } = useFaces({
+    act,
+    atRiskSide,
+    pickedSide,
+    isRiderGone: rider !== null,
+    lineups,
+  });
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
@@ -267,6 +278,7 @@ export default function PaintedScene({
                     face={getFace("bottom")}
                     passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
                     faceBefore={roundBefore?.face}
+                    rider={rider}
                     shadowFill={shadowFill}
                   />
                 </g>
@@ -303,6 +315,7 @@ export default function PaintedScene({
                   isPleading={isPleading("bottom")}
                   shadowFill={shadowFill}
                 />
+                {rider && <rider.RiderOnGrass shadowFill={shadowFill} />}
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}
                   isPicked={pickedSide !== null}

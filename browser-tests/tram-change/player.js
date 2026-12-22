@@ -103,7 +103,7 @@ async function waitForMotion(isDriving) {
   );
 }
 
-// Waits until the old tram backs out.
+// Waits until the ride starts.
 export const waitForStart = () => waitForMotion(true);
-// For a tram that is on its way in.
+// For a tram that is on its way in: until it stands, and the player is back.
 export const waitForStop = () => waitForMotion(false);

@@ -26,7 +26,8 @@ function getPictures(folder) {
 
 // For the class scene-steps in scene.css. folder: the pictures of the doll (sprites.js). voice: of the
 // doll (voices.js). index: its place in its row, from 0.
-// --scared, --watching, --crying: the number of the picture of each face.
+// --scared, --watching, --looking, --crying: the number of the picture of each face. A tied doll looks after the
+// player on a ride with the picture that also watches the tram. An untied one in the tram stays calm.
 // --steps-time, --steps-delay: how long the way from calm to scared takes, and when it starts. A tied doll
 // takes it in one step.
 // --relief-picture: the number of the picture with the mouth of the "phew", for as long as the doll
@@ -39,6 +40,7 @@ export function getStepsStyle(folder, voice, index) {
   return {
     "--scared": pictures.indexOf("scared"),
     "--watching": pictures.indexOf(isTied ? "watching" : "scared"),
+    "--looking": pictures.indexOf(isTied ? "watching" : "calm"),
     "--crying": pictures.indexOf("crying"),
     "--steps-time": `${(isTied ? 1 : HAND_STEPS.length + 1) * STEP_MS}ms`,
     "--steps-delay": `${index * NEXT_DOLL_MS}ms`,

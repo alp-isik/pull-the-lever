@@ -6,12 +6,14 @@ import { findOptionResult } from "./voteTexts.js";
 
 // options: of the dilemma. pickedOptionId: null before the vote. results: null until the server has answered.
 // canPreload: the pictures that a card needs after the vote may load now (toy.css: toy-after-vote).
+// waitTextId: the id of the text that says why no answer counts now, or null when it does.
 // onPick, onPointAt: see OptionCard.jsx.
 export default function AnswerCards({
   options,
   pickedOptionId,
   results,
   canPreload,
+  waitTextId = null,
   onPick,
   onPointAt,
 }) {
@@ -29,6 +31,7 @@ export default function AnswerCards({
             option={option}
             isPicked={option.id === pickedOptionId}
             isLocked={pickedOptionId !== null}
+            waitTextId={waitTextId}
             result={findOptionResult(results, option.id)}
             totalVotes={results?.totalVotes}
             onPick={onPick}

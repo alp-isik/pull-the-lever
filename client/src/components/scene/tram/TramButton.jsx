@@ -1,5 +1,5 @@
-// The waiting tram is a button, on the front page and on every question before the vote. What a press does:
-// useTramChange.js.
+// The waiting tram is a button, on the front page and on every question before the vote. What a press does, also
+// during the ride: useTramChange.js.
 import { CAMERA_WAIT_X } from "../geometry.js";
 import { getTramPose, getViewLayout, TRAM_VIEWS } from "./tramPose.js";
 

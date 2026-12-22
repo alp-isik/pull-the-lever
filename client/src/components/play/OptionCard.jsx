@@ -5,13 +5,13 @@ import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "./per
 
 // The rim of the card says what it is (toy.css): a part to press, the pick, or only a sign to read.
 // The padding makes room for the painted rim, the result bar and the lower edge.
-function getCardClass(isPicked, isLocked) {
+function getCardClass(isPicked, canPick) {
   const baseClass =
     "toy-board relative flex w-full items-center gap-1 overflow-hidden px-2.5 pt-[9.5px] pb-[20.5px] text-left max-[24.375rem]:px-2 sm:gap-4 sm:px-5 short:pt-[6.5px] short:pb-[15.5px] short-wide:gap-1.5 short-wide:px-2.5";
   if (isPicked) {
     return `${baseClass} toy-picked`;
   }
-  if (isLocked) {
+  if (!canPick) {
     return `${baseClass} toy-sign text-muted`;
   }
   return `${baseClass} toy-answer toy-press`;
@@ -50,12 +50,15 @@ function ResultPercent({ result, totalVotes }) {
 // options. onPointAt(optionId) runs when the mouse, a finger or the keyboard focus enters the card,
 // and onPointAt(null) when it leaves, also when a touch becomes a scroll. The Play page uses it to
 // show who is on this option's track.
+// waitTextId: the id of the text on the page that says why the card takes no answer for a moment, or null.
+// onPick also runs for a press then: the page knows what to do with it.
 export default function OptionCard({
   label,
   iconSrc,
   option,
   isPicked,
   isLocked,
+  waitTextId,
   result,
   totalVotes,
   onPick,
@@ -70,11 +73,13 @@ export default function OptionCard({
     onPick(option.id);
   }
 
+  const canPick = !isLocked && waitTextId === null;
   return (
     <button
       type="button"
-      className={getCardClass(isPicked, isLocked)}
-      aria-disabled={isLocked}
+      className={getCardClass(isPicked, canPick)}
+      aria-disabled={!canPick}
+      aria-describedby={waitTextId ?? undefined}
       onClick={handleClick}
       onPointerEnter={() => onPointAt(option.id)}
       onPointerLeave={() => onPointAt(null)}

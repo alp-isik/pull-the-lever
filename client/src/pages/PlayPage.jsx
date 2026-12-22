@@ -28,7 +28,6 @@ import {
   preloadTram,
   waitForPictures,
 } from "../components/scene/pictures/sprites.js";
-import { getTramChangeSeconds } from "../components/scene/tram/tramChange.js";
 import { changeTram, getTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { sceneBox } from "../styles/classes.js";
@@ -39,7 +38,12 @@ const REMOVED_DILEMMA_MESSAGE = {
 };
 
 const SAVING_TEXT = "Saving your vote…";
-// The text above waits at least this long, so it does not flash when there is no drive to wait for.
+// While the player is away with the trolley, and in a question where he stays on the track (ride/).
+const RIDE_TEXT_ID = "ride-text";
+const RIDE_TEXT = "You are on the trolley. Pick when you are back.";
+const TRAM_CHANGE_TEXT = "The next trolley is on its way. Pick when it is here.";
+
+// SAVING_TEXT waits at least this long, so it does not flash when there is no drive to wait for.
 const SHORTEST_SAVING_WAIT_MS = 500;
 
 export default function PlayPage() {
@@ -76,11 +80,12 @@ export default function PlayPage() {
   // True while the tram drives on to this dilemma's tile. An answer counts at once, but the tram
   // takes it only when it is there, so a fast click can not skip the drive.
   const [isArriving, setIsArriving] = useState(false);
+  // While the player rides away and back after a click on the tram: { hasRider, hurry } (useTramChange.js), or
+  // null. No answer counts then, because nobody is at the lever.
+  const [ride, setRide] = useState(null);
   // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
   const arrivalTime = useRef(0);
   const hitTime = useRef(0);
-  // After a click on the tram, a promise of the time when the new one is there. null before that.
-  const whenNewTramIsThere = useRef(null);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
   // waits for it now, so a second click on "Next dilemma" does nothing.
   const nextBackdrop = useRef(null);
@@ -225,14 +230,7 @@ export default function PlayPage() {
     });
     const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
     arrivalTime.current = performance.now() + arrivalMs;
-    whenNewTramIsThere.current = null;
     showPageTop();
-  }
-
-  // The player has clicked the tram, and it backs out now. An answer waits for the new one.
-  function waitForNewTram(whenThere) {
-    arrivalTime.current = performance.now() + getTramChangeSeconds() * 1000;
-    whenNewTramIsThere.current = whenThere;
   }
 
   // A new game from the end screen, with another tram. The server has none of the player's answers now.
@@ -247,6 +245,10 @@ export default function PlayPage() {
   }
 
   async function pickOption(optionId) {
+    if (ride) {
+      ride.hurry();
+      return;
+    }
     // Start the tram at once, or when it has arrived. The results come in while it drives.
     const resultsDelayMs = getResultsDelay(dilemma.options) * 1000;
     hitTime.current = Math.max(performance.now(), arrivalTime.current) + resultsDelayMs;
@@ -254,14 +256,12 @@ export default function PlayPage() {
     setIsAnswerLate(false);
     setMessage(null);
     try {
-      const [voteResults, readyTime, newTramTime] = await Promise.all([
+      const [voteResults, readyTime] = await Promise.all([
         sendVote(dilemma.id, optionId),
         whenReady,
-        whenNewTramIsThere.current,
       ]);
-      // After a very early vote, the tram has waited for its pictures, or for the new one to come.
-      const startTime = Math.max(readyTime, newTramTime ?? 0);
-      hitTime.current = Math.max(hitTime.current, startTime + resultsDelayMs);
+      // After a very early vote, the tram has waited for its pictures.
+      hitTime.current = Math.max(hitTime.current, readyTime + resultsDelayMs);
       // The server keeps the first vote, for example one from another tab. The tram then
       // starts again on the track of that vote, so it never jumps to the other track mid-drive,
       // and the results get a note.
@@ -283,7 +283,6 @@ export default function PlayPage() {
       }
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
-        // Not the tram of the render with the click: it can have changed while the answer waited.
         const crashedTram = getTram();
         const nextTram = changeTram();
         if (!isLastDilemma) {
@@ -363,7 +362,7 @@ export default function PlayPage() {
               stakes={getStakes(dilemma.options)}
               tram={tram}
               onTramChange={canChangeTram ? setTram : null}
-              onTramChangeStart={waitForNewTram}
+              onRide={setRide}
               atRiskSide={atRiskSide}
               tile={tile}
               steps={steps}
@@ -382,6 +381,7 @@ export default function PlayPage() {
           pickedOptionId={pickedOptionId}
           results={results}
           canPreload={picturesToLoad !== "shown"}
+          waitTextId={ride ? RIDE_TEXT_ID : null}
           onPick={pickOption}
           onPointAt={setPointedOptionId}
         />
@@ -390,9 +390,14 @@ export default function PlayPage() {
           On a phone, 2 rows of result or the rare note about an earlier vote can run into the page
           padding below. */}
         <div className="flex h-40 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-32">
-          {message && <Notice tone={message.tone}>{message.text}</Notice>}
+          {message && !ride && <Notice tone={message.tone}>{message.text}</Notice>}
 
-          {!hasPicked && !message && <p className="text-muted">Pick a track.</p>}
+          {ride && (
+            <p id={RIDE_TEXT_ID} className="text-muted">
+              {ride.hasRider ? RIDE_TEXT : TRAM_CHANGE_TEXT}
+            </p>
+          )}
+          {!hasPicked && !message && !ride && <p className="text-muted">Pick a track.</p>}
           {isSaving && isAnswerLate && <p className="text-muted">{SAVING_TEXT}</p>}
 
           {results && (

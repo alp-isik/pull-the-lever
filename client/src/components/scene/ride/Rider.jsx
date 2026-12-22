@@ -1,0 +1,155 @@
+// The player on the ride (rideTimes.js): on the grass between the lever and the tram, and in the tram, at its
+// door and at a window. All of it is on the page only during the ride. playRide.js moves it and picks the
+// picture that shows: each picture starts hidden.
+import { LEVER_OFFSET_X, PASSENGER_SCALE, PLAYER } from "../geometry.js";
+import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
+import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
+import { DOOR } from "./door.js";
+
+// Two running steps to the tram and two back, the look at the tram, and the hops.
+const OUTSIDE_PICTURES = [
+  "look",
+  ...["away", "back"].flatMap((way) => [1, 2, 3, 4, 5, 6].map((frame) => `${way}-${frame}`)),
+  "hop-in",
+  "hop-out",
+];
+const WINDOW_PICTURES = ["smile", "laugh", "arm"];
+
+// The size of the hand next to the face: a big one, so a player sees the wave on a phone.
+const ARM_SCALE = 0.95;
+// The bust stands this far left in the window, so the arm has room at its right side.
+const BUST_LEFT = 4;
+// The middle of his face is this share of the height of the bust below its top.
+const FACE_SHARE = 0.46;
+
+const getName = (picture) => `player/ride/${picture}`;
+
+// Loads all of it, so the ride starts with every picture. One that fails does not hold it up.
+export function loadRidePictures() {
+  const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
+  return loadPictures([...names, "player/lever-left"]);
+}
+
+// picture: the name of its file.
+function RidePicture({ picture }) {
+  return (
+    <StandingSprite
+      name={getName(picture)}
+      className="scene-ride-picture"
+      style={{ opacity: HIDDEN }}
+      data-picture={picture}
+    />
+  );
+}
+
+// On the grass, and the lever that stays alone. They stand where the player stands with the lever, behind him
+// in the order of the scene, so he comes back from behind the lever.
+export function RiderOnGrass({ shadowFill }) {
+  return (
+    <>
+      <g className="scene-rider">
+        <g className="scene-rider-shadow">
+          <GroundShadow rx={40} ry={10} fill={shadowFill} />
+        </g>
+        <g className="scene-rider-body">
+          {OUTSIDE_PICTURES.map((picture) => (
+            <RidePicture key={picture} picture={picture} />
+          ))}
+        </g>
+      </g>
+      <g
+        className="scene-ride-lever"
+        transform={`translate(${PLAYER.x + LEVER_OFFSET_X} ${PLAYER.y})`}
+        style={{ opacity: HIDDEN }}
+      >
+        <GroundShadow rx={64} ry={12} fill={shadowFill} />
+        <StandingSprite name="player/lever-left" />
+      </g>
+    </>
+  );
+}
+
+// One half of the folding door: a piece of the picture of the tram, which folds to its outer side.
+function DoorLeaf({ picture, layout, side, clipId }) {
+  const { x, y, width, height } = DOOR;
+  const left = side === "left" ? x : x + width / 2;
+  return (
+    <g
+      className="scene-door-leaf"
+      style={{ transformOrigin: `${side === "left" ? x : x + width}px 0px` }}
+    >
+      <clipPath id={clipId}>
+        <rect x={left} y={y} width={width / 2} height={height} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        <Picture
+          name={picture}
+          x={layout.imageX}
+          y={layout.imageY}
+          width={layout.imageWidth}
+          height={layout.imageHeight}
+        />
+      </g>
+    </g>
+  );
+}
+
+// The open front door, with the player behind its frame. picture, layout: the view of the tram (tramPose.js).
+export function RiderAtDoor({ picture, layout, clipId }) {
+  const { x, y, width, height } = DOOR;
+  return (
+    <g className="scene-door" style={{ opacity: HIDDEN }}>
+      <clipPath id={clipId}>
+        <rect x={x} y={y} width={width} height={height} />
+      </clipPath>
+      <rect x={x} y={y} width={width} height={height} className="scene-door-inside" />
+      <rect x={x} y={y + height - 5} width={width} height={5} className="scene-door-step" />
+      <g clipPath={`url(#${clipId})`}>
+        <g transform={`translate(${x + width / 2} ${y + height})`}>
+          <g className="scene-rider-inside">
+            <RidePicture picture="hop-in" />
+            <RidePicture picture="hop-out" />
+          </g>
+        </g>
+      </g>
+      <DoorLeaf picture={picture} layout={layout} side="left" clipId={`${clipId}-left`} />
+      <DoorLeaf picture={picture} layout={layout} side="right" clipId={`${clipId}-right`} />
+    </g>
+  );
+}
+
+// His face in an open window, and his arm that waves out of it. window: see getViewWindows (tramPose.js).
+// path: its shape. The arm comes out over the lower edge of the window, and nothing else cuts it.
+export function RiderAtWindow({ window, path, clipId }) {
+  const { x, y, width, height } = window;
+  const bust = getSprite(getName("smile"));
+  const sill = height / 2;
+  const bustY = bust.height * (1 - FACE_SHARE) * PASSENGER_SCALE;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <clipPath id={clipId}>
+        <path d={path} />
+      </clipPath>
+      <clipPath id={`${clipId}-arm`}>
+        <rect x={-200} y={-200} width={400} height={200 + sill} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        <g className="scene-rider-face">
+          <g transform={`translate(${-BUST_LEFT} ${bustY}) scale(${PASSENGER_SCALE})`}>
+            <RidePicture picture="smile" />
+            <RidePicture picture="laugh" />
+          </g>
+        </g>
+      </g>
+      <g clipPath={`url(#${clipId}-arm)`}>
+        <g transform={`translate(${width / 2 - 7} ${sill + 3})`}>
+          <g className="scene-rider-arm">
+            <g transform={`scale(${ARM_SCALE})`}>
+              <RidePicture picture="arm" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
