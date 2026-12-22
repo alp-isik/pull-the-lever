@@ -1,4 +1,5 @@
 import { Dilemma, Option, Vote } from "../models/index.js";
+import { deleteRow } from "./rows.js";
 
 // Sort a dilemma's options so the top track's option comes first.
 const TOP_TRACK_FIRST = [Option, "position", "ASC"];
@@ -107,11 +108,7 @@ export async function findAllDilemmas() {
 // Delete a dilemma. The database deletes its options and votes too (CASCADE).
 // Return false if the dilemma does not exist.
 export async function deleteDilemma(dilemmaId) {
-  const deletedCount = await Dilemma.destroy({ where: { id: dilemmaId } });
-  if (deletedCount === 0) {
-    return false;
-  }
-  return true;
+  return deleteRow(Dilemma, dilemmaId);
 }
 
 // Return a Map of dilemma ID -> the option ID this player picked.

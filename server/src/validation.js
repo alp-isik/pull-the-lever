@@ -7,8 +7,6 @@ import {
 
 // The name of a browser in a report, such as "Chrome 142 on Windows".
 export const MAX_BROWSER_LENGTH = 60;
-// How many suggestions or reports the admin page gets at once.
-export const MAX_LISTED = 500;
 
 // The pages with a link to the report page: the home page and the end screen.
 const REPORT_PAGES = ["home", "results"];

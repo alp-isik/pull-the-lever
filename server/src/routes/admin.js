@@ -81,17 +81,27 @@ router.post("/dilemmas", requireAdmin, async (req, res) => {
   res.status(201).json(toDilemmaJson(dilemma));
 });
 
+// The ID in the address. kind: what it is an ID of, for the message.
+function readId(req, kind) {
+  const id = parseId(req.params.id);
+  if (!id) {
+    throw httpError(400, `Send a valid ${kind} ID.`);
+  }
+  return id;
+}
+
+function notFoundError(kind) {
+  return httpError(404, `This ${kind} does not exist.`);
+}
+
 // PUT /api/admin/dilemmas/:id  { text, doNothing, pullTheLever }
 // Change a dilemma in the game. Its votes stay.
 router.put("/dilemmas/:id", requireAdmin, async (req, res) => {
-  const dilemmaId = parseId(req.params.id);
-  if (!dilemmaId) {
-    throw httpError(400, "Send a valid dilemma ID.");
-  }
+  const dilemmaId = readId(req, "dilemma");
   const { text, doNothing, pullTheLever } = parseDilemmaBody(req.body);
   const dilemma = await updateDilemma(dilemmaId, text, doNothing, pullTheLever);
   if (!dilemma) {
-    throw httpError(404, "This dilemma does not exist.");
+    throw notFoundError("dilemma");
   }
 
   res.json(toDilemmaJson(dilemma));
@@ -100,12 +110,8 @@ router.put("/dilemmas/:id", requireAdmin, async (req, res) => {
 // DELETE /api/admin/dilemmas/:id
 // Remove a dilemma from the game. Its votes go too.
 router.delete("/dilemmas/:id", requireAdmin, async (req, res) => {
-  const dilemmaId = parseId(req.params.id);
-  if (!dilemmaId) {
-    throw httpError(400, "Send a valid dilemma ID.");
-  }
-  if (!(await deleteDilemma(dilemmaId))) {
-    throw httpError(404, "This dilemma does not exist.");
+  if (!(await deleteDilemma(readId(req, "dilemma")))) {
+    throw notFoundError("dilemma");
   }
 
   res.status(204).end();
@@ -120,12 +126,8 @@ router.get("/suggestions", requireAdmin, async (req, res) => {
 // DELETE /api/admin/suggestions/:id
 // The admin read the suggestion and is done with it.
 router.delete("/suggestions/:id", requireAdmin, async (req, res) => {
-  const suggestionId = parseId(req.params.id);
-  if (!suggestionId) {
-    throw httpError(400, "Send a valid suggestion ID.");
-  }
-  if (!(await deleteSuggestion(suggestionId))) {
-    throw httpError(404, "This suggestion does not exist.");
+  if (!(await deleteSuggestion(readId(req, "suggestion")))) {
+    throw notFoundError("suggestion");
   }
 
   res.status(204).end();
@@ -140,12 +142,8 @@ router.get("/reports", requireAdmin, async (req, res) => {
 // DELETE /api/admin/reports/:id
 // The admin read the report and is done with it.
 router.delete("/reports/:id", requireAdmin, async (req, res) => {
-  const reportId = parseId(req.params.id);
-  if (!reportId) {
-    throw httpError(400, "Send a valid report ID.");
-  }
-  if (!(await deleteReport(reportId))) {
-    throw httpError(404, "This report does not exist.");
+  if (!(await deleteReport(readId(req, "report")))) {
+    throw notFoundError("report");
   }
 
   res.status(204).end();

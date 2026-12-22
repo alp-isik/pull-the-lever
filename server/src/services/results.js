@@ -1,9 +1,9 @@
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
-import { Dilemma, Option, Vote, sequelize } from "../models/index.js";
+import { Dilemma, Option, sequelize, Vote } from "../models/index.js";
 import { httpError } from "../errors.js";
 
 // Below this many votes, the percentages say too little about other players.
-export const MIN_VOTES_FOR_RESULT = 5;
+const MIN_VOTES_FOR_RESULT = 5;
 // At or above this share of agreement, a pick is mainstream.
 const MAINSTREAM_PERCENT = 60;
 // At or below this share of agreement, a pick is a hot take.
