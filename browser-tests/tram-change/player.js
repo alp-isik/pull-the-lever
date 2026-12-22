@@ -1,4 +1,4 @@
-// A player with the first tram of the list, for the tests of a click on the waiting tram. An import of this file starts
+// A player with the first tram of the list, for the tests of the ride to the next city. An import of this file starts
 // the game for the tests of that file, with a database in memory.
 import { after, afterEach, before } from "node:test";
 import {
@@ -83,7 +83,10 @@ export async function openQuestion(options) {
   await getButton().waitFor();
 }
 
-export const getButton = () => page.getByRole("button", { name: "Change the trolley" });
+const RIDE = "Ride to the next city";
+// The button in the header while it works, and while it is off.
+export const getButton = () => page.getByRole("button", { name: RIDE, disabled: false });
+export const getOffButton = () => page.getByRole("button", { name: RIDE, disabled: true });
 export const getSavedTram = () => page.evaluate(() => localStorage.getItem("tram"));
 
 // The cities of all trams in the scene.

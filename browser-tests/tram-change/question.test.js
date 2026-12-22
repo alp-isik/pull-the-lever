@@ -7,6 +7,7 @@ import {
   CITIES,
   dilemmas,
   getButton,
+  getOffButton,
   getSavedTram,
   getTrams,
   openFrontPage,
@@ -19,6 +20,7 @@ import {
 
 const PASSENGERS = { label: "2 passengers", people: 2 };
 
+const getAnyButton = () => page.locator('[title="Ride to the next city"]');
 const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your results/ });
 
 // Notes each frame of the scene in window.frames: the city of the tram, where the tram is, if it drives after
@@ -106,13 +108,13 @@ test("on each question a click brings the next tram, and the question stays as i
   assert.deepEqual(page.errors, []);
 });
 
-test("the button is there only while the tram waits for an answer", async () => {
+test("the button works only while the tram waits for an answer", async () => {
   await openFrontPage();
   const letGo = await holdRequests(page, "**/scene/tracks/**");
   await page.goto(`${origin}/play`);
   await getAnswer(page, "top").waitFor();
   await page.waitForTimeout(300);
-  assert.equal(await getButton().count(), 0, "while the pictures of the scene load");
+  assert.equal(await getOffButton().count(), 1, "while the pictures of the scene load");
   letGo();
   await getButton().waitFor();
 
@@ -123,18 +125,28 @@ test("the button is there only while the tram waits for an answer", async () => 
   });
   await getAnswer(page, "top").click();
   await page.getByText("Your pick").waitFor();
-  assert.equal(await getButton().count(), 0, "while the vote is saved");
+  assert.equal(await getOffButton().count(), 1, "while the vote is saved");
   await answerVote.abort();
   await getButton().waitFor();
   await getAnswer(page, "top").click();
   await page.getByText("Your pick").waitFor();
   await answerVote.continue();
   await getNextButton().waitFor();
-  assert.equal(await getButton().count(), 0, "at the results");
+  assert.equal(await getOffButton().count(), 1, "at the results");
   await getNextButton().click();
   await page.getByText("Second?").waitFor();
-  assert.equal(await getButton().count(), 0, "while the tram drives on");
+  assert.equal(await getOffButton().count(), 1, "while the tram drives on");
   await getButton().waitFor();
+
+  await page.unroute("**/votes");
+  // The end screen has a photo and no trolley, and the other pages have neither.
+  await getAnswer(page, "top").click();
+  await getNextButton().click();
+  await page.getByRole("button", { name: "Play again" }).waitFor();
+  assert.equal(await getAnyButton().count(), 0, "at the end");
+  await page.goto(`${origin}/suggest`);
+  await page.getByRole("button", { name: /^Switch to/ }).waitFor();
+  assert.equal(await getAnyButton().count(), 0, "on another page");
 });
 
 test("an answer while the next tram still loads goes with the old tram", async () => {
@@ -157,7 +169,7 @@ test("an answer while the next tram still loads goes with the old tram", async (
   assert.equal(await getSavedTram(), CITIES[1]);
 });
 
-test("a click on the tram right after an answer does nothing", async () => {
+test("a press on the button right after an answer does nothing", async () => {
   await openQuestion();
   const box = await getButton().boundingBox();
   await getButton().hover();
@@ -195,7 +207,7 @@ test("the passengers sit in the new tram too, and a pull derails that one", asyn
   assert.notEqual(await getSavedTram(), CITIES[1]);
 });
 
-test("with the keyboard, the answers come right after the question, and the tram right before it", async () => {
+test("with the keyboard: the button is in the header, and the answers come right after the question", async () => {
   await openQuestion();
   await getAnswer(page, "top").click();
   await getNextButton().waitFor();
@@ -210,16 +222,21 @@ test("with the keyboard, the answers come right after the question, and the tram
   assert.equal(await getFocused(), "Second?");
   await page.keyboard.press("Tab");
   assert.match(await getFocused(), ANSWERS.top);
-  await page.keyboard.press("Shift+Tab");
-  assert.equal(await getFocused(), "Change the trolley");
+  await getButton().focus();
   await page.keyboard.press("Enter");
   await waitForTram(CITIES[1]);
   await waitForStop();
-  assert.equal(await getFocused(), "Change the trolley");
+  assert.equal(await getFocused(), "Ride to the next city");
   await page.keyboard.press("Tab");
-  assert.match(await getFocused(), ANSWERS.top);
+  assert.equal(await getFocused(), "Turn the sound off");
+  // The focus is still there when the button is off, and a key does nothing then.
+  await getButton().focus();
+  await getAnswer(page, "top").evaluate((card) => card.click());
+  await getOffButton().waitFor();
+  assert.equal(await getFocused(), "Ride to the next city");
   await page.keyboard.press("Enter");
   await getNextButton().waitFor();
+  assert.deepEqual(await getTrams(), [CITIES[1]]);
 });
 
 test("with reduced motion a question gets the new tram at once, and its results too", async () => {

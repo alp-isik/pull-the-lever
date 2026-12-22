@@ -1,4 +1,4 @@
-// The ride: after a click on the waiting tram the player runs to it, gets in, waves, and comes back with the tram of
+// The ride: after a press on its button the player runs to it, gets in, waves, and comes back with the tram of
 // the next city (client/src/components/scene/ride/).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -168,12 +168,12 @@ test("no answer counts while he is away, the cards say why, and a press on one m
 });
 
 for (const waitMs of [0, 8, 20, 40, 80]) {
-  test(`an answer ${waitMs} ms after the click on the tram: a vote or a ride, never both`, async () => {
+  test(`an answer ${waitMs} ms after the press on the button: a vote or a ride, never both`, async () => {
     await openQuestion();
     await getButton().hover();
     await page.waitForTimeout(400);
     await page.evaluate((waitMs) => {
-      document.querySelector(".scene-tram-button").click();
+      document.querySelector('[title="Ride to the next city"]').click();
       const answer = [...document.querySelectorAll("main button")].find((button) =>
         button.textContent.includes("Leave it"),
       );

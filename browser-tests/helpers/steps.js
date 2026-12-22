@@ -6,16 +6,10 @@ export function getAnswer(page, side) {
   return page.getByRole("button", { name: ANSWERS[side] });
 }
 
-// Waits until the tram sets off after a vote. A tram that hops under the mouse (scene.css) does not count.
+// Waits until the tram sets off after a vote.
 export function waitForDrive(page) {
   return page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .some(
-        (animation) =>
-          !(animation instanceof CSSAnimation) &&
-          animation.effect.target.matches(".scene-tram-move"),
-      ),
+    document.getAnimations().some(({ effect }) => effect.target.matches(".scene-tram-move")),
   );
 }
 

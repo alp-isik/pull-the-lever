@@ -1,13 +1,14 @@
-// The change of the waiting tram after a press on it (TramButton.jsx): the player runs to it, gets in and waves, and
+// The change of the waiting tram after a press on the button in the header (RideButton.jsx): the player runs to it, gets in and waves, and
 // the tram backs out to the left with him. The tram of the next city rolls in from there, and he gets out and runs
 // back to the lever (ride/). While no tram is in sight, the backdrop starts to change too (Backdrop.jsx). It is
 // the tram of the game from then on (trams.js). With reduced motion it changes at once, and the player never leaves.
 // A press during the ride makes the rest of it go at double speed.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { announce } from "../../../browser/announce.js";
 import { prefersReducedMotion } from "../motion/timing.js";
 import { loadBackdrop, loadTram, preloadTram, waitForSprites } from "../pictures/sprites.js";
+import { offerRide } from "./rideControl.js";
 import { getNextTram, takeNextTram } from "./trams.js";
 
 const CITY_NAMES = {
@@ -33,12 +34,9 @@ async function loadRide(hasRider) {
 
 // stageRef: the stage of the scene. tile: its panorama tile, from 0. tramBefore: the tram of the tile before
 // it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of the
-// new city. onRide: gets { hasRider, hurry } when the ride starts, and null when the player is back.
-// Returns:
-// - rideParts: the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever
-//   and the pictures for the next drive are there. null before and after that.
-// - loadNextTram: loads what the next tram brings into sight. It gives false when a part of it fails.
-// - pressTram: changes the tram. It gets the button.
+// new city, or null while the tram can not change. onRide: gets { hasRider, hurry } when the ride starts, and null when the player is back.
+// Returns the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever and the
+// pictures for the next drive are there. null before and after that.
 export default function useTramChange({
   stageRef,
   tile,
@@ -48,6 +46,8 @@ export default function useTramChange({
   onRide,
 }) {
   const isBusy = useRef(false);
+  // The button works now.
+  const isOffered = useRef(false);
   // The loaded part of the app with the ride (ride/ride.js), or null.
   const rideCode = useRef(null);
   // The ride that plays now (playRide.js), or null.
@@ -62,6 +62,7 @@ export default function useTramChange({
     return rideCode.current !== null;
   }
 
+  // What the next tram brings into sight. Gives false when a part of it fails.
   async function loadNextTram() {
     const tram = getNextTram();
     const loaded = await Promise.all([
@@ -72,11 +73,11 @@ export default function useTramChange({
     return loaded.every(Boolean);
   }
 
-  async function changeTram(button) {
+  async function changeTram() {
     const hasLoaded = await loadNextTram();
-    // Without its pictures nothing would drive in, so the old tram stays. The button is gone when the player
+    // Without its pictures nothing would drive in, so the old tram stays. The button is off when the player
     // has picked an answer in the meantime, or has left: then the old tram stays too.
-    if (!hasLoaded || !button.isConnected) {
+    if (!hasLoaded || !isOffered.current) {
       return;
     }
     const newTram = takeNextTram();
@@ -85,7 +86,7 @@ export default function useTramChange({
       onTramChange(newTram);
       return;
     }
-    // With no wait since the check of the button: an answer in between would start a drive too.
+    // With no wait since the check of isOffered: an answer in between would start a drive too.
     await rideTo(newTram, rideCode.current);
   }
 
@@ -121,15 +122,31 @@ export default function useTramChange({
     ride.current = null;
   }
 
-  async function pressTram(button) {
+  async function pressTram() {
     if (isBusy.current) {
       ride.current?.hurry();
       return;
     }
     isBusy.current = true;
-    await changeTram(button);
+    await changeTram();
     isBusy.current = false;
   }
 
-  return { rideParts, loadNextTram, pressTram };
+  // A layout effect, so an answer turns the button off at once.
+  const canChange = onTramChange !== null;
+  const pressNow = useEffectEvent(pressTram);
+  const loadNow = useEffectEvent(loadNextTram);
+  useLayoutEffect(() => {
+    if (!canChange) {
+      return;
+    }
+    isOffered.current = true;
+    const takeBack = offerRide({ press: () => pressNow(), load: () => loadNow() });
+    return () => {
+      isOffered.current = false;
+      takeBack();
+    };
+  }, [canChange]);
+
+  return rideParts;
 }

@@ -1,5 +1,6 @@
 // The painted scene of the front page and the Play page: a toy world with a tram, the player at the lever of a
-// turnout, and dolls tied up on two tracks. It shows a part of a long stage, as a camera does.
+// turnout, and dolls tied up on two tracks. It shows a part of a long stage, as a camera does. Nothing in it takes a
+// press: buttons decide, and the picture only reacts.
 //
 // Behind the stage is the sky (land/Sky.jsx), which stands still. The layers of the stage, from the back:
 // 1. The grass with the near plants and the tracks. They step down after a pull (geometry.js: STEP).
@@ -8,8 +9,9 @@
 //
 // One round:
 // 1. Before the vote the dolls try to get loose, and get scared when the player points at their answer
-//    (useFaces.js). A click on the waiting tram: the player runs to it, rides away with it, and comes back with
-//    the tram of the next city (ride/).
+//    (useFaces.js). After a press on the button in the header
+//    (layout/RideButton.jsx) the player runs to the waiting tram, rides away with it, and comes back with the tram
+//    of the next city (ride/).
 // 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
 //    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
 // 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on from the round before, which
@@ -20,7 +22,6 @@
 // On a phone the player stands nearer to us, and the picture stands still until the next dilemma (stagings.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
-import LeverButton from "./cast/LeverButton.jsx";
 import Player, { animateLeverBack } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
 import TrackItems from "./cast/TrackItems.jsx";
@@ -36,7 +37,6 @@ import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
 import { playArrivalSounds, playDriveSounds } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
-import TramButton from "./tram/TramButton.jsx";
 import { WAITING_POSE } from "./tram/tramPose.js";
 import useTramChange from "./tram/useTramChange.js";
 import Wreck from "./tram/Wreck.jsx";
@@ -45,9 +45,8 @@ import useStaging, { getStaging } from "./useStaging.js";
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
-// lever: { onPointAt, onPull } for the painted lever (LeverButton.jsx), or null when nobody can pull it.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
-// onTramChange: gets the new city after a click on the tram. null while the tram can not change now.
+// onTramChange: gets the new city after a ride. null while the tram can not change now.
 // onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
 // (useTramChange.js). The parent takes no answer in between.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
@@ -75,7 +74,6 @@ function Scene({
   onTramChange = null,
   onRide = null,
   atRiskSide: pointedSide = null,
-  lever = null,
   tile = 0,
   steps = 0,
   arrivingFrom = null,
@@ -86,7 +84,7 @@ function Scene({
   const lineups = getLineups(stakes);
   // On the lower track the player is a part of the question, so he stays, and the tram changes without him.
   const canRide = lineups.bottom.place !== "lever";
-  const { rideParts, loadNextTram, pressTram } = useTramChange({
+  const rideParts = useTramChange({
     stageRef,
     tile,
     tramBefore: arrivingFrom?.tram ?? null,
@@ -362,8 +360,6 @@ function Scene({
             )}
           </div>
         </div>
-        {lever && <LeverButton isOnTrack={lineups.bottom.place === "lever"} {...lever} />}
-        {onTramChange && <TramButton onPress={pressTram} onComeNear={loadNextTram} />}
       </div>
     </div>
   );

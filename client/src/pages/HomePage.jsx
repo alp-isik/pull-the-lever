@@ -55,7 +55,7 @@ export default function HomePage() {
   // The front page has only the app name as its title.
   usePageTitle(null);
   const isAppRunning = useIsAppRunning();
-  // The tram of the game that "Play" starts or goes on with. A click on it changes it.
+  // The tram of the game that "Play" starts or goes on with. A ride changes it.
   const [tram, setTram] = useState(getTram);
   const [gameText, setGameText] = useState("Play");
 

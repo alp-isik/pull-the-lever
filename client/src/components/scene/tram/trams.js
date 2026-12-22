@@ -1,7 +1,7 @@
 // Which tram drives in a game. Each new game gets a random one, not the one of the game before, and
 // keeps it for all its questions. After a derail another one takes over. The browser saves the tram,
 // so a reload does not change it, and the front page shows the tram of the game. There, and on every
-// question before the vote, a click on it brings the next city of the list (TramButton.jsx).
+// question before the vote, a ride brings the next city of the list (RideButton.jsx).
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { readSaved, save } from "../../../browser/storage.js";
 

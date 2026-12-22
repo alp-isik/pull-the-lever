@@ -15,6 +15,10 @@ Back to [where things are](structure.md). What the code cannot say in one place:
 - **The hit comes when the paint touches.** `sizes.json` has the painted outline of the tram's front and of the side of each doll, and `getTouchDistance` in `tram/tramPose.js` compares them.
 - **The turnout is a real one:** two switch blades turn on their heel in the same steps as the arm of the lever (`BLADES` in `geometry.js`, `animateBlades` in `land/Tracks.jsx`).
 
+## Buttons and the picture
+
+Nothing in the scene takes a press (`docs/decisions.md`). What the player does comes in from outside, as props of `PaintedScene.jsx` and through `tram/rideControl.js`, and `npm run test:picture` presses on everything that looks like a button.
+
 ## The pictures load in an order
 
 A visit loads only the pictures of the current mode (day or night), of its own dolls and of its own tram.
@@ -39,8 +43,8 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 ## The tram
 
 - `tram/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. After a derail another one takes over.
-- **A click on the waiting tram** sends the player on a ride to the next city (`tram/useTramChange.js`), on the front page and on every question before the vote. An answer that comes while the next tram still loads goes with the old one. During the ride `PlayPage.jsx` has `ride`, and takes no answer.
-- **Two places meet** after a derail or a click. A pillar stands between their borders, and a quay end closes the river where only one side has it (`getJoinWater` and `hasBorderPillar` in `land/backdrops.js`).
+- **The ride** to the next city (`tram/useTramChange.js`) starts with a button in the header (`layout/RideButton.jsx`), which is outside of the page with the scene. `tram/rideControl.js` joins the two: the scene offers what it can do now, and without an offer the button is off. It works on the front page and on every question before the vote. An answer that comes while the next tram still loads goes with the old one. During the ride `PlayPage.jsx` has `ride`, and takes no answer.
+- **Two places meet** after a derail or a ride. A pillar stands between their borders, and a quay end closes the river where only one side has it (`getJoinWater` and `hasBorderPillar` in `land/backdrops.js`).
 
 ## The ride
 

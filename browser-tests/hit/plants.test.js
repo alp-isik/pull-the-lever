@@ -142,7 +142,7 @@ test("the flowers of the next place grow when its tram comes", async () => {
       .locator(".scene-plant")
       .evaluateAll((plants) => plants.map(({ dataset }) => dataset.plant));
   const before = await getNames();
-  await page.getByRole("button", { name: "Change the trolley" }).click();
+  await page.getByRole("button", { name: "Ride to the next city" }).click();
   await page.waitForFunction((tram) => localStorage.getItem("tram") !== tram, TRAM);
   await page.getByText("Pick a track.").waitFor();
   const after = await getNames();

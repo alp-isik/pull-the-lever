@@ -1,4 +1,4 @@
-// The ride: a click on the waiting tram, and the player runs to it, rides away with it, and comes back with the
+// The ride: a press on its button, and the player runs to the waiting tram, rides away with it, and comes back with the
 // tram of the next city. This file has its times, in ms, and the way over the grass. ridePlan.js says how he moves,
 // and playRide.js plays it.
 // It has two parts, because the tram gets its new picture between them, out of sight. Each part starts at 0.

@@ -85,6 +85,9 @@ export const themeSlide = "toy-slide toy-press shrink-0";
 // The sound button next to it (SoundControl.jsx). It has the same height, rim and lower edge.
 export const soundButton = "toy-key toy-press";
 
+// The button next to it that starts the ride to the next city (RideButton.jsx).
+export const rideButton = "toy-key toy-press shrink-0";
+
 // The volume slider that comes out under the sound button.
 export const volumeSlider = "toy-tray toy-slider";
 

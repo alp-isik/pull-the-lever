@@ -1,7 +1,7 @@
 // The line icons of the app: a 24 by 24 grid, a round line of 2, no fill, drawn in the text color.
 // One icon per meaning: the pencil edits, the trash can deletes, the open eye shows the password and
 // the crossed eye hides it, the arrow goes on, the chevron opens, the arrow out of the box shares, the speaker shows
-// that the sound is on, and the one with a cross that it is off. The sun and the moon are painted
+// that the sound is on, and the one with a cross that it is off, and the trolley rides. The sun and the moon are painted
 // (ThemeToggle.jsx).
 // Each icon is 20px. A button with only an icon needs its word as aria-label and title.
 
@@ -73,6 +73,18 @@ export function SpeakerOffIcon() {
     <LineIcon>
       <path d="M3 9.5v5h3.5l5 4.5V5l-5 4.5Z" />
       <path d="M15.5 9l6 6M21.5 9l-6 6" />
+    </LineIcon>
+  );
+}
+
+export function TrolleyIcon() {
+  return (
+    <LineIcon>
+      <path d="M9 3h6M12 3v3" />
+      <path d="M4 6h16a2 2 0 0 1 2 2v8.5H2V8a2 2 0 0 1 2-2Z" />
+      <path d="M2 11.5h20M8.7 6v5.5M15.3 6v5.5" />
+      <circle cx="7" cy="18.8" r="1.8" />
+      <circle cx="17" cy="18.8" r="1.8" />
     </LineIcon>
   );
 }

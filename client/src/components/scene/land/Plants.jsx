@@ -49,7 +49,7 @@ function Plant({ plant, x, y, size, left, top, isNew }) {
 // tile, place, tram, part: see getPlants. y: how far the tile lies lower on the stage. The far plants lie over the
 // backdrop, because their tops reach up to the border, and under the tram and the dolls.
 export default function Plants({ tile, place, tram, y, part }) {
-  // After a click on the tram, another place lies behind the tracks, and its flowers come up.
+  // After a ride, another place lies behind the tracks, and its flowers come up.
   const [firstTram] = useState(tram);
   return getPlants({ tile, place, tram, part, staging: getStaging().name }).map((plant) => (
     <Plant

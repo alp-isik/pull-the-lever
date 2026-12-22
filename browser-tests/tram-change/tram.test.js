@@ -1,4 +1,4 @@
-// A click on the waiting tram, Enter or Space: it backs out to the left until it is out of sight, and the tram of the
+// A press on the button of the ride, Enter or Space: the waiting tram backs out to the left until it is out of sight, and the tram of the
 // next city rolls in from there to the same place. The player who rides along: ride.test.js.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -8,6 +8,7 @@ import { holdRequests } from "../helpers/steps.js";
 import {
   CITIES,
   getButton,
+  getOffButton,
   getSavedTram,
   getTrams,
   openFrontPage,
@@ -32,7 +33,7 @@ test("five clicks show all five trams, in the order of the list", async () => {
   for (const city of [...CITIES.slice(1), CITIES[0]]) {
     // From the click to the last frame of the drive, in the clock of the page.
     const change = page.evaluate(async () => {
-      const button = document.querySelector(".scene-tram-button");
+      const button = document.querySelector('[title="Ride to the next city"]');
       const start = await new Promise((resolve) =>
         button.addEventListener("click", ({ timeStamp }) => resolve(timeStamp), { once: true }),
       );
@@ -78,8 +79,8 @@ test("the game has the new tram, also after a reload and when it goes on", async
   await page.getByRole("button", { name: ANSWERS.top }).click();
   await page.getByRole("button", { name: "Next dilemma" }).waitFor();
   assert.deepEqual(await getTrams(), [CITIES[1]]);
-  // After an answer there is no such button.
-  assert.equal(await getButton().count(), 0);
+  // After an answer the button is off.
+  await getOffButton().waitFor();
 
   await page.getByRole("link", { name: "Pull the Lever" }).click();
   await getButton().click();
@@ -166,27 +167,43 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
   [screen, "/play"],
 ])) {
   const name = `${path}, ${viewport.width} by ${viewport.height}`;
-  test(`the button lies on the tram and is big enough for a finger, ${name}`, async () => {
+  test(`the button is in the header, big enough for a finger, and moves nothing, ${name}`, async () => {
     await openFrontPage({ viewport, path });
     await getButton().waitFor();
-    const boxes = await page.evaluate(() => {
-      const getBox = (selector) =>
-        document.querySelector(selector).getBoundingClientRect().toJSON();
-      return {
-        button: getBox(".scene-tram-button"),
-        tram: getBox(".scene-tram-picture"),
-        scene: getBox(".scene-window"),
-      };
+    const getBoxes = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("header a, header button")].map((part) => {
+          const { left, right, top, bottom } = part.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      );
+    const [logo, ...buttons] = await getBoxes();
+    assert.equal(buttons.length, 3);
+    [logo, ...buttons].forEach((part, index, all) => {
+      assert.ok(part.left >= 0 && part.right <= viewport.width, "all of it shows");
+      assert.ok(index === 0 || part.left >= all[index - 1].right, "two parts lie on each other");
     });
-    const { button, tram, scene } = boxes;
-    assert.ok(button.width >= SMALLEST_BUTTON && button.height >= SMALLEST_BUTTON);
-    assert.ok(button.left >= scene.left && button.top >= scene.top, "all of it shows");
-    assert.ok(button.bottom <= scene.bottom);
-    // Over the part of the tram that shows.
-    const shownLeft = Math.max(tram.left, scene.left + scene.width * 0.06);
-    assert.ok(Math.abs(button.left - shownLeft) < 2, `${button.left} and ${shownLeft}`);
-    assert.ok(Math.abs(button.top - tram.top) < 2);
-    assert.ok(button.right >= tram.right - 2 && button.bottom >= tram.bottom - 2);
+    const { x, y, width, height } = await getButton().boundingBox();
+    // The finger may land a little above and below what shows.
+    const isHit = await getButton().evaluate(
+      (button, points) =>
+        points.every(([x, y]) => button.contains(document.elementFromPoint(x, y))),
+      [-1, 1].map((side) => [
+        x + width / 2 + side * (SMALLEST_BUTTON / 2 - 1),
+        y + height / 2 + side * (SMALLEST_BUTTON / 2 - 1),
+      ]),
+    );
+    assert.ok(isHit, "too small for a finger");
+    if (path === "/play") {
+      const before = await getBoxes();
+      await page.getByRole("button", { name: ANSWERS.top }).click();
+      await getOffButton().waitFor();
+      // The button itself is pressed down.
+      assert.deepEqual(
+        (await getBoxes()).map(({ left, right }) => [left, right]),
+        before.map(({ left, right }) => [left, right]),
+      );
+    }
   });
 
   test(`one tram backs out to the left, and the next one comes from there, ${name}`, async () => {
@@ -219,7 +236,7 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
     await waitForTram(CITIES[1]);
     await waitForStop();
     await page.mouse.move(5, 5);
-    // The waiting tram rocks a little at first, and it hops under the mouse.
+    // The waiting tram rocks a little at first.
     await page.waitForFunction(
       () => document.querySelector(".tram-wait").getAnimations().length === 0,
     );

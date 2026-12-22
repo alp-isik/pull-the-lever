@@ -26,7 +26,7 @@ Paths in this part are inside `client/`.
 | `src/sounds.js`               | How a sound loads and plays, the music and the volume.                                                                                                 |
 | `src/pages/`                  | One file for each page.                                                                                                                                |
 | `src/components/`             | Small parts of many pages: a message, a button that waits for the server, the icons.                                                                   |
-| `src/components/layout/`      | The frame of every page: the header with the sound and the light switch, the page of text, and the message for a page that broke.                      |
+| `src/components/layout/`      | The frame of every page: the header with the ride, the sound and the light switch, the page of text, and the message for a page that broke.            |
 | `src/components/forms/`       | The form of the Suggest and the report page, and the messages of every form.                                                                           |
 | `src/components/delete/`      | The question before a delete, and the delete of the player's own answers.                                                                              |
 | `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                 |
@@ -51,9 +51,9 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | What differs on a phone: the player, the camera, the ways of the tram   | `stagings.js`, and `useStaging.js` for the staging of this screen                                        |
 | Who or what is on a track, how it looks, wriggles and gets hit          | `cast/`: `cast.js` turns a label into dolls, `lineup.js` gives each its spot, `kinds.js` lists the kinds |
 | The faces while the player points at an answer                          | `cast/useFaces.js`, `cast/DollPictures.jsx`                                                              |
-| The hand on the lever before a vote, and a press on the lever           | `cast/useReach.js`, `cast/LeverButton.jsx`                                                               |
-| The tram, its 4 views, its cities, a click on it, its wreck             | `tram/`                                                                                                  |
-| The ride of the player to the next city, after a click on the tram      | `ride/`: start at `rideTimes.js`                                                                         |
+| The hand on the lever before a vote                                     | `cast/useReach.js`                                                                                       |
+| The tram, its 4 views, its cities, its wreck                            | `tram/`                                                                                                  |
+| The ride of the player to the next city, after a press on its button    | `ride/`: start at `rideTimes.js`. The button: `layout/RideButton.jsx`, `tram/rideControl.js`             |
 | The city or the hills, the sky, the tracks and their blades, the plants | `land/`                                                                                                  |
 | The motion after a vote and to the next dilemma, its times, the camera  | `motion/`: start at `drive.js`                                                                           |
 | Loading a picture, and drawing one                                      | `pictures/`                                                                                              |

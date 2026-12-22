@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { getPlayerSummary } from "../../api.js";
@@ -21,6 +21,7 @@ import { getHits } from "../photo/hits.js";
 import { getBoardText } from "../photo/photoText.js";
 import PrivacyLink from "../PrivacyLink.jsx";
 import ReportLink from "../ReportLink.jsx";
+import { hideRide } from "../scene/tram/rideControl.js";
 import EndButtons from "./EndButtons.jsx";
 import { formatPercent, formatSmallPercent } from "./percent.js";
 import ShareVerdict from "./ShareVerdict.jsx";
@@ -102,6 +103,9 @@ export default function SummaryScreen({ onStartOver }) {
       })
       .catch((error) => setErrorMessage(error.message));
   }
+
+  // There is no trolley here to ride with.
+  useLayoutEffect(() => hideRide(), []);
 
   // useEffectEvent lets the effect call loadSummary once, at the start, without listing it as a
   // dependency. The "Try again" button calls it too.

@@ -1,8 +1,8 @@
-// The hand of the player before the vote: it lies on the grip of the lever while the player points at “Pull it” or at
-// the lever itself, and it never pulls without a click.
+// The hand of the player before the vote: it lies on the grip of the lever while the player points at “Pull it”, and it
+// never pulls without a click.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, FIVE_PEOPLE, Vote, waitForPictures } from "../../scripts/start-game.js";
+import { ANSWERS, FIVE_PEOPLE, Vote } from "../../scripts/start-game.js";
 import { waitForDrive } from "../helpers/steps.js";
 import { openPlayPage } from "./dolls.js";
 
@@ -11,7 +11,6 @@ const GRIP = 3;
 const PULLED = 6;
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const YOU = { label: "You", people: 1 };
-const LEVER = ".scene-lever-button";
 // Longer than the way there or back takes, with the moment before it.
 const WHOLE_WAY_MS = 450;
 
@@ -50,29 +49,21 @@ function assertSmallSteps(frames) {
   }
 }
 
-for (const [place, find] of [
-  ["the card", getPull],
-  ["the lever", (page) => page.locator(LEVER)],
-]) {
-  test(`the mouse on ${place}: he lays his hand on the grip, and takes it back`, async () => {
-    const votes = await Vote.count();
-    const page = await openPlayPage();
-    await recordFrames(page);
-    await find(page).hover();
-    await page.waitForTimeout(WHOLE_WAY_MS);
-    assert.equal(await getFrame(page), GRIP);
-    // The dolls on that track are in fear, also when the mouse is on the lever.
-    const face = page.locator('.scene-round .scene-dolls[data-side="bottom"]');
-    assert.equal(await face.getAttribute("data-face"), "scared");
-    await page.waitForTimeout(300);
-    assert.equal(await getFrame(page), GRIP);
-    await leave(page);
-    await page.waitForTimeout(WHOLE_WAY_MS);
-    assert.deepEqual(await getFrames(page), [0, 1, 2, 3, 2, 1, 0]);
-    assert.equal(await Vote.count(), votes);
-    await page.context().close();
-  });
-}
+test("the mouse on the card: he lays his hand on the grip, and takes it back", async () => {
+  const votes = await Vote.count();
+  const page = await openPlayPage();
+  await recordFrames(page);
+  await getPull(page).hover();
+  await page.waitForTimeout(WHOLE_WAY_MS);
+  assert.equal(await getFrame(page), GRIP);
+  await page.waitForTimeout(300);
+  assert.equal(await getFrame(page), GRIP);
+  await leave(page);
+  await page.waitForTimeout(WHOLE_WAY_MS);
+  assert.deepEqual(await getFrames(page), [0, 1, 2, 3, 2, 1, 0]);
+  assert.equal(await Vote.count(), votes);
+  await page.context().close();
+});
 
 test("the keyboard focus on the card does the same", async () => {
   const page = await openPlayPage();
@@ -140,26 +131,19 @@ test("30 longer visits: the hand follows from where it is, and nothing piles up"
   await page.context().close();
 });
 
-for (const [place, find] of [
-  ["the card", getPull],
-  ["the lever", (page) => page.locator(LEVER)],
-]) {
-  test(`a click on ${place} with the hand on the grip: the pull goes on from there`, async () => {
-    const votes = await Vote.count();
-    const page = await openPlayPage();
-    await find(page).hover();
-    await page.waitForTimeout(WHOLE_WAY_MS);
-    await recordFrames(page);
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.getByRole("button", { name: "See your results" }).waitFor();
-    assert.deepEqual(await getFrames(page), [GRIP, 4, 5, PULLED]);
-    assert.equal(await Vote.count(), votes + 1);
-    // Nothing to press or to point at any more.
-    assert.equal(await page.locator(LEVER).count(), 0);
-    await page.context().close();
-  });
-}
+test("a click with the hand on the grip: the pull goes on from there", async () => {
+  const votes = await Vote.count();
+  const page = await openPlayPage();
+  await getPull(page).hover();
+  await page.waitForTimeout(WHOLE_WAY_MS);
+  await recordFrames(page);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.getByRole("button", { name: "See your results" }).waitFor();
+  assert.deepEqual(await getFrames(page), [GRIP, 4, 5, PULLED]);
+  assert.equal(await Vote.count(), votes + 1);
+  await page.context().close();
+});
 
 test("after a vote that failed the lever goes back, and then the hand is free again", async () => {
   const page = await openPlayPage();
@@ -212,7 +196,7 @@ test("with less motion: two still pictures", async () => {
 
 test("while he is away nothing reaches, and when he is back the hand does", async () => {
   const page = await openPlayPage();
-  await page.getByRole("button", { name: "Change the trolley" }).click();
+  await page.getByRole("button", { name: "Ride to the next city" }).click();
   await page.locator(".scene-rider").waitFor({ state: "attached" });
   await getPull(page).hover();
   await page.waitForTimeout(800);
@@ -229,11 +213,10 @@ test("while he is away nothing reaches, and when he is back the hand does", asyn
   await page.context().close();
 });
 
-test("the player on the track raises his hands, also when the mouse is on the lever there", async () => {
+test("the player on the track raises his hands, and takes no lever", async () => {
   const page = await openPlayPage({ top: FIVE_PEOPLE, bottom: YOU });
   await recordFrames(page);
-  await page.locator(LEVER).hover();
-  await waitForPictures(page);
+  await getPull(page).hover();
   await page.waitForTimeout(WHOLE_WAY_MS);
   assert.deepEqual(await getFrames(page), [REST]);
   assert.equal(

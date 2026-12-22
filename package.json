@@ -19,6 +19,7 @@
     "test:browser": "node --test --test-concurrency=1 \"browser-tests/**/*.test.js\"",
     "test:vote": "node --test --test-concurrency=1 \"browser-tests/vote.test.js\"",
     "test:pages": "node --test --test-concurrency=1 \"browser-tests/pages/*.test.js\"",
+    "test:picture": "node --test --test-concurrency=1 \"browser-tests/picture.test.js\"",
     "test:cards": "node --test --test-concurrency=1 \"browser-tests/cards.test.js\"",
     "test:hit": "node --test --test-concurrency=1 \"browser-tests/hit/*.test.js\"",
     "test:tram": "node --test --test-concurrency=1 \"browser-tests/tram-change/*.test.js\"",

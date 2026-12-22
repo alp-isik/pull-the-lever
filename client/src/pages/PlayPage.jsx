@@ -10,7 +10,7 @@ import preloadPhoto from "../components/photo/preloadPhoto.js";
 import AnswerCards from "../components/play/AnswerCards.jsx";
 import { findUnansweredIndex, keepPick } from "../components/play/dilemmaList.js";
 import Question from "../components/play/Question.jsx";
-import { findOptionOnSide, getResultsDelay, getSide, getStakes } from "../components/play/sides.js";
+import { getResultsDelay, getSide, getStakes } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
@@ -80,7 +80,7 @@ export default function PlayPage() {
   // True while the tram drives on to this dilemma's tile. An answer counts at once, but the tram
   // takes it only when it is there, so a fast click can not skip the drive.
   const [isArriving, setIsArriving] = useState(false);
-  // While the player rides away and back after a click on the tram: { hasRider, hurry } (useTramChange.js), or
+  // While the player rides away and back (RideButton.jsx): { hasRider, hurry } (useTramChange.js), or
   // null. No answer counts then, because nobody is at the lever.
   const [ride, setRide] = useState(null);
   // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
@@ -343,12 +343,6 @@ export default function PlayPage() {
   const atRiskSide =
     canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
 
-  const pullOption = findOptionOnSide(dilemma.options, "bottom");
-  const lever = {
-    onPointAt: (isPointed) => setPointedOptionId(isPointed ? pullOption.id : null),
-    onPull: () => pickOption(pullOption.id),
-  };
-
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
     // other part has a fixed height, so the scene keeps its size: at the vote and on every dilemma.
@@ -380,7 +374,6 @@ export default function PlayPage() {
               onTramChange={canChangeTram ? setTram : null}
               onRide={changeRide}
               atRiskSide={atRiskSide}
-              lever={hasPicked ? null : lever}
               tile={tile}
               steps={steps}
               arrivingFrom={previousRound}

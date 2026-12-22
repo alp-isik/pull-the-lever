@@ -11,7 +11,7 @@ import { waitForPictures } from "../../scripts/start-game.js";
 import { getAnswer, holdRequests } from "../helpers/steps.js";
 import { openPage, origin, page } from "./player.js";
 
-const getTramButton = () => page.getByRole("button", { name: "Change the trolley" });
+const getTramButton = () => page.getByRole("button", { name: "Ride to the next city" });
 
 // The pictures on the stage, from left to right, such as ["hills/day-1"]. The mirrored tile at the start
 // of a game counts too.
@@ -78,7 +78,7 @@ for (const { tram, theme, picture } of [
 // The tram can change again when the player is back at the lever.
 const waitForPlayer = () => page.waitForFunction(() => !document.querySelector(".scene-rider"));
 
-test("a click on the tram changes the backdrop with it", async () => {
+test("a ride changes the backdrop with it", async () => {
   await openPage("/", { tram: "istanbul" });
   await getTramButton().click();
   const { distance, sums } = await page.evaluate(async () => {

@@ -8,8 +8,19 @@ import useIsAppRunning from "../../browser/useIsAppRunning.js";
 import { headerButton } from "../../styles/classes.js";
 import AppLogo from "../AppLogo.jsx";
 import PageErrorBoundary from "./PageErrorBoundary.jsx";
+import RideButton from "./RideButton.jsx";
 import SoundControl from "./SoundControl.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+
+// On a small phone, or with a big browser font, there is no room for the name next to the buttons. The logo stays.
+function getNameClass(hasAdminLink, hasRideButton) {
+  if (hasAdminLink) {
+    return "max-[25.5rem]:sr-only";
+  }
+  return hasRideButton ? "max-[21.5rem]:sr-only" : "max-[15rem]:sr-only";
+}
+
+const SCENE_PAGES = [pagePaths.home, pagePaths.play];
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -50,30 +61,29 @@ export default function Layout() {
 
   // Players never see the link. The admin page itself needs no link to it.
   const showAdminLink = isAdmin && pathname !== pagePaths.admin;
+  const hasScene = SCENE_PAGES.includes(pathname);
 
   return (
     // The page is exactly one screen high, and only <main> scrolls.
     // Then the Play page can share out the screen height and fit without scrolling.
     <div className="flex h-dvh flex-col">
-      {/* The logo on the left, the sound button and the light and dark mode switch on the right,
-          with the Admin link next to them when the admin is logged in. The front page has the Play
-          and Suggest buttons. */}
-      <header className="mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 sm:py-4 short:py-2">
+      {/* The logo on the left. On the right the button of the ride, the sound button and the light and dark mode
+          switch, with the Admin link next to them when the admin is logged in. The front page has the Play and
+          Suggest buttons. */}
+      <header
+        className={`mx-auto flex w-full max-w-4xl shrink-0 items-center justify-between gap-4 px-4 py-3 max-sm:gap-2 sm:py-4 short:py-2 ${showAdminLink ? "max-[21.5rem]:px-2" : ""}`}
+      >
         <Link
           to={pagePaths.home}
-          className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg"
+          className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight whitespace-nowrap max-[24.375rem]:gap-1.5 max-[24.375rem]:text-[0.9375rem] sm:text-lg"
         >
           <AppLogo className="size-8 shrink-0" />
-          {/* On a phone, there is no room for the name next to the Admin link, or with a big browser
-              font. */}
-          <span
-            className={`truncate ${showAdminLink ? "max-[25.5rem]:sr-only" : "max-[15rem]:sr-only"}`}
-          >
+          <span className={`truncate ${getNameClass(showAdminLink, hasScene)}`}>
             Pull the Lever
           </span>
         </Link>
         {/* As high as its buttons, also before they are there. */}
-        <div className="flex min-h-10 items-center gap-3">
+        <div className="flex min-h-10 items-center gap-3 max-sm:gap-2">
           {showAdminLink && (
             <Link to={pagePaths.admin} className={headerButton}>
               Admin
@@ -81,6 +91,7 @@ export default function Layout() {
           )}
           {isAppRunning && (
             <>
+              {hasScene && <RideButton />}
               <SoundControl />
               <ThemeToggle />
             </>
