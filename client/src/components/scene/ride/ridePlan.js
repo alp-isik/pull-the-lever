@@ -32,6 +32,13 @@ const CARRY = 0.45;
 const BODY_HEIGHT = 130;
 // He leans back while he slides to a stop, and comes upright with a small bounce.
 const LEAN_BACK = "rotate(9deg)";
+// Out of breath: his shoulders sink, go up and sink again.
+const HEAVE = [
+  { after: 0, transform: "scale(1.03, 0.95)" },
+  { after: 90, transform: "scale(0.985, 1.045)" },
+  { after: 185, transform: "scale(1.025, 0.965)" },
+  { after: 270, transform: "scale(1, 1)" },
+];
 // A puff of dust: how big it is at first and at the end, next to him, how far it rises, and how long it is there.
 const PUFF = { from: 0.08, to: 0.24, rise: 8, ms: 230 };
 // The arm at the window: straight up, before it goes down in there, and its two ends of a wave, in degrees.
@@ -201,7 +208,7 @@ export const getBackPlan = (player, steps = getBackSteps(player)) => ({
       { at: BACK.hop, picture: "hop-out" },
       ...getRunFrames(steps, "back"),
       { at: BACK.brake, picture: "brake" },
-      { at: BACK.lever, picture: null },
+      { at: BACK.stands, picture: "stand" },
     ],
     ".scene-rider-inside": [
       { at: 0, picture: null },
@@ -233,8 +240,12 @@ export const getBackPlan = (player, steps = getBackSteps(player)) => ({
       { at: BACK.lands - 1, transform: SQUAT },
       ...getRunMoves(steps),
       { at: BACK.brake, transform: LEAN_BACK, easing: "ease-out" },
-      { at: BACK.lever - 25, transform: "rotate(-3deg)", easing: "ease-in-out" },
-      { at: BACK.lever, transform: "none" },
+      { at: BACK.stands - 20, transform: "rotate(-3deg)", easing: "ease-in-out" },
+      ...HEAVE.map(({ after, transform }) => ({
+        at: BACK.stands + after,
+        transform,
+        easing: "ease-in-out",
+      })),
     ],
     ".scene-rider-inside": [
       { at: BACK.doorOpens, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}`, easing: "ease-in" },

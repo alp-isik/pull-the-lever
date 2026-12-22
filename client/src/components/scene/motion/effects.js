@@ -1,10 +1,12 @@
 // Small Web Animations that more than one part of the scene uses.
-import { HIDDEN } from "../pictures/sprites.js";
+import { HIDDEN, PLAYER_FRAMES } from "../pictures/sprites.js";
 import { prefersReducedMotion } from "./timing.js";
 
 // How long each picture of the pull shows. All of them fit in the time that the tram waits for the lever
 // (timing.js: SWITCH_SECONDS).
 const FRAME_MS = 60;
+// How long the lever takes to go back, after a vote that failed.
+export const PULL_BACK_MS = (PLAYER_FRAMES.length - 1) * FRAME_MS;
 
 // A change at once, after a delay.
 export function swapOpacity(element, opacity, delay) {

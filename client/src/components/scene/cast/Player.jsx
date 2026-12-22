@@ -1,8 +1,8 @@
 // The player next to the lever: painted frames on top of each other, from the arms down to the lever
-// pulled over. The player stands on the grass at the turnout, where the grass hides the shoes and the
-// bottom of the lever's box, or for the label "You" on the lower track. There the player raises the
-// hands while the player points at "Pull it". The tram hits the player there: the doll flies off
-// (Doll.jsx) and only the lever stays.
+// pulled over. While the player points at “Pull it”, a hand lies on the grip (useReach.js). The player
+// stands on the grass at the turnout, where the grass hides the shoes and the bottom of the lever's box,
+// or for the label "You" on the lower track. There the player raises the hands while the player points at
+// "Pull it". The tram hits the player there: the doll flies off (Doll.jsx) and only the lever stays.
 import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER_ON_TRACK } from "../geometry.js";
 import { playPictures, swapOpacity } from "../motion/effects.js";
 import GrassFringe from "../pictures/GrassFringe.jsx";
@@ -62,8 +62,8 @@ function HandsUp() {
 // isOnTrack: the lineup of the lower track has the place "lever" (lineup.js). There the player
 // trembles while the player points at "Pull it" (face), like the other dolls, and raises the
 // hands until the vote (isPicked). The vote needs a hand for the lever at once.
-// isPulled: the round is over and the lever was pulled.
-export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill }) {
+// isPulled: the round is over and the lever was pulled. handFrame: the frame that shows before the pull.
+export default function Player({ isOnTrack, isPicked, isPulled, handFrame = 0, face, shadowFill }) {
   const { x, y, scale = 1 } = isOnTrack ? PLAYER_ON_TRACK : getStaging().player;
   const isHit = isOnTrack && isPulled;
   const canRaiseHands = isOnTrack && !isPicked;
@@ -78,7 +78,7 @@ export default function Player({ isOnTrack, isPicked, isPulled, face, shadowFill
             style={getStepsStyle(FOLDER, VOICE, 0)}
           >
             <g className="scene-hands-down">
-              <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : 0} />
+              <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : handFrame} />
             </g>
             {canRaiseHands && <HandsUp />}
           </g>
@@ -95,13 +95,27 @@ function findFrames(root) {
 }
 
 // The player reaches for the lever, takes it and pulls it over: the frames play one after the other,
-// and the signal turns green. root: the stage. backward: the lever goes back and the player lets go,
-// after a vote that failed.
-export function animateLever(root, backward = false) {
+// and the signal turns green. root: the stage. handFrame: where the hand is already. It waits there for its moment,
+// so the lever always moves at the same time.
+export function animateLever(root, handFrame) {
   return playPictures(
     findFrames(root),
+    PLAYER_FRAMES.map((_, frame) => Math.max(frame, handFrame)),
+  );
+}
+
+// The lever goes back and the player lets go, after a vote that failed. Then his hand is free again (useReach.js).
+export function animateLeverBack(root) {
+  const animations = playPictures(
+    findFrames(root),
     PLAYER_FRAMES.map((_, frame) => frame),
-    backward,
+    true,
+  );
+  animations.forEach((animation) =>
+    animation.finished.then(
+      () => animation.cancel(),
+      () => {},
+    ),
   );
 }
 

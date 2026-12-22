@@ -20,10 +20,12 @@
 // On a phone the player stands nearer to us, and the picture stands still until the next dilemma (stagings.js).
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
-import Player, { animateLever } from "./cast/Player.jsx";
+import LeverButton from "./cast/LeverButton.jsx";
+import Player, { animateLeverBack } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
 import TrackItems from "./cast/TrackItems.jsx";
 import useFaces from "./cast/useFaces.js";
+import useReach from "./cast/useReach.js";
 import { EARLY_TRACK_START_X, SCENE_HEIGHT, STAGE, STEP, TILE_WIDTH } from "./geometry.js";
 import Backdrop from "./land/Backdrop.jsx";
 import Plants from "./land/Plants.jsx";
@@ -43,6 +45,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
+// lever: { onPointAt, onPull } for the painted lever (LeverButton.jsx), or null when nobody can pull it.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: gets the new city after a click on the tram. null while the tram can not change now.
 // onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
@@ -72,6 +75,7 @@ function Scene({
   onTramChange = null,
   onRide = null,
   atRiskSide: pointedSide = null,
+  lever = null,
   tile = 0,
   steps = 0,
   arrivingFrom = null,
@@ -94,6 +98,11 @@ function Scene({
   const rider = canRide ? rideParts : null;
   // Nobody is in danger while no answer counts.
   const atRiskSide = rideParts ? null : pointedSide;
+  // On the track he puts his hands up in place of it.
+  const handFrame = useReach({
+    isPointed: atRiskSide === "bottom" && lineups.bottom.place !== "lever",
+    isPulled: pickedSide === "bottom",
+  });
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
   const shadowId = `${baseId}-shadow`;
@@ -117,7 +126,7 @@ function Scene({
 
   // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
   const startDriveNow = useEffectEvent((stage, isOver) =>
-    startDrive(stage, pickedSide, stakes, isOver),
+    startDrive(stage, pickedSide, stakes, { isOver, handFrame }),
   );
   const playDriveNow = useEffectEvent(() => playDriveSounds(pickedSide, stakes));
   // True until the player picks again, when the drive is over as the scene mounts.
@@ -134,7 +143,7 @@ function Scene({
       animations.forEach((animation) => animation.cancel());
       stopSounds?.();
       if (pickedSide === "bottom") {
-        animateLever(stage, true);
+        animateLeverBack(stage);
         animateBlades(stage, true);
       }
     };
@@ -337,6 +346,7 @@ function Scene({
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}
                   isPicked={pickedSide !== null}
+                  handFrame={handFrame}
                   face={getFace("bottom")}
                   shadowFill={shadowFill}
                 />
@@ -352,6 +362,7 @@ function Scene({
             )}
           </div>
         </div>
+        {lever && <LeverButton isOnTrack={lineups.bottom.place === "lever"} {...lever} />}
         {onTramChange && <TramButton onPress={pressTram} onComeNear={loadNextTram} />}
       </div>
     </div>

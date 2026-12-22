@@ -10,9 +10,9 @@ const LEAN_FORWARD = -1.8;
 const SWING_BACK = 7;
 // It rocks when the player lands in it: a lean to one side and to the other, and the times of them.
 const LANDING_ROCK = [
-  { after: 45, lean: 1.7 },
-  { after: 105, lean: -1 },
-  { after: 165, lean: 0 },
+  { after: 40, lean: 1.7 },
+  { after: 80, lean: -1 },
+  { after: 115, lean: 0 },
 ];
 // A tram that is out of sight is this far past the edge of the window with its picture, in scene units:
 // room for its shadow, and for the frame in which the picture changes.

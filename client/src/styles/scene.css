@@ -470,6 +470,16 @@
   cursor: pointer;
 }
 
+/* The painted lever, for a mouse or a finger (LeverButton.jsx). It has no ring: it never gets the focus. */
+.scene-lever-button {
+  position: absolute;
+  top: calc(var(--stage-top) + var(--lever-top) * var(--unit));
+  left: calc(50% + var(--lever-left) * var(--unit));
+  width: calc(var(--lever-width) * var(--unit));
+  height: calc(var(--lever-height) * var(--unit));
+  cursor: pointer;
+}
+
 /* The tram hops a little under the mouse, so it looks like something to press. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .scene-window:has(.scene-tram-button:hover) .scene-tram .scene-tram-move {

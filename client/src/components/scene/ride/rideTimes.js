@@ -16,14 +16,14 @@ export const AWAY = {
   doorOpens: 530,
   // One little hop through the door. He is too round for it, so he gets thin.
   hop: 630,
-  inside: 810,
-  doorIsShut: 900,
+  inside: 790,
+  doorIsShut: 880,
   // His face pops up at the window.
-  face: 920,
-  wave: 960,
+  face: 890,
+  wave: 900,
   // The tram leans back and backs out.
-  backOut: 980,
-  end: 1670,
+  backOut: 910,
+  end: 1600,
 };
 
 // The second part: back with the new one.
@@ -35,10 +35,10 @@ export const BACK = {
   hop: 600,
   lands: 750,
   // He slides over the grass to a stop.
-  brake: 1260,
-  // At the lever: a hand on its grip. It is still there.
-  lever: 1370,
-  end: 1530,
+  brake: 1230,
+  // He stands next to the lever, with his arms down, and heaves for breath.
+  stands: 1330,
+  end: 1600,
 };
 
 // When the player stands on the lower track (the label "You"), he stays there, and the tram changes alone.
@@ -136,7 +136,7 @@ export function getBackWay(player) {
     { at: BACK.hop, ...DOOR_SILL },
     ...getStepPoints(steps),
     { at: BACK.brake, ...steps.at(-1).to, isBrake: true },
-    { at: BACK.lever, ...getSpot(player, 0) },
+    { at: BACK.stands, ...getSpot(player, 0) },
   ];
 }
 

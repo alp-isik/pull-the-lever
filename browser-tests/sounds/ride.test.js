@@ -55,7 +55,7 @@ test("the bell, 5 steps, the door, the tram, the door, 5 steps back and the slid
   assert.ok(gaps.every((gap) => Math.abs(gap - 80) < MAX_LATE_MS));
   const rails = sounds.find(({ name }) => name === "rails-loop");
   // The rails stop when the new tram stands.
-  assert.ok(Math.abs(rails.end - 2270) < 3 * MAX_LATE_MS, `the rails end at ${rails.end} ms`);
+  assert.ok(Math.abs(rails.end - 2200) < 3 * MAX_LATE_MS, `the rails end at ${rails.end} ms`);
   await closePage(page);
 });
 

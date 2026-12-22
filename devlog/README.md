@@ -4,8 +4,9 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ## 2026-12-22, a sprint and a meadow of toys
 
-- The player no longer trots to the trolley: he sprints. He winds up on one leg, shoots off with stiff flat hands and his knees up to his chest, and dust flies at each step. On the way back he runs straight at us with a grim face, digs his heels into the grass and slides to a stop at the lever.
+- The player no longer trots to the trolley: he sprints. He winds up on one leg, shoots off with stiff flat hands and his knees up to his chest, and dust flies at each step. On the way back he runs straight at us, digs his heels into the grass, slides to a stop and stands next to the lever, out of breath.
 - The whole ride takes 3.2 seconds, before it was 4.5. The run there takes 0.4 seconds, and the run back 0.6 with the slide.
+- While the player points at “Pull it”, he lays his hand on the lever, and takes it back when the player points away. A mouse that only passes moves nothing. The lever in the picture does the same as the card, and a press on it pulls.
 - A shoe that stands on the grass no longer moves: he goes forward only in the air, and his body leans on over the shoe.
 - The plants come from one toy box with the dolls now: single painted flowers, and now and then a toadstool, a stone or a dandelion. The wild tufts, ferns, bushes and mats are gone. Each one stands in the grass, with a few blades around its stem and a shadow away from the sun, and what stands nearer to us is bigger.
 - Each place has flowers of its own, and those of the next place grow when its trolley comes. No window cuts a plant off any more.

@@ -1,9 +1,9 @@
 // Plays the ride (rideTimes.js, ridePlan.js) as Web Animations. All parts of it run on one clock: each element has one
 // animation that is as long as the part, so a hurry only changes the speed of all of them.
-import { HIDDEN, PLAYER_FRAMES } from "../pictures/sprites.js";
+import { HIDDEN } from "../pictures/sprites.js";
 import { getStaging } from "../useStaging.js";
 import { getAwayPlan, getBackPlan, jump } from "./ridePlan.js";
-import { BACK, getRideTimes } from "./rideTimes.js";
+import { getRideTimes } from "./rideTimes.js";
 import { getAwaySounds, getBackSounds, stopRideSounds } from "./rideSounds.js";
 import { getBackOutPoints, getRollInPoints, getWayOut } from "./tramMoves.js";
 
@@ -11,14 +11,6 @@ import { getBackOutPoints, getRollInPoints, getWayOut } from "./tramMoves.js";
 const HURRY_SPEED = 2;
 // The first ones belong to a double click.
 const DOUBLE_CLICK_MS = 400;
-
-// The hand on the lever and back down: the frames of the player, with their times after BACK.lever.
-const TOUCH_LEVER = [
-  { after: 0, frame: 2 },
-  { after: 25, frame: 3 },
-  { after: 125, frame: 1 },
-  { after: 155, frame: 0 },
-];
 
 // ---------- The clock ----------
 
@@ -86,28 +78,22 @@ export function playRide(root, { hasRider, changePicture }) {
     }
   }
 
-  // The player with the lever is one painted picture. During the ride the lever stands alone, and at the end
-  // the player takes the grip once and lets it go. frames: { at, frame }, where a null shows the lever alone.
-  function showAtLever(frames, length) {
-    const pictures = root.querySelectorAll(".scene-round .scene-player-frame");
-    PLAYER_FRAMES.forEach((_, index) => {
-      const shown = frames.map(({ at, frame }) => ({ at, opacity: frame === index ? 1 : HIDDEN }));
-      animate(pictures[index], jump(shown), length);
-    });
-    const alone = frames.map(({ at, frame }) => ({ at, opacity: frame === null ? 1 : HIDDEN }));
-    animate(root.querySelector(".scene-ride-lever"), jump(alone), length);
-    const shadow = frames.map(({ at, frame }) => ({ at, opacity: frame === null ? 0 : 1 }));
-    animate(root.querySelector(".scene-round .scene-player > ellipse"), jump(shadow), length);
+  // The player with the lever is one painted picture. During the ride the lever stands alone.
+  function showLeverAlone(length) {
+    const hide = (element) => animate(element, [{ at: 0, opacity: HIDDEN }], length);
+    root.querySelectorAll(".scene-round .scene-player-frame").forEach(hide);
+    hide(root.querySelector(".scene-round .scene-player > ellipse"));
+    animate(root.querySelector(".scene-ride-lever"), [{ at: 0, opacity: 1 }], length);
   }
 
-  async function playPart({ plan, length, leverFrames, tramPoints, sounds }) {
+  async function playPart({ plan, length, tramPoints, sounds }) {
     const before = running;
     running = [];
     animate(tram, tramPoints, length);
     if (hasRider) {
       showPictures(plan.pictures, length);
       movePlan(plan.moves, length);
-      showAtLever(leverFrames, length);
+      showLeverAlone(length);
     }
     sounds.forEach(({ at, play }) => playAt(at, play));
     const [clock] = running;
@@ -121,7 +107,6 @@ export function playRide(root, { hasRider, changePicture }) {
     await playPart({
       plan: getAwayPlan(player),
       length: away.end,
-      leverFrames: [{ at: 0, frame: null }],
       tramPoints: getBackOutPoints(wayOut, away),
       sounds: getAwaySounds(hasRider, player),
     });
@@ -129,10 +114,6 @@ export function playRide(root, { hasRider, changePicture }) {
     await playPart({
       plan: getBackPlan(player),
       length: back.end,
-      leverFrames: [
-        { at: 0, frame: null },
-        ...TOUCH_LEVER.map(({ after, frame }) => ({ at: BACK.lever + after, frame })),
-      ],
       tramPoints: getRollInPoints(wayOut),
       sounds: getBackSounds(hasRider, player),
     });

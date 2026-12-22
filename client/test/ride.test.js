@@ -86,7 +86,7 @@ describe.each(Object.values(STAGINGS))("the way, $name", ({ name, player }) => {
     expect(back.at(-1).x).toBeCloseTo(lever.x);
     expect(back.at(-1).y).toBeCloseTo(lever.y);
     expect(back.at(-1).scale).toBeCloseTo(player.scale);
-    expect(back.at(-1).at).toBe(BACK.lever);
+    expect(back.at(-1).at).toBe(BACK.stands);
   });
 
   test.each([

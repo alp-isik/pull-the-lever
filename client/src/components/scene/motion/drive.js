@@ -226,8 +226,9 @@ function animateReaction(root, side, face, hitMs) {
 
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the
 // caller can cancel them. root: the stage, the element the camera moves. stakes: { top, bottom }.
+// handFrame: see animateLever.
 // With reduced motion, or when the drive is over already (isOver), every part jumps to its end at once.
-export function startDrive(root, side, stakes, isOver) {
+export function startDrive(root, side, stakes, { isOver, handFrame }) {
   const lineup = getLineup(side, stakes[side]);
   const hitTimes = lineup.items.map((item) => getSecondsUntilHit(side, lineup.place, item) * 1000);
   const firstHitMs = Math.min(...hitTimes);
@@ -235,7 +236,7 @@ export function startDrive(root, side, stakes, isOver) {
   const drive = hasCrash ? getDrives().derail : getDrives()[side];
   const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
   if (side === "bottom") {
-    animations.push(...animateLever(root), ...animateBlades(root));
+    animations.push(...animateLever(root, handFrame), ...animateBlades(root));
   }
   animations.push(...animateHits(root, lineup, hitTimes));
   if (lineup.place === "lever") {

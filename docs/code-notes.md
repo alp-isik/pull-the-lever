@@ -31,6 +31,7 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 - **The label picks the doll** (`cast/cast.js`), so a dilemma from the admin page needs no extra field.
 - **Faces.** `data-face` on a group around a doll says how it looks, and `scene-people.css` shows the pictures on the way there. A tied doll changes in one step, and an untied one raises its hands in steps.
 - **The "phew" and the faces go together.** While a doll breathes out, `--breath` holds the picture with the open mouth for the length of its own voice (`getReliefSeconds` in `sound/voices.js`).
+- **The hand on the lever** (`cast/useReach.js`): one number, the frame of the player that shows, goes one step at a time to the grip or back, so a change of mind only turns its way. A vote starts the pull from that frame, and the lever still moves at the same moment.
 - **Wriggling** (`cast/wriggle.js`): a try and a rest while the doll is calm, no rest while it is scared, and a fight with the rope that grows from the vote to the hit.
 - **Two starter questions say what a person does,** so the picture shows it (`cast/acts.js`, by the key of the question): one begs, and the mom shouts in a speech bubble (`cast/Shout.jsx`). Both keep that face until the vote, and never breathe out.
 - **A new doll** needs its pictures ([The art](art.md)), a rule in `cast/cast.js`, a voice in `sound/voices.js` and a word in `photo/photoText.js`. A new kind of thing, like the car, needs its own file and a line in `cast/kinds.js`.

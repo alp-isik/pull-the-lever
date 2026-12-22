@@ -9,13 +9,14 @@ import { DOOR } from "./door.js";
 import { FRAMES_PER_STEP, getAwayDust, getBackDust } from "./rideTimes.js";
 
 // The look at the tram, the start of the sprint, two running steps to the tram and two back, the slide to a stop,
-// and the hops.
+// the stand after it, and the hops.
 const RUN_FRAMES = Array.from({ length: 2 * FRAMES_PER_STEP }, (_, index) => index + 1);
 const OUTSIDE_PICTURES = [
   "look",
   "wind-up",
   ...["away", "back"].flatMap((way) => RUN_FRAMES.map((frame) => `${way}-${frame}`)),
   "brake",
+  "stand",
   "hop-in",
   "hop-out",
 ];
@@ -28,7 +29,9 @@ const BUST_LEFT = 4;
 // The middle of his face is this share of the height of the bust below its top.
 const FACE_SHARE = 0.46;
 
-const getName = (picture) => `player/ride/${picture}`;
+// He stands as he does at the lever, so the end of the ride is no jump.
+const getName = (picture) =>
+  picture === "stand" ? "dolls/untied/you/calm" : `player/ride/${picture}`;
 
 // Loads all of it, so the ride starts with every picture. One that fails does not hold it up.
 export function loadRidePictures() {

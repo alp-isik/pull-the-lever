@@ -51,6 +51,7 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | What differs on a phone: the player, the camera, the ways of the tram   | `stagings.js`, and `useStaging.js` for the staging of this screen                                        |
 | Who or what is on a track, how it looks, wriggles and gets hit          | `cast/`: `cast.js` turns a label into dolls, `lineup.js` gives each its spot, `kinds.js` lists the kinds |
 | The faces while the player points at an answer                          | `cast/useFaces.js`, `cast/DollPictures.jsx`                                                              |
+| The hand on the lever before a vote, and a press on the lever           | `cast/useReach.js`, `cast/LeverButton.jsx`                                                               |
 | The tram, its 4 views, its cities, a click on it, its wreck             | `tram/`                                                                                                  |
 | The ride of the player to the next city, after a click on the tram      | `ride/`: start at `rideTimes.js`                                                                         |
 | The city or the hills, the sky, the tracks and their blades, the plants | `land/`                                                                                                  |
