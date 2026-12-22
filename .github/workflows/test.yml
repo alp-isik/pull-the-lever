@@ -46,7 +46,7 @@ jobs:
       - run: npm run build
 
   # Plays the built game in the Chrome of the runner: the votes, and the pages around them.
-  # Three runners at the same time, two test files each.
+  # Three runners at the same time, a third of the test files each.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10

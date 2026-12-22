@@ -79,6 +79,7 @@ test("a friend plays blind, both see where they differ, and the friend sends the
   await main().getByText("A friend wants to know").waitFor();
   await page.getByRole("heading", { name: "Would you do the same?" }).waitFor();
   await page.getByRole("link", { name: "Play", exact: true }).click();
+  await waitForFocus(starterDilemmas[0].text);
   const seen = [];
   for (const choice of [/Pull it/, /Pull it/, /Leave it/]) {
     seen.push(await main().innerText());
