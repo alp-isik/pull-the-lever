@@ -343,7 +343,7 @@
   left: 50%;
   padding-top: 8px;
   translate: -50% -4px;
-  /* Not seen, but still there for the Tab key and a screen reader. */
+  /* Not seen, but still there for a screen reader, and for the Tab key, which opens it. */
   opacity: 0;
   pointer-events: none;
   transition:

@@ -855,9 +855,20 @@ test("Escape closes the slider, until the mouse or the focus leaves", async () =
   await waitForSlider(page, true);
   await page.keyboard.press("Escape");
   await waitForSlider(page, false);
-  // From the slider back to its button, the focus is still in the control.
-  await page.keyboard.press("Shift+Tab");
+  // The focus never stays on a slider that nobody sees: it goes back to the button, and Tab goes on to
+  // the theme switch.
+  const hasFocus = (part) => part.evaluate((element) => element === document.activeElement);
+  assert.ok(await hasFocus(button), "after Escape on the slider");
   await page.waitForTimeout(200);
+  await waitForSlider(page, false);
+  await page.keyboard.press("Tab");
+  assert.ok(await hasFocus(page.getByRole("button", { name: /^Switch to/ })), "Tab after Escape");
+  // The focus was away, so the slider is there again on the way back.
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(await hasFocus(getSlider(page)));
+  await waitForSlider(page, true);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Escape");
   await waitForSlider(page, false);
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");

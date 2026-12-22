@@ -14,6 +14,7 @@ export default function SoundControl() {
   // comes: after a click, a key such as Escape makes the focus show.
   const [isClosed, setIsClosed] = useState(false);
   const controlRef = useRef(null);
+  const buttonRef = useRef(null);
   const sliderRef = useRef(null);
 
   // The browser's own "change" event comes when the player lets go of the slider. React calls
@@ -29,6 +30,10 @@ export default function SoundControl() {
     function closeOnEscape(event) {
       if (event.key === "Escape" && controlRef.current.matches(":hover, :has(:focus-visible)")) {
         setIsClosed(true);
+        // The focus must not stay on a slider that nobody sees.
+        if (document.activeElement === sliderRef.current) {
+          buttonRef.current.focus();
+        }
       }
     }
     document.addEventListener("keydown", closeOnEscape);
@@ -62,6 +67,7 @@ export default function SoundControl() {
       onBlur={handleBlur}
     >
       <button
+        ref={buttonRef}
         type="button"
         className={soundButton}
         onClick={handlePress}
@@ -82,6 +88,8 @@ export default function SoundControl() {
           onFocus={rememberVolume}
           onPointerDown={rememberVolume}
           onChange={handleSlide}
+          // The Tab key opens the slider, but not when Escape has closed it: then it goes past it.
+          tabIndex={isClosed ? -1 : undefined}
           aria-label="Volume"
           aria-valuetext={`${volume}%`}
         />
