@@ -194,7 +194,7 @@
   content: "";
   position: absolute;
   inset: calc(500 * var(--unit)) 0 0;
-  background-image: linear-gradient(to bottom, transparent, rgb(22 62 12 / 0.34));
+  background-image: linear-gradient(to bottom, transparent, rgb(10 30 5 / 0.23));
 }
 
 /* A plant in the grass and its shadow, in the colors of the shadows of the sprites (Plants.jsx). */
@@ -253,7 +253,8 @@
    (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
    Each tile goes 1 unit and 2 real pixels under the next one (--overlap): in units alone, a small scene gave
    less than a pixel, and a thin white line showed where two tiles meet. The land spans the tile with that
-   part, and the border starts again there, so its stones stay in line.
+   part. The border goes only 2 units under the next one, because its soft shadow shows twice there. It has no
+   gap, because its next one starts right at the edge.
    --day, --night: the pictures of the land, 272 rows high. --border-day, --border-night: the border
    in front of it, in rows 244 to 288 (geometry.js: BORDER_ROWS). The land starts 1 unit after the left edge (padding, background-clip): the
    browser smooths each layer on its own at that edge, so the river there showed through the border as
@@ -268,12 +269,12 @@
   height: calc(288 * var(--unit));
   background-image: var(--border-day), var(--day);
   background-size:
-    calc(2172 * var(--unit)) calc(44 * var(--unit)),
+    calc(2174 * var(--unit)) calc(44 * var(--unit)),
     100% calc(272 * var(--unit));
   background-position:
     0 calc(244 * var(--unit)),
     0 0;
-  background-repeat: repeat-x, no-repeat;
+  background-repeat: no-repeat;
   padding-left: var(--unit);
   background-clip: border-box, content-box;
   mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
@@ -301,7 +302,7 @@
 .scene-tile.is-mirrored {
   scale: -1 1;
   padding-left: 0;
-  background-position-x: var(--overlap), 0;
+  background-position-x: calc(var(--overlap) - 2 * var(--unit)), 0;
 }
 
 /* The quay end and the border pillar over the join of the tiles of two places (Backdrop.jsx). */

@@ -295,6 +295,11 @@ export function addMeasures() {
         if (part.closest(".scene-tram") && box.bottom < partBox.bottom) {
           continue;
         }
+        // The soft shade of the tracks may reach a plant, but it lies under it.
+        const isUnder = plant.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_PRECEDING;
+        if (part.closest(".scene-track-shades") && isUnder) {
+          continue;
+        }
         const href = part.getAttribute("href");
         if (href && !hasPaintIn(part, box)) {
           continue;
@@ -308,7 +313,8 @@ export function addMeasures() {
   // The rows of the straight part of a track: the highest rows are the main track, the next ones
   // the lower track, and after a pull the lower track of the next dilemma comes below them.
   function getTrackRows(side) {
-    const boxes = [...document.querySelectorAll(".scene-near rect")].map(getBox);
+    // Not the soft shade under it, which reaches further.
+    const boxes = [...document.querySelectorAll(".scene-near rect.scene-sprite")].map(getBox);
     const main = Math.min(...boxes.map(({ top }) => top));
     const below = boxes.filter(({ top }) => top > main + 1).map(({ top }) => top);
     const top = side === "top" ? main : Math.min(...below);

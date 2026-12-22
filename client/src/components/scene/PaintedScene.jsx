@@ -39,7 +39,7 @@ import Plants from "./Plants.jsx";
 import Player, { animateLever } from "./Player.jsx";
 import { playArrivalSounds, playDriveSounds, relievePeople, scarePeople } from "./sceneSounds.js";
 import Shout from "./Shout.jsx";
-import { animateBlades, TileTracks, TrackPattern } from "./Tracks.jsx";
+import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./Tracks.jsx";
 import Tram from "./Tram.jsx";
 import TramButton, { useTramChange } from "./TramButton.jsx";
 import { getTramPose } from "./tram-pose.js";
@@ -249,6 +249,23 @@ export default function PaintedScene({
   // After a pull, the tile before lies one step higher, and the next tile one step lower.
   const beforeY = arrivingFrom?.pickedSide === "bottom" ? -STEP : 0;
   const nextY = pickedSide === "bottom" ? STEP : 0;
+  // The tiles with tracks: the one before, this one, and after the vote the next one.
+  const trackTiles = [
+    isArriving && {
+      place: "before",
+      x: -TILE_WIDTH,
+      y: beforeY,
+      endSide: arrivingFrom.pickedSide,
+    },
+    {
+      place: "now",
+      x: 0,
+      y: 0,
+      endSide: pickedSide,
+      startX: isArriving ? 0 : EARLY_TRACK_START_X,
+    },
+    pickedSide && { place: "next", x: TILE_WIDTH, y: nextY, endSide: null },
+  ].filter(Boolean);
   const beforePlace = `translate(${-TILE_WIDTH} ${beforeY})`;
   const viewBox = `${STAGE.left} 0 ${STAGE.width} ${SCENE_HEIGHT}`;
 
@@ -275,6 +292,12 @@ export default function PaintedScene({
                   "--ground-y": -steps * STEP,
                 }}
               />
+              <svg
+                viewBox={viewBox}
+                className="scene-track-shades absolute inset-0 block size-full overflow-visible"
+              >
+                <TrackShades tiles={trackTiles} patternId={`${trackPatternId}-shade`} />
+              </svg>
               {isArriving && <Plants tile={tile} place={-1} y={beforeY} part="near" />}
               <Plants tile={tile} place={0} y={0} part="near" />
               {pickedSide && <Plants tile={tile} place={1} y={nextY} part="near" />}
@@ -282,35 +305,14 @@ export default function PaintedScene({
                 <defs>
                   <TrackPattern id={trackPatternId} grassId={grassPatternId} />
                 </defs>
-                {isArriving && (
+                {trackTiles.map((trackTile) => (
                   <TileTracks
-                    x={-TILE_WIDTH}
-                    y={beforeY}
-                    endSide={arrivingFrom.pickedSide}
-                    place="before"
+                    key={trackTile.place}
+                    {...trackTile}
                     patternId={trackPatternId}
                     grassPatternId={grassPatternId}
                   />
-                )}
-                <TileTracks
-                  x={0}
-                  y={0}
-                  endSide={pickedSide}
-                  place="now"
-                  startX={isArriving ? 0 : EARLY_TRACK_START_X}
-                  patternId={trackPatternId}
-                  grassPatternId={grassPatternId}
-                />
-                {pickedSide && (
-                  <TileTracks
-                    x={TILE_WIDTH}
-                    y={nextY}
-                    endSide={null}
-                    place="next"
-                    patternId={trackPatternId}
-                    grassPatternId={grassPatternId}
-                  />
-                )}
+                ))}
               </svg>
             </div>
           </div>

@@ -25,9 +25,6 @@ function getGrassName(part, mode) {
   return `grass-blades/${part}/${mode === "dark" ? "night" : "day"}`;
 }
 
-// The ID of the pattern with the soft shade of a straight track. id: the one of the track itself.
-const getShadeId = (id) => `${id}-shade`;
-
 // A picture that repeats along the straight tracks, for the defs of the SVG. pieces: how many straight
 // pieces of track it is wide. room: how far it reaches above and below the track.
 function PiecePattern({ id, name, href, pieces = 1, room = 0 }) {
@@ -54,11 +51,6 @@ export function TrackPattern({ id, grassId }) {
   return (
     <>
       <PiecePattern id={id} name="tracks/straight" />
-      <PiecePattern
-        id={getShadeId(id)}
-        href={getPictureUrl("ground/shade/straight")}
-        room={SHADE_ROOM}
-      />
       {hasGrass && (
         <PiecePattern
           id={grassId}
@@ -91,7 +83,6 @@ function BufferStopShade({ railsY }) {
   const sprite = getSprite("tracks/buffer-stop");
   return (
     <image
-      className="scene-grass"
       href={getPictureUrl("ground/shade/buffer-stop")}
       x={TRACK_END_X}
       y={railsY - sprite.railsY - SHADE_ROOM}
@@ -143,6 +134,65 @@ export function animateBlades(root, backward = false) {
   );
 }
 
+// The straight tracks of a tile, each filled with a pattern. The pattern starts at x 0 of the tile, so the
+// sleepers of every track line up. endSide, startX: see TileTracks. room: how far the pattern reaches above and
+// below the track.
+function StraightTracks({ endSide, startX, className, patternId, room = 0 }) {
+  const piece = getSprite("tracks/straight");
+  return getStraightTracks(endSide, startX).map((track) => (
+    <g key={`${track.y}-${track.from}`} transform={`translate(0 ${track.y - piece.railsY - room})`}>
+      <rect
+        className={className}
+        x={track.from}
+        width={track.to - track.from}
+        height={piece.height + 2 * room}
+        fill={`url(#${patternId})`}
+      />
+    </g>
+  ));
+}
+
+// The side whose track ends at a buffer stop: the one the tram did not take, or undefined before the vote.
+function getEndedSide(endSide) {
+  return { top: "bottom", bottom: "top" }[endSide];
+}
+
+// The soft shade on the grass around the tracks of tiles. It lies under the plants, so it is a layer of its own
+// (PaintedScene.jsx). tiles: { place, x, y, endSide, startX } of each, see TileTracks. patternId: an ID for its
+// pattern.
+export function TrackShades({ tiles, patternId }) {
+  return (
+    <>
+      <defs>
+        <PiecePattern
+          id={patternId}
+          href={getPictureUrl("ground/shade/straight")}
+          room={SHADE_ROOM}
+        />
+      </defs>
+      {tiles.map(({ place, x, y, endSide, startX }) => (
+        <g key={place} transform={`translate(${x} ${y})`}>
+          <StraightTracks
+            endSide={endSide}
+            startX={startX}
+            patternId={patternId}
+            room={SHADE_ROOM}
+          />
+          <TrackPart
+            name="tracks/turnout"
+            x={TURNOUT.left}
+            railsY={getTrackY("top")}
+            href={getPictureUrl("ground/shade/turnout")}
+            room={SHADE_ROOM}
+            className=""
+          />
+          {endSide && <BufferStopShade railsY={getTrackY(getEndedSide(endSide))} />}
+        </g>
+      ))}
+    </>
+  );
+}
+
 // The tracks of one tile: the straight tracks (one repeated image), the turnout, and after the
 // vote the buffer stop at the end of the track the tram did not take. endSide: the track the tram
 // took, or null before the vote. place: "now" for the tile of this round, where a pull turns
@@ -151,44 +201,17 @@ export function animateBlades(root, backward = false) {
 export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatternId }) {
   const mode = useTheme();
   const hasGrass = useContext(PicturesToLoad) === "all";
-  const piece = getSprite("tracks/straight");
   const isNow = place === "now";
-  const endedSide = { top: "bottom", bottom: "top" }[endSide];
-  const straightTracks = getStraightTracks(endSide, startX);
-  // The pattern starts at x 0 of the tile, so the sleepers of every track line up.
-  const drawStraight = (className, id, room = 0) =>
-    straightTracks.map((track) => (
-      <g
-        key={`${track.y}-${track.from}`}
-        transform={`translate(0 ${track.y - piece.railsY - room})`}
-      >
-        <rect
-          className={className}
-          x={track.from}
-          width={track.to - track.from}
-          height={piece.height + 2 * room}
-          fill={`url(#${id})`}
-        />
-      </g>
-    ));
+  const endedSide = getEndedSide(endSide);
+  const straightTracks = { endSide, startX };
   return (
     <g className={`scene-tracks-${place}`} transform={`translate(${x} ${y})`}>
-      {drawStraight("scene-grass", getShadeId(patternId), SHADE_ROOM)}
-      <TrackPart
-        name="tracks/turnout"
-        x={TURNOUT.left}
-        railsY={getTrackY("top")}
-        href={getPictureUrl("ground/shade/turnout")}
-        room={SHADE_ROOM}
-        className="scene-grass"
-      />
-      {endedSide && <BufferStopShade railsY={getTrackY(endedSide)} />}
-      {drawStraight("scene-sprite", patternId)}
+      <StraightTracks {...straightTracks} className="scene-sprite" patternId={patternId} />
       <TrackPart name="tracks/turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
       <Blades isSet={!isNow && endSide === "bottom"} />
       {hasGrass && (
         <>
-          {drawStraight("scene-grass", grassPatternId)}
+          <StraightTracks {...straightTracks} className="scene-grass" patternId={grassPatternId} />
           <TrackPart
             name="tracks/turnout"
             x={TURNOUT.left}

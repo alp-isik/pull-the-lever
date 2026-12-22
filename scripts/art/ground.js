@@ -12,7 +12,8 @@
 // palette.js), but the tips of the blades stay lighter than the ground, or nobody sees blades in the dark.
 
 // Runs in the browser. urls: the painted sheets { lawn, fine, waves }. ground: see GROUND. sizes: GROUND_SIZES
-// in geometry.js. color: the average color of the grass by day. Returns WebP by mode for blades and waves, and one for light, and as PNG:
+// in geometry.js. color: the average color of the grass by day. Returns WebP by mode for blades and waves, and
+// one for light. And as PNG:
 // - far: the grass at the scale of the far land, by mode;
 // - middle: the blades by day in the middle light, for the colors of single blades (grass-blades.js).
 export async function paintGround({ urls, ground, sizes, color, nightLand, helpers }) {
