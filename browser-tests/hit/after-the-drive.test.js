@@ -121,6 +121,17 @@ for (const side of ["top", "bottom"]) {
   });
 }
 
+// The waiting tram rocks a few units at first, so this measures it where it comes to rest.
+function getTramAtRest(page) {
+  return page.evaluate(() => {
+    const { scene } = window;
+    const tram = scene.getShownTram();
+    const [rocking] = tram.closest(".tram-wait").getAnimations();
+    rocking?.finish();
+    return scene.getBox(tram);
+  });
+}
+
 // Where everything that shows and matches the selector lies in a round, from the spot of the first
 // doll on the main track.
 function getRestSpots(page, round, selector) {
@@ -148,10 +159,9 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
   test(`"${label}": what is left stays there, and the game goes on`, async () => {
     const hit = { side: "bottom", label, people };
     const freshPage = await openPlayPage(hit);
-    const getTram = (page) => page.evaluate(() => window.scene.getBox(window.scene.getShownTram()));
     const getPlayers = (page) =>
       page.evaluate(() => window.scene.getShownBoxes(".scene-player-frame"));
-    const waitingTram = await getTram(freshPage);
+    const waitingTram = await getTramAtRest(freshPage);
     await freshPage.context().close();
 
     const page = await openPlayPage(hit);
@@ -169,7 +179,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     const stayed = await getRestSpots(page, "scene-round-before", stays);
     assertSameSpots(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
     // A tram waits before the next turnout, and the player is there once.
-    const nextTram = await getTram(page);
+    const nextTram = await getTramAtRest(page);
     for (const edge of ["left", "right", "top", "bottom"]) {
       assert.ok(Math.abs(nextTram[edge] - waitingTram[edge]) < 4, `the tram's ${edge}`);
     }
