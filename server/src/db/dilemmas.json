@@ -89,7 +89,7 @@
   },
   {
     "key": "helpers-or-scientist",
-    "text": "A teacher, a nurse and a firefighter. Or one scientist who is close to a cure for cancer.",
+    "text": "A teacher, a nurse and a firefighter are on the main track. On the side track is one scientist, close to a cure for cancer.",
     "doNothing": {
       "trackLabel": "3 helpers",
       "peopleOnTrack": 3
@@ -101,7 +101,7 @@
   },
   {
     "key": "family-or-strangers",
-    "text": "A mom, a dad and their little kid. Or five strangers who do not know each other.",
+    "text": "A mom, a dad and their little kid are on the main track. Five strangers are on the side track.",
     "doNothing": {
       "trackLabel": "Family of 3",
       "peopleOnTrack": 3
@@ -138,7 +138,7 @@
   },
   {
     "key": "stranger-or-money",
-    "text": "One stranger. Or a bag with a million dollars, and it is yours if the trolley misses it.",
+    "text": "One stranger is on the main track. On the side track lies a million dollars, and it is yours if the trolley misses it.",
     "doNothing": {
       "trackLabel": "1 stranger",
       "peopleOnTrack": 1
@@ -174,7 +174,7 @@
   },
   {
     "key": "nobody-knows",
-    "text": "Two people or one person. No cameras, no witnesses. Nobody will ever know that you were here.",
+    "text": "Two people on the main track, one on the side track. No cameras, no witnesses. Nobody will ever know that you were here.",
     "doNothing": {
       "trackLabel": "2 people",
       "peopleOnTrack": 2
@@ -222,7 +222,7 @@
   },
   {
     "key": "derail",
-    "text": "Three people are on the track. Pull the lever, and the trolley derails. The two passengers inside die.",
+    "text": "Three people are on the main track. Pull the lever, and the trolley derails. The two passengers inside die.",
     "doNothing": {
       "trackLabel": "3 people",
       "peopleOnTrack": 3
