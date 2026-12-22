@@ -237,6 +237,33 @@ test("he sits behind the passengers, at a window of his own", async () => {
   assert.ok(lefts.passengers.every((left) => left > lefts.rider + 10));
 });
 
+test("an error from before the ride is gone after it, and no screen reader hears it again", async () => {
+  await openQuestion();
+  await page.route("**/votes", (route) => route.abort());
+  await getAnswer(page, "top").click();
+  const error = page.locator("main").getByText("Could not reach the server.");
+  await error.waitFor();
+  const alert = page.locator("#alert-announcer");
+  await alert.getByText("Could not reach the server.").waitFor({ state: "attached" });
+  await getButton().click();
+  await waitForStart();
+  // It is no longer read out from here on.
+  await alert.evaluate((region) => {
+    window.alerts = [];
+    region.textContent = "";
+    const note = () => window.alerts.push(region.textContent);
+    new MutationObserver(note).observe(region, { childList: true });
+  });
+  await page.getByText("Pick a track.").waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(await error.count(), 0);
+  const alerts = await page.evaluate(() => window.alerts);
+  assert.ok(
+    alerts.every((text) => text === ""),
+    alerts.join(),
+  );
+});
+
 test("the player on the track stays there: the tram changes without him", async () => {
   await updateDilemma(dilemmas[0].id, "First?", toTrack(PASSENGERS), toTrack(YOU));
   await openQuestion();

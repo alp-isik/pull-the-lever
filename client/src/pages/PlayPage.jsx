@@ -233,6 +233,14 @@ export default function PlayPage() {
     showPageTop();
   }
 
+  // newRide: what ride gets. A message from before the ride goes: screen readers would read it out again after it.
+  function changeRide(newRide) {
+    setRide(newRide);
+    if (newRide) {
+      setMessage(null);
+    }
+  }
+
   // A new game from the end screen, with another tram. The server has none of the player's answers now.
   async function startOver() {
     await waitForPictures([loadBackdrop(changeTram(), 0)]);
@@ -364,7 +372,7 @@ export default function PlayPage() {
               stakes={getStakes(dilemma.options)}
               tram={tram}
               onTramChange={canChangeTram ? setTram : null}
-              onRide={setRide}
+              onRide={changeRide}
               atRiskSide={atRiskSide}
               tile={tile}
               steps={steps}
@@ -391,7 +399,7 @@ export default function PlayPage() {
         {/* A fixed room for the longest result, so nothing on the page changes size at the vote. On an upright
           phone it holds only the button: the words are in the place of the question (VoteResults.jsx). */}
         <div className="flex h-15 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:gap-1.5 sm:short:h-34 short-wide:h-32">
-          {message && !ride && <Notice tone={message.tone}>{message.text}</Notice>}
+          {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
           {ride && (
             <p id={RIDE_TEXT_ID} className="text-balance text-muted">
