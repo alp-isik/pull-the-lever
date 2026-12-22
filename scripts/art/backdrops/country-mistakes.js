@@ -28,7 +28,7 @@ const MOST_HIDDEN_TREE = 0.45;
 const JOIN = 7;
 // It stays a calm place.
 const MOST_TOYS = 34;
-// Nothing reaches higher than this row, so the sun and the moon stand free over the land (sky/skySpots.js).
+// Nothing reaches higher than this row, so the sun and the moon stand free over the land (land/skySpots.js).
 const SKY_ROW = 84;
 // A phone shows only this part of a tile at the start of a round, and it needs a house there too.
 const PHONE_VIEW = [440, 1400];

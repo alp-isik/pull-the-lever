@@ -10,6 +10,7 @@ import {
   getSavedTram,
   getTrams,
   openFrontPage,
+  openQuestion,
   origin,
   page,
   waitForStop,
@@ -17,12 +18,6 @@ import {
 } from "./player.js";
 
 const PASSENGERS = { label: "2 passengers", people: 2 };
-
-// The first question, when the tram can change.
-async function openQuestion(options) {
-  await openFrontPage({ ...options, path: "/play" });
-  await getButton().waitFor();
-}
 
 const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your results/ });
 

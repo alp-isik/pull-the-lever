@@ -10,21 +10,14 @@ import {
   getButton,
   getSavedTram,
   getTrams,
-  LAPTOP,
   openFrontPage,
   page,
+  SCREENS,
   waitForStart,
   waitForStop,
   waitForTram,
 } from "./player.js";
 
-const SCREENS = [
-  LAPTOP,
-  { width: 1920, height: 1000 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
-];
 // The whole ride, from the click until the player is back at the lever.
 const CHANGE_MS = { least: 4000, most: 4900 };
 // How far the tram may come forward when it leans, before it backs out, in CSS px.
@@ -46,13 +39,8 @@ test("five clicks show all five trams, in the order of the list", async () => {
       const isDriving = () => document.querySelector(".scene-tram").getAnimations().length > 0;
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       while (!isDriving()) await nextFrame();
-      // Between its two ways no motion runs for a moment.
-      let end = performance.now();
-      while (performance.now() - end < 100) {
-        if (isDriving()) end = performance.now();
-        await nextFrame();
-      }
-      return end - start;
+      while (isDriving()) await nextFrame();
+      return performance.now() - start;
     });
     await getButton().click();
     const ms = Math.round(await change);

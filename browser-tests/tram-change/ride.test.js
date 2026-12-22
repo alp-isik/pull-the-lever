@@ -10,21 +10,15 @@ import {
   getButton,
   getSavedTram,
   getTrams,
-  LAPTOP,
   openFrontPage,
+  openQuestion,
   page,
+  SCREENS,
   waitForStart,
   waitForStop,
   waitForTram,
 } from "./player.js";
 
-const SCREENS = [
-  LAPTOP,
-  { width: 1920, height: 1000 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
-];
 // He is not to be seen only while the door shuts, before his face comes, and while no tram is in sight.
 const MAX_GONE_MS = 500;
 // The picture of the player changes at the lever, but he does not jump.
@@ -32,11 +26,6 @@ const MAX_JUMP = 3;
 const AWAY_TEXT = "You are on the trolley. Pick when you are back.";
 const PASSENGERS = { label: "2 passengers", people: 2 };
 const YOU = { label: "You", people: 1 };
-
-async function openQuestion(options) {
-  await openFrontPage({ ...options, path: "/play" });
-  await getButton().waitFor();
-}
 
 // Notes in each frame where a player can be seen, in window.frames: "lever", "grass", "door" or "window". And the
 // box of the one on the grass, and of the window of the scene.

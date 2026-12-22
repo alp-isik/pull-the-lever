@@ -12,7 +12,7 @@ const BEHIND_SIZE = 0.42;
 // How much the furthest things go into the haze (HAZE in palette.js).
 const MOST_HAZE = 0.38;
 
-export function getSizeAt(ground, x, row) {
+function getSizeAt(ground, x, row) {
   if (!isOnFront(ground, x, row)) return BEHIND_SIZE;
   const share = (row - DEPTH_ROWS[0]) / (DEPTH_ROWS[1] - DEPTH_ROWS[0]);
   const depth = Math.min(1, Math.max(0, share));

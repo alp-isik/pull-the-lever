@@ -12,7 +12,14 @@ import {
   waitForPictures,
 } from "../../scripts/start-game.js";
 
-export const LAPTOP = { width: 1280, height: 800 };
+const LAPTOP = { width: 1280, height: 800 };
+export const SCREENS = [
+  LAPTOP,
+  { width: 1920, height: 1000 },
+  { width: 390, height: 844 },
+  { width: 320, height: 568 },
+  { width: 844, height: 390 },
+];
 export const CITIES = ["istanbul", "oslo", "lisbon", "melbourne", "countryside"];
 
 let browser;
@@ -68,6 +75,12 @@ export async function openFrontPage({
   await page.goto(origin + path);
   await page.locator(".scene-stage").waitFor();
   await waitForPictures(page);
+}
+
+// The first question, when the tram can change.
+export async function openQuestion(options) {
+  await openFrontPage({ ...options, path: "/play" });
+  await getButton().waitFor();
 }
 
 export const getButton = () => page.getByRole("button", { name: "Change the trolley" });

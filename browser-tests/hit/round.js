@@ -28,7 +28,7 @@ export const SCREENS = [
 ];
 
 // A screen with the staging of a phone (stagings.js): the picture stands still, and the dead lie closer.
-export const isPhone = ({ width, height }) => width < 640 || height <= 480;
+const isPhone = ({ width, height }) => width < 640 || height <= 480;
 
 // Every player has this tram from the start (trams.js).
 export const TRAM = "oslo";

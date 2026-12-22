@@ -53,7 +53,7 @@ export function getRideTimes(hasRider) {
 // Each step shows half of the running frames.
 export const FRAMES_PER_STEP = 3;
 // He gets smaller on the way to the tram, as it is further away. In the tram he is as big as a passenger.
-export const SCALE_AT_TRAM = 0.66;
+const SCALE_AT_TRAM = 0.66;
 
 // The middle of his shoes when he stands at the lever. He is left of the middle that he has with the lever.
 export function getLeverSpot({ x, y, scale }) {
@@ -62,7 +62,7 @@ export function getLeverSpot({ x, y, scale }) {
 
 // Where he is on the run to the tram, and how big. share: 0 at the lever, 1 at the door. Each step is a bit
 // shorter than the one before by the same share as he gets smaller, so his feet do not slide.
-export function getRunSpot(player, share) {
+function getRunSpot(player, share) {
   const start = getLeverSpot(player);
   const shrink = SCALE_AT_TRAM / player.scale;
   const way = (1 - shrink ** share) / (1 - shrink);
