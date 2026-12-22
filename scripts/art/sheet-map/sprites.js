@@ -13,6 +13,7 @@ const PLAYER_LEVER_SIZE = {
 // names in reading order (row by row, left to right) for each sheet (null: not used), and how many
 // scene units one sheet pixel is.
 // alignBase: the sprites share one box, lined up on their bases, so they can swap in place.
+// sameHeight: they share the top and the bottom of their boxes, so a foot in the air stays in the air.
 // despillAll: the sprite has no real green, so take green out of every pixel, not only the edges.
 // lampBox: a box in sprite pixels that the 2 sprites swap, before both are mirrored.
 // margin: how many sheet pixels a sprite gets around its paint, when it is not 6.
@@ -20,10 +21,9 @@ const PLAYER_LEVER_SIZE = {
 // levers: where each lever is on the sheet, and leverSize: how big it is (repaintLever in
 // paint-tools.js).
 // quality: the WebP quality, when it is not SPRITE_QUALITY.
-// middles: for the things that the tram hits, the sheet x of the middle of each thing (null: the
-// middle of its box), so a whole thing and its wreck line up although loose parts lie next to it.
-// The sprite then gets a middleX, and the edge of its left side (EDGE_BAND).
-// edgeSide: the side whose edge each sprite gets, such as the front of the tram.
+// middles: the sheet x of the middle of each sprite (null: the middle of its box), so two sprites line
+// up although a loose part or an arm reaches out at one side. The sprite then gets a middleX.
+// edgeSide: the side whose edge each sprite gets (EDGE_BAND), such as the front of the tram.
 
 // The views of the tram. On the tracks it is clearly higher than a doll next to it.
 const TRAM_VIEWS_JOB = {
@@ -46,7 +46,20 @@ const THINGS_JOB = {
   unitsPerPixel: 0.33,
   despillAll: true,
   middles: [460, 1327, null, null, null, null, null],
+  edgeSide: "left",
 };
+
+// The player on the way to the tram and back (scene/ride/). The heads of all these sheets get the size of the
+// head at the lever. A cell of the running frames is 512 pixels wide, with the head in its middle.
+const RIDE_JOB = { quality: DOLL_QUALITY, paints: SKIN_PAINTS };
+const RUN_JOB = {
+  ...RIDE_JOB,
+  sameHeight: true,
+  middles: [256, 768, 1280, 1792, 2304, 2816],
+};
+const getRunNames = (way) => [1, 2, 3, 4, 5, 6].map((frame) => `player/ride/${way}-${frame}`);
+const HOPS_JOB = { ...RIDE_JOB, sheets: ["round33/hops"], middles: [301, 873, 1456] };
+const WINDOW_JOB = { ...RIDE_JOB, sheets: ["round33/window"], middles: [298, 811, 1295, null] };
 
 // The 4 views and the wreck of the tram of one city. Every city has the same sheets in its own paint.
 function getTramJobs(city) {
@@ -149,6 +162,29 @@ export const JOBS = [
     ],
     leverSize: PLAYER_LEVER_SIZE,
   },
+  // The player runs away to the tram and back to the lever. A run is two steps.
+  {
+    ...RUN_JOB,
+    sheets: ["round33/run-away-frames"],
+    names: [getRunNames("away")],
+    unitsPerPixel: 0.325,
+  },
+  {
+    ...RUN_JOB,
+    sheets: ["round33/run-back-frames"],
+    names: [getRunNames("back")],
+    unitsPerPixel: 0.31,
+  },
+  { ...HOPS_JOB, names: [["player/ride/look", null, null]], unitsPerPixel: 0.21 },
+  { ...HOPS_JOB, names: [[null, "player/ride/hop-in", null]], unitsPerPixel: 0.23 },
+  { ...HOPS_JOB, names: [[null, null, "player/ride/hop-out"]], unitsPerPixel: 0.217 },
+  {
+    ...WINDOW_JOB,
+    names: [["player/ride/smile", "player/ride/laugh", null, null]],
+    unitsPerPixel: 0.2,
+  },
+  // The hand is bigger than a real one, so a player sees the wave on a phone.
+  { ...WINDOW_JOB, names: [[null, null, "player/ride/arm", null]], unitsPerPixel: 0.18 },
   // The things on a track, whole and after the hit, and the loose notes that fly off.
   {
     ...THINGS_JOB,

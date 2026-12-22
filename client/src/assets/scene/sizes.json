@@ -2808,6 +2808,96 @@
       "width": 159,
       "height": 128
     },
+    "player/ride/away-1": {
+      "width": 79,
+      "height": 143,
+      "middleX": 45.3
+    },
+    "player/ride/away-2": {
+      "width": 78,
+      "height": 143,
+      "middleX": 45
+    },
+    "player/ride/away-3": {
+      "width": 67,
+      "height": 143,
+      "middleX": 33.6
+    },
+    "player/ride/away-4": {
+      "width": 68,
+      "height": 143,
+      "middleX": 33.9
+    },
+    "player/ride/away-5": {
+      "width": 68,
+      "height": 143,
+      "middleX": 33.9
+    },
+    "player/ride/away-6": {
+      "width": 80,
+      "height": 143,
+      "middleX": 45.3
+    },
+    "player/ride/back-1": {
+      "width": 79,
+      "height": 133,
+      "middleX": 32.6
+    },
+    "player/ride/back-2": {
+      "width": 77,
+      "height": 133,
+      "middleX": 32.9
+    },
+    "player/ride/back-3": {
+      "width": 74,
+      "height": 133,
+      "middleX": 32.4
+    },
+    "player/ride/back-4": {
+      "width": 68,
+      "height": 133,
+      "middleX": 32.4
+    },
+    "player/ride/back-5": {
+      "width": 68,
+      "height": 133,
+      "middleX": 32.6
+    },
+    "player/ride/back-6": {
+      "width": 83,
+      "height": 133,
+      "middleX": 34.3
+    },
+    "player/ride/look": {
+      "width": 70,
+      "height": 127,
+      "middleX": 33.8
+    },
+    "player/ride/hop-in": {
+      "width": 78,
+      "height": 128,
+      "middleX": 39.1
+    },
+    "player/ride/hop-out": {
+      "width": 76,
+      "height": 121,
+      "middleX": 37.5
+    },
+    "player/ride/smile": {
+      "width": 65,
+      "height": 84,
+      "middleX": 32.6
+    },
+    "player/ride/laugh": {
+      "width": 64,
+      "height": 84,
+      "middleX": 32.2
+    },
+    "player/ride/arm": {
+      "width": 26,
+      "height": 43,
+      "middleX": 13
+    },
     "things/car": {
       "width": 199,
       "height": 94,

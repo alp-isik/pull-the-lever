@@ -6,6 +6,7 @@ export async function cutSprites({
   pxPerUnit,
   margin,
   alignBase,
+  sameHeight,
   despillAll,
   lampBox,
   middles,
@@ -85,6 +86,15 @@ export async function cutSprites({
     }
   }
 
+  if (sameHeight) {
+    const top = Math.min(...boxes.map((box) => box.y0));
+    const bottom = Math.max(...boxes.map((box) => box.y1));
+    for (const box of boxes) {
+      box.y0 = top;
+      box.y1 = bottom;
+    }
+  }
+
   const scale = unitsPerPixel * pxPerUnit;
   const sheets = [];
   for (const sheet of keyed) {
@@ -119,9 +129,8 @@ export async function cutSprites({
         const middle = ((middles[index] ?? (x0 + x1) / 2) - x0) * scale;
         size.middleX = Math.round(middle * 10) / 10;
       }
-      const side = middles ? "left" : edgeSide;
-      if (side) {
-        size.edge = getEdge(small, side, edgeBand);
+      if (edgeSide) {
+        size.edge = getEdge(small, edgeSide, edgeBand);
       }
       sprites.push({ base64: await toWebp(small, quality), size });
     }

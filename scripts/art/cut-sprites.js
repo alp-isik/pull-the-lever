@@ -204,6 +204,7 @@ async function makeSprites(page) {
       pxPerUnit: PX_PER_UNIT,
       margin: job.margin ?? 6,
       alignBase: Boolean(job.alignBase),
+      sameHeight: Boolean(job.sameHeight),
       despillAll: Boolean(job.despillAll),
       lampBox: job.lampBox ?? null,
       middles: job.middles ?? null,
