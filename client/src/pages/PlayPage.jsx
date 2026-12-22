@@ -87,7 +87,7 @@ export default function PlayPage() {
   const arrivalTime = useRef(0);
   const hitTime = useRef(0);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
-  // waits for it now, so a second click on "Next dilemma" does nothing.
+  // waits for a backdrop now, so a second click on "Next dilemma" or "Play again" does nothing.
   const nextBackdrop = useRef(null);
   const isMovingOn = useRef(false);
   const isPageOpen = useRef(false);
@@ -241,10 +241,21 @@ export default function PlayPage() {
     }
   }
 
+  // Waits for the backdrop of the next scene. Returns false when the player has left the page meanwhile.
+  async function waitForBackdrop(backdrop) {
+    isMovingOn.current = true;
+    await waitForPictures([backdrop]);
+    isMovingOn.current = false;
+    return isPageOpen.current;
+  }
+
   // A new game from the end screen, with another tram. The server has none of the player's answers now.
   async function startOver() {
-    await waitForPictures([loadBackdrop(changeTram(), 0)]);
-    if (!isPageOpen.current) {
+    if (isMovingOn.current) {
+      return;
+    }
+    const canMoveOn = await waitForBackdrop(loadBackdrop(changeTram(), 0));
+    if (!canMoveOn) {
       return;
     }
     setTile(0);
@@ -348,11 +359,9 @@ export default function PlayPage() {
     if (isMovingOn.current) {
       return;
     }
-    isMovingOn.current = true;
-    await waitForPictures([nextBackdrop.current]);
-    isMovingOn.current = false;
+    const canMoveOn = await waitForBackdrop(nextBackdrop.current);
     nextBackdrop.current = null;
-    if (!isPageOpen.current) {
+    if (!canMoveOn) {
       return;
     }
     setTile(nextTile);
