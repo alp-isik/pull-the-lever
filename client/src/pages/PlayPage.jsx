@@ -368,9 +368,12 @@ export default function PlayPage() {
   // The tram has arrived, and every picture is there.
   const canSceneMove = isReady && !isArriving;
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
-  // Before the vote, the dolls on the track of the pointed option get scared.
-  const atRiskSide =
-    canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
+  // The dolls on the track of the pointed option get scared. After an early vote, those of the picked one stay
+  // in fear until the tram can go.
+  const canDollsFear = canDollsReact && !isArriving && !(hasPicked && canSceneMove);
+  const atRiskSide = canDollsFear
+    ? getSide(dilemma.options, pickedOptionId ?? pointedOptionId)
+    : null;
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every

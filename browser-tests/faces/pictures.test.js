@@ -3,7 +3,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANSWERS, FIVE_PEOPLE, waitForPictures } from "../../scripts/start-game.js";
-import { CALM, getFaces, openPlayPage, startPlayPage, waitForFaces } from "./dolls.js";
+import { waitForDrive } from "../helpers/steps.js";
+import {
+  CALM,
+  getFaces,
+  openPlayPage,
+  recordPictures,
+  startPlayPage,
+  waitForFaces,
+} from "./dolls.js";
 
 // 24 roles, and the plain dolls of "5 people": 1 to 5 on the top track, 2 to 6 on the bottom one.
 const ROLE_LABELS = [
@@ -225,6 +233,30 @@ for (const way of ["continue", "abort", "no answer"]) {
     await page.context().close();
   });
 }
+
+test("after an early vote, the people stay in fear until the pictures of the hit are there", async () => {
+  let letGo;
+  const page = await startPlayPage({
+    prepare: async (page) => {
+      letGo = await holdPictures(page, /\/(dolls\/.+\/(crying|dead)|effects\/)[^/]*\.webp/);
+    },
+  });
+  await waitForPictures(page);
+  await page.getByRole("button", { name: ANSWERS.top }).hover();
+  await waitForFaces(page);
+  await recordPictures(page, "top");
+  await page.getByRole("button", { name: ANSWERS.top }).click();
+  // Longer than a "phew" takes to come.
+  await page.waitForTimeout(1000);
+  const seen = await page.evaluate(() => window.seenPictures);
+  assert.deepEqual(seen, [Array(5).fill("scared")]);
+
+  await letGo("continue");
+  await waitForDrive(page);
+  await waitForFaces(page);
+  assert.equal((await getFaces(page)).top, "watching");
+  await page.context().close();
+});
 
 test("a dilemma loads only the pictures of its own dolls and its own tram", async () => {
   const robbers = { label: "5 bank robbers", people: 5 };
