@@ -340,6 +340,22 @@ test("the bubble comes after the tram, stays while the player points, and goes a
   await page.context().close();
 });
 
+test("after a turn of the phone she shouts on at once", async () => {
+  const page = await openQuestion(1, { screen: { width: 390, height: 844 } });
+  await waitForPictures(page);
+  await getAnswer(page, "top").click();
+  await page.getByRole("button", { name: /Next dilemma/ }).click();
+  const isShouting = () => {
+    const words = document.querySelector(".toy-bubble");
+    return words !== null && getComputedStyle(words).opacity === "1";
+  };
+  await page.waitForFunction(isShouting);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.waitForTimeout(BUBBLE_MS);
+  assert.ok(await page.evaluate(isShouting));
+  await page.context().close();
+});
+
 test("an answer while the tram still comes: no bubble flashes up", async () => {
   const page = await openQuestion(1);
   await waitForPictures(page);

@@ -150,7 +150,8 @@ function Scene({
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
-  const arrivalSeconds = isArriving ? getArrivalSeconds(arrivingFrom) : 0;
+  // After a turn of the phone the tram is there already.
+  const arrivalSeconds = isArriving && !isCut ? getArrivalSeconds(arrivingFrom) : 0;
   const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;
   // After a crash they lie on the grass, and the next tram is empty.
   const hadPassengers = roundBefore?.lineups.bottom.place === "tram" && !roundBefore.isCrashed;
