@@ -46,6 +46,9 @@ const BIGGEST_GAP = 60;
 // The first starter dilemma has the longest credit, the third one has none.
 const CREDIT_DILEMMAS = [0, 2];
 
+// The two answers. The header has a button of this kind too: the one of the ride.
+const CARDS = "main button[aria-disabled]";
+
 let browser;
 let origin;
 
@@ -83,13 +86,15 @@ async function openPlayPage({ width, height, font }, skippedCount = 0) {
 }
 
 // The top and the height of both cards, in pixels.
-function getCardBoxes(page) {
-  return page.locator("button[aria-disabled]").evaluateAll((cards) =>
+async function getCardBoxes(page) {
+  const boxes = await page.locator(CARDS).evaluateAll((cards) =>
     cards.map((card) => {
       const box = card.getBoundingClientRect();
       return { top: box.top, height: box.height };
     }),
   );
+  assert.equal(boxes.length, 2, "the two answers, and no other button");
+  return boxes;
 }
 
 // The scene's size and place, and how far the page scrolls, in pixels.
@@ -187,7 +192,7 @@ test("the result takes the place of the question, over the land, and the button 
 
 // The texts of both cards that run out of their own box or out of the card.
 function findCutTexts(page) {
-  return page.locator("button[aria-disabled]").evaluateAll((cards) =>
+  return page.locator(CARDS).evaluateAll((cards) =>
     cards.flatMap((card) => {
       const edge = card.getBoundingClientRect();
       const parts = [...card.querySelectorAll("span:not(.sr-only)")];
@@ -225,8 +230,9 @@ for (const window of [...PHONES, ...SMALL_WINDOWS]) {
       dilemma.pullTheLever.trackLabel,
     ]);
     // Puts each label in the first card, and keeps the ones that are cut off.
-    const cutLabels = await page.evaluate((texts) => {
-      const line = document.querySelector("button[aria-disabled] .truncate");
+    const firstCard = page.locator(CARDS).first();
+    const cutLabels = await firstCard.evaluate((card, texts) => {
+      const line = card.querySelector(".truncate");
       const label = line.lastElementChild;
       const firstText = label.textContent;
       const cut = texts.filter((text) => {
