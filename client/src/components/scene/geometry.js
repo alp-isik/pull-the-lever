@@ -275,7 +275,7 @@ export const PLANT_SPOTS = [
 
     { plant: "blossom-bush", x: 734, y: 520, size: 0.81 },
 
-    { plant: "cosmos", x: 804, y: 646, size: 1.2 },
+    { plant: "cosmos", x: 792, y: 630, size: 1.2 },
 
     { plant: "buttercup", x: 92, y: 524, size: 1.1 },
 
