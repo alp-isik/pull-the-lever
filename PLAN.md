@@ -13,7 +13,7 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 3. The review
 
-The whole game once: code, looks, speed, words, phone, keyboard. Then:
+The code is done. The rest of the game once: looks, speed, words, phone, keyboard. Then:
 
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - **The pictures of the first dilemma are over their limit:** 436 to 469 KB by day (the limit is 350 KB) and 389 to 418 KB at night (400 KB), measured with `npm run speed`. Make them lighter, or set another limit.
