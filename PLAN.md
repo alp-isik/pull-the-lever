@@ -23,6 +23,8 @@ The whole game once: code, looks, speed, words, phone, keyboard. Then:
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 
+- **A test that failed twice** (2026-12-22): “after the drive, the player shows not at all on 1280 x 1024” in `test:hit`, once with a picture that Chrome could not decode, once with the player still in the window. It passed 12 full runs and 25 repeats after that. The cause is not known.
+
 ## 4. Go live
 
 In this order:
