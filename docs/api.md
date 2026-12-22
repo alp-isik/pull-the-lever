@@ -65,4 +65,4 @@ A report has its text (up to 300 characters) and facts that help to find the pro
 
 ## Shares
 
-The results include the player's own vote. The API rounds each share to a whole percent, and the two shares of a dilemma always add up to 100. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`). What the game shows for them, and when a pick is mainstream, a close call or a hot take: [Results](features.md#results).
+The results include the player's own vote. The API rounds each share to a whole percent, and the two shares of a dilemma always add up to 100. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`), and who was on the picked track (`trackLabel`, `peopleOnTrack`). What the game shows for them, and when a pick is mainstream, a close call or a hot take: [Results](features.md#results).

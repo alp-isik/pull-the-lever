@@ -84,11 +84,11 @@ function BorderPillar() {
   );
 }
 
-// tram: the tram of this round. When the front page gets another one, its backdrop blends in over the old
-// one, which then goes. With reduced motion it changes at once.
+// tram: the tram of this round. When the player changes it, its backdrop blends in over the old one, which
+// then goes. With reduced motion it changes at once.
 // tile: which panorama tile this dilemma has, from 0. tramBefore: the tram of the round in the tile
-// before, or null. After a crash it can be another city: its land stays there, and the new tram drives on
-// into its own. The outer edges of all tiles are the same, so they join, apart from the water of a city: a
+// before, or null. After a crash or a change of the tram it can be another city: its land stays there, and
+// the tram of now has its own. The outer edges of all tiles are the same, so they join, apart from the water of a city: a
 // quay end closes it where the other tile has land there, and a pillar stands between two borders.
 // hasNextTile: after a vote the tram drives on to the next one, so it loads only then.
 export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
@@ -100,22 +100,28 @@ export default function Backdrop({ tram, tile, tramBefore, hasNextTile }) {
   }
   // The key keeps the pictures of the old one on the page as they are.
   const layers = isBlending ? [oldBackdrop, backdrop] : [backdrop];
-  const joinWater = tramBefore ? getJoinWater(tramBefore, tram, tile) : null;
   return (
     <div className={`scene-backdrops ${isBlending ? "is-blending" : ""}`}>
-      {layers.map((layer) => (
-        <div key={layer} className="scene-backdrop" onAnimationEnd={() => setOldBackdrop(backdrop)}>
-          {tramBefore ? (
-            <Tile backdrop={getBackdrop(tramBefore)} tile={tile} place={-1} />
-          ) : (
-            <MirroredTile backdrop={layer} tile={tile} />
-          )}
-          <Tile backdrop={layer} tile={tile} place={0} />
-          {hasNextTile && <Tile backdrop={layer} tile={tile} place={1} />}
-          {joinWater && <JoinEnd side={joinWater} />}
-          {tramBefore && hasBorderPillar(tramBefore, layer) && <BorderPillar />}
-        </div>
-      ))}
+      {layers.map((layer) => {
+        const joinWater = tramBefore ? getJoinWater(tramBefore, layer, tile) : null;
+        return (
+          <div
+            key={layer}
+            className="scene-backdrop"
+            onAnimationEnd={() => setOldBackdrop(backdrop)}
+          >
+            {tramBefore ? (
+              <Tile backdrop={getBackdrop(tramBefore)} tile={tile} place={-1} />
+            ) : (
+              <MirroredTile backdrop={layer} tile={tile} />
+            )}
+            <Tile backdrop={layer} tile={tile} place={0} />
+            {hasNextTile && <Tile backdrop={layer} tile={tile} place={1} />}
+            {joinWater && <JoinEnd side={joinWater} />}
+            {tramBefore && hasBorderPillar(tramBefore, layer) && <BorderPillar />}
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -197,8 +197,8 @@
 }
 
 /* What lies behind the tracks (Backdrop.jsx), 86 rows higher than the ground (geometry.js: FAR_LIFT).
-   While one city blends into another on the front page, the light of both layers adds up, so the land
-   never gets see-through. The old one is the first. */
+   While one city blends into another after a click on the tram, the light of both layers adds up, so the
+   land never gets see-through. The old one is the first. */
 .scene-backdrops {
   position: absolute;
   inset: calc(-86 * var(--unit)) 0 calc(86 * var(--unit));
@@ -281,7 +281,7 @@
   padding-left: 0;
 }
 
-/* The quay end and the border pillar over the join of two tiles after a derail (Backdrop.jsx). */
+/* The quay end and the border pillar over the join of the tiles of two places (Backdrop.jsx). */
 .scene-join-end {
   position: absolute;
   top: 0;
@@ -610,7 +610,7 @@
   }
 }
 
-/* The button over the waiting tram of the front page (TramButton.jsx). It starts past the soft edge of the
+/* The button over the waiting tram (TramButton.jsx). It starts past the soft edge of the
    window, so its focus ring shows whole, and is big enough for a finger. */
 .scene-tram-button {
   position: absolute;

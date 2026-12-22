@@ -8,7 +8,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **At most 5 people on a track,** also in the text. Why: more looks crowded, and “100 people” over 5 dolls does not match the picture. No chance in a question either: the player knows who dies.
 - **What stands on a track comes from its label** (`cast.js`): “Your boss” gets the boss. So a question from the admin page needs no extra field.
 - **A question with a new label or number is another question:** it loses its credit and its line in the verdict.
-- **The verdict comes from the player's own answers.** The rules are in one file without React (`verdict.js`), and the API sends only the key and the place of a question.
+- **The verdict comes from the player's own answers.** The rules are in one file without React (`verdict.js`), and the API sends the key of a question and the place, the label and the people of the picked track.
 - **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost for more than a second with no sign. After a vote the cards use `aria-disabled`, so the keyboard focus stays.
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
 - **The influencers come far from the teenager on his phone,** because both questions are about a phone and about blame.
@@ -39,7 +39,10 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 ## The trolley and the tracks
 
-- **The colors of 4 cities and the countryside** on one shape, inspired by the SL79 of Oslo. Why one shape: the hit, the windows and the wreck have one set of numbers. Each new game gets another city, and after a derail a trolley of another city comes. There is no row of colors to pick from, because the trolley is a surprise. But a click on the trolley of the front page brings the next city, and the game takes it. Why there: it is play, not a setting, and it needs no more text or buttons on the page. The old trolley backs out the way it came, because nobody picked a track, so it must never drive at the people. The two are never in sight together.
+- **The colors of 4 cities and the countryside** on one shape, inspired by the SL79 of Oslo. Why one shape: the hit, the windows and the wreck have one set of numbers. Each new game gets another city, and after a derail a trolley of another city comes. There is no row of colors to pick from, because the trolley is a surprise. But a click on the trolley of the front page, or of a question before the vote, brings the next city, and the game takes it. Why there: it is play, not a setting, and it needs no more text or buttons on the page. The old trolley backs out the way it came, because nobody picked a track, so it must never drive at the people. The two are never in sight together.
+- **An answer never gets lost while the trolleys change.** While the next one still loads, the answer wins: the old trolley drives, and nothing changes. Once the old one backs out, the answer counts at once and the new trolley takes it when it is there, as on the drive between two questions. Until then the people on its track stay in fear. Why: a trolley that turns around halfway would jump, and an answer that does nothing feels broken.
+- **The two passengers sit in the new trolley too.** Why: they belong to the question, not to a city, and its text must stay true. The click works on every question, so there is no exception to find out.
+- **For the keyboard, the trolley comes right before the question.** Why: that is where it stands on the page, and each new question has the focus already, so the next Tab goes to the first answer. Shift and Tab goes to the trolley.
 - **A trolley drives through its own city,** and one without painted pictures in front of the green hills, which stay for good. Each city is a panorama of 3 tiles with the same outer edges as the hills, so any two tiles join, and a new city is only new pictures. The things people know are small and stand low, because a low wide screen shows only a low strip of the land. The fifth trolley, of the countryside, has no city and drives through the hills.
 - **It is about 1.2 times as high as a doll.** Smaller looks wrong, and bigger covers the people on the upper track.
 - **It hits where a person sees it:** the cut script saves the painted outlines, and the drive compares them (`getTouchDistance` in `tram-pose.js`).
@@ -72,6 +75,16 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **They wriggle all the time:** a try to get loose and a rest while they are calm, much more while they are scared, and harder and harder after the vote. Why: a doll is small on a phone, and a move shows fear better than a face. A phone has no pointing, so there the calm wriggle is what people see. The rests keep the question easy to read. Each one has a rhythm of its own, and with reduced motion they lie still.
 - **Every doll dies as itself.** The others cry, and nobody is ever happy. Children and animals get no blood. A crash without a death only shocks them.
 - **The player is one person** in a light gray hoodie, at the lever and on the track. A dark one fades into the track at night, and a red one looks like blood. The player takes the lever only for a pull: to leave it is to do nothing, and the picture shows that.
+
+## The end screen
+
+- **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, it is funny and not gross, and it is a picture that people want to share. Up to 61 bodies in blood would be gross, and living faces would look as if they were saved.
+- **The board counts, and says who was spared only when no thing was hit:** “You hit 52 people. The money is fine.” One dry line is enough.
+- **You on the track is the last question,** after the first one came back. Why: it is the strongest one, and a player who dies in it would else stand at the lever again in the next.
+- **Yourself counts apart, and so does the dog,** because they are not “people” like the others: “39 people, a dog and yourself”.
+- **It is always in the hills, with the countryside trolley,** also after a game in a city. Why: the end of the line lies out of town, and behind up to 61 dolls a city looks crowded.
+- **The strangers are the same few dolls many times,** as on the tracks. They stand apart, so it does not look like a mistake.
+- **The shared picture is drawn in the browser and always by day.** Why: the server needs no image tools, and a day picture shows well in a light and a dark chat.
 
 ## The sound
 

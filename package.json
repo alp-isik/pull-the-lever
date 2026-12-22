@@ -24,6 +24,7 @@
     "test:backdrops": "node --test scripts/browser-tests/test-backdrops.js",
     "test:turnout": "node --test scripts/browser-tests/test-turnout.js",
     "test:tied": "node --test scripts/browser-tests/test-tied.js",
+    "test:photo": "node --test scripts/browser-tests/test-photo.js",
     "test:faces": "node --test scripts/browser-tests/test-faces.js",
     "test:acts": "node --test scripts/browser-tests/test-acts.js",
     "test:sounds": "node --test scripts/browser-tests/test-sounds.js",

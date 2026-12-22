@@ -90,8 +90,8 @@ export function loadTram(tram) {
 }
 
 // Loads what lies behind a tram, in the current mode: the land and its border. tile: from 0. tramBefore:
-// after a derail, the tram of the tile before, whose water may need a quay end at the join (getJoinWater),
-// and whose border may need a pillar there (hasBorderPillar). Returns false when that fails.
+// the tram of the tile before, or null. When it is of another city, its water may need a quay end at the join
+// (getJoinWater), and its border a pillar (hasBorderPillar). Returns false when that fails.
 export async function loadBackdrop(tram, tile, tramBefore = null) {
   const { theme } = document.documentElement.dataset;
   const backdrop = getBackdrop(tram);
@@ -114,6 +114,18 @@ const PICTURES_LIMIT_MS = 10000;
 export function waitForPictures(loadings) {
   const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
   return Promise.race([Promise.all(loadings), limit]);
+}
+
+// Waits until all these pictures have loaded, or for the limit. names: see getPictureUrl.
+export function loadPictures(names) {
+  return waitForPictures(names.map((name) => loadPicture(getPictureUrl(name))));
+}
+
+// Asks for pictures that show later, after the ones that show now.
+export function preloadPictures(names) {
+  for (const name of names) {
+    preload(getPictureUrl(name), { as: "image", fetchPriority: "low" });
+  }
 }
 
 // Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does

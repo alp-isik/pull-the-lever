@@ -45,8 +45,7 @@ const FADE_OUT_MS = 250;
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
 const DERAIL_TURN = 12;
-// A change of the tram on the front page: how long the old one needs to back out of sight, and the next
-// one to roll in.
+// A change of the waiting tram: how long the old one needs to back out of sight, and the next one to roll in.
 const BACK_OUT_MS = 820;
 const ROLL_IN_MS = 980;
 // How far the body of a tram leans over its wheels, in degrees: back before it backs out, and forward when
@@ -302,8 +301,8 @@ function getWayOut(tram) {
   return ((picture.right - view.left) * imageWidth) / picture.width + PAST_THE_EDGE;
 }
 
-// On the front page, the tram backs out to the left, the way it came, and the next one rolls in from
-// there to its place (TramButton.jsx). It is one element: out of sight it gets the next picture.
+// The waiting tram backs out to the left, the way it came, and the next one rolls in from there to its place
+// (TramButton.jsx). It is one element: out of sight it gets the next picture, and its passengers stay in it.
 // changePicture: does that. The promise ends with the motion.
 export async function playTramChange(root, changePicture) {
   const tram = root.querySelector(".scene-tram");
@@ -332,6 +331,14 @@ export async function playTramChange(root, changePicture) {
   );
   backOut.cancel();
   await rollIn.finished;
+}
+
+// How long that takes, in seconds.
+export function getTramChangeSeconds() {
+  if (prefersReducedMotion()) {
+    return 0;
+  }
+  return (BACK_OUT_MS + ROLL_IN_MS) / 1000;
 }
 
 // How long the drive on from the round before takes, in seconds: the tram rocks in its wait, and

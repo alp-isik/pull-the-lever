@@ -16,6 +16,8 @@ import {
   SIDES,
 } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
+import { getHits } from "../components/photo/hits.js";
+import { getPhotoPictures } from "../components/photo/photoLayout.js";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
 import {
@@ -25,12 +27,13 @@ import {
 } from "../components/play/voteTexts.js";
 import { getAct } from "../components/scene/acts.js";
 import { getTileNumber } from "../components/scene/backdrops.js";
-import { getArrivalSeconds, isDerailed } from "../components/scene/drive.js";
+import { getArrivalSeconds, getTramChangeSeconds, isDerailed } from "../components/scene/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   getSprite,
   loadBackdrop,
   PicturesToLoad,
+  preloadPictures,
   preloadScene,
   preloadTram,
   waitForPictures,
@@ -63,9 +66,21 @@ function findUnansweredIndex(dilemmas, startIndex) {
   return dilemmas.length;
 }
 
+// The group photo of the end screen, ready when the player gets there. dilemmas: with all picks but the
+// last one, which is picked.
+function preloadPhoto(dilemmas, lastDilemma, lastOptionId) {
+  const picks = dilemmas.flatMap(({ id, key, options, pickedOptionId }) => {
+    const pickedId = id === lastDilemma.id ? lastOptionId : pickedOptionId;
+    const option = options.find((item) => item.id === pickedId);
+    return option ? [{ ...option, key, pickedPosition: option.position }] : [];
+  });
+  const mode = document.documentElement.dataset.theme === "dark" ? "night" : "day";
+  preloadPictures(getPhotoPictures(getHits(picks), mode));
+}
+
 export default function PlayPage() {
-  // The tram in the scene. After a derail, the game has another one at once, and it shows when the
-  // player moves on (moveTo).
+  // The tram in the scene. A click on it changes it. After a derail, the game has another one at once, and
+  // it shows when the player moves on (moveTo).
   const [tram, setTram] = useState(getTram);
   // The scene's images start to load while the dilemmas load.
   preloadScene(tram);
@@ -98,6 +113,8 @@ export default function PlayPage() {
   // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
   const arrivalTime = useRef(0);
   const hitTime = useRef(0);
+  // After a click on the tram, a promise of the time when the new one is there. null before that.
+  const whenNewTramIsThere = useRef(null);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
   // waits for it now, so a second click on "Next dilemma" does nothing.
   const nextBackdrop = useRef(null);
@@ -241,7 +258,14 @@ export default function PlayPage() {
     });
     const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
     arrivalTime.current = performance.now() + arrivalMs;
+    whenNewTramIsThere.current = null;
     showPageTop();
+  }
+
+  // The player has clicked the tram, and it backs out now. An answer waits for the new one.
+  function waitForNewTram(whenThere) {
+    arrivalTime.current = performance.now() + getTramChangeSeconds() * 1000;
+    whenNewTramIsThere.current = whenThere;
   }
 
   // A new game from the end screen, with another tram. The server has none of the player's answers now.
@@ -263,12 +287,14 @@ export default function PlayPage() {
     setIsAnswerLate(false);
     setMessage(null);
     try {
-      const [voteResults, readyTime] = await Promise.all([
+      const [voteResults, readyTime, newTramTime] = await Promise.all([
         sendVote(dilemma.id, optionId),
         whenReady,
+        whenNewTramIsThere.current,
       ]);
-      // After a very early vote, the tram has waited for its pictures.
-      hitTime.current = Math.max(hitTime.current, readyTime + resultsDelayMs);
+      // After a very early vote, the tram has waited for its pictures, or for the new one to come.
+      const startTime = Math.max(readyTime, newTramTime ?? 0);
+      hitTime.current = Math.max(hitTime.current, startTime + resultsDelayMs);
       // The server keeps the first vote, for example one from another tab. The tram then
       // starts again on the track of that vote, so it never jumps to the other track mid-drive,
       // and the results get a note.
@@ -289,12 +315,17 @@ export default function PlayPage() {
       // A slow answer used up a part of the wait, or all of it.
       const delaySeconds = Math.max(0, hitTime.current - performance.now()) / 1000;
       setResults({ ...voteResults, isEarlierVote, delaySeconds });
+      if (isLastDilemma) {
+        preloadPhoto(dilemmas, dilemma, voteResults.pickedOptionId);
+      }
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
+        // Not the tram of the render with the click: it can have changed while the answer waited.
+        const crashedTram = getTram();
         const nextTram = changeTram();
         if (!isLastDilemma) {
           preloadTram(nextTram);
-          nextBackdrop.current = loadBackdrop(nextTram, nextTile, tram);
+          nextBackdrop.current = loadBackdrop(nextTram, nextTile, crashedTram);
         }
       }
     } catch (error) {
@@ -333,6 +364,7 @@ export default function PlayPage() {
   const hasPicked = pickedOptionId !== null;
   // The tram has arrived, and every picture is there.
   const canSceneMove = isReady && !isArriving;
+  const canChangeTram = canDollsReact && !isArriving && !hasPicked;
   // Before the vote, the dolls on the track of the pointed option get scared.
   const atRiskSide =
     canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
@@ -363,6 +395,8 @@ export default function PlayPage() {
               pickedSide={canSceneMove ? getSide(dilemma.options, pickedOptionId) : null}
               stakes={getStakes(dilemma.options)}
               tram={tram}
+              onTramChange={canChangeTram ? setTram : null}
+              onTramChangeStart={waitForNewTram}
               atRiskSide={atRiskSide}
               tile={tile}
               arrivingFrom={previousRound}

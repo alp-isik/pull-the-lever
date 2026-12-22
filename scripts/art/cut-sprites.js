@@ -2,6 +2,7 @@
 // cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
 // scared, crying and others) on the same spot at one size, makes the backdrops with their borders
 // (cut-backdrops.js, cut-borders.js),
+// stands the dead dolls up for the group photo of the end screen (stand-up.js),
 // makes the repeated felt grass of the ground and the plants in it, makes the night version of
 // the dolls, the ground and the plants by turning the light off, cuts the track parts (a straight
 // piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
@@ -28,6 +29,7 @@ import {
   PLANT_SHEETS,
   PX_PER_UNIT,
   SPRITE_QUALITY,
+  STANDING_PX_PER_UNIT,
   TRACK_PARTS,
   TRACK_PART_WIDTHS,
   TRACK_SHEET,
@@ -38,6 +40,7 @@ import { helpers, readSheet } from "./sheet-tools.js";
 import { cutBackdrops } from "./cut-backdrops.js";
 import { cutBorderPillar } from "./cut-borders.js";
 import { paintGrassBlades } from "./grass-blades.js";
+import { standUpDolls } from "./stand-up.js";
 import { paintTurnout } from "./turnout-blades.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
@@ -693,7 +696,7 @@ try {
 
   for (const group of DOLL_GROUPS) {
     const { folder, names, sheets, first = {}, gap, unitsPerPixel, deadUnitsPerPixel } = group;
-    const { paints = SKIN_PAINTS } = group;
+    const { paints = SKIN_PAINTS, bloodless = [] } = group;
     const forEachDoll = (size) => names.map((name) => size[name] ?? size.all ?? size);
     const dolls = await page.evaluate(cutDolls, {
       urls: Object.fromEntries(
@@ -714,6 +717,30 @@ try {
         saveImage(`dolls/${folder}/${name}/${state}`, base64);
         sizes.sprites[`dolls/${folder}/${name}/${state}`] = size;
       }
+    });
+
+    const standing = await page.evaluate(standUpDolls, {
+      url: readSheet(sheets.dead),
+      first: first.dead ?? 0,
+      gap,
+      dolls: names.map((name, index) => ({
+        // As long as its dead picture, which has a free edge of 2 pixels at both ends.
+        length: (dolls[index].dead.size.width - 4) / PX_PER_UNIT,
+        hasBlood: !bloodless.includes(name),
+      })),
+      paints,
+      pxPerUnit: STANDING_PX_PER_UNIT,
+      quality: DOLL_QUALITY,
+      helpers,
+    });
+    names.forEach((name, index) => {
+      const { base64, width, height } = standing[index];
+      saveImage(`dolls/${folder}/${name}/standing`, base64);
+      // Every size is in pixels at PX_PER_UNIT. This picture has more pixels than that.
+      sizes.sprites[`dolls/${folder}/${name}/standing`] = {
+        width: Math.round(width * PX_PER_UNIT * 10) / 10,
+        height: Math.round(height * PX_PER_UNIT * 10) / 10,
+      };
     });
   }
 

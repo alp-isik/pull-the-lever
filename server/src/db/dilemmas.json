@@ -234,19 +234,6 @@
     "credit": "Based on the Moral Machine, 2018"
   },
   {
-    "key": "you-on-the-track",
-    "text": "Five strangers. The lever is on the side track, and your foot is stuck in its rail. Pull it, and the trolley hits you.",
-    "doNothing": {
-      "trackLabel": "5 strangers",
-      "peopleOnTrack": 5
-    },
-    "pullTheLever": {
-      "trackLabel": "You",
-      "peopleOnTrack": 1
-    },
-    "credit": "Based on Judith Jarvis Thomson, 2008"
-  },
-  {
     "key": "classic-again",
     "text": "Back to the start: five people or one person. Is your answer still the same?",
     "doNothing": {
@@ -257,5 +244,18 @@
       "trackLabel": "1 person",
       "peopleOnTrack": 1
     }
+  },
+  {
+    "key": "you-on-the-track",
+    "text": "Last stop. Five strangers are on the main track, and the one on the side track is you. Pull the lever, and the trolley hits you.",
+    "doNothing": {
+      "trackLabel": "5 strangers",
+      "peopleOnTrack": 5
+    },
+    "pullTheLever": {
+      "trackLabel": "You",
+      "peopleOnTrack": 1
+    },
+    "credit": "Based on Judith Jarvis Thomson, 2008"
   }
 ]
