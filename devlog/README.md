@@ -8,6 +8,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - All spots are new. Each of the 3 tiles is one picture with its own character: tall grass and poppies, ferns and stones, clover and daisies. Low plants lie far away under the border, one or two bigger ones stand left of the turnout, and the tallest frame the bottom edge.
 - No plant stands where a doll, a thing or the player ever is, and none is closer to the player and the lever than the width of a doll. After a pull, the plants under the border fade out with the old track.
 - At night the wild plants keep a little more light than the grass, so their dark green still shows.
+- The speech bubble stands a little further from the head, and lower on the smallest phones: a hard wriggle brought the hair to its edge.
 
 ![Tall grass and poppies by day, and ferns and stones at night](images/2026-12-22-wild-plants.webp)
 

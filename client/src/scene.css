@@ -587,7 +587,7 @@
 .scene-shout {
   position: absolute;
   font-size: clamp(14px, 36 * var(--unit), 26px);
-  --tip-away: 56;
+  --tip-away: 70;
   --tip-down: 0;
   translate: calc(var(--tip-away) * var(--unit)) calc(var(--tip-down) * var(--unit));
   user-select: none;
@@ -595,7 +595,7 @@
 
 @container (width < 50rem) {
   .scene-shout {
-    --tip-away: -56;
+    --tip-away: -70;
   }
 }
 
@@ -603,7 +603,7 @@
    clear of the feet above it. */
 @container (width < 24rem) {
   .scene-shout {
-    --tip-down: 34;
+    --tip-down: 44;
   }
 }
 
