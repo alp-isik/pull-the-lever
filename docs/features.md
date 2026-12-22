@@ -12,7 +12,7 @@ Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leav
 
 You can stop at any time: the game goes on where you were. The main button of the front page says where that is: “Play”, then “Continue (12 of 21)”, and “See your verdict” when you answered them all.
 
-The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
+The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, which says in short what makes a good question, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
 
 ## The vote
 
@@ -50,7 +50,7 @@ A small “What we save” link on the front page and on the end screen opens a 
 
 ## Report a problem
 
-A small "Something broken?" link on the home page and on the end screen opens a page with one text box. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
+A small "Something broken?" link on the home page and on the end screen opens a page with one text box. What the player writes there, or as an idea, stays in the browser until it is sent or the tab closes. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
 
 ## The sound
 

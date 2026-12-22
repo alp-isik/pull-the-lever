@@ -21,7 +21,6 @@ One build, because both parts share the painted running frames:
 The whole game once: code, looks, speed, words, phone, keyboard. Then:
 
 - **Google Translate on the whole game**, in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
-- **The rules of a good question on the Suggest page,** short, with one good and one bad example.
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 
 ## 4. Go live

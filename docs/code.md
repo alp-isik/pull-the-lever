@@ -129,7 +129,7 @@ client/                    React app
     announce.js            Reads messages out to screen readers
     pageStart.js           Where the keyboard focus and the scroll go when another page shows
     sinkOnEnter.js         Makes a button sink with the Enter key too
-    storage.js             Keeps small things in the browser: the theme, the volume, the tram, the last dilemma
+    storage.js             Keeps small things in the browser: the theme, the volume, the tram, the last dilemma, a text that is not sent yet
     useIsAppRunning.js     Says if the app runs, or if the build draws the front page
     usePageTitle.js        Sets the browser tab title for each page
     useTheme.js            Says if the page shows the day or the night

@@ -12,6 +12,17 @@ One short entry per work session, newest first, with a picture when the look cha
 
 ![The meadow by day and by night](images/2026-12-22-meadow.webp)
 
+## 2026-12-22, a form that keeps your text
+
+- The Suggest page and the report page keep a text that was not sent, also after a look at another page or a reload. It goes when it is sent, or with the tab.
+- A text that is too long stays whole, and the form says by how much. Before, a long paste was cut without a word.
+- Everything the form says comes in one line under the field, with its room there from the start. Before, a message pushed “Send it” down, on a small phone by 108 px.
+- A button that waits for the server keeps its width, in the whole game.
+- Under the form, the Suggest page says what makes a good question, in five short rules with a good and a bad example.
+- For the keyboard and screen readers: after Escape the focus never lands on the hidden volume slider, and a message that was read goes away after 7 seconds.
+
+![The thanks by day, and a text that is too long at night](images/2026-12-22-form-messages.webp)
+
 ## 2026-12-22, wild plants in the grass
 
 - The grass near the tracks is no longer empty: 13 kinds of wild plants (ferns, tall grass, small bushes, clover, heather, stones with moss and more) stand there with the 8 single flowers, each on a soft shadow.

@@ -1,4 +1,5 @@
 import { sendSuggestion } from "../api.js";
+import GoodQuestion from "../components/GoodQuestion.jsx";
 import TextForm from "../components/TextForm.jsx";
 import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
 import usePageTitle from "../browser/usePageTitle.js";
@@ -20,6 +21,7 @@ export default function SuggestPage() {
       </header>
 
       <TextForm
+        draftKey="ideaDraft"
         label="Your idea"
         placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
         maxLength={MAX_SUGGESTION_LENGTH}
@@ -27,6 +29,8 @@ export default function SuggestPage() {
         thanks="Thanks! Your idea is on its way."
         onSend={sendSuggestion}
       />
+
+      <GoodQuestion />
     </section>
   );
 }

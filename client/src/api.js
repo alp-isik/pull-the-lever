@@ -2,7 +2,8 @@
 
 // After this long without the whole answer, a page stops waiting.
 const ANSWER_LIMIT_MS = 15000;
-const SERVER_DOWN_MESSAGE = "Could not reach the server. Check your connection and try again.";
+export const SERVER_DOWN_MESSAGE =
+  "Could not reach the server. Check your connection and try again.";
 
 async function request(path, options = {}) {
   let response;

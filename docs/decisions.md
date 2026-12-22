@@ -34,6 +34,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **Day and night are one design:** what is black by day is white at night. The night pictures of the backdrops and the grass come from the day ones, so no hue can drift. Red only means danger, and toys may be red.
 - **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
 - **CSS draws the buttons, and only the signs and the theme switch are pictures.** A part sinks at once on a press, and lifts 2 px on a hover.
+- **The Suggest page and the report page say everything in one line under the field,** not on a sign. Why: a sign needs so much room that it pushes the button down, or leaves a hole while there is no message.
 - **The Play page has a fixed layout:** the question, the cards and the results have fixed heights, so the scene keeps its size. A long question gets a smaller font. The scene is never higher than it can fill, and the free room is above and below the page.
 - **A lever like a real one:** a black arm with white stripes, a steel grip, a lamp that turns from red to green.
 

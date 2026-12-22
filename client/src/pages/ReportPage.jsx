@@ -25,6 +25,7 @@ export default function ReportPage() {
       </header>
 
       <TextForm
+        draftKey="reportDraft"
         label="The problem"
         placeholder="I pulled the lever, and the trolley…"
         maxLength={MAX_REPORT_LENGTH}

@@ -8,7 +8,11 @@ export const ALERT_REGION_ID = "alert-announcer";
 // The text is cleared first and set a moment later. Then the same message twice in a row is
 // read out twice.
 const SET_DELAY_MS = 100;
-const pendingTimers = {};
+// After this long, a screen reader has taken the message, and it goes away. Else somebody who reads
+// on through the page would find it there later, such as an error that is long solved.
+const STAY_MS = 7000;
+// The one timer of each region: it sets the text, and then takes it away.
+const timers = {};
 // The text that waits for its timer in each region, or null when none waits.
 const pendingTexts = {};
 
@@ -20,11 +24,14 @@ export function announce(message, isUrgent = false) {
   const region = document.getElementById(regionId);
   const waitingText = pendingTexts[regionId];
   const text = waitingText ? `${waitingText} ${message}` : message;
-  clearTimeout(pendingTimers[regionId]);
+  clearTimeout(timers[regionId]);
   region.textContent = "";
   pendingTexts[regionId] = text;
-  pendingTimers[regionId] = setTimeout(() => {
+  timers[regionId] = setTimeout(() => {
     region.textContent = text;
     pendingTexts[regionId] = null;
+    timers[regionId] = setTimeout(() => {
+      region.textContent = "";
+    }, STAY_MS);
   }, SET_DELAY_MS);
 }
