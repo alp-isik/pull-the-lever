@@ -22,16 +22,17 @@ Paths in this part are inside `client/`.
 | Folder or file                | What it holds                                                                                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/main.jsx`, `src/App.jsx` | The start of the app, and the page for each address.                                                                                                   |
+| `src/drawFrontPage.jsx`       | Draws the front page as HTML, at the build.                                                                                                            |
 | `src/api.js`                  | Every call to the server.                                                                                                                              |
 | `src/sounds.js`               | How a sound loads and plays, the music and the volume.                                                                                                 |
 | `src/pages/`                  | One file for each page.                                                                                                                                |
 | `src/components/`             | Small parts of many pages: a message, a button that waits for the server, the icons.                                                                   |
 | `src/components/layout/`      | The frame of every page: the header with the ride, the sound and the light switch, the page of text, and the message for a page that broke.            |
 | `src/components/forms/`       | The form of the Suggest and the report page, and the messages of every form.                                                                           |
-| `src/components/delete/`      | The question before a delete, and the delete of the player's own answers.                                                                              |
+| `src/components/delete/`      | The question before every delete, and the delete of the player's own answers.                                                                          |
 | `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                 |
 | `src/components/photo/`       | The group photo of the end screen, and the picture to share.                                                                                           |
-| `src/components/scene/`       | The painted scene: see below.                                                                                                                          |
+| `src/components/scene/`       | The painted scene: [see below](#the-scene).                                                                                                            |
 | `src/components/report/`      | The facts that go with a problem report.                                                                                                               |
 | `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                 |
 | `src/styles/`                 | `index.css` (the colors and the font), the CSS of the toy parts, the scene and the photo, and `classes.js`: the class names that the components share. |
@@ -59,26 +60,25 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | Loading a picture, and drawing one                                      | `pictures/`                                                                                              |
 | Which sound comes when, and the voice of each doll                      | `sound/`                                                                                                 |
 
-The rules behind it, such as the order in which the pictures load: [Notes on the code](code-notes.md).
+How these parts work together: [Notes on the code](code-notes.md).
 
 ## The server
 
 Paths in this part are inside `server/src/`. A request goes through `app.js` > `middleware/` > `routes/` > `services/` > `models/` > SQLite.
 
-| Folder or file                  | What it holds                                                                                                         |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `server.js`, `app.js`           | The start of the server, and the app itself. The tests load `app.js` without a port.                                  |
-| `config.js`                     | Every setting from `.env`.                                                                                            |
-| `clientFiles.js`                | Serves the built client.                                                                                              |
-| `routes/`                       | One file for each group of endpoints: read the request, check it, call a service, answer.                             |
-| `services/`                     | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.           |
-| `middleware/`                   | The admin login, and the rate limits.                                                                                 |
-| `validation.js`, `errors.js`    | The input checks, and what the client gets when something goes wrong.                                                 |
-| `cookies.js`, `playerCookie.js` | The settings of every cookie, and the random ID of a player.                                                          |
-| `models/`                       | The tables.                                                                                                           |
-| `db/`                           | The connection, the starter dilemmas (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
-
-`shared/` has the text limits and the paths of the pages.
+| Folder or file                     | What it holds                                                                                                         |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `server.js`, `app.js`              | The start of the server, and the app itself. The tests load `app.js` without a port.                                  |
+| `config.js`                        | Every setting from `.env`.                                                                                            |
+| `clientFiles.js`                   | Serves the built client.                                                                                              |
+| `routes/`                          | One file for each group of endpoints: read the request, check it, call a service, answer.                             |
+| `services/`                        | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.           |
+| `middleware/`                      | The admin login, and the rate limits.                                                                                 |
+| `validation.js`, `errors.js`       | The input checks, and what the client gets when something goes wrong.                                                 |
+| `cookies.js`, `playerCookie.js`    | The settings of every cookie, and the random ID of a player.                                                          |
+| `models/`                          | The tables.                                                                                                           |
+| `db/`                              | The connection, the starter dilemmas (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
+| `shared/` (at the top of the repo) | The text limits and the paths of the pages, for the client and the server.                                            |
 
 ## The tests
 
