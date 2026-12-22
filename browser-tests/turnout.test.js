@@ -10,9 +10,8 @@ import {
   getTrackY,
   ROUTES,
   TURNOUT,
-} from "../../client/src/components/scene/geometry.js";
+} from "../client/src/components/scene/geometry.js";
 import {
-  ANSWERS,
   createDilemma,
   FIVE_PEOPLE,
   startGame,
@@ -20,8 +19,9 @@ import {
   toTrack,
   updateDilemma,
   waitForPictures,
-} from "../start-game.js";
-import { addMeasures } from "./hit-measures.js";
+} from "../scripts/start-game.js";
+import { addMeasures } from "./helpers/scene-measures.js";
+import { getAnswer, waitForDrive } from "./helpers/steps.js";
 
 const SCREENS = [
   { width: 390, height: 844 },
@@ -71,16 +71,6 @@ async function openPlayPage({
   await waitForPictures(page);
   await page.evaluate(addMeasures);
   return page;
-}
-
-function getAnswer(page, side) {
-  return page.getByRole("button", { name: ANSWERS[side] });
-}
-
-async function waitForDrive(page) {
-  await page.waitForFunction(() =>
-    document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
-  );
 }
 
 // The points of a route on the turnout, one for each unit, with the way to the side.

@@ -1,0 +1,64 @@
+# Notes on the code
+
+Back to [where things are](structure.md). What the code cannot say in one place: how the parts work together, and why. Paths are inside `client/src/components/`.
+
+## The scene
+
+- **The window and the stage.** The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). The window has soft edges, and the camera follows the tram (`motion/camera.js`). After the drive it shows the whole round when the window is wide enough. Else it stops past the player, so the edge never cuts through the doll at the lever.
+- **A step down.** After a pull, the lower track is the main track of the next tile, one step lower. The ground and the tracks move up, and the backdrop stays, so the old track goes behind it.
+- **The grass stays in its place** when the stage moves on to the next tile: `PaintedScene.jsx` tells the ground how far the game has come (`--ground-x`, `--ground-y`).
+- **The drives are worked out once,** when the page loads (`motion/drive.js`), and play as Web Animations with `transform` and `opacity` only. `motion/timing.js` knows when the tram sets off and hits. The scene, the sounds and the results all ask there, so they stay together.
+- **The hit comes when the paint touches.** `sizes.json` has the painted outline of the tram's front and of the side of each doll, and `getTouchDistance` in `tram/tramPose.js` compares them.
+- **The turnout is a real one:** two switch blades turn on their heel in the same steps as the arm of the lever (`BLADES` in `geometry.js`, `animateBlades` in `land/Tracks.jsx`).
+
+## The pictures load in an order
+
+A visit loads only the pictures of the current mode (day or night), of its own dolls and of its own tram.
+
+1. `client/public/early.js` asks for the first backdrop while the app still loads, in the city of the saved tram.
+2. The pictures that show.
+3. The hidden ones that can show before a hit, such as the scared faces (`isHidden` in `pictures/Sprite.jsx`).
+4. The ones for after a hit (`isAfterHit`), and the grass along the tracks, when the player first points at an answer.
+
+A doll reacts, and the tram starts, only when the pictures for it are there, also after a very early vote (`play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all pictures of the first dilemma up to 350 KB by day and 400 KB by night.
+
+## The dolls
+
+- **The label picks the doll** (`cast/cast.js`), so a dilemma from the admin page needs no extra field.
+- **Faces.** `data-face` on a group around a doll says how it looks, and `scene-people.css` shows the pictures on the way there. A tied doll changes in one step, and an untied one raises its hands in steps.
+- **The "phew" and the faces go together.** While a doll breathes out, `--breath` holds the picture with the open mouth for the length of its own voice (`getReliefSeconds` in `sound/voices.js`).
+- **Wriggling** (`cast/wriggle.js`): a try and a rest while the doll is calm, no rest while it is scared, and a fight with the rope that grows from the vote to the hit.
+- **Two starter questions say what a person does,** so the picture shows it (`cast/acts.js`, by the key of the question): one begs, and the mom shouts in a speech bubble (`cast/Shout.jsx`). Both keep that face until the vote, and never breathe out.
+- **A new doll** needs its pictures ([The art](art.md)), a rule in `cast/cast.js`, a voice in `sound/voices.js` and a word in `photo/photoText.js`. A new kind of thing, like the car, needs its own file and a line in `cast/kinds.js`.
+
+## The tram
+
+- `tram/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. After a derail another one takes over.
+- **A click on the waiting tram** brings the next city (`tram/useTramChange.js`), on the front page and on every question before the vote. An answer that comes while the next tram still loads goes with the old one. An answer while a tram drives out or in counts at once, and the drive waits until the new tram stands there. `PlayPage.jsx` gets a promise of that time, so the results still come at the hit.
+- **Two places meet** after a derail or a click. A pillar stands between their borders, and a quay end closes the river where only one side has it (`getJoinWater` and `hasBorderPillar` in `land/backdrops.js`).
+
+## The group photo
+
+1. **Who is on it** (`photo/hits.js`): the summary has the label and the number of people of each picked track, and `cast.js` turns them into the same dolls as in the scene.
+2. **What the board says** (`photo/photoText.js`), also the description for screen readers.
+3. **Where everyone stands** (`photo/photoLayout.js`): in as many rows as show them the biggest, the ones the player knows in front, and never two of the same doll side by side. On a phone the tram and the lever are not there.
+4. **The page** (`photo/GroupPhoto.jsx`) shows these places as HTML images, when all of them are there. The last vote asks for them already (`photo/preloadPhoto.js`).
+5. **The picture to share** (`photo/photoFile.js`) draws the same places on a canvas of 1200 x 630, always by day.
+
+## The toy parts
+
+The signs, the answer cards, the sun and the moon are painted pictures in `client/src/assets/toy/`. CSS draws the rest: the buttons, the fields and the tabs. `toy.css` uses only the colors of `index.css`, which come in pairs for day and night, so a part has the same rules in both modes. The painted signs get the same colors from `SIGN_COLORS` in `scripts/art/palette.js`: change both together.
+
+## How sound works
+
+The game uses the browser's own Web Audio API, so it needs no library. `client/src/sounds.js` holds how a sound plays, and `scene/sound/sceneSounds.js` when.
+
+1. **Load:** the page fetches each MP3 of `client/src/assets/sounds/`, one after the other, and decodes it once. A file that does not load is asked for again the next time that the game needs it.
+2. **Play:** each play makes a new source. It goes through its own gain to the master gain, and from there to the speakers.
+3. **The volume** moves only the master gain. The gain is the square of the slider, because the ear hears half the gain as only a bit softer. A phone has no slider, because it has its own volume keys.
+4. **Blocked at first:** a browser gives a page no sound before the first click, tap or key. The `AudioContext` starts just after that moment (`wakeUp`), so the click gets its frame first.
+5. **Loops:** an MP3 has a moment of silence at its ends, so the rails and the music repeat only a part inside the file.
+6. **When:** each sound starts with its motion (`motion/timing.js`). The music fades away at the vote and comes back after the last hit.
+7. **The voices** (`scene/sound/voices.js`): each doll has a file and a pitch. A higher pitch plays the file faster, so it also sounds like a smaller person. One touch gives one fright, and one release gives one "phew", but only when the mouse is away from both answers for 300 ms and the fright is over. So a mouse that sweeps over the answers gets no "phew" until it stops.
+
+A new version of a sound needs only a file with the next number, such as `hit-4.mp3`.

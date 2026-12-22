@@ -1,4 +1,4 @@
-// Notes every sound that a page loads and plays, for test-sounds.js: it wraps the functions of the Web
+// Notes every sound that a page loads and plays, for the tests of the sounds: it wraps the functions of the Web
 // Audio API that the game calls.
 
 // Runs in the page before its own scripts.

@@ -1,4 +1,4 @@
-// The measuring functions of test-hit.js: where the dolls, the things and the tram are in the scene, how
+// The measuring functions of the tests of the scene: where the dolls, the things and the tram are in the scene, how
 // the body in a picture lies, and what lies on the plants in the grass. They run in the page, as
 // window.scene. All sizes are scene units.
 

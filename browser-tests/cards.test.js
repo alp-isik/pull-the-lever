@@ -4,8 +4,8 @@
 // on the front page there is no hole under the scene. It uses a fresh database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
-import { createDilemma, startGame, stopGame, Vote, voteLimit } from "../start-game.js";
+import { createDilemma, startGame, stopGame, Vote, voteLimit } from "../scripts/start-game.js";
+import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 
 const PHONES = [
   { width: 320, height: 568 },

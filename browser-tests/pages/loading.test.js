@@ -1,0 +1,178 @@
+// How a page opens: where the focus and the scroll go, what the Play page asks for before the app is there, and a
+// server that is slow, down or not ours.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { holdRequests } from "../helpers/steps.js";
+import {
+  browser,
+  card,
+  getFocusedText,
+  openPage,
+  origin,
+  page,
+  PHONE,
+  waitForFocus,
+} from "./player.js";
+
+const getScroll = () => page.evaluate(() => document.querySelector("main").scrollTop);
+
+test("a link opens a page at its top, with the focus on its heading", async () => {
+  await openPage("/", { width: 390, height: 500 });
+  await page.getByRole("link", { name: "Something broken?" }).click();
+  await waitForFocus("Something broken?");
+  assert.equal(await getScroll(), 0);
+
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await waitForFocus("Would you pull the lever?");
+  // This page has no heading until the dilemmas have loaded.
+  const letGo = await holdRequests(page, "**/api/dilemmas");
+  await page.getByRole("link", { name: "Play" }).click();
+  await page.getByText("Loading the tracks…").waitFor();
+  letGo();
+  await waitForFocus("First question?");
+});
+
+test("after a Try again that works, the focus is on the heading", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) => route.abort());
+  await page.goto(`${origin}/play`);
+  await page.getByText("Could not reach the server.").first().waitFor();
+  await page.unroute("**/api/dilemmas");
+  await card("Try again").press("Enter");
+  await waitForFocus("First question?");
+});
+
+test("an answer that is not from our server shows the error, not a white page", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Welcome to our hotel</h1>" }),
+  );
+  await page.goto(`${origin}/play`);
+  await card("Try again").waitFor();
+  assert.match(await page.locator("main").innerText(), /Could not reach the server/);
+});
+
+// The system's color mode, the saved one, the saved tram, and the backdrop that belongs to them. A player
+// without a saved tram gets a random one.
+for (const { system, saved, tram, backdrop } of [
+  { system: "light", saved: null, tram: "lisbon", backdrop: "lisbon/day-1" },
+  { system: "dark", saved: null, tram: "lisbon", backdrop: "lisbon/night-1" },
+  { system: "light", saved: "dark", tram: "lisbon", backdrop: "lisbon/night-1" },
+  { system: "light", saved: null, tram: "oslo", backdrop: "oslo/day-1" },
+  { system: "dark", saved: null, tram: "oslo", backdrop: "oslo/night-1" },
+  { system: "light", saved: null, tram: null, backdrop: "[a-z]+/day-1" },
+]) {
+  test(`a ${system} system, saved mode ${saved ?? "none"}, ${tram ?? "no"} tram: the dilemmas and ${backdrop} load once, before the app`, async () => {
+    await openPage("/");
+    const context = await browser.newContext({ colorScheme: system });
+    await context.addInitScript(
+      ([theme, tram]) => {
+        if (theme) {
+          localStorage.setItem("theme", theme);
+        }
+        if (tram) {
+          localStorage.setItem("tram", tram);
+        }
+      },
+      [saved, tram],
+    );
+    const player = await context.newPage();
+    const messages = [];
+    const urls = [];
+    player.on("console", (message) => messages.push(message.text()));
+    player.on("request", (request) => urls.push(request.url()));
+    // The app waits until both requests are out.
+    await player.route("**/assets/index-*.js", async (route) => {
+      await player.waitForFunction(() => globalThis.earlyDilemmas);
+      assert.equal(urls.filter((url) => /api\/dilemmas|backdrops/.test(url)).length, 2);
+      await route.continue();
+    });
+    await player.goto(`${origin}/play`);
+    await player.getByText("First question?").waitFor();
+    await player.waitForLoadState("networkidle");
+    assert.equal(urls.filter((url) => url.endsWith("/api/dilemmas")).length, 1);
+    const loadedBackdrops = urls.filter((url) => url.includes("/backdrops/"));
+    assert.equal(loadedBackdrops.length, 1);
+    assert.match(loadedBackdrops[0], new RegExp(`/backdrops/${backdrop}-`));
+    assert.deepEqual(messages, []);
+    await context.close();
+  });
+}
+
+test("the early request for the dilemmas fails: the app asks again and the game starts", async () => {
+  await openPage("/");
+  let requestCount = 0;
+  await page.route("**/api/dilemmas", (route) => {
+    requestCount += 1;
+    return requestCount === 1 ? route.abort() : route.continue();
+  });
+  await page.goto(`${origin}/play`);
+  await page.getByText("First question?").waitFor();
+  assert.equal(requestCount, 2);
+});
+
+test("a page that breaks says so, and shows a way on", async () => {
+  await openPage("/");
+  await page.route("**/api/dilemmas", (route) =>
+    route.fulfill({ json: [{ id: 1, pickedOptionId: null, options: [] }] }),
+  );
+  await page.getByRole("link", { name: "Play" }).click();
+  await waitForFocus("The trolley is off the rails.");
+  await page.unroute("**/api/dilemmas");
+  await card("Load it again").click();
+  await page.getByText("First question?").waitFor();
+});
+
+test("a slow vote says that it is being saved, and a vote without an answer ends", async () => {
+  await openPage("/play");
+  const letGo = await holdRequests(page, "**/votes");
+  await card(/Pull it/).click();
+  await page.getByText("Saving your vote…").first().waitFor();
+  letGo();
+  await card(/Next dilemma/).waitFor({ timeout: 1000 });
+  assert.equal(await page.locator("main").getByText("Saving your vote…").count(), 0);
+
+  await card(/Next dilemma/).click();
+  await page.unroute("**/votes");
+  await page.route("**/votes", () => {});
+  await card(/Leave it/).click();
+  const error = page.locator("main").getByText("Could not reach the server.");
+  await error.waitFor({ timeout: 20000 });
+  assert.equal(await card(/Leave it/).getAttribute("aria-disabled"), "false");
+});
+
+test("a tap on a new dilemma counts at once, and the tram arrives first", async () => {
+  await openPage("/play", PHONE);
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).click();
+  await page.getByText("Second question?").waitFor();
+  const voteAnswer = page.waitForResponse("**/votes");
+  await card(/Leave it/).click();
+  await page.getByText("Your pick", { exact: true }).waitFor({ timeout: 200 });
+  assert.equal((await voteAnswer).status(), 200);
+  // The drive here takes 1.9 seconds, and the hit comes after it.
+  const dolls = page.locator('.scene-round .scene-dolls[data-side="top"]');
+  assert.equal(await dolls.getAttribute("data-face"), "calm");
+  assert.equal(await card(/See your results/).isVisible(), false);
+  await card(/See your results/).waitFor();
+});
+
+test("a player who leaves during a vote on a removed dilemma stays on the other page", async () => {
+  await openPage("/play");
+  let letGo;
+  const isHeld = new Promise((resolve) => (letGo = resolve));
+  await page.route("**/votes", async (route) => {
+    await isHeld;
+    await route.fulfill({ status: 404, json: { error: "This dilemma is no longer in the game." } });
+  });
+  await card(/Pull it/).click();
+  await page.getByText("Your pick", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await waitForFocus("Would you pull the lever?");
+  await page.getByRole("link", { name: "Suggest a dilemma" }).focus();
+  const answered = page.waitForResponse("**/votes");
+  letGo();
+  await answered;
+  await page.waitForTimeout(200);
+  assert.equal(await getFocusedText(), "Suggest a dilemma");
+});

@@ -5,7 +5,7 @@
 // passengers, where a pull derails the tram: the scene with the most parts.
 // Run `npm run build` first. The script starts its own server on a seeded database in the temp
 // folder, so the votes do not land in the dev database, on a port that no other program uses.
-// The image limits (docs/code.md) hold for every tram, so the images are measured for each.
+// The image limits (docs/code-notes.md) hold for every tram, so the images are measured for each.
 // Run: npm run speed
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";

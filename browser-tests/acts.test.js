@@ -5,15 +5,15 @@
 // uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import {
-  ANSWERS,
   createDilemma,
   startGame,
   stopGame,
   voteLimit,
   waitForPictures,
-} from "../start-game.js";
+} from "../scripts/start-game.js";
+import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
+import { getAnswer, holdRequests, waitForDrive } from "./helpers/steps.js";
 
 const LAPTOP = { width: 1600, height: 900 };
 const SCREENS = [
@@ -68,10 +68,6 @@ async function openQuestion(index, { screen = LAPTOP, prepare = () => {}, ...opt
   await page.goto(`${origin}/play`);
   await getAnswer(page, "top").waitFor();
   return page;
-}
-
-function getAnswer(page, side) {
-  return page.getByRole("button", { name: ANSWERS[side] });
 }
 
 // The picture that each doll of the round shows now, each once: "calm", or "calm and crying".
@@ -140,13 +136,10 @@ function getBubbleOpacity(page) {
 
 test("the one who begs cries before any other picture of the dolls loads", async () => {
   let letGo;
-  const mayLoad = new Promise((resolve) => (letGo = resolve));
   const page = await openQuestion(0, {
-    prepare: (page) =>
-      page.route(/\/dolls\/.+\/(scared|watching|relieved)-/, async (route) => {
-        await mayLoad;
-        await route.continue();
-      }),
+    prepare: async (page) => {
+      letGo = await holdRequests(page, /\/dolls\/.+\/(scared|watching|relieved)-/);
+    },
   });
   await recordFaces(page);
   await page.waitForTimeout(700);
@@ -184,9 +177,7 @@ for (const { key, index, face } of [
       const page = await openQuestion(index);
       await waitForPictures(page);
       await getAnswer(page, side).click();
-      await page.waitForFunction(() =>
-        document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
-      );
+      await waitForDrive(page);
       await page.waitForTimeout(150);
       assert.equal(await getFaces(page, "bottom"), side === "bottom" ? "watching" : face);
       await page.getByRole("button", { name: /Next dilemma/ }).waitFor();

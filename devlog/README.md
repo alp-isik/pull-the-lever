@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, a tidy house
+
+- The folders say what is in them: the scene is in `cast/`, `tram/`, `land/`, `motion/`, `pictures/` and `sound/`, the styles are in one folder, and the art scripts are split into what lies on the sheets, the cutting, the grass and the backdrops. No code file is much longer than 400 lines now. The game looks and works the same, checked picture by picture, and the art scripts make every picture byte for byte as before.
+- The browser tests have a folder of their own, `browser-tests/`, with a file for each topic, and `npm run test:browser` runs them all.
+- The dilemma form of the admin keeps a long paste whole and says how much too long it is. Before, it was cut without a word.
+- An error of the server never moves the button of the login or of the dilemma form.
+- A player who left the Play page during a vote on a question that was just removed keeps the focus and the scroll of the other page.
+- The docs start with one page that says [where things are](../docs/structure.md).
+
 ## 2026-12-22, a summer meadow
 
 - The grass is a summer meadow now: small painted blades under broad, soft waves of sun and shade, with a soft shade along the gravel and a darker front.
@@ -192,7 +201,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - The verdict is shared as its title, one line and the address of the game, with the share menu of the device when it has one.
 - A player who never pulled gets lines about doing nothing, not "You chose your dog". The first players no longer see three zeros.
 - The cookie with the player's ID comes with the first vote. A short page says what the game saves, and the front page says who made it.
-- The code is easier to find your way in: clearer folders, the longest files split, and a short list of the words in [the code map](../docs/code.md).
+- The code is easier to find your way in: clearer folders, the longest files split, and a short list of the words in [the code map](../docs/structure.md).
 
 ## 2026-12-20, the game has sound
 

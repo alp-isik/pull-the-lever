@@ -16,8 +16,9 @@ import {
   toTrack,
   updateDilemma,
   waitForPictures,
-} from "../start-game.js";
-import { addMeasures } from "./hit-measures.js";
+} from "../scripts/start-game.js";
+import { addMeasures } from "./helpers/scene-measures.js";
+import { getAnswer, waitForDrive } from "./helpers/steps.js";
 
 const SCREENS = [
   { width: 390, height: 844 },
@@ -85,15 +86,9 @@ async function openPlayPage({
   return page;
 }
 
-function getAnswer(page, side) {
-  return page.getByRole("button", { name: ANSWERS[side] });
-}
-
 async function voteAndPause(page, side) {
   await getAnswer(page, side).click();
-  await page.waitForFunction(() =>
-    document.getAnimations().some((a) => a.effect.target.matches(".scene-tram-move")),
-  );
+  await waitForDrive(page);
   await page.evaluate(() => window.scene.pause());
   return page.evaluate((side) => window.scene.getFlightTimes(side).map(({ start }) => start), side);
 }

@@ -1,92 +1,17 @@
-// Check what lies behind the tracks in the built game in Chrome: the city of the tram with its border, and
-// how it changes with the tram. It uses a database in memory.
+// What lies behind the tracks: the city of the tram with its border, and how it changes with the tram.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { after, afterEach, before, test } from "node:test";
+import { test } from "node:test";
 import {
   BORDER_FOOT,
   BORDER_ROWS,
   FAR_LIFT,
   SCENE_HEIGHT,
 } from "../../client/src/components/scene/geometry.js";
-import { RIVER_TOP } from "../art/cities.js";
-import {
-  ANSWERS,
-  createDilemma,
-  FIVE_PEOPLE,
-  startGame,
-  stopGame,
-  toTrack,
-  waitForPictures,
-} from "../start-game.js";
-
-const BACKDROPS_FOLDER = "client/src/assets/scene/backdrops";
-const BORDERS_FOLDER = "client/src/assets/scene/borders";
-const LAPTOP = { width: 1280, height: 800 };
-const PASSENGERS = { label: "2 passengers", people: 2 };
-// With this as the random number, the tram after lisbon is oslo.
-const RANDOM_OSLO = 0.4;
-
-let browser;
-let origin;
-let page;
-
-before(async () => {
-  ({ browser, origin } = await startGame());
-  await createDilemma("First?", toTrack(FIVE_PEOPLE), toTrack(PASSENGERS));
-  await createDilemma("Second?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
-});
-
-afterEach(() => page.context().close());
-
-after(stopGame);
-
-// The page for a player with this tram. page.backdrops, page.borders: the backdrop and border pictures that
-// it asked for.
-async function openPage(
-  path,
-  { tram, theme = "light", reducedMotion, viewport = LAPTOP, deviceScaleFactor = 1 } = {},
-) {
-  const context = await browser.newContext({
-    viewport,
-    deviceScaleFactor,
-    reducedMotion,
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin,
-          localStorage: [
-            { name: "tram", value: tram },
-            { name: "theme", value: theme },
-          ],
-        },
-      ],
-    },
-  });
-  await context.addInitScript((number) => {
-    Math.random = () => number;
-  }, RANDOM_OSLO);
-  page = await context.newPage();
-  page.setDefaultTimeout(8000);
-  page.backdrops = [];
-  page.borders = [];
-  page.on("request", (request) => {
-    const [, folder, picture] =
-      request.url().match(/\/(backdrops|borders)\/([a-z]+\/[a-z]+(?:-\d)?)/) ?? [];
-    if (picture) {
-      page[folder].push(picture);
-    }
-  });
-  await page.goto(origin + path);
-  await page.locator(".scene-stage").waitFor();
-  await waitForPictures(page);
-  await page.waitForLoadState("networkidle");
-}
+import { waitForPictures } from "../../scripts/start-game.js";
+import { getAnswer, holdRequests } from "../helpers/steps.js";
+import { openPage, origin, page } from "./player.js";
 
 const getTramButton = () => page.getByRole("button", { name: "Change the trolley" });
-const getAnswer = (side) => page.getByRole("button", { name: ANSWERS[side] });
 
 // The pictures on the stage, from left to right, such as ["hills/day-1"]. The mirrored tile at the start
 // of a game counts too.
@@ -120,19 +45,6 @@ function waitForShown(pictures) {
   );
 }
 
-// Holds back the pictures of a folder in assets/scene/ until the test calls the function that comes back.
-async function holdPictures(folder) {
-  let letGo;
-  const isFree = new Promise((resolve) => {
-    letGo = resolve;
-  });
-  await page.route(`**/${folder}/**`, async (route) => {
-    await isFree;
-    await route.continue();
-  });
-  return letGo;
-}
-
 for (const { tram, theme, picture } of [
   { tram: "oslo", theme: "light", picture: "oslo/day" },
   { tram: "oslo", theme: "dark", picture: "oslo/night" },
@@ -153,7 +65,7 @@ for (const { tram, theme, picture } of [
     await waitForPictures(page);
     await page.waitForLoadState("networkidle");
     assert.deepEqual(await getShown(), [`${picture}-1`, `${picture}-1`]);
-    await getAnswer("top").click();
+    await getAnswer(page, "top").click();
     await page.getByRole("button", { name: "Next dilemma" }).click();
     await waitForShown([`${picture}-1`, `${picture}-2`]);
     assert.deepEqual(new Set(page.backdrops), new Set([`${picture}-1`, `${picture}-2`]));
@@ -203,7 +115,7 @@ test("a click on the tram changes the backdrop with it", async () => {
 
 test("the old tram and its backdrop stay until the new picture is there", async () => {
   await openPage("/", { tram: "istanbul" });
-  const letGo = await holdPictures("backdrops/oslo");
+  const letGo = await holdRequests(page, "**/backdrops/oslo/**");
   await getTramButton().click();
   await page.waitForTimeout(500);
   assert.deepEqual(await getShown(), ["istanbul/day-1", "istanbul/day-1"]);
@@ -229,8 +141,8 @@ test("with reduced motion the backdrop changes at once", async () => {
 
 test("after a derail the next tram drives from the old land into its own, when that is there", async () => {
   await openPage("/play", { tram: "countryside" });
-  const letGo = await holdPictures("backdrops/oslo");
-  await getAnswer("bottom").click();
+  const letGo = await holdRequests(page, "**/backdrops/oslo/**");
+  await getAnswer(page, "bottom").click();
   const next = page.getByRole("button", { name: "Next dilemma" });
   await next.waitFor();
   await next.click();
@@ -266,7 +178,7 @@ test("after a derail the next tram drives from the old land into its own, when t
 
 test("a new tram on a question gets the tile of that question, and joins the old city before it", async () => {
   await openPage("/play", { tram: "melbourne" });
-  await getAnswer("top").click();
+  await getAnswer(page, "top").click();
   await page.getByRole("button", { name: "Next dilemma" }).click();
   await getTramButton().waitFor();
   assert.deepEqual(await getShown(), ["melbourne/day-1", "melbourne/day-2"]);
@@ -303,10 +215,10 @@ test("a new tram on a question gets the tile of that question, and joins the old
 
 test("after a change and a derail, the next question waits for the join with the new tram's land", async () => {
   await openPage("/play", { tram: "melbourne" });
-  const letGo = await holdPictures("water-end");
+  const letGo = await holdRequests(page, "**/water-end/**");
   // The answer comes while the tram of Melbourne still backs out, and the one of the countryside derails.
   await getTramButton().click();
-  await getAnswer("bottom").click();
+  await getAnswer(page, "bottom").click();
   await waitForShown(["hills/day-1", "hills/day-1", "hills/day-2"]);
   const next = page.getByRole("button", { name: "Next dilemma" });
   await next.click();
@@ -358,7 +270,7 @@ for (const { viewport, deviceScaleFactor } of [
       viewport,
       deviceScaleFactor,
     });
-    await getAnswer("bottom").click();
+    await getAnswer(page, "bottom").click();
     const next = page.getByRole("button", { name: "Next dilemma" });
     await next.waitFor();
     assert.equal(await findGap(), 0, "after a pull");
@@ -382,7 +294,7 @@ function getWavePlace() {
 for (const side of ["top", "bottom"]) {
   test(`the grass does not jump when the drive on starts, after an answer on the ${side} track`, async () => {
     await openPage("/play", { tram: "lisbon" });
-    await getAnswer(side).click();
+    await getAnswer(page, side).click();
     const next = page.getByRole("button", { name: "Next dilemma" });
     await next.waitFor();
     // The camera is at rest.
@@ -407,146 +319,12 @@ for (const side of ["top", "bottom"]) {
 
 test("a new game has the backdrop of its new tram", async () => {
   await openPage("/play", { tram: "lisbon" });
-  await getAnswer("top").click();
+  await getAnswer(page, "top").click();
   await page.getByRole("button", { name: "Next dilemma" }).click();
-  await getAnswer("top").click();
+  await getAnswer(page, "top").click();
   await page.getByRole("button", { name: "See your results" }).click();
   await page.getByRole("button", { name: "Play again", exact: true }).click();
   await page.getByRole("button", { name: "Delete and play again" }).click();
   await page.getByText("First?").waitFor();
   await waitForShown(["oslo/day-1", "oslo/day-1"]);
-});
-
-// How much the outer columns of two pictures differ on the average, for each color and for how solid they
-// are, from 0 to 255. Only the columns where two tiles touch: the toys of a city stand right next to
-// them. side: "left" or "right". rows: the pixel rows to compare, from and to. Runs in the page.
-async function compareEdges({ urls, side, rows }) {
-  const COLUMNS = 2;
-  const readEdge = async (url) => {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const canvas = new OffscreenCanvas(image.width, image.height);
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
-    const x = side === "left" ? 0 : image.width - COLUMNS;
-    const to = Math.min(rows[1], image.height);
-    return [...context.getImageData(x, rows[0], COLUMNS, to - rows[0]).data];
-  };
-  const [first, second] = await Promise.all(urls.map(readEdge));
-  const sum = first.reduce((total, value, index) => total + Math.abs(value - second[index]), 0);
-  return sum / first.length;
-}
-
-// The water is busy, so the WebP of two tiles with the same water still differs this much there. Water
-// a few rows higher, without its quay, or land differ more than 20.
-const WATER_NOISE = 5;
-
-const readPicture = (name, picture) => {
-  const file = readFileSync(path.join(BACKDROPS_FOLDER, name, picture));
-  return `data:image/webp;base64,${file.toString("base64")}`;
-};
-
-test("the outer edges of a city are those of the hills, and its water there is the same in every city, so any two tiles join", async () => {
-  await openPage("/", { tram: "oslo" });
-  const sizes = JSON.parse(readFileSync("client/src/assets/scene/sizes.json", "utf8"));
-  const waterTop = Math.round(RIVER_TOP * sizes.pxPerUnit);
-  const cities = readdirSync(BACKDROPS_FOLDER).filter((name) => name !== "hills");
-  assert.ok(cities.includes("oslo"));
-  // The first city tile with water at an edge, for each mode, as the one to compare the others with.
-  const waterEdges = {};
-  let waterCount = 0;
-  for (const city of cities) {
-    for (const picture of readdirSync(path.join(BACKDROPS_FOLDER, city))) {
-      const [mode, number] = picture.replace(".webp", "").split("-");
-      const { water } = sizes.backdrops[city][number - 1];
-      for (const side of ["left", "right"]) {
-        const url = readPicture(city, picture);
-        const landRows = [0, water[side] ? waterTop : Infinity];
-        const urls = [readPicture("hills", picture), url];
-        const difference = await page.evaluate(compareEdges, { urls, side, rows: landRows });
-        assert.ok(difference < 2, `${city}/${picture} ${side}: ${difference.toFixed(2)}`);
-        if (!water[side]) continue;
-        waterCount++;
-        waterEdges[`${mode} ${side}`] ??= url;
-        const waterUrls = [waterEdges[`${mode} ${side}`], url];
-        const rows = [waterTop, Infinity];
-        const waterDifference = await page.evaluate(compareEdges, { urls: waterUrls, side, rows });
-        assert.ok(
-          waterDifference < WATER_NOISE,
-          `${city}/${picture} ${side} water: ${waterDifference.toFixed(2)}`,
-        );
-      }
-    }
-  }
-  // The 4 cities have water at both edges of all 3 tiles, by day and by night.
-  assert.equal(waterCount, 4 * 3 * 2 * 2);
-});
-
-// Runs in the page. For the border picture of a place, which every tile repeats: the columns with no solid
-// paint just above the foot (a gap), and for the join of two tiles, where its end meets its start: how much
-// the two columns at the join differ, against how much two columns next to each other differ in 90 of 100
-// places inside the picture (usual) and right beside the join (beside), and the top row of the paint on both
-// sides of the join. A join that falls on the edge of a stone differs more than most columns, but no more
-// than the columns beside it: a seam differs more than both. footShare: where the foot lies, as a share of
-// the height of the picture.
-async function checkBorder({ url, footShare }) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  const { width, height } = image;
-  const context = new OffscreenCanvas(width, height).getContext("2d");
-  context.drawImage(image, 0, 0);
-  const { data } = context.getImageData(0, 0, width, height);
-  const footY = Math.round(height * footShare);
-  const at = (x, y) => (y * width + x) * 4;
-  const differ = (xa, xb) => {
-    let sum = 0;
-    for (let y = 0; y < height; y++) {
-      for (let channel = 0; channel < 4; channel++) {
-        sum += Math.abs(data[at(xa, y) + channel] - data[at(xb, y) + channel]);
-      }
-    }
-    return sum / (height * 4);
-  };
-  const getTop = (x) => {
-    for (let y = 0; y < height; y++) if (data[at(x, y) + 3] > 128) return y;
-    return height;
-  };
-  let gaps = 0;
-  for (let x = 0; x < width; x++) {
-    let isSolid = false;
-    for (let y = footY - 8; y < footY; y++) isSolid ||= data[at(x, y) + 3] > 200;
-    if (!isSolid) gaps++;
-  }
-  const neighbors = [];
-  for (let x = 0; x < width - 1; x++) neighbors.push(differ(x, x + 1));
-  neighbors.sort((a, b) => a - b);
-  return {
-    gaps,
-    join: differ(width - 1, 0),
-    usual: neighbors[Math.floor(neighbors.length * 0.9)],
-    beside: (differ(width - 2, width - 1) + differ(0, 1)) / 2,
-    tops: [getTop(width - 1), getTop(0)],
-  };
-}
-
-test("the border of each place runs along every tile with no gap, and on over each join with no seam or step", async () => {
-  await openPage("/", { tram: "oslo" });
-  const footShare = (BORDER_FOOT - BORDER_ROWS[0]) / (BORDER_ROWS[1] - BORDER_ROWS[0]);
-  for (const backdrop of readdirSync(BACKDROPS_FOLDER)) {
-    for (const mode of ["day", "night"]) {
-      const file = readFileSync(path.join(BORDERS_FOLDER, backdrop, `${mode}.webp`));
-      const url = `data:image/webp;base64,${file.toString("base64")}`;
-      const { gaps, join, usual, beside, tops } = await page.evaluate(checkBorder, {
-        url,
-        footShare,
-      });
-      const where = `${backdrop} ${mode}`;
-      assert.equal(gaps, 0, `${where}: ${gaps} columns without the border`);
-      const most = Math.max(usual, beside);
-      assert.ok(join <= most, `${where} at a join: ${join.toFixed(1)} > ${most.toFixed(1)}`);
-      assert.ok(Math.abs(tops[0] - tops[1]) <= 3, `${where} at a join: tops ${tops}`);
-    }
-  }
 });

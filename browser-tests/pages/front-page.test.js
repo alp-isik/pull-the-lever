@@ -1,0 +1,111 @@
+// The front page: its button, how it shows before the app is there, its links, and the light and the dark mode.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { holdRequests } from "../helpers/steps.js";
+import {
+  openEmptyPage,
+  card,
+  LAPTOP,
+  openPage,
+  origin,
+  page,
+  PHONE,
+  SMALL_PHONE,
+} from "./player.js";
+
+test("the front page knows the player's game, and its button keeps its place", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    await openPage("/", viewport);
+    const button = page.locator('main a[href="/play"]');
+    await page.waitForLoadState("networkidle");
+    assert.equal(await button.innerText(), "Play");
+    assert.deepEqual(await page.context().cookies(), []);
+    const place = await button.boundingBox();
+
+    const dilemmas = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+    for (const [index, text] of ["Continue (1 of 2)", "See your verdict"].entries()) {
+      const { id, options } = dilemmas[index];
+      const data = { optionId: options[0].id };
+      await page.request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
+      const letGo = await holdRequests(page, "**/api/dilemmas");
+      await page.reload();
+      assert.equal(await button.innerText(), "Play", "while the server is slow");
+      letGo();
+      await page.getByRole("link", { name: text }).waitFor();
+      assert.deepEqual(await button.boundingBox(), place, `${text} at ${viewport.width}px`);
+      await page.unroute("**/api/dilemmas");
+    }
+    await button.click();
+    await page.getByText("End of the line").waitFor();
+
+    await page.route("**/api/dilemmas", (route) => route.abort());
+    await page.goto(origin);
+    await page.waitForLoadState("networkidle");
+    assert.equal(await button.innerText(), "Play", "while the server is down");
+    if (viewport !== SMALL_PHONE) {
+      await page.context().close();
+    }
+  }
+});
+
+test("the front page shows before the app is there, and nothing moves when the app takes over", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    await openEmptyPage({ viewport, colorScheme: "dark" });
+    const errors = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    const letGo = await holdRequests(page, "**/assets/index-*.js");
+    await page.goto(origin, { waitUntil: "commit" });
+    const play = page.getByRole("link", { name: "Play", exact: true });
+    await play.focus();
+    await page.evaluate(() => document.fonts.ready);
+    const getPlaces = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("header, h1, main a, li")].map((part) => {
+          const { x, y, width, height } = part.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+    const before = await getPlaces();
+    assert.equal(await page.locator(".scene-stage").count(), 0);
+
+    letGo();
+    await page.locator(".scene-stage").waitFor();
+    await page.getByRole("button", { name: "Switch to light mode" }).waitFor();
+    assert.deepEqual(await getPlaces(), before, `${viewport.width}px`);
+    assert.ok(await play.evaluate((link) => link === document.activeElement));
+    assert.deepEqual(errors, []);
+    if (viewport !== SMALL_PHONE) {
+      await page.context().close();
+    }
+  }
+});
+
+test("the front page says who made it, and the links leave the scene its size", async () => {
+  await openPage("/", PHONE);
+  const footer = page.locator("main footer");
+  assert.match(await footer.innerText(), /Made by Alp Işık/);
+  const links = await footer.getByRole("link").evaluateAll((all) => all.map(({ href }) => href));
+  assert.deepEqual(links, [
+    "https://github.com/alp-isik/pull-the-lever",
+    "https://neal.fun/absurd-trolley-problems/",
+    "https://github.com/alp-isik/pull-the-lever#credits",
+    `${origin}/privacy`,
+    `${origin}/report`,
+  ]);
+  const { height } = await page.locator(".scene-box").boundingBox();
+  assert.ok(height >= 168, `the scene is ${height}px high`);
+});
+
+test("the mode follows the system setting until the player picks one", async () => {
+  await openPage("/");
+  const getTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  assert.equal(await getTheme(), "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await card("Switch to light mode").waitFor();
+  assert.equal(await getTheme(), "dark");
+
+  await card("Switch to light mode").click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await getTheme(), "light");
+});

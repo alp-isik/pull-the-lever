@@ -1,0 +1,108 @@
+// A player with the first tram of the list, for the tests of a click on the waiting tram. An import of this file starts
+// the game for the tests of that file, with a database in memory.
+import { after, afterEach, before } from "node:test";
+import {
+  createDilemma,
+  FIVE_PEOPLE,
+  startGame,
+  stopGame,
+  toTrack,
+  updateDilemma,
+  voteLimit,
+  waitForPictures,
+} from "../../scripts/start-game.js";
+
+export const LAPTOP = { width: 1280, height: 800 };
+export const CITIES = ["istanbul", "oslo", "lisbon", "melbourne", "countryside"];
+
+let browser;
+export let origin;
+export let page;
+// The two questions of the game.
+export let dilemmas;
+
+before(async () => {
+  ({ browser, origin } = await startGame());
+  dilemmas = [
+    await createDilemma("First?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE)),
+    await createDilemma("Second?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE)),
+  ];
+});
+
+afterEach(async () => {
+  await page.context().close();
+  await voteLimit.resetKey("127.0.0.1");
+  await updateDilemma(dilemmas[0].id, "First?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
+});
+
+after(stopGame);
+
+// The front page, or another one, for a player with the first tram of the list. page.trams: the addresses of
+// the tram pictures that the page asked for. prepare: runs before the page opens.
+export async function openFrontPage({
+  viewport = LAPTOP,
+  reducedMotion,
+  path = "/",
+  prepare = () => {},
+} = {}) {
+  const context = await browser.newContext({
+    viewport,
+    reducedMotion,
+    storageState: {
+      cookies: [],
+      origins: [{ origin, localStorage: [{ name: "tram", value: CITIES[0] }] }],
+    },
+  });
+  page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  page.trams = [];
+  page.on("request", (request) => {
+    const [, picture] = request.url().match(/\/tram\/([a-z]+\/[a-z]+(-\d+)?)/) ?? [];
+    if (picture) {
+      page.trams.push(picture);
+    }
+  });
+  page.errors = [];
+  page.on("pageerror", (error) => page.errors.push(error.message));
+  await prepare();
+  await page.goto(origin + path);
+  await page.locator(".scene-stage").waitFor();
+  await waitForPictures(page);
+}
+
+export const getButton = () => page.getByRole("button", { name: "Change the trolley" });
+export const getSavedTram = () => page.evaluate(() => localStorage.getItem("tram"));
+
+// The cities of all trams in the scene.
+export function getTrams() {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.scene-tram-view[data-view="0"] .scene-tram-picture')].map(
+      (image) => image.href.baseVal.match(/\/tram\/([a-z]+)\//)[1],
+    ),
+  );
+}
+
+export async function waitForTram(city) {
+  await page.waitForFunction(
+    (city) => {
+      const images = document.querySelectorAll(
+        '.scene-tram-view[data-view="0"] .scene-tram-picture',
+      );
+      return images.length === 1 && images[0].href.baseVal.includes(`/tram/${city}/`);
+    },
+    city,
+    { polling: "raf" },
+  );
+}
+
+async function waitForMotion(isDriving) {
+  await page.waitForFunction(
+    (isDriving) => document.querySelector(".scene-tram").getAnimations().length > 0 === isDriving,
+    isDriving,
+    { polling: "raf" },
+  );
+}
+
+export const waitForDrive = () => waitForMotion(true);
+// For a tram that is on its way in.
+export const waitForStop = () => waitForMotion(false);

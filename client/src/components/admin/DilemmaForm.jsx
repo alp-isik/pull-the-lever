@@ -48,16 +48,14 @@ function toForm(dilemma) {
 }
 
 // What a text field takes, by its name, in the order of the form.
+const LABEL_FIELD = {
+  maxLength: MAX_TRACK_LABEL_LENGTH,
+  blankMessage: "Write who is on this track.",
+};
 const TEXT_FIELDS = {
   text: { maxLength: MAX_DILEMMA_LENGTH, blankMessage: "Write the dilemma." },
-  doNothingLabel: {
-    maxLength: MAX_TRACK_LABEL_LENGTH,
-    blankMessage: "Write who is on this track.",
-  },
-  pullTheLeverLabel: {
-    maxLength: MAX_TRACK_LABEL_LENGTH,
-    blankMessage: "Write who is on this track.",
-  },
+  doNothingLabel: LABEL_FIELD,
+  pullTheLeverLabel: LABEL_FIELD,
 };
 
 // The text fields that are empty or only spaces.

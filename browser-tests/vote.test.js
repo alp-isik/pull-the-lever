@@ -1,7 +1,7 @@
 // Check the built game in Chrome with three dilemmas and a fresh database in memory.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createDilemma, startGame, stopGame, Vote } from "../start-game.js";
+import { createDilemma, startGame, stopGame, Vote } from "../scripts/start-game.js";
 
 // Votes of other players for one option of a dilemma.
 function otherVotes(dilemma, position, count) {

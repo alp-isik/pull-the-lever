@@ -31,7 +31,7 @@ export default [
 
   // The scripts run in Node, and send some functions to run in the browser.
   {
-    files: ["scripts/**/*.js"],
+    files: ["scripts/**/*.js", "browser-tests/**/*.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

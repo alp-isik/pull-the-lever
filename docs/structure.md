@@ -1,0 +1,104 @@
+# Where things are
+
+Back to the [README](../README.md). `client/` is the React app, `server/` the Express API with SQLite, and `shared/` what both need.
+
+## The words in the code
+
+- **dilemma:** one question with its two answers. The database calls an answer an **option**.
+- **pick:** the answer that the player chose.
+- **main track, side track:** the tram goes straight on over the main track, and a pull sends it to the side track. The code calls the sides `top` and `bottom` (`play/sides.js`), and the scene also says "lower track", because the side track lies lower.
+- **tram:** the vehicle. The players read "trolley", as in the trolley problem.
+- **turnout:** the place where the side track leaves the main track.
+- **doll:** a wooden figure, for a person or an animal. A **thing** is what is not alive: the car or the bag of money.
+- **stakes:** the label and the number of people of both tracks. The **lineup** is the dolls and things that this puts on one track, each with its spot.
+- **round:** one dilemma in the scene, from the arrival of the tram to the end of its drive.
+- **stage, tile, scene unit:** the stage is the whole painted world, and the window shows a part of it. Each dilemma has its own tile of it, 2172 scene units wide (`scene/geometry.js`).
+- **backdrop:** what lies behind the tracks: the city of the tram, or the green hills.
+
+## The client
+
+Paths in this part are inside `client/`.
+
+| Folder or file                | What it holds                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/main.jsx`, `src/App.jsx` | The start of the app, and the page for each address.                                                                                                   |
+| `src/api.js`                  | Every call to the server.                                                                                                                              |
+| `src/sounds.js`               | How a sound loads and plays, the music and the volume.                                                                                                 |
+| `src/pages/`                  | One file for each page.                                                                                                                                |
+| `src/components/`             | Small parts of many pages: a message, a button that waits for the server, the icons.                                                                   |
+| `src/components/layout/`      | The frame of every page: the header with the sound and the light switch, the page of text, and the message for a page that broke.                      |
+| `src/components/forms/`       | The form of the Suggest and the report page, and the messages of every form.                                                                           |
+| `src/components/delete/`      | The question before a delete, and the delete of the player's own answers.                                                                              |
+| `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                 |
+| `src/components/photo/`       | The group photo of the end screen, and the picture to share.                                                                                           |
+| `src/components/scene/`       | The painted scene: see below.                                                                                                                          |
+| `src/components/report/`      | The facts that go with a problem report.                                                                                                               |
+| `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                 |
+| `src/styles/`                 | `index.css` (the colors and the font), the CSS of the toy parts, the scene and the photo, and `classes.js`: the class names that the components share. |
+| `src/browser/`                | Small helpers around the page: the storage, the focus after a new page, texts for screen readers, day or night.                                        |
+| `src/assets/`                 | The pictures and the sounds. Scripts make the pictures: see [the art](art.md).                                                                         |
+| `public/`                     | The icons, and two scripts that run before the app: `theme.js` (day or night) and `early.js` (asks for the first data and pictures of the Play page).  |
+| `vite-plugins/`               | What the build adds: the front page as ready HTML (`front-page.js`), and the addresses for `early.js` (`backdrop-links.js`).                           |
+
+### The scene
+
+In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells one round, step by step.
+
+| To find                                                                | Look in                                                                                                  |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| The whole scene and its layers                                         | `PaintedScene.jsx`                                                                                       |
+| Where everything stands, and the ways of the tram                      | `geometry.js`                                                                                            |
+| Who or what is on a track, how it looks, wriggles and gets hit         | `cast/`: `cast.js` turns a label into dolls, `lineup.js` gives each its spot, `kinds.js` lists the kinds |
+| The faces while the player points at an answer                         | `cast/useFaces.js`, `cast/DollPictures.jsx`                                                              |
+| The tram, its 4 views, its cities, a click on it, its wreck            | `tram/`                                                                                                  |
+| The city or the hills, the tracks and their blades, the plants         | `land/`                                                                                                  |
+| The motion after a vote and to the next dilemma, its times, the camera | `motion/`: start at `drive.js`                                                                           |
+| Loading a picture, and drawing one                                     | `pictures/`                                                                                              |
+| Which sound comes when, and the voice of each doll                     | `sound/`                                                                                                 |
+
+The rules behind it, such as the order in which the pictures load: [Notes on the code](code-notes.md).
+
+## The server
+
+Paths in this part are inside `server/src/`. A request goes through `app.js` > `middleware/` > `routes/` > `services/` > `models/` > SQLite.
+
+| Folder or file                  | What it holds                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `server.js`, `app.js`           | The start of the server, and the app itself. The tests load `app.js` without a port.                                  |
+| `config.js`                     | Every setting from `.env`.                                                                                            |
+| `clientFiles.js`                | Serves the built client.                                                                                              |
+| `routes/`                       | One file for each group of endpoints: read the request, check it, call a service, answer.                             |
+| `services/`                     | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.           |
+| `middleware/`                   | The admin login, and the rate limits.                                                                                 |
+| `validation.js`, `errors.js`    | The input checks, and what the client gets when something goes wrong.                                                 |
+| `cookies.js`, `playerCookie.js` | The settings of every cookie, and the random ID of a player.                                                          |
+| `models/`                       | The tables.                                                                                                           |
+| `db/`                           | The connection, the starter dilemmas (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
+
+`shared/` has the text limits and the paths of the pages.
+
+## The tests
+
+| Folder           | What it checks                                                                                                         | Run                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `server/test/`   | The API, one file for each part, with a database in memory.                                                            | `npm test`                                                |
+| `client/test/`   | The parts of the client that need no browser, such as the verdict.                                                     | `npm test`                                                |
+| `browser-tests/` | The built game in Chrome. A folder or file for each topic, with its own `player.js` when more than one file needs one. | `npm run test:browser`, or [one topic](setup.md#commands) |
+
+## The scripts
+
+- `scripts/art/`: makes the pictures ([The art](art.md)).
+- `scripts/start-game.js`: starts the built game and Chrome, for the browser tests and the README pictures.
+- `scripts/measure-speed.js`: the speed check (`npm run speed`).
+- `scripts/make-readme-pictures.js`: takes the pictures of the README (`npm run readme:pictures`).
+
+## I want to change ...
+
+- **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game.
+- **which doll a label gets:** `cast/cast.js`, with its test `client/test/cast.test.js`.
+- **a line of the verdict:** `play/verdict.js`.
+- **a color of the page:** `styles/index.css`. A color in a picture: `scripts/art/palette.js`.
+- **a button or a sign:** `styles/classes.js` and `styles/toy.css`.
+- **the speed of the tram:** `motion/timing.js`.
+- **what a player may send:** `shared/limits.js` and `server/src/validation.js`.
+- **a page:** `client/src/App.jsx`, `shared/pagePaths.js` and `demo-pages.json`.

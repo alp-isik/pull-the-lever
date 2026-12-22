@@ -21,7 +21,7 @@ No vote was lost in any run.
 ## What made it faster
 
 - **The first request leaves early.** `client/public/early.js` asks for the dilemmas and the first backdrop tile while the app still loads.
-- **The build draws the front page,** with its styles inside (`client/front-page-plugin.js`). So its texts and links show after one answer of the server, and the app takes the page over when it is there.
+- **The build draws the front page,** with its styles inside (`client/vite-plugins/front-page.js`). So its texts and links show after one answer of the server, and the app takes the page over when it is there.
 - **The pictures that show come first,** and then the hidden ones, such as the scared faces (`usePictureOrder.js`). Only a vote before they are there waits, with the trolley, for 10 seconds at most.
 - **SQLite writes to a log** and waits for the disk less often (`setFastWrites` in `server/src/db/connection.js`), and an index counts the votes.
 - **The sound starts just after the first click,** so the click gets its frame first.

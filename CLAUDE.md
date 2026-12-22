@@ -1,18 +1,29 @@
 # Pull the Lever: project rules
 
-Read the README, and `docs/` for the setup, the commands, the API and the project structure.
+Read [docs/structure.md](docs/structure.md) first: the folders, the words in the code, and where to change what. How the parts work together: [docs/code-notes.md](docs/code-notes.md). The commands: [docs/setup.md](docs/setup.md#commands).
 
-- Use plain JavaScript (ES modules), not TypeScript.
+## The code
+
+- Plain JavaScript (ES modules), not TypeScript.
 - The client calls the API only through `client/src/api.js`. The one exception is `client/public/early.js`, which asks for the dilemmas while the app still loads.
-- Put shared Tailwind classes in `client/src/components/styles.js`. Do not write a new button style in a page.
-- The server keeps game logic in `server/src/services/`. Route files only read the request, check it, call a service and send the response.
+- Shared Tailwind classes go in `client/src/styles/classes.js`. Do not write a new button style in a page. Tailwind also reads the comments: a word such as "ring" there makes a class.
+- Game logic goes in `server/src/services/`. Route files only read the request, check it, call a service and send the response.
 - Throw `httpError(status, message)` for client errors. Express 5 sends errors from async routes to the error handler.
-- `demo-pages.json`: the app's main pages, for a live demo. Change it when a page is added, moved or removed.
 - What the client and the server both need is in `shared/`: the text limits and the page paths.
-- Add an API test in `server/test/` for every new endpoint. Run `npm test` before you commit.
-- Run `npm run format` and `npm run lint` before you commit.
-- Colors: the page is black, white and gray, and the night is the mirror of the day: what is black by day is white at night. No part has a hue in one mode that it does not have in the other. Red only means danger (delete, error, blood). Other colors are only in the scene and on the toys (the tram, the lever, the sun and the moon). The colors of the pictures are in `scripts/art/palette.js`: change them there and run the cut scripts, never edit a WebP file. The page colors are in `index.css` and `toy.css`. Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.
+- No transaction around a vote: see [docs/decisions.md](docs/decisions.md#votes-and-players).
+- `demo-pages.json` has the app's main pages, for a live demo. Change it when a page is added, moved or removed.
+
+## The look
+
+- The page is black, white and gray, and the night is the mirror of the day: what is black by day is white at night. No part has a hue in one mode that it does not have in the other. Red only means danger (delete, error, blood). Other colors are only in the scene and on the toys (the tram, the lever, the sun and the moon).
+- The page colors are in `client/src/styles/index.css`. The colors of the pictures are in `scripts/art/palette.js`: change them there and run the cut scripts, never edit a WebP file ([docs/art.md](docs/art.md)).
+- Check the contrast in both modes: 4.5:1 for text, 3:1 for parts.
 - After a change to the look, run `npm run readme:pictures`, look at the new pictures, and check that the README still says what they show.
+
+## Before a commit
+
+- `npm run format`, `npm run lint` and `npm test`. An API test in `server/test/` for every new endpoint.
+- After a change to a page or the scene: `npm run build`, then its browser test (`npm run test:...`).
 
 ## What makes a good question
 

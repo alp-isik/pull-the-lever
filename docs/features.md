@@ -28,7 +28,7 @@ The share counts your own vote too. At the end, everyone you hit stands in rows 
 
 ## Results
 
-Everyone on the group photo comes from the labels of the picked tracks, so a dilemma from the admin page counts too. How it works: [The group photo](code.md#the-group-photo).
+Everyone on the group photo comes from the labels of the picked tracks, so a dilemma from the admin page counts too. How it works: [The group photo](code-notes.md#the-group-photo).
 
 The verdict under it comes from the player's own answers (`client/src/components/play/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. A player who never pulled gets lines of their own, about doing nothing, because “You chose your dog” is not true for somebody who did not act. With no title, the screen says how many decisions the player made. Without any answer it says why: the browser blocks the cookie that the answers are saved under. “Play again” then starts at once, because there is nothing to delete.
 
@@ -66,4 +66,4 @@ The page around the scene is painted wood too, in black and white. The night is 
 
 Click the trolley on the front page, or on any question before you answer, and it backs out to the left, and the trolley of the next city rolls in from there. What lies behind the tracks changes with it: each city behind its own trolley, and green hills behind the one of the countryside. The question, the answers and the people on the tracks stay as they are. It is the one of your game from then on, also of a game that goes on. You can answer while the trolleys change: your answer counts at once, and the new trolley takes your track when it is there. In the question with two passengers, they sit in the new trolley too.
 
-How the pictures are made: [The code and the art](code.md).
+How the pictures are made: [The art](art.md).

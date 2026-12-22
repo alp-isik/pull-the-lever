@@ -2,7 +2,6 @@
 // board counts them, nobody is cut off or under the board, and nobody pops in alone. Also when its pictures load, and the picture to share. It uses a fresh database in memory.
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
-import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import {
   createDilemma,
   sequelize,
@@ -10,7 +9,8 @@ import {
   stopGame,
   updateDilemma,
   voteLimit,
-} from "../start-game.js";
+} from "../scripts/start-game.js";
+import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 
 const LAPTOP = { width: 1600, height: 900 };
 const SCREENS = [
