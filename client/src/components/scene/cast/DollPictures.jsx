@@ -1,7 +1,7 @@
 // The pictures of a doll before the hit, on top of each other: on a track, in a tram window, or for the
 // player on the track. Every doll looks at the player, and only a tied one that sees the tram come looks to
 // the left (watching). An untied doll has the steps of its hands on their way up instead of the pictures
-// watching and relieved. data-face on a group around the doll says how it looks, and scene.css shows the
+// watching and relieved. data-face on a group around the doll says how it looks, and scene-people.css shows the
 // pictures on the way there one by one.
 import { StandingSprite } from "../pictures/Sprite.jsx";
 import { hasSprite, HIDDEN } from "../pictures/sprites.js";
@@ -10,7 +10,7 @@ import { getReliefSeconds, NEXT_VOICE_MS } from "../sound/voices.js";
 const HAND_STEPS = ["quarter", "half", "threequarter"];
 const PICTURES = ["calm", ...HAND_STEPS, "scared", "watching", "crying", "relieved"];
 // Each step on the way to a scared face shows this long, and each doll starts this much after the one
-// before it: before the vote in scene.css, which gets these times from getStepsStyle, and at the hit in
+// before it: before the vote in scene-people.css, which gets these times from getStepsStyle, and at the hit in
 // animateFace.
 const STEP_MS = 60;
 const NEXT_DOLL_MS = 35;
@@ -24,7 +24,7 @@ function getPictures(folder) {
   return PICTURES.filter((picture) => hasSprite(`${folder}/${picture}`));
 }
 
-// For the class scene-steps in scene.css. folder: the pictures of the doll (sprites.js). voice: of the
+// For the class scene-steps in scene-people.css. folder: the pictures of the doll (sprites.js). voice: of the
 // doll (voices.js). index: its place in its row, from 0.
 // --scared, --watching, --looking, --crying: the number of the picture of each face. A tied doll looks after the
 // player on a ride with the picture that also watches the tram. An untied one in the tram stays calm.

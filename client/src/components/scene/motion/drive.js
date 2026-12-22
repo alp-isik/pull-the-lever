@@ -13,13 +13,8 @@ import { getLineup, getReaction, isDerailed } from "../cast/lineup.js";
 import { animateLever, animateLeverLeftAlone } from "../cast/Player.jsx";
 import { DERAIL } from "../geometry.js";
 import { animateBlades } from "../land/Tracks.jsx";
-import {
-  getShownView,
-  getTramPose,
-  getTramTransform,
-  getViewStyle,
-  TRAM_VIEWS,
-} from "../tram/tramPose.js";
+import { getShownView, getTramPose, getTramTransform, getViewStyle } from "../tram/tramPose.js";
+import { TRAM_VIEWS } from "../tram/tramViews.js";
 import { animateCrash } from "../tram/Wreck.jsx";
 import { getStaging } from "../useStaging.js";
 import {

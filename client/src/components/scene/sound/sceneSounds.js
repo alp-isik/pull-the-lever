@@ -107,7 +107,7 @@ export function relievePeople(onRelief) {
 }
 
 // After an answer nobody is relieved.
-function forgetVoices() {
+export function forgetVoices() {
   clearTimeout(waitingVoices);
   scared = null;
   pointedSide = null;

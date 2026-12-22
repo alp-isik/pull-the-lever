@@ -59,11 +59,11 @@ export function isThing(name) {
 }
 
 // Where the cast of a track is:
-// - "track": on the track. This is the usual place.
+// - "track": on the track. This is the usual place, and the only one for a thing.
 // - "lever": the player stands with the lever on the lower track, for the label "You".
 // - "tram": passengers on the lower answer sit in the tram, and a pull derails it.
 export function getPlace(side, label) {
-  if (side === "top") {
+  if (side === "top" || findRule(THING_RULES, label ?? "")) {
     return "track";
   }
   if (findRule(DOLL_RULES, label ?? "")?.dolls[0] === "you") {

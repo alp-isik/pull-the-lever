@@ -57,7 +57,7 @@ export function getRideTimes(hasRider) {
 
 // A step is one jump and one landing: until LANDS, as a share of the step, he is in the air and flies to the next
 // spot. Then his shoe stands on that spot, until the next step starts. So no shoe slides over the grass.
-export const LANDS = 0.5;
+const LANDS = 0.5;
 // The pictures of a run are two steps: a shoe lands, the lowest moment, the other knee comes up, and he is in the
 // air. Here they are in the order in which a step shows them, each with its start, as a share of the step. The shoe
 // reaches for the ground before it lands.

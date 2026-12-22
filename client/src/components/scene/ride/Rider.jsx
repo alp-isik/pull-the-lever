@@ -128,7 +128,7 @@ function DoorLeaf({ picture, layout, side, clipId }) {
   );
 }
 
-// The open front door, with the player behind its frame. picture, layout: the view of the tram (tramPose.js).
+// The open front door, with the player behind its frame. picture, layout: the view of the tram (tramViews.js).
 export function RiderAtDoor({ picture, layout, clipId }) {
   const { x, y, width, height } = DOOR;
   return (
@@ -152,7 +152,7 @@ export function RiderAtDoor({ picture, layout, clipId }) {
   );
 }
 
-// His face in an open window, and his arm that waves out of it. window: see getViewWindows (tramPose.js).
+// His face in an open window, and his arm that waves out of it. window: see getViewWindows (tramViews.js).
 // path: its shape. The arm comes out over the lower edge of the window, and nothing else cuts it.
 export function RiderAtWindow({ window, path, clipId }) {
   const { x, y, width, height } = window;

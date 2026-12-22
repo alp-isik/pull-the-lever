@@ -6,13 +6,8 @@ import DollPictures from "../cast/DollPictures.jsx";
 import { PASSENGER_SCALE } from "../geometry.js";
 import { GroundShadow, Picture } from "../pictures/Sprite.jsx";
 import { getSprite } from "../pictures/sprites.js";
-import {
-  getTramTransform,
-  getViewLayout,
-  getViewStyle,
-  getViewWindows,
-  TRAM_VIEWS,
-} from "./tramPose.js";
+import { getTramTransform, getViewStyle } from "./tramPose.js";
+import { getViewLayout, getViewWindows, TRAM_VIEWS } from "./tramViews.js";
 
 // The middle of a passenger's face is this share of the doll's height below the top of its head.
 const FACE_SHARE = 0.29;

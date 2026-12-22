@@ -15,8 +15,8 @@ import {
   waitForFocus,
 } from "./player.js";
 
-test("without cookies, the end screen says why there is no verdict", async () => {
-  await openPage("/play");
+// Plays both dilemmas, and loses the cookie of the player before the end screen opens.
+async function playWithoutCookies() {
   await card(/Pull it/).click();
   await card(/Next dilemma/).click();
   await card(/Pull it/).click();
@@ -24,10 +24,33 @@ test("without cookies, the end screen says why there is no verdict", async () =>
   await page.context().clearCookies();
   await card(/See your results/).press("Enter");
   await waitForFocus("No verdict this time.");
+}
+
+test("without cookies, the end screen says why there is no verdict", async () => {
+  await openPage("/play");
+  await playWithoutCookies();
   assert.match(await page.locator("main").innerText(), /Allow cookies for this site/);
   // Nothing of this player is on the server, so there is nothing to ask.
   await playAgain().click();
   await waitForFocus("First question?");
+});
+
+test("without cookies, a double click on Play again starts only one game", async () => {
+  await openPage("/play");
+  await page.evaluate(() => localStorage.setItem("tram", "melbourne"));
+  await page.reload();
+  await playWithoutCookies();
+  // The first click brings the trolley of Istanbul. A second one would bring that of Oslo, whose pictures come
+  // in the middle of the new game.
+  await page.evaluate(() => (Math.random = () => 0));
+  const letGo = await holdRequests(page, /\/backdrops\/oslo\//);
+  await playAgain().dblclick();
+  await waitForFocus("First question?");
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).waitFor();
+  letGo();
+  await page.waitForTimeout(500);
+  assert.ok(await card(/Next dilemma/).isVisible());
 });
 
 // Votes on every dilemma without the page, and opens the end screen.

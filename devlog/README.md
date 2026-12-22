@@ -2,6 +2,13 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, a review of the code
+
+- After a very early vote on a slow line, the people stay in fear until the trolley goes. Before, they said "phew" and looked happy, just after the player chose to hit them.
+- A question about a passenger car opens now. Before, the page broke: the car had no face to show in a window of the trolley.
+- A double click on "Play again" without cookies starts one game. Before, a second one could start in the middle of the first.
+- The three hardest places in the code read from top to bottom: the vote on the Play page, the pose of the trolley (its painted views are in `tram/tramViews.js` now), and the river of the cities. All numbers of the trolley and the cities are the same as before.
+
 ## 2026-12-22, only buttons do something
 
 - The picture takes no press any more, not on the trolley and not on the lever. Every action has a real button.

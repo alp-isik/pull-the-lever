@@ -1,5 +1,5 @@
 // The speech bubble of a person who shouts before the vote (acts.js), next to the head on the right, or on the
-// left in a narrow window, which ends too soon on the right (scene.css). There it lies over the grass and the
+// left in a narrow window, which ends too soon on the right (scene-people.css). There it lies over the grass and the
 // rails and never over another doll: the people on the main track lie above it. It pops in when the tram has
 // arrived, and goes at the vote.
 import { SCENE_HEIGHT, STAGE } from "../geometry.js";

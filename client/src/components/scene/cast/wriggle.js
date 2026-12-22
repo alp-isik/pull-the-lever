@@ -1,4 +1,4 @@
-// How a tied doll wriggles to get out of its rope. scene.css plays it: while the doll is calm it tries
+// How a tied doll wriggles to get out of its rope. scene-people.css plays it: while the doll is calm it tries
 // again and again, with a rest after each try, and while it is scared, begs or shouts it never rests. From the vote until
 // the tram hits it, animateStruggle makes it harder and faster. While the doll is scared, two parts of the
 // motion, a lean and a twist, have their own length, so it never looks like a loop.
@@ -33,7 +33,7 @@ function getWay({ index }) {
   return index % 2 === 0 ? 1 : -1;
 }
 
-// For the class scene-try in scene.css. item: see lineup.js. A doll turns around its middle.
+// For the class scene-try in scene-people.css. item: see lineup.js. A doll turns around its middle.
 export function getWriggleStyle(item) {
   const rhythm = getRhythm(item);
   return {
