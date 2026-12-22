@@ -10,6 +10,7 @@ Back to [where things are](structure.md). How the parts work together, which no 
 - **An upright phone has another order** (`max-sm:` in `PlayPage.jsx`): the question is on the sky, and after the hit the result takes its place. `--text-room` says how much of the window the text takes, and the land starts under it.
 - **A step down.** After a pull, the lower track is the main track of the next tile, one step lower. The ground and the tracks move up, and the backdrop stays, so the old track goes behind it.
 - **The drives are worked out once,** when the page loads (`motion/drive.js`), and play as Web Animations with `transform` and `opacity` only. `motion/timing.js` knows when the tram sets off and hits. The scene, the sounds and the results all ask there, so they stay together.
+- **A rewind** turns those same animations around, on one clock (`rewindDrive` in `motion/drive.js`). The pick stays until they are back, and then `clearAnswer` in `PlayPage.jsx` opens the question, as it does for each new one. How a question ends is in one place too: `getRoundEnd` in `cast/lineup.js`.
 - **The hit comes when the paint touches.** `sizes.json` has the painted outline of the tram's front and of the side of each doll, and `getTouchDistance` in `tram/tramPose.js` compares them.
 - **Two places meet** after a derail or a ride. A pillar stands between their borders, and a quay end closes the river where only one side has it (`getJoinWater` and `hasBorderPillar` in `land/backdrops.js`).
 

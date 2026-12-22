@@ -46,6 +46,7 @@ They play the built game in Google Chrome, with a database in memory. Run `npm r
 | Command                  | What it checks                                                                                                                         |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run test:vote`      | A game with only the keyboard, and rare vote shares (“<1%”, “>99%”).                                                                   |
+| `npm run test:rewind`    | A rewind of each kind of question goes back to how it was, and the new vote replaces the old one.                                      |
 | `npm run test:pages`     | The pages around the game: how they open, a server that is slow or down, the end screen, the forms and the admin page.                 |
 | `npm run test:cards`     | The answers: a vote never changes their size or that of the scene, and every word fits, also on small windows and with a big font.     |
 | `npm run test:hit`       | The trolley touches each doll and thing, the flight ends on its own dead doll, all of it stays in the scene, and no plant is under it. |

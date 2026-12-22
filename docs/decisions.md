@@ -4,13 +4,14 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 ## A question, from the press to the next one
 
-- **An answer can not change.** The first vote on a dilemma counts, also when a second one comes from another tab. Why: one person has one vote. A new game (“Play again”) deletes the old answers first.
+- **An answer changes only through “Rewind”.** The new vote takes the place of the old one, so a player still counts once. Why: a wrong press happens, and before, only a new game could undo it. Without a new vote the old one stays. Without a rewind the first vote counts, also when a second one comes from another tab.
+- **The rewind plays the drive itself backwards,** a bit faster and at most 2.6 seconds, with one soft sound. Why: every kind of question then goes back the way it came, with no second set of motions. With less motion it cuts back.
 - **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost with no sign.
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
 - **The end of a question on a computer:** the camera follows the trolley. The player at the lever then shows whole or not at all. Why: showing everything on a narrow window makes the faces too small.
 - **The end of a question on a phone:** the picture stands still from the question to the result, with the player, the trolley and everyone it hit in it. Why: a camera that moves over a small screen makes some people feel sick. After “Leave it” the trolley drives on out of sight, or it would hide the dead behind it.
 - **The slide to the next question takes about 2 seconds on a phone,** a bit over 1 on a computer, and it stays: tried, and it is not too slow. It goes only when the player catches the trolley to each question ([plan](../PLAN.md#next)).
-- **Buttons decide, the picture only reacts.** Nothing in the scene takes a press. Why: when one thing in it can be pressed, people press the tracks, the people and the sun too. And on a phone, a stray tap would be a real vote, which nobody can take back.
+- **Buttons decide, the picture only reacts.** Nothing in the scene takes a press. Why: when one thing in it can be pressed, people press the tracks, the people and the sun too. And on a phone, a stray tap would be a real vote.
 
 ## The questions
 
@@ -25,10 +26,10 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 ## Votes and players
 
-- **A vote is a plain `create`, not `findOrCreate`,** and a unique key on player and dilemma blocks the second one. Why: on SQLite, `findOrCreate` opens a transaction on a connection of its own, so votes at the same moment locked each other and froze the server. If a transaction comes back, run `server/test/parallel-votes.test.js`.
+- **A vote is a plain `create`, not `findOrCreate`,** and a unique key on player and dilemma blocks the second one. Why: on SQLite, `findOrCreate` opens a transaction on a connection of its own, so votes at the same moment locked each other and froze the server. If a transaction comes back, run `server/test/parallel-votes.test.js`. A changed vote is one statement too, an `upsert`.
 - **A new dilemma is saved without a transaction too.** When its options fail, it goes again. Only the seed uses a transaction, because nobody votes then.
 - **SQLite, not MySQL.** Why: one small app on one server. It saves over 1,000 votes a second, and there is no second server to run and pay for. MySQL only if more than one server must share the votes.
-- **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player.
+- **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player. A browser that blocks cookies is a new player at each vote, so there a rewind adds a vote.
 - **“Play again” deletes the answers and the cookie.** A player who stops halfway does it with the button on “What we save”.
 - **60 votes a minute and 300 an hour for each IP address.** Why: a script without a cookie is a new player on each request. A school class behind one address shares the limit: raise it if one ever hits it.
 - **20 wrong admin passwords in 15 minutes,** for each address, or for each browser that logged in before. Why: without the second part, others could lock the admin out.
