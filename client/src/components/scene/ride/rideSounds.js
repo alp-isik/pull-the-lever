@@ -2,15 +2,16 @@
 // rails while a tram drives.
 import { playSound } from "../../../sounds.js";
 import { RAILS_FADE_SECONDS, startRails, stopRails } from "../sound/sceneSounds.js";
-import { AWAY, BACK, getRideTimes, getStepTimes } from "./rideTimes.js";
+import { AWAY, BACK, getAwaySteps, getBackSteps, getRideTimes } from "./rideTimes.js";
 
 // The steps get softer on the way to the tram, and louder on the way back.
 const FAR_STEP = 0.55;
 
-function getSteps(player, from, to, startLoudness, endLoudness) {
-  return getStepTimes(player, from, to).map((at, step, all) => {
-    const loudness = startLoudness + ((endLoudness - startLoudness) * step) / (all.length - 1);
-    return { at, play: () => playSound("step", { loudness }) };
+// One for each shoe that lands.
+function getStepSounds(steps, startLoudness, endLoudness) {
+  return steps.map(({ lands }, step) => {
+    const loudness = startLoudness + ((endLoudness - startLoudness) * step) / (steps.length - 1);
+    return { at: lands, play: () => playSound("step", { loudness }) };
   });
 }
 
@@ -29,7 +30,7 @@ export function getAwaySounds(hasRider, player) {
   }
   return [
     { at: AWAY.look, play: () => playSound("bell") },
-    ...getSteps(player, AWAY.run, AWAY.hop, 1, FAR_STEP),
+    ...getStepSounds(getAwaySteps(player), 1, FAR_STEP),
     { at: AWAY.doorOpens, play: () => playSound("door") },
     { at: AWAY.inside, play: () => playSound("land") },
     rails,
@@ -44,6 +45,7 @@ export function getBackSounds(hasRider, player) {
   return [
     railsEnd,
     { at: BACK.doorOpens, play: () => playSound("door") },
-    ...getSteps(player, BACK.lands, BACK.lever, FAR_STEP, 1),
+    ...getStepSounds(getBackSteps(player), FAR_STEP, 1),
+    { at: BACK.brake, play: () => playSound("skid") },
   ];
 }

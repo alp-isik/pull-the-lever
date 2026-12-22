@@ -208,9 +208,11 @@ function Scene({
               >
                 <TrackShades tiles={trackTiles} patternId={`${trackPatternId}-shade`} />
               </svg>
-              {isArriving && <Plants tile={tile} place={-1} y={beforeY} part="near" />}
-              <Plants tile={tile} place={0} y={0} part="near" />
-              {pickedSide && <Plants tile={tile} place={1} y={nextY} part="near" />}
+              {isArriving && (
+                <Plants tile={tile} place={-1} tram={arrivingFrom.tram} y={beforeY} part="near" />
+              )}
+              <Plants tile={tile} place={0} tram={tram} y={0} part="near" />
+              {pickedSide && <Plants tile={tile} place={1} tram={tram} y={nextY} part="near" />}
               <svg viewBox={viewBox} className="absolute inset-0 block size-full overflow-visible">
                 <defs>
                   <TrackPattern id={trackPatternId} grassId={grassPatternId} />
@@ -238,11 +240,11 @@ function Scene({
           <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
             {isArriving && (
               <div className="scene-plants-before">
-                <Plants tile={tile} place={-1} y={beforeY} part="far" />
+                <Plants tile={tile} place={-1} tram={arrivingFrom.tram} y={beforeY} part="far" />
               </div>
             )}
-            <Plants tile={tile} place={0} y={0} part="far" />
-            {pickedSide && <Plants tile={tile} place={1} y={nextY} part="far" />}
+            <Plants tile={tile} place={0} tram={tram} y={0} part="far" />
+            {pickedSide && <Plants tile={tile} place={1} tram={tram} y={nextY} part="far" />}
           </div>
 
           <div className="scene-drop" style={{ transform: getDropTransform(0) }}>

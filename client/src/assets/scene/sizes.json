@@ -190,256 +190,180 @@
       "height": 5.5
     },
     "plants/daisy/day": {
-      "width": 23,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 23
+      "width": 56.6,
+      "height": 46.6,
+      "footX": 17,
+      "footY": 37.3,
+      "bodyLeft": 5.4,
+      "bodyRight": 29.8
     },
     "plants/daisy/night": {
-      "width": 23,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 23
+      "width": 56.6,
+      "height": 46.6,
+      "footX": 17,
+      "footY": 37.3,
+      "bodyLeft": 5.4,
+      "bodyRight": 29.8
     },
     "plants/buttercup/day": {
-      "width": 24,
-      "height": 27,
-      "footLeft": 0,
-      "footRight": 24
+      "width": 59.8,
+      "height": 46.1,
+      "footX": 19.9,
+      "footY": 37.2,
+      "bodyLeft": 5.4,
+      "bodyRight": 33
     },
     "plants/buttercup/night": {
-      "width": 24,
-      "height": 27,
-      "footLeft": 0,
-      "footRight": 24
+      "width": 59.8,
+      "height": 46.1,
+      "footX": 19.9,
+      "footY": 37.2,
+      "bodyLeft": 5.4,
+      "bodyRight": 33
     },
     "plants/poppy/day": {
-      "width": 24,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 24
+      "width": 61.9,
+      "height": 46.6,
+      "footX": 20.4,
+      "footY": 37.4,
+      "bodyLeft": 5.4,
+      "bodyRight": 35
     },
     "plants/poppy/night": {
-      "width": 24,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 24
+      "width": 61.9,
+      "height": 46.6,
+      "footX": 20.4,
+      "footY": 37.4,
+      "bodyLeft": 5.4,
+      "bodyRight": 35
     },
     "plants/cornflower/day": {
-      "width": 19,
-      "height": 28,
-      "footLeft": 7,
-      "footRight": 17
+      "width": 57.7,
+      "height": 46.6,
+      "footX": 17,
+      "footY": 37.3,
+      "bodyLeft": 5.4,
+      "bodyRight": 31.1
     },
     "plants/cornflower/night": {
-      "width": 19,
-      "height": 28,
-      "footLeft": 7,
-      "footRight": 17
+      "width": 57.7,
+      "height": 46.6,
+      "footX": 17,
+      "footY": 37.3,
+      "bodyLeft": 5.4,
+      "bodyRight": 31.1
     },
     "plants/cosmos/day": {
-      "width": 21,
-      "height": 28,
-      "footLeft": 2,
-      "footRight": 12
+      "width": 58.8,
+      "height": 47.1,
+      "footX": 18.6,
+      "footY": 37.7,
+      "bodyLeft": 5.4,
+      "bodyRight": 31.9
     },
     "plants/cosmos/night": {
-      "width": 21,
-      "height": 28,
-      "footLeft": 2,
-      "footRight": 12
+      "width": 58.8,
+      "height": 47.1,
+      "footX": 18.6,
+      "footY": 37.7,
+      "bodyLeft": 5.4,
+      "bodyRight": 31.9
     },
     "plants/violet/day": {
-      "width": 23,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 23
+      "width": 58.8,
+      "height": 46.1,
+      "footX": 19.5,
+      "footY": 37,
+      "bodyLeft": 5.4,
+      "bodyRight": 32.2
     },
     "plants/violet/night": {
-      "width": 23,
-      "height": 28,
-      "footLeft": 0,
-      "footRight": 23
+      "width": 58.8,
+      "height": 46.1,
+      "footX": 19.5,
+      "footY": 37,
+      "bodyLeft": 5.4,
+      "bodyRight": 32.2
     },
     "plants/marigold/day": {
-      "width": 27,
-      "height": 28,
-      "footLeft": 2,
-      "footRight": 25
+      "width": 64.6,
+      "height": 46.6,
+      "footX": 21.5,
+      "footY": 37.4,
+      "bodyLeft": 5.4,
+      "bodyRight": 37.7
     },
     "plants/marigold/night": {
-      "width": 27,
-      "height": 28,
-      "footLeft": 2,
-      "footRight": 25
+      "width": 64.6,
+      "height": 46.6,
+      "footX": 21.5,
+      "footY": 37.4,
+      "bodyLeft": 5.4,
+      "bodyRight": 37.7
     },
     "plants/tulip/day": {
-      "width": 21,
-      "height": 29,
-      "footLeft": 3,
-      "footRight": 18
+      "width": 59.3,
+      "height": 47.1,
+      "footX": 17.7,
+      "footY": 37.9,
+      "bodyLeft": 5.4,
+      "bodyRight": 32
     },
     "plants/tulip/night": {
-      "width": 21,
-      "height": 29,
-      "footLeft": 3,
-      "footRight": 18
+      "width": 59.3,
+      "height": 47.1,
+      "footX": 17.7,
+      "footY": 37.9,
+      "bodyLeft": 5.4,
+      "bodyRight": 32
     },
-    "plants/fern/day": {
-      "width": 85,
-      "height": 61,
-      "footLeft": 2,
-      "footRight": 84
+    "plants/dandelion/day": {
+      "width": 60.4,
+      "height": 47.1,
+      "footX": 18.8,
+      "footY": 37.7,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.5
     },
-    "plants/fern/night": {
-      "width": 85,
-      "height": 61,
-      "footLeft": 2,
-      "footRight": 84
+    "plants/dandelion/night": {
+      "width": 60.4,
+      "height": 47.1,
+      "footX": 18.8,
+      "footY": 37.7,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.5
     },
-    "plants/bush/day": {
-      "width": 71,
-      "height": 44,
-      "footLeft": 2,
-      "footRight": 71
+    "plants/toadstool/day": {
+      "width": 52.4,
+      "height": 31.8,
+      "footX": 19.2,
+      "footY": 24.6,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.1
     },
-    "plants/bush/night": {
-      "width": 71,
-      "height": 44,
-      "footLeft": 2,
-      "footRight": 71
-    },
-    "plants/meadow-grass/day": {
-      "width": 71,
-      "height": 79,
-      "footLeft": 13,
-      "footRight": 55
-    },
-    "plants/meadow-grass/night": {
-      "width": 71,
-      "height": 79,
-      "footLeft": 13,
-      "footRight": 55
-    },
-    "plants/berries/day": {
-      "width": 94,
-      "height": 44,
-      "footLeft": 6,
-      "footRight": 81
-    },
-    "plants/berries/night": {
-      "width": 94,
-      "height": 44,
-      "footLeft": 6,
-      "footRight": 81
-    },
-    "plants/hosta/day": {
-      "width": 88,
-      "height": 56,
-      "footLeft": 8,
-      "footRight": 87
-    },
-    "plants/hosta/night": {
-      "width": 88,
-      "height": 56,
-      "footLeft": 8,
-      "footRight": 87
-    },
-    "plants/clover/day": {
-      "width": 84,
-      "height": 35,
-      "footLeft": 0,
-      "footRight": 84
-    },
-    "plants/clover/night": {
-      "width": 84,
-      "height": 35,
-      "footLeft": 0,
-      "footRight": 84
+    "plants/toadstool/night": {
+      "width": 52.4,
+      "height": 31.8,
+      "footX": 19.2,
+      "footY": 24.6,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.1
     },
     "plants/stone/day": {
-      "width": 76,
-      "height": 40,
-      "footLeft": 4,
-      "footRight": 74
+      "width": 49.2,
+      "height": 24.9,
+      "footX": 19.3,
+      "footY": 18.5,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.5
     },
     "plants/stone/night": {
-      "width": 76,
-      "height": 40,
-      "footLeft": 4,
-      "footRight": 74
-    },
-    "plants/leafy-bush/day": {
-      "width": 98,
-      "height": 57,
-      "footLeft": 5,
-      "footRight": 98
-    },
-    "plants/leafy-bush/night": {
-      "width": 98,
-      "height": 57,
-      "footLeft": 5,
-      "footRight": 98
-    },
-    "plants/tall-grass/day": {
-      "width": 80,
-      "height": 75,
-      "footLeft": 0,
-      "footRight": 73
-    },
-    "plants/tall-grass/night": {
-      "width": 80,
-      "height": 75,
-      "footLeft": 0,
-      "footRight": 73
-    },
-    "plants/blossom-bush/day": {
-      "width": 99,
-      "height": 54,
-      "footLeft": 7,
-      "footRight": 92
-    },
-    "plants/blossom-bush/night": {
-      "width": 99,
-      "height": 54,
-      "footLeft": 7,
-      "footRight": 92
-    },
-    "plants/feather-grass/day": {
-      "width": 81,
-      "height": 88,
-      "footLeft": 7,
-      "footRight": 74
-    },
-    "plants/feather-grass/night": {
-      "width": 81,
-      "height": 88,
-      "footLeft": 7,
-      "footRight": 74
-    },
-    "plants/low-fern/day": {
-      "width": 106,
-      "height": 47,
-      "footLeft": 0,
-      "footRight": 106
-    },
-    "plants/low-fern/night": {
-      "width": 106,
-      "height": 47,
-      "footLeft": 0,
-      "footRight": 106
-    },
-    "plants/heather/day": {
-      "width": 99,
-      "height": 49,
-      "footLeft": 5,
-      "footRight": 93
-    },
-    "plants/heather/night": {
-      "width": 99,
-      "height": 49,
-      "footLeft": 5,
-      "footRight": 93
+      "width": 49.2,
+      "height": 24.9,
+      "footX": 19.3,
+      "footY": 18.5,
+      "bodyLeft": 5.4,
+      "bodyRight": 33.5
     },
     "tracks/straight": {
       "width": 163,
@@ -2706,64 +2630,94 @@
       "height": 128
     },
     "player/ride/away-1": {
-      "width": 79,
-      "height": 143,
-      "middleX": 45.3
+      "width": 63,
+      "height": 122,
+      "middleX": 31.8
     },
     "player/ride/away-2": {
-      "width": 78,
-      "height": 143,
-      "middleX": 45
+      "width": 64,
+      "height": 122,
+      "middleX": 31.6
     },
     "player/ride/away-3": {
-      "width": 67,
-      "height": 143,
-      "middleX": 33.6
+      "width": 64,
+      "height": 122,
+      "middleX": 31.8
     },
     "player/ride/away-4": {
-      "width": 68,
-      "height": 143,
-      "middleX": 33.9
+      "width": 64,
+      "height": 122,
+      "middleX": 31.8
     },
     "player/ride/away-5": {
-      "width": 68,
-      "height": 143,
-      "middleX": 33.9
+      "width": 63,
+      "height": 122,
+      "middleX": 31.8
     },
     "player/ride/away-6": {
-      "width": 80,
-      "height": 143,
-      "middleX": 45.3
+      "width": 64,
+      "height": 122,
+      "middleX": 32.5
+    },
+    "player/ride/away-7": {
+      "width": 64,
+      "height": 122,
+      "middleX": 32.2
+    },
+    "player/ride/away-8": {
+      "width": 63,
+      "height": 122,
+      "middleX": 31.6
     },
     "player/ride/back-1": {
-      "width": 79,
-      "height": 133,
-      "middleX": 32.6
+      "width": 70,
+      "height": 129,
+      "middleX": 35.4
     },
     "player/ride/back-2": {
-      "width": 77,
-      "height": 133,
-      "middleX": 32.9
+      "width": 70,
+      "height": 129,
+      "middleX": 35.4
     },
     "player/ride/back-3": {
-      "width": 74,
-      "height": 133,
-      "middleX": 32.4
+      "width": 70,
+      "height": 129,
+      "middleX": 35.2
     },
     "player/ride/back-4": {
-      "width": 68,
-      "height": 133,
-      "middleX": 32.4
+      "width": 70,
+      "height": 129,
+      "middleX": 35
     },
     "player/ride/back-5": {
-      "width": 68,
-      "height": 133,
-      "middleX": 32.6
+      "width": 70,
+      "height": 129,
+      "middleX": 35.2
     },
     "player/ride/back-6": {
-      "width": 83,
-      "height": 133,
-      "middleX": 34.3
+      "width": 70,
+      "height": 129,
+      "middleX": 35
+    },
+    "player/ride/back-7": {
+      "width": 70,
+      "height": 129,
+      "middleX": 35.2
+    },
+    "player/ride/back-8": {
+      "width": 70,
+      "height": 129,
+      "middleX": 35.4
+    },
+    "player/ride/wind-up": {
+      "width": 78,
+      "height": 126,
+      "middleX": 42.9
+    },
+    "player/ride/brake": {
+      "width": 85,
+      "height": 126,
+      "middleX": 42.3
     },
     "player/ride/look": {
       "width": 70,

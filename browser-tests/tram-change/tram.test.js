@@ -19,7 +19,7 @@ import {
 } from "./player.js";
 
 // The whole ride, from the click until the player is back at the lever.
-const CHANGE_MS = { least: 4000, most: 4900 };
+const CHANGE_MS = { least: 2900, most: 3600 };
 // How far the tram may come forward when it leans, before it backs out, in CSS px.
 const MAX_FORWARD = 6;
 // The track is empty only for a moment, between the two trams.

@@ -45,7 +45,7 @@ In this order:
 
 ## Ideas
 
-- **Real recordings for the ride:** the steps on grass, the folding door and the landing in the tram are made in code. The steps would gain the most.
+- **Real recordings for the ride:** the steps on grass, the folding door, the landing in the tram and the slide to a stop are made in code. The steps would gain the most.
 - **Pick your character:** the player picks who stands at the lever, from the dolls the game has already. Each one needs its own painted frames: the reach and the pull of the lever, and the run to the tram once that is built. Paint them only for the characters that are offered, as a few at first.
 - **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.

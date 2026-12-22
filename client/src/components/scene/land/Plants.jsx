@@ -1,71 +1,63 @@
-// The plants in the grass of one tile, flowers and wild ones (plantSpots.js), each on a soft
-// shadow. They get no grass blades in front of their foot, because those hide their leaves and make each one
-// look like a tuft of grass. Like the backdrop, they are CSS backgrounds, so only the pictures of the current
-// mode load (scene.css).
+// The plants in the grass of one tile (plantSpots.js). Each picture has its shadow and the blades of grass around its
+// foot in it (scripts/art/cut/plants.js). Like the backdrop, they are CSS backgrounds, so only the pictures of the
+// current mode load (scene.css).
+import { useState } from "react";
 import { STAGE, TILE_WIDTH } from "../geometry.js";
 import { getPictureUrl, getSprite } from "../pictures/sprites.js";
 import { getStaging } from "../useStaging.js";
-import { getTileNumber } from "./backdrops.js";
-import { getPlantSpots } from "./plantSpots.js";
-
-// The shadow reaches this far past the foot of a plant, and is this high for its width.
-const SHADOW_REACH = 1.2;
-const SHADOW_FLATNESS = 0.17;
+import { getPlants } from "./plantSpots.js";
 
 // A length in scene units, for CSS.
 function toUnits(units) {
   return `calc(${units} * var(--unit))`;
 }
 
-function Plant({ spot, left, y }) {
-  const folder = `plants/${spot.plant}`;
+// isNew: it grows out of the grass now.
+function Plant({ plant, x, y, size, left, top, isNew }) {
+  const folder = `plants/${plant}`;
   const sprite = getSprite(`${folder}/day`);
-  const size = spot.size ?? 1;
-  const width = sprite.width * size;
-  const height = sprite.height * size;
-  const shadowWidth = (sprite.footRight - sprite.footLeft) * size * SHADOW_REACH;
-  const shadowHeight = shadowWidth * SHADOW_FLATNESS;
-  const footMiddle = ((sprite.footLeft + sprite.footRight) / 2) * size;
+  const [width, height] = [sprite.width * size, sprite.height * size];
+  const [footX, footY] = [sprite.footX * size, sprite.footY * size];
+  const [bodyLeft, bodyRight] = [sprite.bodyLeft * size, sprite.bodyRight * size];
   return (
     <div
-      className={`scene-plant ${spot.isMirrored ? "-scale-x-100" : ""}`}
-      data-plant={spot.plant}
+      className={`scene-plant ${isNew ? "is-new" : ""}`}
+      data-plant={plant}
       style={{
-        left: toUnits(left + spot.x - width / 2),
-        top: toUnits(y + spot.y - height),
-        width: toUnits(width),
-        height: toUnits(height),
+        "--plant-row": y,
+        "--plant-height": toUnits(footY),
+        left: toUnits(left + x - footX + bodyLeft),
+        top: toUnits(top + y - footY),
+        width: toUnits(bodyRight - bodyLeft),
       }}
     >
       <div
-        className="scene-plant-shadow"
-        style={{
-          left: toUnits(footMiddle - shadowWidth / 2),
-          top: toUnits(height - 2 - shadowHeight / 2),
-          width: toUnits(shadowWidth),
-          height: toUnits(shadowHeight),
-        }}
-      />
-      <div
         className="scene-plant-picture"
         style={{
+          "--plant-height": toUnits(height),
           "--day": `url("${sprite.href}")`,
           "--night": `url("${getPictureUrl(`${folder}/night`)}")`,
+          left: toUnits(-bodyLeft),
+          width: toUnits(width),
+          transformOrigin: `${(footX / width) * 100}% ${(footY / height) * 100}%`,
         }}
       />
     </div>
   );
 }
 
-// place: -1 is the tile before, 0 this dilemma's, 1 the next. tile: this dilemma's, from 0. y: how far the
-// tile lies lower on the stage. part: "near", on the grass under the tracks and the sprites, or "far", on the
-// band behind the main track. The far ones lie over the backdrop, because their tops reach up to the border,
-// and under the tram and the dolls.
-export default function Plants({ tile, place, y, part }) {
-  const left = place * TILE_WIDTH - STAGE.left;
-  // The far ones first, so a near plant stands in front of them.
-  const spots = getPlantSpots(getTileNumber(tile, place), part, getStaging().name).sort(
-    (a, b) => a.y - b.y,
-  );
-  return spots.map((spot) => <Plant key={`${spot.x},${spot.y}`} spot={spot} left={left} y={y} />);
+// tile, place, tram, part: see getPlants. y: how far the tile lies lower on the stage. The far plants lie over the
+// backdrop, because their tops reach up to the border, and under the tram and the dolls.
+export default function Plants({ tile, place, tram, y, part }) {
+  // After a click on the tram, another place lies behind the tracks, and its flowers come up.
+  const [firstTram] = useState(tram);
+  return getPlants({ tile, place, tram, part, staging: getStaging().name }).map((plant) => (
+    <Plant
+      key={`${plant.plant},${plant.x},${plant.y}`}
+      {...plant}
+      left={place * TILE_WIDTH - STAGE.left}
+      top={y}
+      isNew={tram !== firstTram && plant.isOfPlace}
+    />
+  ));
 }

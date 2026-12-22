@@ -50,14 +50,16 @@ const THINGS_JOB = {
 };
 
 // The player on the way to the tram and back (scene/ride/). The heads of all these sheets get the size of the
-// head at the lever. A cell of the running frames is 512 pixels wide, with the head in its middle.
+// head at the lever. A cell of the sprint is 640 pixels wide, with the neck in its middle.
 const RIDE_JOB = { quality: DOLL_QUALITY, paints: SKIN_PAINTS };
+const RUN_FRAMES = [1, 2, 3, 4, 5, 6, 7, 8];
 const RUN_JOB = {
   ...RIDE_JOB,
   sameHeight: true,
-  middles: [256, 768, 1280, 1792, 2304, 2816],
+  middles: RUN_FRAMES.map((frame) => frame * 640 - 320),
+  unitsPerPixel: 0.209,
 };
-const getRunNames = (way) => [1, 2, 3, 4, 5, 6].map((frame) => `player/ride/${way}-${frame}`);
+const getRunNames = (way) => RUN_FRAMES.map((frame) => `player/ride/${way}-${frame}`);
 const HOPS_JOB = { ...RIDE_JOB, sheets: ["round33/hops"], middles: [301, 873, 1456] };
 const WINDOW_JOB = { ...RIDE_JOB, sheets: ["round33/window"], middles: [298, 811, 1295, null] };
 
@@ -162,18 +164,13 @@ export const JOBS = [
     ],
     leverSize: PLAYER_LEVER_SIZE,
   },
-  // The player runs away to the tram and back to the lever. A run is two steps.
+  // The player sprints away to the tram and back to the lever. A run is two steps.
+  { ...RUN_JOB, sheets: ["round35/run-away-frames"], names: [getRunNames("away")] },
+  { ...RUN_JOB, sheets: ["round35/run-back-frames"], names: [getRunNames("back")] },
   {
     ...RUN_JOB,
-    sheets: ["round33/run-away-frames"],
-    names: [getRunNames("away")],
-    unitsPerPixel: 0.325,
-  },
-  {
-    ...RUN_JOB,
-    sheets: ["round33/run-back-frames"],
-    names: [getRunNames("back")],
-    unitsPerPixel: 0.31,
+    sheets: ["round35/stops-frames"],
+    names: [["player/ride/wind-up", "player/ride/brake"]],
   },
   { ...HOPS_JOB, names: [["player/ride/look", null, null]], unitsPerPixel: 0.21 },
   { ...HOPS_JOB, names: [[null, "player/ride/hop-in", null]], unitsPerPixel: 0.23 },

@@ -77,14 +77,18 @@
    the sky and the whole city in them. The window never shows past the stage at the bottom. */
 .scene-window {
   --unit: min(100cqw / 1040, 100cqh / 700, var(--unit-limit));
+  --window-height: min(100cqh, 860 * var(--unit));
   --stage-top: max(
-    calc(100% - 724 * var(--unit)),
-    min(calc(50% - 295 * var(--unit)), calc(100% - 645 * var(--unit)))
+    calc(var(--window-height) - 724 * var(--unit)),
+    min(
+      calc(0.5 * var(--window-height) - 295 * var(--unit)),
+      calc(var(--window-height) - 645 * var(--unit))
+    )
   );
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
-  height: min(100cqh, 860 * var(--unit));
+  height: var(--window-height);
   mask-image:
     linear-gradient(
       to right,
@@ -139,10 +143,10 @@
   .scene-window {
     --land-room: calc(100cqh - var(--text-room, 0px));
     --unit: min(100cqw / 950, var(--land-room) / 797, var(--unit-limit));
+    --window-height: 100cqh;
     --stage-top: calc(
       var(--text-room, 0px) + (var(--land-room) - 797 * var(--unit)) / 2 + 62 * var(--unit)
     );
-    height: 100cqh;
   }
 }
 
@@ -230,23 +234,32 @@
   background-image: linear-gradient(to bottom, transparent, rgb(10 30 5 / 0.23));
 }
 
-/* A plant in the grass and its shadow, in the colors of the shadows of the sprites (Plants.jsx). */
-.scene-plant,
-.scene-plant-shadow {
+/* A plant in the grass (Plants.jsx). It shows whole or not at all: where the lower edge of the window or its fade
+   would cut it, its height is 0. --plant-row: the row of the stage that its foot stands on, which gets 10 units of
+   room for its shadow. The row is the one of its own tile, so it does not come or go when the tracks step down.
+   --plant-height: of the part above the ground, and of the whole picture. */
+.scene-plant {
+  --plant-room: calc(
+    0.97 * var(--window-height) - var(--stage-top) - (var(--plant-row) + 10) * var(--unit)
+  );
   position: absolute;
-}
-
-.scene-plant-shadow {
-  background-image: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent);
+  height: clamp(0px, 1000 * var(--plant-room), var(--plant-height));
 }
 
 .scene-plant-picture {
   position: absolute;
-  inset: 0;
+  top: 0;
+  height: clamp(0px, 1000 * var(--plant-room), var(--plant-height));
 }
 
-:root[data-theme="dark"] .scene-plant-shadow {
-  background-image: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+.is-new > .scene-plant-picture {
+  animation: plant-grows 450ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes plant-grows {
+  from {
+    transform: scale(0);
+  }
 }
 
 /* What lies behind the tracks (Backdrop.jsx), 86 rows higher than the ground (geometry.js: FAR_LIFT).
@@ -478,6 +491,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tram-wait,
+  .is-new > .scene-plant-picture,
   .scene-moving.is-sails,
   .scene-moving.is-sheep {
     animation: none;

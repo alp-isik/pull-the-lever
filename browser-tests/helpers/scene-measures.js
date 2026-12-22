@@ -288,6 +288,10 @@ export function addMeasures() {
     const covered = [];
     for (const plant of stage.querySelectorAll(".scene-plant")) {
       const box = plant.getBoundingClientRect();
+      // This window has no room for the plant (scene.css).
+      if (box.height === 0) {
+        continue;
+      }
       for (const { part, partBox } of parts) {
         if (!areOverlapping(box, partBox)) {
           continue;

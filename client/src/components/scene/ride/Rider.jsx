@@ -6,11 +6,16 @@ import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
 import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
 import { getStaging } from "../useStaging.js";
 import { DOOR } from "./door.js";
+import { FRAMES_PER_STEP, getAwayDust, getBackDust } from "./rideTimes.js";
 
-// Two running steps to the tram and two back, the look at the tram, and the hops.
+// The look at the tram, the start of the sprint, two running steps to the tram and two back, the slide to a stop,
+// and the hops.
+const RUN_FRAMES = Array.from({ length: 2 * FRAMES_PER_STEP }, (_, index) => index + 1);
 const OUTSIDE_PICTURES = [
   "look",
-  ...["away", "back"].flatMap((way) => [1, 2, 3, 4, 5, 6].map((frame) => `${way}-${frame}`)),
+  "wind-up",
+  ...["away", "back"].flatMap((way) => RUN_FRAMES.map((frame) => `${way}-${frame}`)),
+  "brake",
   "hop-in",
   "hop-out",
 ];
@@ -28,7 +33,7 @@ const getName = (picture) => `player/ride/${picture}`;
 // Loads all of it, so the ride starts with every picture. One that fails does not hold it up.
 export function loadRidePictures() {
   const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
-  return loadPictures([...names, "player/lever-left"]);
+  return loadPictures([...names, "player/lever-left", "effects/dust"]);
 }
 
 // picture: the name of its file.
@@ -43,12 +48,32 @@ function RidePicture({ picture }) {
   );
 }
 
+// The two clouds of a puff of dust go this far to both sides of the shoe, in units of the picture.
+const PUFF_SIDES = [-120, 120];
+
+// The dust that his shoes throw up, each puff on its own spot. way: "away" or "back". puffs: see rideTimes.js.
+function Dust({ way, puffs }) {
+  return puffs.map(({ x, y, scale }, index) => (
+    <g key={index} transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className="scene-rider-dust" data-puff={`${way}-${index}`} style={{ opacity: 0 }}>
+        {PUFF_SIDES.map((side) => (
+          <g key={side} transform={`translate(${side} 0)`}>
+            <StandingSprite name="effects/dust" />
+          </g>
+        ))}
+      </g>
+    </g>
+  ));
+}
+
 // On the grass, and the lever that stays alone. They stand where the player stands with the lever, behind him
 // in the order of the scene, so he comes back from behind the lever.
 export function RiderOnGrass({ shadowFill }) {
-  const { x, y, scale } = getStaging().player;
+  const { player } = getStaging();
+  const { x, y, scale } = player;
   return (
     <>
+      <Dust way="back" puffs={getBackDust(player)} />
       <g className="scene-rider">
         <g className="scene-rider-shadow">
           <GroundShadow rx={40} ry={10} fill={shadowFill} />
@@ -59,6 +84,8 @@ export function RiderOnGrass({ shadowFill }) {
           ))}
         </g>
       </g>
+      {/* He throws this one at us, so it lies in front of him. */}
+      <Dust way="away" puffs={getAwayDust(player)} />
       <g
         className="scene-ride-lever"
         transform={`translate(${x} ${y}) scale(${scale})`}

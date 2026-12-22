@@ -10,14 +10,14 @@ import {
   waitForSound,
 } from "./player.js";
 
-const RIDE_FILES = 5;
+const RIDE_FILES = 6;
 const getButton = (page) => page.getByRole("button", { name: "Change the trolley" });
 
 // Rides once. Returns the sounds, with their times from the bell. isHurried: a second press.
 async function ride(page, isHurried) {
   await getButton(page).hover();
   await page.waitForFunction(
-    (count) => window.loaded.filter((name) => /^(step|door|land)/.test(name)).length === count,
+    (count) => window.loaded.filter((name) => /^(step|door|land|skid)/.test(name)).length === count,
     RIDE_FILES,
   );
   await getButton(page).click();
@@ -34,14 +34,14 @@ async function ride(page, isHurried) {
   return sounds.map((sound) => ({ ...sound, at: sound.at - bell.at, end: sound.end - bell.at }));
 }
 
-test("the bell, 8 steps, the door, the tram, the door, and 8 steps back", async () => {
+test("the bell, 5 steps, the door, the tram, the door, 5 steps back and the slide to a stop", async () => {
   const page = await openLoudPage();
   const sounds = await ride(page, false);
-  const steps = Array(8).fill("step");
+  const steps = Array(5).fill("step");
   // The door opens while he still runs.
   assert.deepEqual(
     sounds.map(getKind).filter((kind) => !["click", "step"].includes(kind)),
-    ["bell", "door", "land", "rails-loop", "door"],
+    ["bell", "door", "land", "rails-loop", "door", "skid"],
   );
   assert.deepEqual(
     sounds.map(getKind).filter((kind) => kind === "step"),
@@ -49,23 +49,23 @@ test("the bell, 8 steps, the door, the tram, the door, and 8 steps back", async 
   );
   // The same number of steps, softer near the tram than at the lever, and never one version twice in a row.
   const played = sounds.filter((sound) => getKind(sound) === "step");
-  assert.ok(played[0].loudness > played[7].loudness && played[8].loudness < played[15].loudness);
+  assert.ok(played[0].loudness > played[4].loudness && played[5].loudness < played[9].loudness);
   assert.ok(played.every(({ name }, index) => name !== played[index - 1]?.name));
-  const gaps = played.slice(1, 8).map(({ at }, index) => at - played[index].at);
-  assert.ok(gaps.every((gap) => Math.abs(gap - 87.5) < MAX_LATE_MS));
+  const gaps = played.slice(1, 5).map(({ at }, index) => at - played[index].at);
+  assert.ok(gaps.every((gap) => Math.abs(gap - 80) < MAX_LATE_MS));
   const rails = sounds.find(({ name }) => name === "rails-loop");
   // The rails stop when the new tram stands.
-  assert.ok(Math.abs(rails.end - 3360) < 3 * MAX_LATE_MS, `the rails end at ${rails.end} ms`);
+  assert.ok(Math.abs(rails.end - 2270) < 3 * MAX_LATE_MS, `the rails end at ${rails.end} ms`);
   await closePage(page);
 });
 
 test("the sounds hurry with him", async () => {
   const page = await openLoudPage();
   const sounds = await ride(page, true);
-  assert.equal(sounds.filter((sound) => getKind(sound) === "step").length, 16);
+  assert.equal(sounds.filter((sound) => getKind(sound) === "step").length, 10);
   const last = sounds.findLast((sound) => getKind(sound) === "step");
   // 0.5 s as before, and the rest at double speed.
-  assert.ok(last.at < 2700, `the last step comes at ${last.at} ms`);
+  assert.ok(last.at < 1900, `the last step comes at ${last.at} ms`);
   await closePage(page);
 });
 

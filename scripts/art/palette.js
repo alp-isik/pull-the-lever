@@ -179,7 +179,7 @@ export const NIGHT_LAND = { light: 0.5, colorful: 1.05, greenTurn: 6 };
 // The clouds at night.
 export const NIGHT_CLOUD = { ...NIGHT_LAND, light: 0.33, colorful: 4 };
 
-// The flowers and the wild plants keep more light than the grass, or nobody sees them there at night.
+// The plants keep more light than the grass, or nobody sees them there at night.
 export const NIGHT_PLANTS = { ...NIGHT_LAND, light: 0.66 };
 
 // The wooden faces and hands of the dolls: less yellow than painted.

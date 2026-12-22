@@ -45,11 +45,11 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 
 In `scene/ride/`. `ride.js` is a part of the app of its own: its code, pictures and sounds load when the player comes near the tram.
 
-1. **The times and the way** are plain numbers in `rideTimes.js`, in two parts: away with the old tram, and back with the new one. Between them no tram is in sight, and React gives it the next picture.
+1. **The times and the way** are plain numbers in `rideTimes.js`, and what shows and moves at each time is in `ridePlan.js`, in two parts: away with the old tram, and back with the new one. Between them no tram is in sight, and React gives it the next picture.
 2. **One clock:** in `playRide.js` every element has one animation that is as long as its part, also each sound (an empty animation that ends at its moment). So a hurry only changes the speed of all of them, and nothing can get out of step.
 3. **Four places for one doll:** on the grass, in the door, at the window, and in the painted picture with the lever. In each frame one of them shows, or none. During the ride the lever stands alone.
 4. **The door** is the painted one: two halves of the tram's own picture fold away, so each city has its own door with no new art. The doll in it is cut to the frame.
-5. **The feet:** each step gets shorter by the same share as the doll gets smaller, so they do not slide.
+5. **The feet:** a step is a jump and a landing (`getSteps` in `rideTimes.js`). He moves on only in the air. Then the shoe stands on its spot, and the body goes on over it by a lean around that shoe (`getRunMoves` in `ridePlan.js`), so no shoe slides. Each step gets shorter by the same share as the doll gets smaller.
 
 ## The group photo
 

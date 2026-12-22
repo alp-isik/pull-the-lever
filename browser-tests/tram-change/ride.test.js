@@ -120,7 +120,7 @@ test("a second press makes the rest go at double speed, and a double click does 
   assert.deepEqual(await getTrams(), [CITIES[2]]);
   // Half a second at the start stays as it is.
   const expectedMs = (wholeMs - 500) / 2;
-  assert.ok(wholeMs > 4000, `a double click makes it ${wholeMs} ms`);
+  assert.ok(wholeMs > 2800, `a double click makes it ${wholeMs} ms`);
   assert.ok(Math.abs(hurriedMs - expectedMs) < 400, `${hurriedMs} ms instead of ${expectedMs} ms`);
   isAlone(await countRiders());
 });
@@ -347,8 +347,8 @@ test("a new tram without the pictures of its bend: the answers wait for them", a
 
 for (const [when, waitMs] of [
   ["on his way to the tram", 400],
-  ["in the tram", 1900],
-  ["on his way back", 3800],
+  ["in the tram", 1300],
+  ["on his way back", 2700],
 ]) {
   test(`the player leaves the page while he is ${when}: nothing breaks, and the new tram is there`, async () => {
     await openFrontPage();

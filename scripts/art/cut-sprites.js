@@ -42,7 +42,7 @@ import {
 } from "./palette.js";
 import { DOLL_GROUPS } from "./sheet-map/dolls.js";
 import { GRASS_BLADES, GRASS_STRIPS, GROUND, TRACK_SHADE } from "./sheet-map/grass.js";
-import { PLANT_SHEETS } from "./sheet-map/plants.js";
+import { PLANT_GROUND, PLANT_PX_PER_UNIT, PLANT_SHEET } from "./sheet-map/plants.js";
 import {
   DOLL_QUALITY,
   EDGE_BAND,
@@ -140,18 +140,29 @@ async function makeSky(page) {
   }
 }
 
-async function makePlants(page) {
-  for (const sheet of PLANT_SHEETS) {
-    const plants = await page.evaluate(cutPlants, {
-      url: readSheet(sheet.source),
-      sheet,
-      pxPerUnit: PX_PER_UNIT,
-      quality: SPRITE_QUALITY,
-      helpers,
+// middleGrass: see makeGround.
+async function makePlants(page, middleGrass) {
+  const plants = await page.evaluate(cutPlants, {
+    url: readSheet(PLANT_SHEET.source),
+    sheet: PLANT_SHEET,
+    ground: PLANT_GROUND,
+    grassUrl: middleGrass,
+    nightLand: NIGHT_LAND,
+    pxPerUnit: PLANT_PX_PER_UNIT,
+    quality: SPRITE_QUALITY,
+    helpers,
+  });
+  for (const { name, day, night, size } of plants) {
+    // Every size is in pixels at PX_PER_UNIT. These pictures have more pixels than that.
+    const toSize = ([key, pixels]) => [
+      key,
+      Math.round((pixels * PX_PER_UNIT * 10) / PLANT_PX_PER_UNIT) / 10,
+    ];
+    saveDayAndNight(`plants/${name}`, {
+      day,
+      night,
+      size: Object.fromEntries(Object.entries(size).map(toSize)),
     });
-    for (const { name, ...pictures } of plants) {
-      saveDayAndNight(`plants/${name}`, pictures);
-    }
   }
 }
 
@@ -326,7 +337,7 @@ try {
   const grass = await makeGround(page);
   await makeBackdrops(page, grass.far);
   await makeSky(page);
-  await makePlants(page);
+  await makePlants(page, grass.middle);
   const trackUrls = await makeTracks(page);
   await makeTrackShades(page, trackUrls);
   await makeGrassBlades(page, grass.middle, trackUrls);

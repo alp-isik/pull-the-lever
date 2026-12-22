@@ -2,6 +2,18 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, a sprint and a meadow of toys
+
+- The player no longer trots to the trolley: he sprints. He winds up on one leg, shoots off with stiff flat hands and his knees up to his chest, and dust flies at each step. On the way back he runs straight at us with a grim face, digs his heels into the grass and slides to a stop at the lever.
+- The whole ride takes 3.2 seconds, before it was 4.5. The run there takes 0.4 seconds, and the run back 0.6 with the slide.
+- A shoe that stands on the grass no longer moves: he goes forward only in the air, and his body leans on over the shoe.
+- The plants come from one toy box with the dolls now: single painted flowers, and now and then a toadstool, a stone or a dandelion. The wild tufts, ferns, bushes and mats are gone. Each one stands in the grass, with a few blades around its stem and a shadow away from the sun, and what stands nearer to us is bigger.
+- Each place has flowers of its own, and those of the next place grow when its trolley comes. No window cuts a plant off any more.
+
+![The sprint to the trolley and back](images/2026-12-22-sprint.webp)
+
+![Tulips in Istanbul by day, poppies in the hills, and cosmos in Melbourne at night](images/2026-12-22-toy-flowers.webp)
+
 ## 2026-12-22, a bigger picture on a phone
 
 - On an upright phone the scene was a low strip with an empty page above and below. Now it goes from the header down to the answers: the question stands on the sky, and after the hit the result takes its place. The question, both answers and the next button are on one screen, also at 360 x 640.

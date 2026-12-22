@@ -1,4 +1,4 @@
-// No plant in the grass is ever under a part of the scene, in any kind of round.
+// No plant in the grass is ever under a part of the scene, in any kind of round, and none is cut off.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -12,7 +12,7 @@ import {
   waitForPictures,
 } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
-import { FRAME_MS, LAPTOP, openPlayPage, secondDilemma } from "./round.js";
+import { FRAME_MS, LAPTOP, openPlayPage, PHONE, secondDilemma, TRAM } from "./round.js";
 
 // The rounds that put something on every place of the grass that can get something: each kind of
 // thing on both tracks, the player on the track, and the passengers of a tram that derails.
@@ -94,3 +94,59 @@ test("no plant in the grass is ever under the tram, a doll, a thing or the playe
 
 test("no plant in the grass is ever under them on a phone", () =>
   findCoveredPlants({ width: 412, height: 915 }));
+
+// The window fades out over 3% of its height and, but on an upright phone, 4% of its width.
+const FADE = { x: 0.04, y: 0.03 };
+const WINDOWS = [
+  LAPTOP,
+  { width: 1366, height: 768 },
+  { width: 1536, height: 730 },
+  { width: 1920, height: 1000 },
+  { width: 820, height: 1180 },
+  PHONE,
+  { width: 412, height: 915 },
+  { width: 360, height: 640 },
+  { width: 320, height: 568 },
+  { width: 844, height: 390 },
+];
+
+for (const screen of WINDOWS) {
+  test(`each plant shows whole or not at all, ${screen.width} by ${screen.height}`, async () => {
+    const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE, screen });
+    await page.evaluate(addMeasures);
+    const { plants, size } = await page.evaluate(() => ({
+      size: window.scene.getWindowSize(),
+      plants: [...document.querySelectorAll(".scene-plant")].map((plant) => ({
+        name: plant.dataset.plant,
+        ...window.scene.getBox(plant),
+      })),
+    }));
+    const side = screen.width < 640 ? 0 : size.width * FADE.x;
+    const isShown = ({ left, right, top, bottom }) =>
+      bottom > top + 1 && right > side && left < size.width - side;
+    const shown = plants.filter(isShown);
+    assert.ok(shown.length >= 3, `only ${shown.length} plants`);
+    const cut = shown.filter(
+      ({ left, right, bottom }) =>
+        left < side || right > size.width - side || bottom > size.height * (1 - FADE.y),
+    );
+    assert.deepEqual(cut, []);
+    await page.context().close();
+  });
+}
+
+test("the flowers of the next place grow when its tram comes", async () => {
+  const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE });
+  const getNames = () =>
+    page
+      .locator(".scene-plant")
+      .evaluateAll((plants) => plants.map(({ dataset }) => dataset.plant));
+  const before = await getNames();
+  await page.getByRole("button", { name: "Change the trolley" }).click();
+  await page.waitForFunction((tram) => localStorage.getItem("tram") !== tram, TRAM);
+  await page.getByText("Pick a track.").waitFor();
+  const after = await getNames();
+  assert.equal(after.length, before.length);
+  assert.notDeepEqual(after, before);
+  await page.context().close();
+});

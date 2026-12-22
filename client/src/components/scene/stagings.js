@@ -66,7 +66,7 @@ const WIDE = {
   name: "wide",
   // The player stands at the lever on the grass below the main track, left of the turnout. x, y: the middle of
   // the base. scale: how big he is next to the people on the tracks. runSteps: how many steps he takes to the tram.
-  player: { x: 546, y: 579, scale: 1, runSteps: 8 },
+  player: { x: 546, y: 579, scale: 1, runSteps: 5 },
   // The camera: the scene unit in the middle of the window. It waits where the tram, the lever and the dolls on both
   // tracks are in view, and moves on during the drive. A window that is not wide enough for the whole round stops
   // past the player (camera.js).
@@ -135,7 +135,7 @@ const PHONE_PASSENGERS = [
 const PHONE = {
   name: "phone",
   // In front of the turnout, on the way from which he runs to the tram past its left end.
-  player: { x: 790, y: 705, scale: 1.3, runSteps: 10 },
+  player: { x: 790, y: 705, scale: 1.3, runSteps: 6 },
   camera: { wait: PHONE_CAMERA_X, after: PHONE_CAMERA_X, derail: PHONE_CAMERA_X },
   isStill: true,
   // After a pull it brakes in the picture, next to what it hit. On the main track it would hide the dead behind it,

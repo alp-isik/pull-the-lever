@@ -100,6 +100,7 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 - **which doll a label gets:** `cast/cast.js`, with its test `client/test/cast.test.js`.
 - **a line of the verdict:** `play/verdict.js`.
 - **the sun, the clouds or the stars:** `land/skySpots.js` and `styles/sky.css`.
+- **the plants in the grass:** `land/plantSpots.js`.
 - **the farms on the hills:** `scripts/art/backdrops/country.js` ([the art](art.md#the-countryside)).
 - **a color of the page:** `styles/index.css`. A color in a picture: `scripts/art/palette.js`.
 - **a button or a sign:** `styles/classes.js` and `styles/toy.css`.
