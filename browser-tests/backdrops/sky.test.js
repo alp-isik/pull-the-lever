@@ -114,6 +114,54 @@ test("with reduced motion the sun and the moon change at once, and the clouds st
   assert.ok(await getLight("moon"));
   await page.waitForTimeout(500);
   assert.deepEqual(await getClouds(), before);
+  await getAnswer(page, "top").click();
+  await page.getByRole("button", { name: "Next dilemma" }).click();
+  await page.getByText("Second?").waitFor();
+  assert.deepEqual(await getClouds(), before);
+});
+
+// The biggest step in color from one row of the screen to the next in the free sky, at one side of the window. row:
+// how far down, as a row of the stage.
+async function getBiggestStep(row) {
+  await page.addStyleTag({ content: ".scene-stage, .scene-sky-toy { visibility: hidden }" });
+  const clip = await page.evaluate((row) => {
+    const { top, right } = document.querySelector(".scene-window").getBoundingClientRect();
+    const stage = document.querySelector(".scene-stage").getBoundingClientRect();
+    return {
+      x: right - 30,
+      y: top,
+      width: 1,
+      height: stage.top + (row / 724) * stage.height - top,
+    };
+  }, row);
+  const picture = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (picture) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${picture}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(1, image.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, 1, image.height);
+    const steps = Array.from({ length: data.length - 4 }, (_, at) => data[at + 4] - data[at]);
+    return Math.max(...steps.map(Math.abs));
+  }, picture);
+}
+
+test("on a phone no line goes through the sky", async () => {
+  // Above the lowest hill between two others.
+  const LAST_SKY_ROW = 100;
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [320, 568],
+  ]) {
+    await openPage("/play", { tram: "countryside", viewport: { width, height } });
+    const step = await getBiggestStep(LAST_SKY_ROW);
+    assert.ok(step <= 4, `${width} x ${height}: a step of ${step}`);
+    await page.context().close();
+  }
+  await openPage("/play", { tram: "countryside" });
 });
 
 test("the clouds drift on from one question to the next, without a jump", async () => {

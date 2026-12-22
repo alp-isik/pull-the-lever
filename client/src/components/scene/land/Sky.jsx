@@ -5,6 +5,7 @@
 import { useState } from "react";
 import useTheme from "../../../browser/useTheme.js";
 import { FAR_LIFT } from "../geometry.js";
+import { prefersReducedMotion } from "../motion/timing.js";
 import { getPictureUrl, getSprite } from "../pictures/sprites.js";
 import { CLOUDS, LIGHT, STARS } from "./skySpots.js";
 
@@ -21,9 +22,13 @@ function getToyStyle(name, { left, row, size = 1 }) {
   };
 }
 
-// A cloud is as far on its way as it was in the scene before, so it never jumps when the next question comes.
+// A cloud is as far on its way as it was in the scene before, so it never jumps when the next question comes. With less
+// motion it always stands at its start.
 function Cloud({ name, row, size, seconds, start }) {
-  const [delay] = useState(() => -(performance.now() / 1000 + start * seconds));
+  const [delay] = useState(() => {
+    const driftSeconds = prefersReducedMotion() ? 0 : performance.now() / 1000;
+    return -(driftSeconds + start * seconds);
+  });
   return (
     <div
       className="scene-cloud-way"

@@ -381,10 +381,11 @@
   background-image: var(--night);
 }
 
-/* A soft band where the ground will be, while the images load. */
+/* A soft band where the ground will be, while the images load. It starts at the row where the ground covers it.
+   Higher up it would show through the sky as a line. */
 .scene-skeleton {
   position: absolute;
-  inset: 40% 0 8%;
+  inset: calc(var(--stage-top) + 154 * var(--unit)) 0 8%;
   background-color: var(--color-line);
   opacity: 0.5;
 }
