@@ -412,7 +412,7 @@ export const PLANT_SHEETS = [
     columnEnds: [444, 887, 1331, 1774],
     rowEnds: [444, 887],
     unitsPerPixel: 0.0963,
-    night: NIGHT_LAND,
+    night: NIGHT_PLANTS,
     plants: ["daisy", "buttercup", "poppy", "cornflower", "cosmos", "violet", "marigold", "tulip"],
   },
   {
