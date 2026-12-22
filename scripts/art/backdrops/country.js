@@ -178,7 +178,7 @@ export const COUNTRY = [
       ["cow-standing", 630, 214],
       ["cow-grazing", 548, 212],
       ["cow-lying", 692, 230],
-      ["fence", 500, 186, { count: 4 }],
+      ["fence", 590, 192, { count: 9 }],
       ["hen-house", 1424, 218],
       ["hen-white", 1392, 228],
       ["hen-brown", 1412, 232],

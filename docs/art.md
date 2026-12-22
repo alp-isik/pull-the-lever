@@ -16,9 +16,9 @@ The pictures in `client/src/assets/` are in git. Their source art is not: large 
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | `palette.js`             | The colors. Each one is a "from", as in the source art, and a "to".                           |
 | `sheet-map/`             | What lies where on the sheets, and how big and sharp each picture gets.                       |
-| `cut/`                   | Cuts the tram, the player, the things, the dolls, the plants and the tracks off their sheets. |
+| `cut/`                   | Cuts the tram, the player, the things, the dolls, the plants, the sky and the tracks off their sheets. |
 | `paint/`                 | Makes the grass, the shade of the tracks on it, and the grass blades.                         |
-| `backdrops/`             | Makes the hills and the cities behind the tracks, with their borders.                         |
+| `backdrops/`             | Makes the countryside and the cities behind the tracks, with their borders.                         |
 | `tools/`                 | What they share: read a sheet, remove the green, find the parts, change a color.              |
 
 ## The scene images
@@ -33,6 +33,8 @@ lever/          the lever icons of the answer cards
 tram/<city>/    the 4 views of that city's tram, and its wreck
 tracks/         a straight piece, the turnout, its two switch blades, and the buffer stop
 backdrops/      what lies behind the tracks: hills/ and a folder for each city, with 3 tiles by day and 3 by night
+moving/         what moves in the countryside: the sails of the mill, and a sheep with its head up
+sky/            the sun, the moon, the stars, and 3 clouds by day and by night
 borders/        the quay or the wall in front of each backdrop, and the pillar between two of them
 water-end/      the quay end that closes a river where the next tile has land
 ground/         the grass: its blades and its waves by day and by night, one soft light, and the shade around the tracks
@@ -53,11 +55,28 @@ effects/        the blood and the dust
 
 After a change in `geometry.js`, run `cut-sprites.js` again: the script reads the places from there.
 
+## The countryside
+
+The hills are built like the cities: single painted toys on an empty land. But nothing there stands in rows, so its layout has other rules.
+
+- **`backdrops/country.js`** has the 3 tiles: the sheep farm with the church behind the hills, the mill with the harvest, and the cows at the pond with two small houses. Each thing has only a spot. Its size comes from that spot: the higher on the hill, the further away and the smaller.
+- **One painted land, three shapes.** `country-land.js` moves the columns of the same empty land up, down and sideways, so each tile has hills of its own, and its outer edges stay the same.
+- **The fields and the paths** are not toys. A painted square of a crop, seen from straight above, lies on its hill like a cloth (`paint-fields.js`), so its rows run away from us. A path runs from the door of its house to another path, or over the top of a hill.
+- **`country-mistakes.js` stops the script** when the place could not be real: a house in the air or without a path to its door, a sheep in the wheat or in the pond, a tractor on the grass, a tree in front of a door, a path that ends in the grass, two copies side by side, a tree that reaches up to the sun, or too many things for a calm place. `client/test/country.test.js` runs it without the pictures.
+- **The shadows** fall to the right, away from the sun in the sky. The toys of the cities have only a soft shadow under them, because they stand in close rows.
+- **Two things move:** the sails of the mill turn, and one sheep lifts its head from time to time. The sheep is a small picture of the same place, over the tile (`cut-country.js`).
+
+To add a toy: its picture in `art-source/raw/country/`, a line in `COUNTRY_TOYS` with its height next to the wall, and a spot in a tile. Then run `cut-sprites.js`.
+
+## The sky
+
+`land/Sky.jsx` draws it behind every place, and it stands still while the camera moves. The sun and the moon are cut from the same painting as those of the theme switch (`sheet-map/sky.js`), so they are the same toys. A flip of the switch lets one go down behind the land and the other one come up. Where everything is: `land/skySpots.js`. The colors: `styles/sky.css`.
+
 ## The cities
 
 A city is not one painting. Each thing in it is a painted toy of its own, and `backdrops/cities.js` has the rows of toys of each city, from far to near. `city-layout.js` places them, and `city-mistakes.js` stops the script when a city could not be real, such as a house in the water, a bridge that does not meet the land, or a landmark behind the waiting tram. The message names the toy and its place.
 
-- **Every tile joins every other tile.** The outer edges of a tile are those of the hills, and in every city the same river with a low quay runs through all 3 tiles at the same height.
+- **Every tile joins every other tile.** The outer edges of a tile are those of the countryside, and in every city the same river with a low quay runs through all 3 tiles at the same height.
 - **A border** splits each backdrop from the grass (`BORDERS` in `cities.js`, `cut-borders.js`): a quay along water, and a wall on land. The script repeats one period of a painted strip a whole number of times across a tile, so it runs on over each join.
 - **Far things are paler and softer** (`FAR_AIR`, and `BORDER_AIR` for the border).
 

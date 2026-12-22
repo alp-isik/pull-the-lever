@@ -14,7 +14,8 @@ const REST_SCREENS = [
   { screen: { width: 1280, height: 1024 }, hasRoom: false },
   { screen: { width: 1280, height: 880 }, hasRoom: true },
   { screen: { width: 1280, height: 910 }, hasRoom: true },
-  { screen: { width: 1280, height: 920 }, hasRoom: false },
+  { screen: { width: 1280, height: 950 }, hasRoom: true },
+  { screen: { width: 1280, height: 960 }, hasRoom: false },
   { screen: { width: 844, height: 390 }, hasRoom: false },
   { screen: { width: 390, height: 844 }, hasRoom: false },
 ];
@@ -52,14 +53,35 @@ for (const { screen, hasRoom } of REST_SCREENS) {
   });
 }
 
-// The dead dolls' places, from the spot of the first doll on the other track, which stays where it is.
+// The browser's math moves a spot by up to about 0.0001 units, so a spot at exactly half a unit can
+// round either way. Two spots are the same when they are this close.
+const SPOT_NOISE = 0.01;
+
+function assertSameSpots(actual, expected) {
+  assert.equal(actual.length, expected.length);
+  actual.forEach((spot, index) => {
+    const distance = Math.hypot(...spot.map((value, axis) => value - expected[index][axis]));
+    assert.ok(distance < SPOT_NOISE, `part ${index + 1} moved ${distance.toFixed(2)} units`);
+  });
+}
+
+function assertSameDead(actual, expected) {
+  assertSameSpots(
+    actual.map(({ spot }) => spot),
+    expected.map(({ spot }) => spot),
+  );
+  assert.ok(actual.every(({ opacity }) => opacity === 1));
+}
+
+// The dead dolls' places as [x, y, degrees], from the spot of the first doll on the other track, which stays where it
+// is.
 function getDeadSpots(page, side, round) {
   return page.evaluate(
     ([side, otherSide, round]) => {
       const { scene } = window;
       const start = scene.getFirstSpot(otherSide, round);
       return scene.getDeadDolls(side, round).map(({ x, y, degrees, opacity }) => ({
-        spot: [x - start.x, y - start.y, degrees].map(Math.round),
+        spot: [x - start.x, y - start.y, degrees],
         opacity,
       }));
     },
@@ -89,13 +111,13 @@ for (const side of ["top", "bottom"]) {
 
     await page.getByRole("button", { name: /Next dilemma/ }).click();
     await waitForArrival(page);
-    assert.deepEqual(await getDeadSpots(page, side, "scene-round-before"), atTheEnd);
+    assertSameDead(await getDeadSpots(page, side, "scene-round-before"), atTheEnd);
     await page.context().close();
 
     const calmPage = await openPlayPage({ ...hit, reducedMotion: "reduce" });
     await calmPage.getByRole("button", { name: ANSWERS[side] }).click();
     await calmPage.getByRole("button", { name: /Next dilemma/ }).waitFor();
-    assert.deepEqual(await getDeadSpots(calmPage, side, "scene-round"), atTheEnd);
+    assertSameDead(await getDeadSpots(calmPage, side, "scene-round"), atTheEnd);
     await calmPage.context().close();
   });
 }
@@ -113,18 +135,6 @@ function getRestSpots(page, round, selector) {
     },
     [round, selector],
   );
-}
-
-// The browser's math moves a spot by up to about 0.0001 units, so a spot at exactly half a unit can
-// round either way. Two spots are the same when they are this close.
-const SPOT_NOISE = 0.01;
-
-function assertSameSpots(actual, expected) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((spot, index) => {
-    const distance = Math.hypot(spot[0] - expected[index][0], spot[1] - expected[index][1]);
-    assert.ok(distance < SPOT_NOISE, `part ${index + 1} moved ${distance.toFixed(2)} units`);
-  });
 }
 
 // label, people: on the lower track. left: what stays behind there, and how many parts it has.

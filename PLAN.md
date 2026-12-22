@@ -4,8 +4,6 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 1. The scenes
 
-- **The far hills are empty:** add life to them, such as trees, fields, small houses or paths.
-- **A sun, a moon and clouds in a sky of their own:** the sun by day and the moon at night, painted in the same look as the sun and moon of the theme switch, with the clouds, as one layer behind the city. The window cuts the sky off on most screens (1600 x 900 shows none), so it needs more height or smaller toys first.
 - **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
 - **Look at every scene together,** one place at a time, day and night, and note what still looks off.
 

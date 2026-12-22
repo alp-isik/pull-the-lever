@@ -5,6 +5,8 @@ Back to [where things are](structure.md). What the code cannot say in one place:
 ## The scene
 
 - **The window and the stage.** The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). The window has soft edges, and the camera follows the tram (`motion/camera.js`). After the drive it shows the whole round when the window is wide enough. Else it stops past the player, so the edge never cuts through the doll at the lever.
+- **The sky goes up behind the text above the scene** (`--sky-room` in `scene.css`, `skyRoom` in `classes.js`). So a low window has room for the sun over the roofs, and the toys get at most 5% smaller for it. Every window shows the 700 rows from -55 to 645. Only sky lies behind the text, never a roof or a hill.
+- **The sky stands in the window, not on the stage** (`land/Sky.jsx`): the sun does not move with the camera. A new dilemma mounts the scene again, so each cloud works out from the clock how far it is.
 - **A step down.** After a pull, the lower track is the main track of the next tile, one step lower. The ground and the tracks move up, and the backdrop stays, so the old track goes behind it.
 - **The grass stays in its place** when the stage moves on to the next tile: `PaintedScene.jsx` tells the ground how far the game has come (`--ground-x`, `--ground-y`).
 - **The drives are worked out once,** when the page loads (`motion/drive.js`), and play as Web Animations with `transform` and `opacity` only. `motion/timing.js` knows when the tram sets off and hits. The scene, the sounds and the results all ask there, so they stay together.

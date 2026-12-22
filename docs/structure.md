@@ -13,7 +13,7 @@ Back to the [README](../README.md). `client/` is the React app, `server/` the Ex
 - **stakes:** the label and the number of people of both tracks. The **lineup** is the dolls and things that this puts on one track, each with its spot.
 - **round:** one dilemma in the scene, from the arrival of the tram to the end of its drive.
 - **stage, tile, scene unit:** the stage is the whole painted world, and the window shows a part of it. Each dilemma has its own tile of it, 2172 scene units wide (`scene/geometry.js`).
-- **backdrop:** what lies behind the tracks: the city of the tram, or the green hills.
+- **backdrop:** what lies behind the tracks: the city of the tram, or the hills of the countryside. The **sky** is a layer of its own behind it.
 
 ## The client
 
@@ -51,7 +51,7 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | Who or what is on a track, how it looks, wriggles and gets hit         | `cast/`: `cast.js` turns a label into dolls, `lineup.js` gives each its spot, `kinds.js` lists the kinds |
 | The faces while the player points at an answer                         | `cast/useFaces.js`, `cast/DollPictures.jsx`                                                              |
 | The tram, its 4 views, its cities, a click on it, its wreck            | `tram/`                                                                                                  |
-| The city or the hills, the tracks and their blades, the plants         | `land/`                                                                                                  |
+| The city or the hills, the sky, the tracks and their blades, the plants | `land/`                                                                                                  |
 | The motion after a vote and to the next dilemma, its times, the camera | `motion/`: start at `drive.js`                                                                           |
 | Loading a picture, and drawing one                                     | `pictures/`                                                                                              |
 | Which sound comes when, and the voice of each doll                     | `sound/`                                                                                                 |
@@ -97,6 +97,8 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 - **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game.
 - **which doll a label gets:** `cast/cast.js`, with its test `client/test/cast.test.js`.
 - **a line of the verdict:** `play/verdict.js`.
+- **the sun, the clouds or the stars:** `land/skySpots.js` and `styles/sky.css`.
+- **the farms on the hills:** `scripts/art/backdrops/country.js` ([the art](art.md#the-countryside)).
 - **a color of the page:** `styles/index.css`. A color in a picture: `scripts/art/palette.js`.
 - **a button or a sign:** `styles/classes.js` and `styles/toy.css`.
 - **the speed of the tram:** `motion/timing.js`.

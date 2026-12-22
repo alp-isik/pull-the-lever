@@ -31,14 +31,15 @@
 }
 
 /* The sun and the moon: in the middle between the top of the window and the highest roofs of the cities, on row 9 of
-   the stage. They are 72 units high. A low window has only 67 rows of sky, so there the foot of the sun is
+   the stage. They are 72 units high. A low window has only 64 rows of sky, so there the foot of the sun is
    behind the far roofs. */
 .scene-sun,
 .scene-moon {
   top: max(var(--unit), (var(--stage-top) + (9 - 72) * var(--unit)) / 2);
 }
 
-/* The one that is not there: the sun and the day at night, the moon, the stars and the night by day. */
+/* The one that is not there: the sun and the day at night, the moon, the stars and the night by day. Hidden this
+   way, their small pictures still load, so they are there at a flip of the theme switch. */
 :root[data-theme="dark"] :is(.scene-sun, .scene-sky-color.is-day),
 :root:not([data-theme="dark"]) :is(.scene-moon, .scene-stars, .scene-sky-color.is-night) {
   visibility: hidden;
@@ -122,7 +123,7 @@
 
 /* With less motion, the sun and the moon change at once, and the clouds stand still where they are. */
 @media (prefers-reduced-motion: reduce) {
-  .has-turned > * {
+  .has-turned > :not(.scene-cloud-way) {
     animation: none !important;
   }
 

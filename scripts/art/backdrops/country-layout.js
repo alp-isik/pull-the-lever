@@ -69,12 +69,12 @@ function placePath(ground, toys, { from, points, ends }) {
   };
 }
 
-// far, near: see COUNTRY.
+// far, near: see COUNTRY. Its colors get only half of the haze, or a far field turns gray.
 function placeField(ground, { crop, far, near, isBehind = false }) {
   const x = (near[0] + near[1]) / 2;
   const row = getLine(ground, x, !isBehind) + (far[2] + near[2]) / 2;
   const size = getSizeAt(ground, x, row);
-  return { crop, far, near, isFront: !isBehind, size, haze: getHaze(size) };
+  return { crop, far, near, isFront: !isBehind, size, haze: getHaze(size) / 2 };
 }
 
 // One tile of COUNTRY, ready to draw: { ground, fields, paths, water, toys }, the toys from far to near. facts:

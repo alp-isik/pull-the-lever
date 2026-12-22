@@ -60,10 +60,10 @@ The speaker button next to the theme switch turns all of it on or off. A volume 
 
 ## The look
 
-The game has a light and a dark mode. It follows the device setting, also when that changes while the game is open, until you pick a mode: the wooden slide in the top corner switches it. The sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
+The game has a light and a dark mode. It follows the device setting, also when that changes while the game is open, until you pick a mode: the wooden slide in the top corner switches it. The sun lies on the left by day, the moon on the right at night. The browser keeps the choice. The same sun and moon stand in the sky over the tracks: when you flip the slide, one goes down behind the land and the other one comes up.
 
 The page around the scene is painted wood too, in black and white. The night is the mirror of the day: what is black by day is white at night, and the scene is the same world with the light off. The rim of a part says what it is: black (white at night) is a part you can press, gray is a sign to read, and a wide black one (white at night) is your pick. Red only means danger: a delete button or an error.
 
-Click the trolley on the front page, or on any question before you answer, and it backs out to the left, and the trolley of the next city rolls in from there. What lies behind the tracks changes with it: each city behind its own trolley, and green hills behind the one of the countryside. The question, the answers and the people on the tracks stay as they are. It is the one of your game from then on, also of a game that goes on. You can answer while the trolleys change: your answer counts at once, and the new trolley takes your track when it is there. In the question with two passengers, they sit in the new trolley too.
+Click the trolley on the front page, or on any question before you answer, and it backs out to the left, and the trolley of the next city rolls in from there. What lies behind the tracks changes with it: each city behind its own trolley, and hills with farms, sheep and a mill behind the one of the countryside. The question, the answers and the people on the tracks stay as they are. It is the one of your game from then on, also of a game that goes on. You can answer while the trolleys change: your answer counts at once, and the new trolley takes your track when it is there. In the question with two passengers, they sit in the new trolley too.
 
 How the pictures are made: [The art](art.md).

@@ -1,6 +1,6 @@
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
-   least 1040 units across (the lever, every doll and a part of the tram) and the 700 rows from -58 to 642: the sun
+   least 1040 units across (the lever, every doll and a part of the tram) and the 700 rows from -55 to 645: the sun
    or the moon in the sky, the roofs and the hills under it, the dolls' flight to the blood and the wreck in front of
    the lower track, with room for the soft edge at the bottom, which is 3% of the window. But no more than the images
    have pixels for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window
@@ -73,13 +73,13 @@
   initial-value: 0px;
 }
 
-/* --stage-top: where the top of the stage lies in the window. Rows -58 to 642 are in the middle, with
+/* --stage-top: where the top of the stage lies in the window. Rows -55 to 645 are in the middle, with
    the sky and the whole city in them. The window never shows past the stage at the bottom. */
 .scene-window {
   --unit: min(100cqw / 1040, 100cqh / 700, var(--unit-limit));
   --stage-top: max(
     calc(100% - 724 * var(--unit)),
-    min(calc(50% - 292 * var(--unit)), calc(100% - 642 * var(--unit)))
+    min(calc(50% - 295 * var(--unit)), calc(100% - 645 * var(--unit)))
   );
   position: relative;
   overflow: hidden;
@@ -423,7 +423,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tram-wait,
-  .scene-moving {
+  .scene-moving.is-sails,
+  .scene-moving.is-sheep {
     animation: none;
   }
 }

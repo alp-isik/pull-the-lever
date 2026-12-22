@@ -226,10 +226,10 @@ test("day and night: the photo changes with the page", async () => {
     page
       .locator(".photo-land")
       .evaluateAll((all) => all.map((part) => part.style.backgroundImage).join(" "));
-  assert.match(await getLand(), /hills\/night-3/);
+  assert.match(await getLand(), /hills\/night-1/);
   assert.doesNotMatch(await getLand(), /day-/);
   await page.getByRole("button", { name: "Switch to light mode" }).click();
-  assert.match(await getLand(), /hills\/day-3/);
+  assert.match(await getLand(), /hills\/day-1/);
   assert.doesNotMatch(await getLand(), /night-/);
 });
 
