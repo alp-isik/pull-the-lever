@@ -1,11 +1,12 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   MAX_DILEMMA_LENGTH,
   MAX_PEOPLE_ON_TRACK,
   MAX_TRACK_LABEL_LENGTH,
   MIN_PEOPLE_ON_TRACK,
 } from "../../../../shared/limits.js";
-import { addDilemma, updateDilemma } from "../../api.js";
+import { addDilemma, SERVER_DOWN_MESSAGE, updateDilemma } from "../../api.js";
+import { announce } from "../../browser/announce.js";
 import {
   card,
   choiceArrow,
@@ -15,8 +16,9 @@ import {
 } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import FieldError from "../forms/FieldError.jsx";
+import FormMessage from "../forms/FormMessage.jsx";
+import { announceExcess, describeExcess } from "../forms/textLength.js";
 import { ChevronDownIcon } from "../icons.jsx";
-import Notice from "../Notice.jsx";
 import { isSessionEnded } from "./session.js";
 
 const peopleChoices = [];
@@ -45,19 +47,33 @@ function toForm(dilemma) {
   };
 }
 
-// A message for each text field that is empty or only spaces, by field name.
-// The fields cannot get too long, because maxLength stops the typing. The server checks again.
-function findFieldErrors(form) {
-  const fieldErrors = {};
-  if (form.text.trim() === "") {
-    fieldErrors.text = "Write the dilemma.";
-  }
-  for (const name of ["doNothingLabel", "pullTheLeverLabel"]) {
-    if (form[name].trim() === "") {
-      fieldErrors[name] = "Write who is on this track.";
-    }
-  }
-  return fieldErrors;
+// What a text field takes, by its name, in the order of the form.
+const TEXT_FIELDS = {
+  text: { maxLength: MAX_DILEMMA_LENGTH, blankMessage: "Write the dilemma." },
+  doNothingLabel: {
+    maxLength: MAX_TRACK_LABEL_LENGTH,
+    blankMessage: "Write who is on this track.",
+  },
+  pullTheLeverLabel: {
+    maxLength: MAX_TRACK_LABEL_LENGTH,
+    blankMessage: "Write who is on this track.",
+  },
+};
+
+// The text fields that are empty or only spaces.
+function findBlankFields(form) {
+  return Object.keys(TEXT_FIELDS).filter((name) => form[name].trim() === "");
+}
+
+// A message for each text field that the admin must fix, by its name: it is too long, or it was blank at the
+// last press on the button. "" for the others. The server checks again.
+function describeFields(form, blankFields) {
+  return Object.fromEntries(
+    Object.entries(TEXT_FIELDS).map(([name, { maxLength, blankMessage }]) => [
+      name,
+      blankFields.includes(name) ? blankMessage : describeExcess(form[name], maxLength),
+    ]),
+  );
 }
 
 // Turn the fields of one track into the shape the API expects.
@@ -87,9 +103,8 @@ function TrackFields({ answer, title, hint, form, fieldErrors, isSending, onChan
           name={labelName}
           required
           readOnly={isSending}
-          maxLength={MAX_TRACK_LABEL_LENGTH}
           placeholder={answer === "doNothing" ? "5 people" : "1 person"}
-          aria-invalid={Boolean(fieldErrors[labelName])}
+          aria-invalid={fieldErrors[labelName] !== ""}
           aria-describedby={labelErrorId}
           className={textField}
           value={form[labelName]}
@@ -131,8 +146,8 @@ function TrackFields({ answer, title, hint, form, fieldErrors, isSending, onChan
 export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded }) {
   const isEdit = dilemma !== undefined;
   const [form, setForm] = useState(isEdit ? toForm(dilemma) : emptyDilemmaForm);
-  // A message next to each field the admin must fix, by field name.
-  const [fieldErrors, setFieldErrors] = useState({});
+  // The names of the text fields that were blank at the last press on the button.
+  const [blankFields, setBlankFields] = useState([]);
   const [isSending, setIsSending] = useState(false);
   // An error only the server can find, for example when it is down.
   const [errorMessage, setErrorMessage] = useState(null);
@@ -140,19 +155,34 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
   const textCounterId = useId();
   const textErrorId = useId();
 
+  // The message is not a live region (FormMessage.jsx).
+  useEffect(() => {
+    if (errorMessage) {
+      announce(errorMessage, true);
+    }
+  }, [errorMessage]);
+
+  const fieldErrors = describeFields(form, blankFields);
+
   function updateField(event) {
     const { name, value } = event.target;
+    if (name in TEXT_FIELDS) {
+      announceExcess(form[name], value, TEXT_FIELDS[name].maxLength);
+    }
     setForm({ ...form, [name]: value });
     // The admin is fixing this field, so its old message goes.
-    setFieldErrors({ ...fieldErrors, [name]: undefined });
+    setBlankFields(blankFields.filter((blankName) => blankName !== name));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage(null);
-    const newFieldErrors = findFieldErrors(form);
-    setFieldErrors(newFieldErrors);
-    const firstInvalidName = Object.keys(newFieldErrors)[0];
+    const newBlankFields = findBlankFields(form);
+    setBlankFields(newBlankFields);
+    const newFieldErrors = describeFields(form, newBlankFields);
+    const firstInvalidName = Object.keys(newFieldErrors).find(
+      (name) => newFieldErrors[name] !== "",
+    );
     if (firstInvalidName) {
       // Each field's name is the key of its message, so the form finds the field by that name.
       event.currentTarget.elements[firstInvalidName].focus();
@@ -202,9 +232,8 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
           readOnly={isSending}
           // An edit opens in the list, so the focus goes to its first field.
           autoFocus={isEdit}
-          maxLength={MAX_DILEMMA_LENGTH}
           placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
-          aria-invalid={Boolean(fieldErrors.text)}
+          aria-invalid={fieldErrors.text !== ""}
           aria-describedby={`${textCounterId} ${textErrorId}`}
           className={textField}
           value={form.text}
@@ -234,7 +263,9 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
         />
       </div>
 
-      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
+      <FormMessage roomFor={[SERVER_DOWN_MESSAGE]}>
+        {errorMessage && <p className="text-danger-text">{errorMessage}</p>}
+      </FormMessage>
 
       {/* Cancel is on the left, but on a phone the order turns around: the main button comes first. */}
       <div className="flex flex-wrap justify-end gap-3 max-sm:flex-row-reverse max-sm:flex-wrap-reverse max-sm:justify-start">

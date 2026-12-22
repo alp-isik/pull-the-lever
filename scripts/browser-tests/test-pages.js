@@ -842,3 +842,101 @@ test("the mode follows the system setting until the player picks one", async () 
   await page.emulateMedia({ colorScheme: "dark" });
   assert.equal(await getTheme(), "light");
 });
+test("a player who leaves during a vote on a removed dilemma stays on the other page", async () => {
+  await openPage("/play");
+  let letGo;
+  const isHeld = new Promise((resolve) => (letGo = resolve));
+  await page.route("**/votes", async (route) => {
+    await isHeld;
+    await route.fulfill({ status: 404, json: { error: "This dilemma is no longer in the game." } });
+  });
+  await card(/Pull it/).click();
+  await page.getByText("Your pick", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Pull the Lever" }).click();
+  await waitForFocus("Would you pull the lever?");
+  await page.getByRole("link", { name: "Suggest a dilemma" }).focus();
+  const answered = page.waitForResponse("**/votes");
+  letGo();
+  await answered;
+  await page.waitForTimeout(200);
+  assert.equal(await getFocusedText(), "Suggest a dilemma");
+});
+
+test("the admin form keeps a long paste whole, says how much too long it is, and does not send it", async () => {
+  await openPage("/admin");
+  await logIn();
+  await page.getByRole("tab", { name: "Add a dilemma" }).click();
+  let sent = 0;
+  page.on("request", (request) => {
+    sent += request.method() === "POST" ? 1 : 0;
+  });
+  const text = page.getByLabel("The dilemma");
+  const [mainTrack, sideTrack] = await page.getByLabel("Who is on this track?").all();
+  for (const [field, length, message] of [
+    [text, 212, "Too long by 12 characters."],
+    [mainTrack, 31, "Too long by 1 character."],
+  ]) {
+    await field.focus();
+    await page.keyboard.insertText("x".repeat(length));
+    assert.equal((await field.inputValue()).length, length);
+    await getSeenText(message).waitFor();
+    assert.equal(await field.getAttribute("aria-invalid"), "true");
+  }
+  await sideTrack.fill("1 dog");
+  await card("Add to the game").click();
+  assert.equal(await text.evaluate((box) => box === document.activeElement), true);
+  await text.fill("Fine");
+  await card("Add to the game").click();
+  assert.equal(await mainTrack.evaluate((box) => box === document.activeElement), true);
+  assert.equal(sent, 0);
+  await mainTrack.fill("1 cat");
+  await card("Add to the game").click();
+  await page.getByText("Added. It is dilemma 3").first().waitFor();
+  assert.equal(sent, 1);
+});
+
+test("an error of the server does not move the button of an admin form", async () => {
+  const errorTexts = ["Could not reach the server.", "Wrong password."];
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    const name = `${viewport.width}px`;
+    await openPage("/admin", viewport);
+    const getPlace = async (button) => {
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(200);
+      return card(button).evaluate((element) => {
+        const { left, top } = element.getBoundingClientRect();
+        const form = element.form.getBoundingClientRect();
+        return { left, top: top - form.top, formHeight: form.height };
+      });
+    };
+    const logInPlace = await getPlace("Log in");
+    await page.getByLabel("Password", { exact: true }).fill("not the password");
+    await card("Log in").click();
+    await getSeenText(errorTexts[1]).waitFor();
+    assert.deepEqual(
+      await getPlace("Log in"),
+      logInPlace,
+      `the login with a wrong password, ${name}`,
+    );
+    await page.locator("#alert-announcer").getByText(errorTexts[1]).waitFor({ state: "attached" });
+    await page.route("**/api/admin/login", (route) => route.abort());
+    await card("Log in").click();
+    await getSeenText(errorTexts[0]).waitFor();
+    assert.deepEqual(await getPlace("Log in"), logInPlace, `the login without a server, ${name}`);
+    await page.unroute("**/api/admin/login");
+
+    await logIn();
+    await page.getByRole("tab", { name: "Add a dilemma" }).click();
+    await page.getByLabel("The dilemma").fill("A text");
+    await page.getByLabel("Who is on this track?").first().fill("1 cat");
+    await page.getByLabel("Who is on this track?").last().fill("1 dog");
+    const addPlace = await getPlace("Add to the game");
+    await page.route("**/api/admin/dilemmas", (route) => route.abort());
+    await card("Add to the game").click();
+    await getSeenText(errorTexts[0]).waitFor();
+    assert.deepEqual(await getPlace("Add to the game"), addPlace, `the dilemma form, ${name}`);
+    if (viewport !== SMALL_PHONE) {
+      await page.context().close();
+    }
+  }
+});

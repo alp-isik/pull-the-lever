@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from "react";
-import { loginAsAdmin } from "../../api.js";
+import { loginAsAdmin, SERVER_DOWN_MESSAGE } from "../../api.js";
+import { announce } from "../../browser/announce.js";
 import { card, inFieldButton, primaryButton, textField } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import AppLogo from "../AppLogo.jsx";
-import FieldError from "../forms/FieldError.jsx";
+import FormMessage from "../forms/FormMessage.jsx";
 import { EyeIcon, EyeOffIcon } from "../icons.jsx";
 import Notice from "../Notice.jsx";
 
@@ -21,24 +22,23 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
   const [password, setPassword] = useState("");
   const [isPasswordShown, setIsPasswordShown] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  // A message under the field, when the admin sends it blank.
-  const [passwordError, setPasswordError] = useState(null);
-  const [loginError, setLoginError] = useState(null);
+  // What is wrong, as { message, isAboutPassword }, or null.
+  const [problem, setProblem] = useState(null);
   const passwordField = useRef(null);
   const passwordId = useId();
-  const passwordErrorId = useId();
-  const loginErrorId = useId();
+  const messageId = useId();
 
   function handlePasswordChange(event) {
     setPassword(event.target.value);
-    setPasswordError(null);
+    // The message was about the last password, not about the one the admin writes now.
+    setProblem(null);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setLoginError(null);
+    setProblem(null);
     if (password === "") {
-      setPasswordError("Write the password first.");
+      setProblem({ message: "Write the password first.", isAboutPassword: true });
       passwordField.current.focus();
       return;
     }
@@ -48,7 +48,13 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
       await loginAsAdmin(password);
       onLogin();
     } catch (error) {
-      setLoginError(error);
+      // No field: the admin left the page.
+      if (!passwordField.current) {
+        return;
+      }
+      const message = loginErrorMessage(error);
+      setProblem({ message, isAboutPassword: error.status === 401 });
+      announce(message, true);
       setIsSending(false);
       // Select the password, so the admin can type it again at once.
       passwordField.current.focus();
@@ -91,8 +97,8 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
             required
             readOnly={isSending}
             autoComplete="current-password"
-            aria-invalid={passwordError !== null || loginError?.status === 401}
-            aria-describedby={`${passwordErrorId} ${loginErrorId}`}
+            aria-invalid={Boolean(problem?.isAboutPassword)}
+            aria-describedby={messageId}
             className={`${textField} pr-14`}
             value={password}
             onChange={handlePasswordChange}
@@ -108,14 +114,10 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
             {isPasswordShown ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
-        <FieldError id={passwordErrorId} message={passwordError} />
+        <FormMessage id={messageId} roomFor={[SERVER_DOWN_MESSAGE]}>
+          {problem && <p className="text-danger-text">{problem.message}</p>}
+        </FormMessage>
       </div>
-
-      {loginError && (
-        <Notice tone="error">
-          <span id={loginErrorId}>{loginErrorMessage(loginError)}</span>
-        </Notice>
-      )}
 
       <ActionButton
         type="submit"

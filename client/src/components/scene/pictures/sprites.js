@@ -23,7 +23,7 @@ export const PX_PER_UNIT = sizes.pxPerUnit;
 
 // name: the folder and the file in assets/scene/, such as "backdrops/oslo/day-1".
 export function getPictureUrl(name) {
-  return urls[`../../assets/scene/${name}.webp`];
+  return urls[`../../../assets/scene/${name}.webp`];
 }
 
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,

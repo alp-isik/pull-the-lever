@@ -6,27 +6,15 @@ import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
-import { getHits } from "../components/photo/hits.js";
-import { getPhotoPictures } from "../components/photo/photoLayout.js";
-import OptionCard from "../components/play/OptionCard.jsx";
+import preloadPhoto from "../components/photo/preloadPhoto.js";
+import AnswerCards from "../components/play/AnswerCards.jsx";
+import { findUnansweredIndex, keepPick } from "../components/play/dilemmaList.js";
 import Question from "../components/play/Question.jsx";
-import {
-  findOptionOnSide,
-  getResultsDelay,
-  getSide,
-  getStakes,
-  LEVER_ICONS,
-  SIDE_LABELS,
-  SIDES,
-} from "../components/play/sides.js";
+import { getResultsDelay, getSide, getStakes } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
-import {
-  describeResults,
-  findOptionResult,
-  getVoteErrorMessage,
-} from "../components/play/voteTexts.js";
+import { describeResults, getVoteErrorMessage } from "../components/play/voteTexts.js";
 import { saveLastDilemma } from "../components/report/lastDilemma.js";
 import { getAct } from "../components/scene/cast/acts.js";
 import { isDerailed } from "../components/scene/cast/lineup.js";
@@ -34,10 +22,8 @@ import { getTileNumber } from "../components/scene/land/backdrops.js";
 import { getArrivalSeconds } from "../components/scene/motion/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
-  getSprite,
   loadBackdrop,
   PicturesToLoad,
-  preloadPictures,
   preloadScene,
   preloadTram,
   waitForPictures,
@@ -55,30 +41,6 @@ const REMOVED_DILEMMA_MESSAGE = {
 const SAVING_TEXT = "Saving your vote…";
 // The text above waits at least this long, so it does not flash when there is no drive to wait for.
 const SHORTEST_SAVING_WAIT_MS = 500;
-
-// Find the first dilemma at or after startIndex that the player has not answered.
-// Then a page reload does not restart the game, and the player never sees a dilemma twice.
-// Return dilemmas.length when every dilemma from startIndex on is answered.
-function findUnansweredIndex(dilemmas, startIndex) {
-  for (let index = startIndex; index < dilemmas.length; index += 1) {
-    if (dilemmas[index].pickedOptionId === null) {
-      return index;
-    }
-  }
-  return dilemmas.length;
-}
-
-// The group photo of the end screen, ready when the player gets there. dilemmas: with all picks but the
-// last one, which is picked.
-function preloadPhoto(dilemmas, lastDilemma, lastOptionId) {
-  const picks = dilemmas.flatMap(({ id, key, options, pickedOptionId }) => {
-    const pickedId = id === lastDilemma.id ? lastOptionId : pickedOptionId;
-    const option = options.find((item) => item.id === pickedId);
-    return option ? [{ ...option, key, pickedPosition: option.position }] : [];
-  });
-  const mode = document.documentElement.dataset.theme === "dark" ? "night" : "day";
-  preloadPictures(getPhotoPictures(getHits(picks), mode));
-}
 
 export default function PlayPage() {
   // The tram in the scene. A click on it changes it. After a derail, the game has another one at once, and
@@ -312,16 +274,12 @@ export default function PlayPage() {
       }
       setPickedOptionId(voteResults.pickedOptionId);
       // The list keeps every pick, as the server sends it after a reload.
-      setDilemmas((list) =>
-        list.map((item) =>
-          item.id === dilemma.id ? { ...item, pickedOptionId: voteResults.pickedOptionId } : item,
-        ),
-      );
+      setDilemmas((list) => keepPick(list, dilemma.id, voteResults.pickedOptionId));
       // A slow answer used up a part of the wait, or all of it.
       const delaySeconds = Math.max(0, hitTime.current - performance.now()) / 1000;
       setResults({ ...voteResults, isEarlierVote, delaySeconds });
       if (isLastDilemma) {
-        preloadPhoto(dilemmas, dilemma, voteResults.pickedOptionId);
+        preloadPhoto(keepPick(dilemmas, dilemma.id, voteResults.pickedOptionId));
       }
       const { options } = dilemma;
       if (isDerailed(getStakes(options), getSide(options, voteResults.pickedOptionId))) {
@@ -334,6 +292,10 @@ export default function PlayPage() {
         }
       }
     } catch (error) {
+      // The player is on another page now, which keeps its focus and its scroll.
+      if (!isPageOpen.current) {
+        return;
+      }
       // 404: the admin deleted this dilemma while the player was on it. Every vote on it would
       // fail, so drop it and go on to the next one.
       if (error.status === 404) {
@@ -415,27 +377,14 @@ export default function PlayPage() {
       <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
         <Question text={dilemma.text} ref={questionRef} />
 
-        <div
-          className={`${picturesToLoad === "shown" ? "" : "toy-after-vote"} grid grid-cols-2 gap-3 max-[19rem]:grid-cols-1 sm:gap-6`}
-        >
-          {SIDES.map((side) => {
-            const option = findOptionOnSide(dilemma.options, side);
-            return (
-              <OptionCard
-                key={option.id}
-                label={SIDE_LABELS[side]}
-                iconSrc={getSprite(LEVER_ICONS[side]).href}
-                option={option}
-                isPicked={option.id === pickedOptionId}
-                isLocked={hasPicked}
-                result={findOptionResult(results, option.id)}
-                totalVotes={results?.totalVotes}
-                onPick={pickOption}
-                onPointAt={setPointedOptionId}
-              />
-            );
-          })}
-        </div>
+        <AnswerCards
+          options={dilemma.options}
+          pickedOptionId={pickedOptionId}
+          results={results}
+          canPreload={picturesToLoad !== "shown"}
+          onPick={pickOption}
+          onPointAt={setPointedOptionId}
+        />
 
         {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
           On a phone, 2 rows of result or the rare note about an earlier vote can run into the page

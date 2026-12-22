@@ -2,17 +2,10 @@ import { useEffect, useId, useState } from "react";
 import { SERVER_DOWN_MESSAGE } from "../../api.js";
 import { announce } from "../../browser/announce.js";
 import { readSavedForTab, saveForTab } from "../../browser/storage.js";
-import { card, fieldMessage, primaryButton, sameSpot, textField } from "../../styles/classes.js";
+import { card, primaryButton, textField } from "../../styles/classes.js";
+import FormMessage from "./FormMessage.jsx";
+import { announceExcess, describeExcess } from "./textLength.js";
 import ActionButton from "../ActionButton.jsx";
-
-// "" when the text is not too long.
-function describeExcess(text, maxLength) {
-  const excess = text.length - maxLength;
-  if (excess <= 0) {
-    return "";
-  }
-  return `Too long by ${excess} ${excess === 1 ? "character" : "characters"}.`;
-}
 
 // A form with one text box, for the pages where a player writes to the admin.
 // draftKey: the browser keeps the text under this name until it is sent, so a player can look at another
@@ -59,10 +52,7 @@ export default function TextForm({
 
   function handleTextChange(event) {
     const newText = event.target.value;
-    // Once, not again at each key.
-    if (excessMessage === "" && newText.length > maxLength) {
-      announce(describeExcess(newText, maxLength));
-    }
+    announceExcess(text, newText, maxLength);
     changeText(newText);
     // The message was about the last text, not about the one the player writes now.
     setResult(null);
@@ -119,14 +109,10 @@ export default function TextForm({
           aria-invalid={fieldProblem !== ""}
           aria-describedby={`${textCounterId} ${messageId}`}
         />
-        {/* All that the form says to the player comes here. The unseen texts are the longest ones, so
-            also on a phone the room for them is there from the start. */}
-        <div id={messageId} className={`${fieldMessage} ${sameSpot}`}>
-          <p className="invisible">{SERVER_DOWN_MESSAGE}</p>
-          <p className="invisible">{thanks}</p>
+        <FormMessage id={messageId} roomFor={[SERVER_DOWN_MESSAGE, thanks]}>
           {errorMessage && <p className="text-danger-text">{errorMessage}</p>}
           {result?.isSent && <p>{thanks}</p>}
-        </div>
+        </FormMessage>
       </div>
 
       {children}
