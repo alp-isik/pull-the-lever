@@ -116,10 +116,9 @@ main {
   }
 }
 
-/* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
-   until the tram hits the first doll. PlayPage.jsx sets it from timing.js. */
+/* Result bars grow from 0 to the width set in their style attribute, from the moment the tram hits. */
 .bar-grow {
-  animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
+  animation: bar-grow 0.7s ease-out backwards;
 }
 
 @keyframes bar-grow {

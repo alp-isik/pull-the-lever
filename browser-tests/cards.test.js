@@ -190,6 +190,36 @@ for (const phone of PHONES) {
   });
 }
 
+// The answer of the server is there long before the hit. It tells nothing until then.
+test("the percent on the cards waits for the hit, like the words of the result", async () => {
+  const page = await openPlayPage({ width: 1280, height: 800 });
+  const answer = page.waitForResponse("**/votes");
+  await page.getByRole("button", { name: /Pull it/ }).tap();
+  await answer;
+  // What a person sees in each frame, until some frames after the result.
+  const frames = await page.evaluate(async () => {
+    const isVisible = (element) => getComputedStyle(element).visibility === "visible";
+    const frames = [];
+    while (frames.filter(({ hasWords }) => hasWords).length < 5) {
+      await new Promise(requestAnimationFrame);
+      const buttons = [...document.querySelectorAll("main button")];
+      const next = buttons.find((button) => button.textContent.includes("Next dilemma"));
+      const percents = buttons.flatMap((button) => [...button.querySelectorAll(".tabular-nums")]);
+      frames.push({
+        hasWords: next !== undefined && isVisible(next),
+        percents: percents.filter(isVisible).length,
+      });
+    }
+    return frames;
+  });
+  assert.ok(frames.some(({ hasWords }) => !hasWords));
+  assert.deepEqual(
+    frames.filter(({ hasWords, percents }) => percents !== (hasWords ? 2 : 0)),
+    [],
+  );
+  await page.context().close();
+});
+
 // On an upright phone.
 test("the result takes the place of the question, over the land, and the button is under the answers", async () => {
   for (const phone of PHONES) {

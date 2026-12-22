@@ -61,8 +61,8 @@ export default function PlayPage() {
   const [results, setResults] = useState(null);
   // True when the tram has hit, and the server has not answered yet.
   const [isAnswerLate, setIsAnswerLate] = useState(false);
-  // The results show when the tram hits (see the effect below). Until then they are invisible:
-  // they take their room, so the scene does not shrink at the hit, but the Next button can not get
+  // The results show when the tram hits (see the effect below), also those on the cards. Until then the words are
+  // invisible: they take their room, so the scene does not shrink at the hit, but the Next button can not get
   // the focus, so a fast Enter does not skip the results.
   const [areResultsShown, setAreResultsShown] = useState(false);
   const [loadError, setLoadError] = useState(null);
@@ -426,11 +426,7 @@ export default function PlayPage() {
     // On a short wide screen (a phone on its side) the scene is on the left and the choices on
     // the right, so both are in view. The two column boxes are "contents" in the other layouts:
     // their children are then laid out as if the boxes were not there.
-    // --results-delay: the result bars in index.css wait for the tram.
-    <section
-      className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5"
-      style={{ "--results-delay": `${results?.delaySeconds ?? 0}s` }}
-    >
+    <section className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5">
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
         <p className="relative z-1 text-center text-sm font-semibold text-muted max-sm:-order-2">
           Dilemma {currentIndex + 1} of {dilemmas.length}
@@ -466,7 +462,7 @@ export default function PlayPage() {
         <AnswerCards
           options={dilemma.options}
           pickedOptionId={pickedOptionId}
-          results={results}
+          results={areResultsShown || isRewinding ? results : null}
           isRewinding={isRewinding}
           canPreload={picturesToLoad !== "shown"}
           waitTextId={ride ? RIDE_TEXT_ID : null}
