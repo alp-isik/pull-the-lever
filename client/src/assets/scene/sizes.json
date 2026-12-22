@@ -6391,6 +6391,234 @@
     "dolls/untied/you/standing": {
       "width": 62.4,
       "height": 128.8
+    },
+    "grass-blades/a/medium-1/day": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/medium-1/night": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/medium-2/day": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/medium-2/night": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/medium-3/day": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/medium-3/night": {
+      "width": 128,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-1/day": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-1/night": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-2/day": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-2/night": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-3/day": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/large-3/night": {
+      "width": 245,
+      "height": 23,
+      "baseY": 16.2
+    },
+    "grass-blades/a/tracks/straight/day": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/a/tracks/straight/night": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/a/tracks/turnout/day": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/a/tracks/turnout/night": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/b/medium-1/day": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/medium-1/night": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/medium-2/day": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/medium-2/night": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/medium-3/day": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/medium-3/night": {
+      "width": 128,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-1/day": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-1/night": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-2/day": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-2/night": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-3/day": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/large-3/night": {
+      "width": 245,
+      "height": 24,
+      "baseY": 17.1
+    },
+    "grass-blades/b/tracks/straight/day": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/b/tracks/straight/night": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/b/tracks/turnout/day": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/b/tracks/turnout/night": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/c/medium-1/day": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/medium-1/night": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/medium-2/day": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/medium-2/night": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/medium-3/day": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/medium-3/night": {
+      "width": 128,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-1/day": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-1/night": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-2/day": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-2/night": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-3/day": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/large-3/night": {
+      "width": 245,
+      "height": 28,
+      "baseY": 19.8
+    },
+    "grass-blades/c/tracks/straight/day": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/c/tracks/straight/night": {
+      "width": 1956,
+      "height": 106
+    },
+    "grass-blades/c/tracks/turnout/day": {
+      "width": 597,
+      "height": 259
+    },
+    "grass-blades/c/tracks/turnout/night": {
+      "width": 597,
+      "height": 259
     }
   },
   "borderPillar": {

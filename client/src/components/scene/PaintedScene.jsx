@@ -32,6 +32,7 @@ import {
   STEP,
   TILE_WIDTH,
 } from "./geometry.js";
+import { getGroundStyle } from "./grassOptions.js";
 import { KINDS } from "./kinds.js";
 import { getLineup, getReaction } from "./lineup.js";
 import { MOONLIGHT_MATRIX } from "./moonlight.js";
@@ -123,6 +124,7 @@ function getRoundEnd({ stakes, pickedSide }) {
 // onTramChangeStart: gets a promise of the time when the new tram is there (TramButton.jsx), or null.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null.
+// steps: how many steps down the tracks have gone in this game, so the grass stays in its place.
 // act: what a person on a track does before the vote (acts.js), or null.
 export default function PaintedScene({
   pickedSide: answeredSide = null,
@@ -132,6 +134,7 @@ export default function PaintedScene({
   onTramChangeStart = null,
   atRiskSide: pointedSide = null,
   tile = 0,
+  steps = 0,
   arrivingFrom = null,
   act = null,
 }) {
@@ -265,7 +268,7 @@ export default function PaintedScene({
         >
           <div className="scene-near">
             <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
-              <div className="scene-ground" />
+              <div className="scene-ground" style={getGroundStyle(tile, steps)} />
               {isArriving && <Plants tile={tile} place={-1} y={beforeY} part="near" />}
               <Plants tile={tile} place={0} y={0} part="near" />
               {pickedSide && <Plants tile={tile} place={1} y={nextY} part="near" />}

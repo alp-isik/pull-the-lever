@@ -16,25 +16,27 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "./geometry.js";
+import { GRASS_BLADES_FOLDER, grassOption, SHADE_ROOM } from "./grassOptions.js";
 import { Picture } from "./Sprite.jsx";
-import { getSprite, PicturesToLoad, PLAYER_FRAMES } from "./sprites.js";
+import { getPictureUrl, getSprite, PicturesToLoad, PLAYER_FRAMES } from "./sprites.js";
 
 // The name of the grass picture over a track part, in this mode.
 function getGrassName(part, mode) {
-  return `grass-blades/${part}/${mode === "dark" ? "night" : "day"}`;
+  return `${GRASS_BLADES_FOLDER}/${part}/${mode === "dark" ? "night" : "day"}`;
 }
 
 // A picture that repeats along the straight tracks, for the defs of the SVG. pieces: how many straight
-// pieces of track it is wide.
-function PiecePattern({ id, name, pieces = 1 }) {
+// pieces of track it is wide. room: how far it reaches above and below the track.
+function PiecePattern({ id, name, href, pieces = 1, room = 0 }) {
   const piece = getSprite("tracks/straight");
   const width = TRACK_PIECE_WIDTH * pieces;
+  const height = piece.height + 2 * room;
   return (
-    <pattern id={id} patternUnits="userSpaceOnUse" width={width} height={piece.height}>
+    <pattern id={id} patternUnits="userSpaceOnUse" width={width} height={height}>
       <image
-        href={getSprite(name).href}
+        href={href ?? getSprite(name).href}
         width={width}
-        height={piece.height}
+        height={height}
         preserveAspectRatio="none"
       />
     </pattern>
@@ -49,6 +51,13 @@ export function TrackPattern({ id, grassId }) {
   return (
     <>
       <PiecePattern id={id} name="tracks/straight" />
+      {grassOption && (
+        <PiecePattern
+          id={`${id}-shade`}
+          href={getPictureUrl("ground/shade/straight")}
+          room={SHADE_ROOM}
+        />
+      )}
       {hasGrass && (
         <PiecePattern
           id={grassId}
@@ -61,17 +70,33 @@ export function TrackPattern({ id, grassId }) {
 }
 
 // A painted track part with its left edge at x, and its rails' middle line at railsY. href: another
-// picture of the same size, such as its grass.
-function TrackPart({ name, x, railsY, href, className = "scene-sprite" }) {
+// picture of the same size, such as its grass. room: how far that one reaches above and below the part.
+function TrackPart({ name, x, railsY, href, room = 0, className = "scene-sprite" }) {
   const sprite = getSprite(name);
   return (
     <image
       className={className}
       href={href ?? sprite.href}
       x={x}
-      y={railsY - sprite.railsY}
+      y={railsY - sprite.railsY - room}
       width={sprite.width}
-      height={sprite.height}
+      height={sprite.height + 2 * room}
+    />
+  );
+}
+
+// The soft shade on the grass around the buffer stop: it also reaches past its end.
+function BufferStopShade({ railsY }) {
+  const sprite = getSprite("tracks/buffer-stop");
+  return (
+    <image
+      className="scene-grass"
+      href={getPictureUrl("ground/shade/buffer-stop")}
+      x={TRACK_END_X}
+      y={railsY - sprite.railsY - SHADE_ROOM}
+      width={sprite.width + SHADE_ROOM}
+      height={sprite.height + 2 * SHADE_ROOM}
+      preserveAspectRatio="none"
     />
   );
 }
@@ -130,20 +155,37 @@ export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatte
   const endedSide = { top: "bottom", bottom: "top" }[endSide];
   const straightTracks = getStraightTracks(endSide, startX);
   // The pattern starts at x 0 of the tile, so the sleepers of every track line up.
-  const drawStraight = (className, id) =>
+  const drawStraight = (className, id, room = 0) =>
     straightTracks.map((track) => (
-      <g key={`${track.y}-${track.from}`} transform={`translate(0 ${track.y - piece.railsY})`}>
+      <g
+        key={`${track.y}-${track.from}`}
+        transform={`translate(0 ${track.y - piece.railsY - room})`}
+      >
         <rect
           className={className}
           x={track.from}
           width={track.to - track.from}
-          height={piece.height}
+          height={piece.height + 2 * room}
           fill={`url(#${id})`}
         />
       </g>
     ));
   return (
     <g className={`scene-tracks-${place}`} transform={`translate(${x} ${y})`}>
+      {grassOption && (
+        <>
+          {drawStraight("scene-grass", `${patternId}-shade`, SHADE_ROOM)}
+          <TrackPart
+            name="tracks/turnout"
+            x={TURNOUT.left}
+            railsY={getTrackY("top")}
+            href={getPictureUrl("ground/shade/turnout")}
+            room={SHADE_ROOM}
+            className="scene-grass"
+          />
+          {endedSide && <BufferStopShade railsY={getTrackY(endedSide)} />}
+        </>
+      )}
       {drawStraight("scene-sprite", patternId)}
       <TrackPart name="tracks/turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
       <Blades isSet={!isNow && endSide === "bottom"} />

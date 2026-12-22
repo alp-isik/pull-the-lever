@@ -177,6 +177,32 @@
   background-image: url("./assets/scene/ground/night.webp");
 }
 
+/* A grass to choose (grassOptions.js): the blades, and over them the soft light and shade. The light is the
+   same picture by day and by night. It only makes the blades darker. */
+.scene-ground[style] {
+  --blades: var(--day);
+  background-image: var(--light), var(--blades);
+  background-blend-mode: multiply;
+  background-size:
+    calc(var(--light-width) * var(--unit)) calc(var(--light-height) * var(--unit)),
+    calc(var(--blades-width) * var(--unit)) calc(var(--blades-height) * var(--unit));
+  background-position: calc(var(--ground-x) * var(--unit)) calc(var(--ground-y) * var(--unit));
+}
+
+/* The grass gets darker to the front, below the lower track, so the ground has depth. It stays with the
+   window when the tracks go a step down. */
+.scene-near:has(> .scene-drop > .scene-ground[style])::after {
+  content: "";
+  position: absolute;
+  inset: calc(500 * var(--unit)) 0 0;
+  background-image: linear-gradient(to bottom, transparent, rgb(22 62 12 / 0.34));
+}
+
+:root[data-theme="dark"] .scene-ground[style] {
+  --blades: var(--night);
+  background-image: var(--light), var(--blades);
+}
+
 /* A plant in the grass and its shadow, in the colors of the shadows of the sprites (Plants.jsx). */
 .scene-plant,
 .scene-plant-shadow {

@@ -104,6 +104,8 @@ export default function PlayPage() {
   const [driveCount, setDriveCount] = useState(0);
   // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
   const [tile, setTile] = useState(0);
+  // How many steps down the tracks have gone: one for each pull (geometry.js: STEP).
+  const [steps, setSteps] = useState(0);
   // The round before, as { stakes, pickedSide, tram }, while the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
@@ -247,6 +249,7 @@ export default function PlayPage() {
     flushSync(() => {
       setTram(getTram());
       setPreviousRound(round);
+      setSteps((count) => (round?.pickedSide === "bottom" ? count + 1 : count));
       setIsArriving(round !== null);
       setDilemmas(list);
       setCurrentIndex(index);
@@ -399,6 +402,7 @@ export default function PlayPage() {
               onTramChangeStart={waitForNewTram}
               atRiskSide={atRiskSide}
               tile={tile}
+              steps={steps}
               arrivingFrom={previousRound}
               act={getAct(dilemma.key)}
             />
