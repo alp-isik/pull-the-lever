@@ -27,7 +27,6 @@ export const COUNTRY_TOYS = {
   "apple-tree": { kind: "tree", height: 47.88, width: 39.9, ground: 0.28, isPlant: true },
   birch: { kind: "tree", height: 68.4, width: 29.4, ground: 0.27, isPlant: true },
   poplars: { kind: "tree", height: 79.8, width: 65.3, ground: 0.76, isPlant: true },
-  hedge: { kind: "tree", height: 14, width: 54.5, isPlant: true },
   hedgerow: { kind: "tree", height: 22, width: 58.3, isPlant: true },
   "sheep-grazing": { kind: "animal", height: 18, width: 25.1, isWhite: true },
   "sheep-looking": { kind: "animal", height: 20, width: 25.5, isWhite: true },
@@ -60,7 +59,7 @@ export const PATH_FLATNESS = 0.36;
 // land: see shapeLand in country-land.js.
 // fields: each lies on its hill like a cloth: crop (a picture field-<crop>), and its upper and its lower edge (far, near),
 // each from one x to another, this many units under the line where the hill starts. isBehind: on the hills behind.
-// water: [name, x, row]. paths: each from the door of a house, or from a spot, through its points. It ends at another
+// water: [name, x, row]. paths: each from the door of a house through its points. It ends at another
 // path ("path"), or it goes over the top of a hill ("over").
 // toys: [name, x, row, options]. isMirrored; count: how many pieces of a fence stand side by side; liftsHead: this
 // sheep moves.

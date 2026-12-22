@@ -54,15 +54,14 @@ function placeToy(
   };
 }
 
-// The points of a path as [x, row, size]. from: the name of a house, or a point.
+// The points of a path as [x, row, size], from the door of its house.
 function placePath(ground, toys, { from, points, ends }) {
   const house = toys.find(({ name }) => name === from);
-  if (typeof from === "string" && !house)
-    throw new Error(`A path from "${from}", which is not there.`);
-  const start = house ? getDoor(house) : from;
+  if (!house) throw new Error(`A path from "${from}", which is not there.`);
+  const start = getDoor(house);
   const all = [start, ...points];
   return {
-    house: house?.id ?? null,
+    house: house.id,
     ends,
     isFront: isOnFront(ground, ...start),
     points: all.map(([x, row]) => [x, row, getSizeAt(ground, x, row)]),

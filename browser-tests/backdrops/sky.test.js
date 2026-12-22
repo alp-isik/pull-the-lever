@@ -7,7 +7,7 @@ import { getAnswer } from "../helpers/steps.js";
 import { openPage, page } from "./player.js";
 
 // The roofs of the cities reach up to this row of the stage (styles/sky.css).
-const ROOF_ROW = 9;
+const ROOF_ROW = 2;
 // At least this share of the sun is above them, also in the lowest window.
 const LEAST_FREE = 0.85;
 // A flip takes 1.2 seconds.

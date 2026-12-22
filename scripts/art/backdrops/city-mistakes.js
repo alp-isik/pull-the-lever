@@ -1,7 +1,7 @@
 // Finds what could not be real in a tile of a city: a house in the water, a boat on land, water that ends in a
 // straight cut, a bridge that does not meet the land, a toy on the wrong ground or in the wrong climate, a
 // mirrored clock, the same toy twice side by side, two toys in one spot, a near thing that hides what is behind
-// it, or a landmark behind the waiting tram. city-layout.js runs it.
+// it, a roof that reaches up to the sun, or a landmark behind the waiting tram. city-layout.js runs it.
 import { readFileSync } from "node:fs";
 import {
   FAR_LIFT,
@@ -35,6 +35,8 @@ const WAITING_TRAM = {
   top: MAIN_Y - TRAM_ROOF + FAR_LIFT,
 };
 const MAX_LANDMARK_HIDDEN = 0.25;
+// No roof reaches higher than this row, so the sun and the moon stand free over the city (styles/sky.css).
+const SKY_ROW = 88;
 // Ground that is not land or water: the kinds that only carry what stands on them.
 const GROUND_KINDS = new Set(["water", "shore", "sand"]);
 
@@ -123,6 +125,7 @@ export function findMistakes(rows, { facts, plants }) {
 
   for (const toy of all) {
     const fact = facts[toy.name] ?? {};
+    if (toy.top < SKY_ROW) say(toy, "reaches up to the sun");
     if (fact.ground === "sand" && !isOnSand(toy)) say(toy, "needs sand under it");
     if (fact.noFlip && toy.flip) say(toy, "mirrored, but it has letters, a clock or a known shape");
     if (fact.landmark && !isBeside(toy, WAITING_TRAM)) {

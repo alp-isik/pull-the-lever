@@ -35,12 +35,12 @@
   background-image: var(--night);
 }
 
-/* The sun and the moon: in the middle between the top of the window and the highest roofs of the cities, on row 9 of
-   the stage. They are 72 units high. A low window has only 64 rows of sky, so there the foot of the sun is
+/* The sun and the moon: in the middle between the top of the window and the highest roofs of the cities, on row 2 of
+   the stage. The sun is 66 units high. A low window has only 57 rows of sky, so there the foot of the sun is
    behind the far roofs. */
 .scene-sun,
 .scene-moon {
-  top: max(var(--unit), (var(--stage-top) + (9 - 72) * var(--unit)) / 2);
+  top: max(var(--unit), (var(--stage-top) + (2 - 66) * var(--unit)) / 2);
 }
 
 /* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the

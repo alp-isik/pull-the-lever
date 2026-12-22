@@ -12,14 +12,14 @@ The pictures in `client/src/assets/` are in git. Their source art is not: large 
 | `node scripts/art/cut-toy-parts.js` | The signs, the sun and the moon in `assets/toy/`                        |
 | `node scripts/art/make-app-icon.js` | The icons and the logo in `client/public/`, from the lever of the scene |
 
-| Folder in `scripts/art/` | What it holds                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| `palette.js`             | The colors. Each one is a "from", as in the source art, and a "to".                           |
-| `sheet-map/`             | What lies where on the sheets, and how big and sharp each picture gets.                       |
+| Folder in `scripts/art/` | What it holds                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `palette.js`             | The colors. Each one is a "from", as in the source art, and a "to".                                    |
+| `sheet-map/`             | What lies where on the sheets, and how big and sharp each picture gets.                                |
 | `cut/`                   | Cuts the tram, the player, the things, the dolls, the plants, the sky and the tracks off their sheets. |
-| `paint/`                 | Makes the grass, the shade of the tracks on it, and the grass blades.                         |
-| `backdrops/`             | Makes the countryside and the cities behind the tracks, with their borders.                         |
-| `tools/`                 | What they share: read a sheet, remove the green, find the parts, change a color.              |
+| `paint/`                 | Makes the grass, the shade of the tracks on it, and the grass blades.                                  |
+| `backdrops/`             | Makes the countryside and the cities behind the tracks, with their borders.                            |
+| `tools/`                 | What they share: read a sheet, remove the green, find the parts, change a color.                       |
 
 ## The scene images
 
@@ -74,7 +74,7 @@ To add a toy: its picture in `art-source/raw/country/`, a line in `COUNTRY_TOYS`
 
 ## The cities
 
-A city is not one painting. Each thing in it is a painted toy of its own, and `backdrops/cities.js` has the rows of toys of each city, from far to near. `city-layout.js` places them, and `city-mistakes.js` stops the script when a city could not be real, such as a house in the water, a bridge that does not meet the land, or a landmark behind the waiting tram. The message names the toy and its place.
+A city is not one painting. Each thing in it is a painted toy of its own, and `backdrops/cities.js` has the rows of toys of each city, from far to near. `city-layout.js` places them, and `city-mistakes.js` stops the script when a city could not be real, such as a house in the water, a bridge that does not meet the land, a roof that reaches up to the sun, or a landmark behind the waiting tram. The message names the toy and its place.
 
 - **Every tile joins every other tile.** The outer edges of a tile are those of the countryside, and in every city the same river with a low quay runs through all 3 tiles at the same height.
 - **A border** splits each backdrop from the grass (`BORDERS` in `cities.js`, `cut-borders.js`): a quay along water, and a wall on land. The script repeats one period of a painted strip a whole number of times across a tile, so it runs on over each join.

@@ -146,12 +146,12 @@
       "height": 245
     },
     "sky/sun": {
-      "width": 65.1,
-      "height": 65.1
+      "width": 59.5,
+      "height": 59.5
     },
     "sky/moon": {
-      "width": 63,
-      "height": 65.1
+      "width": 57.5,
+      "height": 59.5
     },
     "sky/cloud-wide/day": {
       "width": 135,

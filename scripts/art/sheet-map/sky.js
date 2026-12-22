@@ -5,8 +5,8 @@ export const SKY_SHEETS = [
   {
     source: "round10/toy-switch",
     toys: [
-      { name: "sun", width: 72 },
-      { name: "moon", width: 70 },
+      { name: "sun", width: 66 },
+      { name: "moon", width: 64 },
     ],
   },
   {

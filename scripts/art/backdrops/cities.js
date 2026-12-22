@@ -241,7 +241,7 @@ export const CITIES = {
     ],
     // The Bosphorus: the bridge, and the Ortakoy mosque at the water.
     [
-      getFarRow([["nature/2", 42], ["istanbul-2/5", 58], ["nature/2", 38], ["istanbul-3/6", 44], ["nature/2", 44], ["istanbul-2/2", 44]]),
+      getFarRow([["nature/2", 42], ["istanbul-2/5", 52], ["nature/2", 38], ["istanbul-3/6", 44], ["nature/2", 44], ["istanbul-2/2", 44]]),
       getMiddleRow([["nature/2", 44], ["istanbul-3/2", 64], ["istanbul-2/2", 60], ["nature/2", 50], ["istanbul-3/6", 60], ["istanbul-3/1", 64]]),
       getBay(672, 4),
       getRiver(672),
@@ -253,7 +253,7 @@ export const CITIES = {
     ],
     // Beyoglu: the Galata Tower over the quay of Karakoy, the old apartments, and the towers of Levent far away.
     [
-      getFarRow([["istanbul-2/5", 62], ["istanbul-3/2", 48], ["nature/2", 38], ["istanbul-2/5", 60], ["istanbul-3/6", 44], ["nature/6", 42]]),
+      getFarRow([["istanbul-2/5", 52], ["istanbul-3/2", 48], ["nature/2", 38], ["istanbul-2/5", 52], ["istanbul-3/6", 44], ["nature/6", 42]]),
       getMiddleRow([["nature/6", 48], ["istanbul-3/1", 68], ["istanbul-2/2", 62], ["istanbul-3/2", 68], ["istanbul-3/6", 62], ["nature/2", 44], ["istanbul-3/1", 70]]),
       RIVER,
       getFrontRow(44, [["nature/2", 46], ["istanbul-3/1", 82], ["istanbul-3/4", 70], ["nature/6", 54], ["istanbul-3/2", 82], ["nature/1", 46], ["istanbul-2/2", 70], ["istanbul-3/6", 74], ["nature/6", 54], ["istanbul-1/3", 112], ["istanbul-3/1", 84], ["istanbul-2/2", 70], ["istanbul-3/1", 84], ["nature/1", 46], ["istanbul-2/1", 68], ["istanbul-3/3", 80], ["nature/2", 46], ["istanbul-3/2", 80], ["istanbul-3/6", 72], ["nature/6", 54], ["istanbul-2/1", 66], ["istanbul-3/4", 70], ["nature/1", 46]]),
@@ -297,7 +297,7 @@ export const CITIES = {
   melbourne: [
     // The Yarra: Flinders Street Station, the bridge over the river and the spire of the Arts Centre.
     [
-      getFarRow([["melbourne-1/6", 68], ["nature/2", 38], ["melbourne-3/4", 54], ["melbourne-3/3", 54], ["melbourne-1/6", 66], ["nature/2", 36]]),
+      getFarRow([["melbourne-1/6", 52], ["nature/2", 38], ["melbourne-3/4", 52], ["melbourne-3/3", 52], ["melbourne-1/6", 52], ["nature/2", 36]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-3/3", 72], ["melbourne-2/4", 66], ["melbourne-3/4", 72], ["melbourne-1/6", 80], ["melbourne-2/4", 64], ["melbourne-3/2", 54]]),
       getBay(790, 3),
       getRiver(790),
@@ -308,7 +308,7 @@ export const CITIES = {
     ],
     // The centre along the Yarra: the Exhibition Building in its garden, the cathedral and the shops.
     [
-      getFarRow([["melbourne-1/6", 70], ["melbourne-3/3", 56], ["melbourne-3/4", 56], ["melbourne-1/6", 66], ["nature/2", 38]]),
+      getFarRow([["melbourne-1/6", 52], ["melbourne-3/3", 52], ["melbourne-3/4", 52], ["melbourne-1/6", 52], ["nature/2", 38]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-2/4", 66], ["melbourne-3/3", 72], ["melbourne-1/6", 82], ["melbourne-3/4", 72], ["melbourne-2/4", 66]]),
       RIVER,
       getFrontRow(44, [["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/1", 72], ["melbourne-2/6", 50], ["melbourne-3/2", 64], ["melbourne-2/6", 52], ["melbourne-3/2", 64], ["melbourne-2/4", 76], ["melbourne-1/2", 88], ["melbourne-2/6", 52], ["melbourne-1/5", 98], ["melbourne-2/6", 50], ["melbourne-2/3", 84], ["melbourne-3/3", 84], ["melbourne-2/6", 52], ["melbourne-2/1", 62], ["melbourne-3/6", 66], ["melbourne-2/6", 50], ["melbourne-3/2", 62], ["melbourne-3/1", 72], ["melbourne-2/4", 74], ["melbourne-2/6", 50]]),
@@ -316,7 +316,7 @@ export const CITIES = {
     ],
     // The beach where the Yarra flows into the bay: the bathing boxes of Brighton, bungalows and terraces with the towers far away.
     [
-      getFarRow([["nature/2", 38], ["melbourne-1/6", 64], ["nature/2", 40], ["melbourne-3/4", 48], ["melbourne-3/3", 48]]),
+      getFarRow([["nature/2", 38], ["melbourne-1/6", 52], ["nature/2", 40], ["melbourne-3/4", 48], ["melbourne-3/3", 48]]),
       getMiddleRow([["melbourne-2/6", 48], ["melbourne-2/1", 50], ["melbourne-3/5", 48], ["nature/2", 42], ["melbourne-3/2", 54], ["melbourne-3/1", 58]]),
       { kind: "land", left: 44, base: 224, far: 0.08, gap: 3, toys: [["melbourne-2/6", 52], ["melbourne-3/5", 54], ["nature/1", 44], ["melbourne-2/1", 60], ["melbourne-2/6", 50], ["melbourne-3/1", 70], ["nature/2", 44], ["melbourne-3/5", 54]] },
       SAND,
