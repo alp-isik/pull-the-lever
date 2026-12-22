@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import { getHits } from "../src/components/photo/hits.js";
-import { getPhotoLayout } from "../src/components/photo/photoLayout.js";
+import { BOARD_BOTTOM, getPhotoLayout } from "../src/components/photo/photoLayout.js";
 import { describePhoto, getBoardText } from "../src/components/photo/photoText.js";
 
 // The pick of one track of a starter dilemma, as the summary API sends it.
@@ -201,6 +201,19 @@ describe("the places on the photo", () => {
         expect(y + height).toBeLessThan(size.height);
       }
     }
+  });
+
+  test.each(Object.keys(GAMES))("%s: the board hides nobody and nothing", (name) => {
+    const hidden = SIZES.flatMap((size) => {
+      const boardTop = size.height - BOARD_BOTTOM - size.boardHeight;
+      const boardLeft = (size.width - size.boardWidth) / 2;
+      return getPhotoLayout({ hits: getHits(GAMES[name]), ...size })
+        .toys.filter((toy) => /dolls|things/.test(toy.name))
+        .filter(({ y, height }) => y + height > boardTop + 2)
+        .filter(({ x, width }) => x + width > boardLeft && x < boardLeft + size.boardWidth)
+        .map((toy) => `${toy.name} at ${size.width} px`);
+    });
+    expect(hidden).toEqual([]);
   });
 
   test("a doll never stands right next to the same doll", () => {

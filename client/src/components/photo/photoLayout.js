@@ -163,13 +163,15 @@ function placeDolls(rows) {
 }
 
 // The car and the money. More than one of a kind stand one behind the other.
-// half: half the width of the group. side: the free room next to it.
-function placeThings(hits, { isWide, half, side }) {
+// half: half the width of the group. side: the free room next to it. boardHalf: half the width of the board.
+function placeThings(hits, { isWide, half, side, boardHalf }) {
   const hasDolls = half > 0;
+  // The money lies as low as the board, so it stays next to it.
+  const besideX = Math.max(half + Math.min(300, side - 95), boardHalf + 80);
   const spots = isWide
     ? {
         car: { x: hasDolls ? half + Math.min(175, side - 160) : 0, y: 6 },
-        bag: { x: hasDolls ? half + Math.min(300, side - 95) : 190, y: hasDolls ? -58 : -20 },
+        bag: { x: hasDolls ? besideX : 190, y: hasDolls ? -58 : -20 },
       }
     : {
         car: { x: hasDolls ? 125 - half : -70, y: hasDolls ? -58 : 0 },
@@ -212,12 +214,13 @@ export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight })
   const side = (width * (0.5 - FADE)) / unit - half;
   const depth = getDepth(rowCount);
 
+  const boardHalf = boardWidth / 2 / unit;
   const tramX = -half - Math.min(215, Math.max(side - 195, 150));
 
-  const toys = [...placeDolls(rows), ...placeThings(hits, { isWide, half, side })];
+  const toys = [...placeDolls(rows), ...placeThings(hits, { isWide, half, side, boardHalf })];
   if (isWide) {
     const hasYou = dolls.some(({ name }) => name === "you");
-    const leverX = Math.min(-half - Math.min(170, side / 2), -boardWidth / 2 / unit - 105);
+    const leverX = Math.min(-half - Math.min(170, side / 2), -boardHalf - 105);
     toys.push({ name: hasYou ? LEVER_ALONE : PLAYER, x: leverX, y: -34 });
   }
   toys.sort((a, b) => b.y - a.y);
