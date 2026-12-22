@@ -8,7 +8,7 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 2. The player moves
 
-- **Rewind and choose again:** next to "Next dilemma", a button that runs the same question backwards in real time (the trolley back up the track, the dolls up, the lever back) and lets the player choose again, for a wrong press. Decide first: the new vote takes the place of the old one, so a player still counts once, and the result stays hidden or shown after the rewind. Less motion: a plain cut back.
+- **Rewind and choose again:** next to "Next dilemma", a button that runs the same question backwards in real time (the trolley back up the track, the dolls up, the lever back) and lets the player choose again, for a wrong press. Decided: the new vote takes the place of the old one, so a player still counts once. The result hides again until the new vote. Less motion: a plain cut back.
 - **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice. The run, the hop and the door of the ride (`client/src/components/scene/ride/`) are there to use. It still needs: a painted cab with the player at the controls, seen from inside (calm, and a hand on the switch, by day and by night), a place for that window on a phone, a mark on the question that says who decides, the words of the two answers (nobody pulls a lever there), and what the player does after the hit.
 
 ## 3. The review
