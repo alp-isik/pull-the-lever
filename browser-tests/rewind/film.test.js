@@ -105,7 +105,8 @@ for (const [name, { side, ...tracks }] of Object.entries(QUESTIONS)) {
       page.evaluate((drivenMs) => {
         window.scene.pause();
         const { drive } = window.scene;
-        const times = [300, 700, 1100, 1500, 1900, 2300];
+        // Never on the moment where one picture of the lever takes the place of another.
+        const times = [30, 90, 150, 210, 330, 700, 1100, 1500, 1900, 2300];
         const pictures = times.map((ms) => {
           window.scene.showTime(drivenMs === null ? ms : drivenMs - ms);
           return window.readScene();
