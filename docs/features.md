@@ -12,7 +12,7 @@ Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leav
 
 You can stop at any time: the game goes on where you were. The main button of the front page says where that is: “Play”, then “Continue (12 of 21)”, and “See your verdict” when you answered them all.
 
-The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
+The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, which says in short what makes a good question, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
 
 ## The vote
 

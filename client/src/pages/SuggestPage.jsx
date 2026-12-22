@@ -1,4 +1,5 @@
 import { sendSuggestion } from "../api.js";
+import GoodQuestion from "../components/GoodQuestion.jsx";
 import TextForm from "../components/TextForm.jsx";
 import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
 import usePageTitle from "../browser/usePageTitle.js";
@@ -28,6 +29,8 @@ export default function SuggestPage() {
         thanks="Thanks! Your idea is on its way."
         onSend={sendSuggestion}
       />
+
+      <GoodQuestion />
     </section>
   );
 }

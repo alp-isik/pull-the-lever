@@ -8,6 +8,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - A text that is too long stays whole, and the form says by how much. Before, a long paste was cut without a word.
 - Everything the form says comes in one line under the field, with its room there from the start. Before, a message pushed “Send it” down, on a small phone by 108 px.
 - A button that waits for the server keeps its width, in the whole game.
+- Under the form, the Suggest page says what makes a good question, in five short rules with a good and a bad example.
 - For the keyboard and screen readers: after Escape the focus never lands on the hidden volume slider, and a message that was read goes away after 7 seconds.
 
 ![The thanks by day, and a text that is too long at night](images/2026-12-22-form-messages.webp)
