@@ -65,6 +65,24 @@ test("after a failed delete, the admin sees the list as it is now", async () => 
   await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
 });
 
+test("a dilemma that is gone already leaves the list, also when the list does not load again", async () => {
+  await openPage("/admin");
+  await logIn();
+  await card("Delete dilemma 1").click();
+  // Another tab is faster, and then the lists do not load.
+  const [{ id }] = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  await page.request.delete(`${origin}/api/admin/dilemmas/${id}`);
+  await page.route("**/api/admin/suggestions", (route) => route.abort());
+  await card(/^Delete dilemma$/).click();
+  await page.locator("main").getByText("This dilemma does not exist.").waitFor();
+  await page.getByText("First question?").waitFor({ state: "detached" });
+  await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
+  assert.equal(await page.getByText("Deleting…").count(), 0);
+  // The focus is on the next row, which is the first one now.
+  const focused = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  assert.equal(focused, "Delete dilemma 1");
+});
+
 test("the admin buttons say which dilemma, and why an edit has to wait", async () => {
   await openPage("/admin", PHONE);
   await logIn();

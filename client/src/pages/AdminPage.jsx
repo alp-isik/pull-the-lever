@@ -170,20 +170,27 @@ export default function AdminPage() {
   // Delete one item on the server with sendDelete, then take it out of its list with setItems.
   // Return true if the item is gone.
   async function deleteItem(itemId, sendDelete, setItems) {
+    const removeFromList = () =>
+      changeList(setItems, (list) => list.filter((item) => item.id !== itemId));
     setErrorMessage(null);
     try {
       await sendDelete(itemId);
-      changeList(setItems, (list) => list.filter((item) => item.id !== itemId));
+      removeFromList();
       return true;
     } catch (error) {
       showError(error);
       if (isSessionEnded(error)) {
         return false;
       }
-      // The list on screen may be old, for example after a delete in another tab. The message above
-      // stays, also when this fails too.
+      // 404: it is gone already, for example after a delete in another tab. It leaves the list here,
+      // because the reload below can fail.
+      const isGone = error.status === 404;
+      if (isGone) {
+        removeFromList();
+      }
+      // The list on screen may be old. The message above stays, also when this fails too.
       loadLists().catch(() => {});
-      return error.status === 404;
+      return isGone;
     }
   }
 
