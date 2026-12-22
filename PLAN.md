@@ -19,12 +19,6 @@ The whole game once: code, looks, speed, words, phone, keyboard. Then:
 - **The pictures of the first dilemma are over their limit:** 436 to 469 KB by day (the limit is 350 KB) and 389 to 418 KB at night (400 KB), measured with `npm run speed`. Make them lighter, or set another limit.
 - Small: helmet 9, a sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 
-### Hard to follow in the code
-
-Rewrite these so they read from top to bottom, or say why they can not be simpler:
-
-- `pickOption` in `client/src/pages/PlayPage.jsx`: one function for a vote, a slow answer, a vote from another tab, the next trolley after a derail, a removed dilemma and a failed vote.
-
 ## 4. Go live
 
 In this order:
