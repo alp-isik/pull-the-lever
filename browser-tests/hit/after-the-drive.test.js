@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { ANSWERS, FIVE_PEOPLE, OTHER_SIDE } from "../../scripts/start-game.js";
 import { blockVotes, openPlayPage, PASSENGERS, voteAndPause } from "./round.js";
 
-// If the window has room for the player, the tram and the buffer stop after the drive.
+// If the window has room for the player, the tram and the buffer stop after the drive. On a phone: phone.test.js.
 const REST_SCREENS = [
   { screen: { width: 1280, height: 800 }, hasRoom: true },
   { screen: { width: 1280, height: 860 }, hasRoom: true },
@@ -16,8 +16,7 @@ const REST_SCREENS = [
   { screen: { width: 1280, height: 910 }, hasRoom: true },
   { screen: { width: 1280, height: 950 }, hasRoom: true },
   { screen: { width: 1280, height: 960 }, hasRoom: false },
-  { screen: { width: 844, height: 390 }, hasRoom: false },
-  { screen: { width: 390, height: 844 }, hasRoom: false },
+  { screen: { width: 768, height: 1024 }, hasRoom: false },
 ];
 
 for (const { screen, hasRoom } of REST_SCREENS) {

@@ -43,6 +43,14 @@
   top: max(0px, (var(--stage-top) + (2 - 66) * var(--unit)) / 2);
 }
 
+/* On an upright phone the question is over the scene, so they stand under it. */
+@media (width < 40rem) {
+  .scene-sun,
+  .scene-moon {
+    top: calc((var(--text-room) + var(--stage-top) + (2 - 60) * var(--unit)) / 2);
+  }
+}
+
 /* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the
    night by day. */
 :root[data-theme="dark"] :is(.scene-sun, .scene-sky-color.is-day),

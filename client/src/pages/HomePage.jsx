@@ -9,6 +9,7 @@ import ReportLink from "../components/ReportLink.jsx";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import { getTram } from "../components/scene/tram/trams.js";
 import {
+  bigButtons,
   gameButton,
   largeSecondaryButton,
   pageTitle,
@@ -66,8 +67,8 @@ export default function HomePage() {
   }, []);
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center sm:pt-8 short:gap-3 short:pt-0">
-      <div className="flex flex-col items-center gap-4 short:gap-1">
+    <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center max-sm:gap-4 max-sm:pt-2 sm:pt-8 short:gap-3 short:pt-0 short-wide:grid short-wide:grid-cols-[minmax(0,1fr)_52%] short-wide:gap-x-5">
+      <div className="relative z-1 flex flex-col items-center gap-4 short:gap-1 short-wide:col-start-2 short-wide:self-end">
         <p className="text-sm font-bold tracking-widest text-muted uppercase">
           A game of trolley problems
         </p>
@@ -79,13 +80,16 @@ export default function HomePage() {
         </h1>
       </div>
 
-      {/* On a phone the links at the bottom take 3 rows. The scene does not shrink for them: the page
-          scrolls. */}
-      <div className={`${sceneBox} ${skyRoom.underTitle} self-stretch not-short:max-sm:min-h-42`}>
+      {/* On a phone the scene does not shrink for the steps and the links below: the page scrolls. It is as high as
+          its land at the whole width of the phone (scene.css: 797 by 950 units), or as the whole screen of a phone on
+          its side. */}
+      <div
+        className={`${sceneBox} ${skyRoom.behindTitle} self-stretch max-sm:min-h-[min(84vw,60dvh)] short-wide:row-span-2 short-wide:row-start-1 short-wide:mx-0 short-wide:min-h-[calc(100dvh-5rem)]`}
+      >
         {isAppRunning && <PaintedScene stakes={classicStakes} tram={tram} onTramChange={setTram} />}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className={`${bigButtons} short-wide:col-start-2 short-wide:grid short-wide:self-start`}>
         <Link to={pagePaths.play} className={gameButton}>
           {gameText}
         </Link>
@@ -94,7 +98,7 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <ol className="grid w-full gap-4 pt-2 text-left sm:grid-cols-3">
+      <ol className="grid w-full gap-4 pt-2 text-left sm:grid-cols-3 short-wide:col-span-2">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3">
             <span className="station-sign shrink-0 font-bold">{index + 1}</span>
@@ -107,7 +111,7 @@ export default function HomePage() {
       </ol>
 
       {/* It uses a part of the empty room around it, so it fits on one line and the scene gets only a bit smaller. */}
-      <footer className={`${quietLinks} -mt-2 -mb-4 lg:-mx-8 short:mt-0`}>
+      <footer className={`${quietLinks} -mt-2 -mb-4 lg:-mx-8 short:mt-0 short-wide:col-span-2`}>
         <span className="py-1">Made by Alp Işık</span>
         <a href={CODE_URL} className={quietLink}>
           Code on GitHub

@@ -8,6 +8,7 @@
 // The track the tram did not take ends at a buffer stop.
 // The ground layer moves down with these steps. The far layer (the backdrop) does not: it stays far
 // away, and the ground slides under it (scene.css).
+// What differs between a phone and a wider screen, such as the place of the player, is in stagings.js.
 // Plain JavaScript without React, so scripts/art/cut-sprites.js can import it.
 
 export const TILE_WIDTH = 2172;
@@ -103,9 +104,8 @@ const BASE_BELOW_RAILS = 14;
 // rails, and the legs over the near rail. The soles are this far below the rails' middle line.
 const SOLES_BELOW_RAILS = 37.5;
 
-// The tram waits here, before the turnout, and stops here, past the dead dolls.
+// The tram waits here, before the turnout. Where it stops after a vote: stagings.js.
 export const WAIT_X = 470;
-const STOP_X = 1972;
 
 // The dolls lie on each track in a row around the same middle, so a smaller group lies under
 // the middle of a bigger one. A track has 1 to 5 dolls.
@@ -116,47 +116,10 @@ export function getDollX(count, index) {
   return DOLL_MIDDLE_X + (index - (count - 1) / 2) * DOLL_GAP;
 }
 
-// The dolls the tram hits come to rest further on, in a looser row: a dead doll is about 140 long.
-// The row is on the grass, away from the other track: on the band behind the main track, in front of
-// the lower track. Each place in the row is a little off (dx, dy) and turned (tilt, in degrees), so the
-// dolls look thrown. The band is not much higher than a dead doll, so there they lie close to the rails
-// and only half as far off and turned (LYING_LOOSE): a doll that lies over the border looks as if it floats.
-const LYING_MIDDLE_X = 1405;
-const LYING_GAP = 150;
-const LYING_Y = { top: 242, bottom: 568 };
-const LYING_LOOSE = { top: 0.5, bottom: 1 };
-const LYING_OFFSETS = [
-  { dx: 0, dy: 6, tilt: -7 },
-  { dx: 6, dy: -5, tilt: 5 },
-  { dx: -4, dy: 5, tilt: 9 },
-  { dx: 3, dy: -6, tilt: -6 },
-  { dx: 0, dy: 4, tilt: 4 },
-];
-
-// Where the middle of a hit doll's body comes to rest, and its tilt.
-export function getLyingSpot(side, count, index) {
-  const { dx, dy, tilt } = LYING_OFFSETS[index];
-  return {
-    x: LYING_MIDDLE_X + (index - (count - 1) / 2) * LYING_GAP + dx * LYING_LOOSE[side],
-    y: LYING_Y[side] + dy * LYING_LOOSE[side],
-    tilt: tilt * LYING_LOOSE[side],
-  };
-}
-
-// A thing the tram hits, such as a car, comes to rest on the grass next to the track, in the same
-// place as the dolls. x, y: the middle of its base.
-export const THING_REST = {
-  car: { top: { x: 1500, y: 284 }, bottom: { x: 1500, y: 622 } },
-  bag: { top: { x: 1500, y: 272 }, bottom: { x: 1500, y: 622 } },
-};
-
 // How high a hit doll flies above the straight way to its spot. Off the main track it flies up onto
 // the band of grass, so a lower arc lifts it only a little over its spot before it drops there.
 export const FLIGHT_HEIGHT = { top: 50, bottom: 90 };
 
-// The player stands at the lever on the grass below the main track, left of the turnout.
-// x, y: the middle of the player's base.
-export const PLAYER = { x: 546, y: 579 };
 // For the label "You" the player stands with the lever on the lower track: the player's body on
 // the middle of the row, at the near rail, so the tram passes behind the lever.
 export const PLAYER_ON_TRACK = { x: DOLL_MIDDLE_X + 45, y: 512 };
@@ -166,15 +129,10 @@ export const LEVER_OFFSET_X = 25;
 // The cut keeps a margin of about this much around each sprite.
 export const SPRITE_MARGIN = 2;
 
-// The camera: the scene unit in the middle of the scene's window. It waits where the tram, the
-// lever and the dolls on both tracks are in view, and moves on a little during the drive, so a
-// narrow window (a phone) still shows the dolls the tram hits.
-export const CAMERA_WAIT_X = 920;
-export const CAMERA_AFTER_X = 1400;
-// After the drive, a window that is at least this many units wide shows everything from the player
+// After the drive, a wide window that shows at least this many units shows everything from the player
 // to the buffer stop, with the camera in the middle of them (scene.css copies the width).
 export const WHOLE_ROUND = { middleX: 1320, width: 1790 };
-// A narrower window shows nothing of the player then, never a half one: it starts here at the
+// A narrower one shows nothing of the player then, never a half one: it starts here at the
 // earliest, right of the lever.
 export const PLAYER_END_X = 650;
 
@@ -186,12 +144,6 @@ export const DERAIL = {
   land: { x: 1005, y: 570 },
   rest: { x: 1090, y: 630 },
 };
-// The passengers fly out of the tram as it lands, and lie in a row in front of the lower track,
-// past the wreck.
-const PASSENGER_LYING_X = 1440;
-// The camera's spot after it: the wreck, the passengers and the people on the main track are in
-// view.
-export const CAMERA_DERAIL_X = 1290;
 
 // A passenger in a window of the tram is this big next to a doll on a track. On the way out it
 // grows to the full size.
@@ -199,11 +151,6 @@ export const PASSENGER_SCALE = 0.6;
 
 export function getPassengerExit() {
   return { x: DERAIL.land.x + 60, y: DERAIL.land.y };
-}
-
-export function getPassengerLyingSpot(index) {
-  const { dx, dy, tilt } = LYING_OFFSETS[index];
-  return { x: PASSENGER_LYING_X + index * LYING_GAP + dx, y: LYING_Y.bottom + dy, tilt };
 }
 
 // Points along a cubic Bézier curve from its four points, without the first one.
@@ -222,19 +169,20 @@ function sampleCurve([p0, p1, p2, p3], steps) {
   return points;
 }
 
-// A route with the distance from its start to each point, so a point can be found by distance.
-function makeRoute(points) {
+// A route of the tram with the distance from its start to each point, so a point can be found by distance.
+// topSpeed: how fast the tram drives there, in units per second. The routes: stagings.js.
+export function makeRoute(points, topSpeed) {
   const distances = [0];
   for (let index = 1; index < points.length; index++) {
     const [x0, y0] = points[index - 1];
     const [x1, y1] = points[index];
     distances.push(distances[index - 1] + Math.hypot(x1 - x0, y1 - y0));
   }
-  return { points, distances, length: distances.at(-1) };
+  return { points, distances, length: distances.at(-1), topSpeed };
 }
 
 // The way from the main track down to the lower one.
-const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
+export const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
 
 // The two switch blades of the turnout: the thin rails at its start, cut out of the painted turnout
 // (scripts/art/cut/turnout-blades.js). Each one turns on its heel, the end where it joins the fixed
@@ -260,29 +208,6 @@ export function getBladeTurn({ closesFor }, share) {
   const closedShare = closesFor === "bottom" ? 1 : 0;
   return `rotate(${BLADE_TURN * (share - closedShare)}deg)`;
 }
-
-// The tram's routes, along the middle line of the rails: "top" and "bottom" from the wait to the
-// stop after the vote, and "on" from the stop in the tile before to the wait in this tile. After a
-// pull, the tile before lies one step higher (its lower track leads on to this tile's main track),
-// so "on" is the same drive after both answers.
-// "fresh" is the way of the next tram after a derailed one: from out of sight in the tile before,
-// down its turnout and past the wreck, to the wait in this tile.
-const FRESH_START_X = 130;
-export const ROUTES = {
-  top: makeRoute([
-    [WAIT_X, MAIN_Y],
-    [STOP_X, MAIN_Y],
-  ]),
-  bottom: makeRoute([[WAIT_X, MAIN_Y], ...BRANCH_POINTS, [STOP_X, LOWER_Y]]),
-  on: makeRoute([
-    [STOP_X - TILE_WIDTH, MAIN_Y],
-    [WAIT_X, MAIN_Y],
-  ]),
-  fresh: makeRoute([
-    ...[[FRESH_START_X, MAIN_Y], ...BRANCH_POINTS].map(([x, y]) => [x - TILE_WIDTH, y - STEP]),
-    [WAIT_X, MAIN_Y],
-  ]),
-};
 
 // The point at distance along a route. Before its start and past its end, the route goes straight on.
 export function getPointAt(route, distance) {

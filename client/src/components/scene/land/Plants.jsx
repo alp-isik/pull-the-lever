@@ -4,6 +4,7 @@
 // mode load (scene.css).
 import { STAGE, TILE_WIDTH } from "../geometry.js";
 import { getPictureUrl, getSprite } from "../pictures/sprites.js";
+import { getStaging } from "../useStaging.js";
 import { getTileNumber } from "./backdrops.js";
 import { getPlantSpots } from "./plantSpots.js";
 
@@ -63,6 +64,8 @@ function Plant({ spot, left, y }) {
 export default function Plants({ tile, place, y, part }) {
   const left = place * TILE_WIDTH - STAGE.left;
   // The far ones first, so a near plant stands in front of them.
-  const spots = getPlantSpots(getTileNumber(tile, place), part).sort((a, b) => a.y - b.y);
+  const spots = getPlantSpots(getTileNumber(tile, place), part, getStaging().name).sort(
+    (a, b) => a.y - b.y,
+  );
   return spots.map((spot) => <Plant key={`${spot.x},${spot.y}`} spot={spot} left={left} y={y} />);
 }

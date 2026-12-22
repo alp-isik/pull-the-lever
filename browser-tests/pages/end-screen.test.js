@@ -42,6 +42,22 @@ async function openEndScreen(viewport) {
   await playAgain().waitFor();
 }
 
+test("on a phone the big buttons are as wide as each other, here and on the front page", async () => {
+  await openEndScreen(PHONE);
+  const getWidths = (names) =>
+    Promise.all(
+      names.map(async (name) => {
+        const button = page.locator("main a, main button").getByText(name, { exact: true });
+        return (await button.boundingBox()).width;
+      }),
+    );
+  const endWidths = await getWidths(["Play again", "Back to the start", "Suggest a dilemma"]);
+  assert.equal(new Set(endWidths).size, 1, `${endWidths}`);
+  await page.goto(origin);
+  const frontWidths = await getWidths(["See your verdict", "Suggest a dilemma"]);
+  assert.equal(new Set(frontWidths).size, 1, `${frontWidths}`);
+});
+
 // Exact, or it also finds "Delete and play again".
 const playAgain = () => page.getByRole("button", { name: "Play again", exact: true });
 

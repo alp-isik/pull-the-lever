@@ -339,20 +339,22 @@ export default function PlayPage() {
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
     // other part has a fixed height, so the scene keeps its size: at the vote and on every dilemma.
     // Height that the scene cannot use is shared above and below the whole game.
+    // On an upright phone the question is over the scene, on the sky, and the scene has the room down to the
+    // answers. So the people are as big as the width of the phone lets them be.
     // On a short wide screen (a phone on its side) the scene is on the left and the choices on
     // the right, so both are in view. The two column boxes are "contents" in the other layouts:
     // their children are then laid out as if the boxes were not there.
     // --results-delay: the result bars in index.css wait for the tram.
     <section
-      className="flex flex-1 flex-col justify-center gap-3 sm:gap-4 short:gap-2 short-wide:flex-row short-wide:gap-5"
+      className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5"
       style={{ "--results-delay": `${results?.delaySeconds ?? 0}s` }}
     >
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
-        <p className="relative z-1 text-center text-sm font-semibold text-muted">
+        <p className="relative z-1 text-center text-sm font-semibold text-muted max-sm:-order-2">
           Dilemma {currentIndex + 1} of {dilemmas.length}
         </p>
 
-        <div className={`${sceneBox} ${skyRoom.behindCount} short-wide:mx-0`}>
+        <div className={`${sceneBox} ${skyRoom.behindQuestion} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}
           <PicturesToLoad value={picturesToLoad}>
@@ -374,7 +376,7 @@ export default function PlayPage() {
       </div>
 
       <div className="contents short-wide:flex short-wide:w-[52%] short-wide:shrink-0 short-wide:flex-col short-wide:justify-center short-wide:gap-2">
-        <Question text={dilemma.text} ref={questionRef} />
+        <Question text={dilemma.text} isReplaced={areResultsShown} ref={questionRef} />
 
         <AnswerCards
           options={dilemma.options}
@@ -386,14 +388,13 @@ export default function PlayPage() {
           onPointAt={setPointedOptionId}
         />
 
-        {/* A fixed room for the longest result, so nothing on the page changes size at the vote.
-          On a phone, 2 rows of result or the rare note about an earlier vote can run into the page
-          padding below. */}
-        <div className="flex h-40 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:h-34 short:gap-1.5 short-wide:h-32">
+        {/* A fixed room for the longest result, so nothing on the page changes size at the vote. On an upright
+          phone it holds only the button: the words are in the place of the question (VoteResults.jsx). */}
+        <div className="flex h-15 shrink-0 flex-col items-center justify-start gap-2 text-center sm:h-30 short:gap-1.5 sm:short:h-34 short-wide:h-32">
           {message && !ride && <Notice tone={message.tone}>{message.text}</Notice>}
 
           {ride && (
-            <p id={RIDE_TEXT_ID} className="text-muted">
+            <p id={RIDE_TEXT_ID} className="text-balance text-muted">
               {ride.hasRider ? RIDE_TEXT : TRAM_CHANGE_TEXT}
             </p>
           )}

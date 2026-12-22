@@ -20,6 +20,10 @@ export const largeSecondaryButton = `${secondaryButton} text-lg`;
 // longest one, and nothing moves.
 export const gameButton = `${primaryButton} min-w-[14.5rem] text-lg`;
 
+// The big buttons of a page. In a row they are as wide as their words. On a phone they stand one under the other, and
+// all are as wide as the widest.
+export const bigButtons = "flex flex-wrap justify-center gap-3 max-sm:grid";
+
 // The small buttons are 36px or 40px tall with their lower edge (3px, a margin in toy.css).
 const smallButton =
   "toy-small toy-press inline-flex items-center justify-center text-sm font-semibold";
@@ -57,10 +61,19 @@ export const sceneBox =
 
 // The room above that box which its sky may use too (scene.css): on the front page the gap under the title, and on the
 // Play page also the line with the number of the dilemma. The text then needs "relative z-1", so it stays in front.
+// On an upright phone the sky goes up behind all of the text over the scene: the title, or the number and the
+// question. --text-room: the land starts below it.
 export const skyRoom = {
-  underTitle: "[--sky-room:1.5rem] short:[--sky-room:0.75rem]",
-  behindCount: "[--sky-room:2rem] sm:[--sky-room:2.25rem] short:[--sky-room:1.75rem]",
+  behindTitle:
+    "sm:[--sky-room:1.5rem] sm:short:[--sky-room:0.75rem] short-wide:[--sky-room:0px] max-sm:[--sky-room:var(--text-room)] max-sm:[--text-room:8.5rem] max-sm:short:[--text-room:6.5rem]",
+  behindQuestion:
+    "sm:[--sky-room:2.25rem] sm:short:[--sky-room:1.75rem] max-sm:[--sky-room:var(--text-room)] max-sm:[--text-room:7.25rem]",
 };
+
+// The place of the question on an upright phone, between the number of the dilemma and the land. After the vote the
+// result takes it over (Question.jsx, VoteResults.jsx).
+export const questionRoom = "max-sm:min-h-20";
+export const inQuestionRoom = `${questionRoom} max-sm:absolute max-sm:inset-x-0 max-sm:top-7`;
 
 // The box of the group photo on the end screen (GroupPhoto.jsx): the whole width of a phone, and wider
 // than the text on a wide screen.

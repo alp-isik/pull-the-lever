@@ -2,7 +2,7 @@
 // tram of the next city. This file has its times, in ms, and the way over the grass. playRide.js plays it.
 // It has two parts, because the tram gets its new picture between them, out of sight. Each part starts at 0.
 // Plain JavaScript without React, so the tests can run it without a browser.
-import { DOLL_MIDDLE_X, PLAYER, PLAYER_ON_TRACK } from "../geometry.js";
+import { DOLL_MIDDLE_X, PLAYER_ON_TRACK } from "../geometry.js";
 import { DOOR_FOOT, DOOR_SILL } from "./door.js";
 
 // The first part: away with the old tram.
@@ -48,45 +48,51 @@ export function getRideTimes(hasRider) {
 }
 
 // ---------- The way ----------
+// player: where he stands at the lever, how big he is there, and how many steps he takes to the tram (stagings.js).
 
-// His legs are short: this many steps each way. Each step shows half of the running frames.
-export const RUN_STEPS = 8;
+// Each step shows half of the running frames.
 export const FRAMES_PER_STEP = 3;
 // He gets smaller on the way to the tram, as it is further away. In the tram he is as big as a passenger.
 export const SCALE_AT_TRAM = 0.66;
 
 // The middle of his shoes when he stands at the lever. He is left of the middle that he has with the lever.
-export const LEVER_SPOT = { x: PLAYER.x + (DOLL_MIDDLE_X - PLAYER_ON_TRACK.x), y: PLAYER.y };
+export function getLeverSpot({ x, y, scale }) {
+  return { x: x + (DOLL_MIDDLE_X - PLAYER_ON_TRACK.x) * scale, y };
+}
 
 // Where he is on the run to the tram, and how big. share: 0 at the lever, 1 at the door. Each step is a bit
 // shorter than the one before by the same share as he gets smaller, so his feet do not slide.
-export function getRunSpot(share) {
-  const way = (1 - SCALE_AT_TRAM ** share) / (1 - SCALE_AT_TRAM);
+export function getRunSpot(player, share) {
+  const start = getLeverSpot(player);
+  const shrink = SCALE_AT_TRAM / player.scale;
+  const way = (1 - shrink ** share) / (1 - shrink);
   return {
-    x: LEVER_SPOT.x + (DOOR_FOOT.x - LEVER_SPOT.x) * way,
-    y: LEVER_SPOT.y + (DOOR_FOOT.y - LEVER_SPOT.y) * way,
-    scale: SCALE_AT_TRAM ** share,
+    x: start.x + (DOOR_FOOT.x - start.x) * way,
+    y: start.y + (DOOR_FOOT.y - start.y) * way,
+    scale: player.scale * shrink ** share,
   };
 }
 
 // The way as points in time: { at, x, y, scale }, one for each step and one for the hop.
-export function getAwayWay() {
-  const steps = Array.from({ length: RUN_STEPS + 1 }, (_, step) => ({
-    at: AWAY.run + ((AWAY.hop - AWAY.run) * step) / RUN_STEPS,
-    ...getRunSpot(step / RUN_STEPS),
+export function getAwayWay(player) {
+  const { runSteps } = player;
+  const steps = Array.from({ length: runSteps + 1 }, (_, step) => ({
+    at: AWAY.run + ((AWAY.hop - AWAY.run) * step) / runSteps,
+    ...getRunSpot(player, step / runSteps),
   }));
   return [...steps, { at: AWAY.inside, ...DOOR_SILL }];
 }
 
-export function getBackWay() {
-  const steps = Array.from({ length: RUN_STEPS + 1 }, (_, step) => ({
-    at: BACK.lands + ((BACK.lever - BACK.lands) * step) / RUN_STEPS,
-    ...getRunSpot(1 - step / RUN_STEPS),
+export function getBackWay(player) {
+  const { runSteps } = player;
+  const steps = Array.from({ length: runSteps + 1 }, (_, step) => ({
+    at: BACK.lands + ((BACK.lever - BACK.lands) * step) / runSteps,
+    ...getRunSpot(player, 1 - step / runSteps),
   }));
   return [{ at: BACK.hop, ...DOOR_SILL }, ...steps];
 }
 
 // When a shoe lands on the grass, for the sounds: at the start of each step. from, to: of the run.
-export function getStepTimes(from, to) {
-  return Array.from({ length: RUN_STEPS }, (_, step) => from + ((to - from) * step) / RUN_STEPS);
+export function getStepTimes({ runSteps }, from, to) {
+  return Array.from({ length: runSteps }, (_, step) => from + ((to - from) * step) / runSteps);
 }

@@ -1,17 +1,7 @@
 // Where the camera of the scene stands, as CSS transforms of the layers that it moves: at its wait, at
 // its place after a drive, and on its way with the tram in each kind of drive (drive.js).
-import {
-  CAMERA_AFTER_X,
-  CAMERA_DERAIL_X,
-  CAMERA_WAIT_X,
-  PLAYER_END_X,
-  ROUTES,
-  SCENE_HEIGHT,
-  STAGE,
-  STEP,
-  TILE_WIDTH,
-  WHOLE_ROUND,
-} from "../geometry.js";
+import { PLAYER_END_X, SCENE_HEIGHT, STAGE, STEP, TILE_WIDTH, WHOLE_ROUND } from "../geometry.js";
+import { getStaging } from "../useStaging.js";
 
 // While the tram drives from the first of these x to the second, the camera moves from its wait
 // to its place after the drive.
@@ -27,23 +17,29 @@ export const DERAIL_CAMERA = [0.5, 0.9];
 // next turnout in this part of the drive (shares of its time).
 const FRESH_CAMERA_PART = [0.12, 0.95];
 
-// Where the camera stands after a drive, as a CSS length from x 0. A window that is wide enough
-// shows the whole round. In a narrower one the camera stands at cameraX, or further right when the
+// Where the camera stands after a drive, as a CSS length from x 0. On a phone it stands still. A wide window that is
+// wide enough shows the whole round. In a narrower one the camera stands at cameraX, or further right when the
 // left edge would cut through the player. The big factor makes a switch between the two.
 function getRest(cameraX) {
+  if (getStaging().isStill) {
+    return `calc(${cameraX} * var(--unit))`;
+  }
   const past = `max(${cameraX} * var(--unit), ${PLAYER_END_X} * var(--unit) + 50cqw)`;
   const missingWidth = `${WHOLE_ROUND.width} * var(--unit) - 100cqw`;
   return `clamp(${WHOLE_ROUND.middleX} * var(--unit), (${missingWidth}) * 1000, ${past})`;
 }
 
 // The camera's two rests, as CSS variables for the scene's window.
-export const CAMERA_RESTS = {
-  "--camera-after": getRest(CAMERA_AFTER_X),
-  "--camera-derail": getRest(CAMERA_DERAIL_X),
-};
+export function getCameraRests() {
+  const { camera } = getStaging();
+  return {
+    "--camera-after": getRest(camera.after),
+    "--camera-derail": getRest(camera.derail),
+  };
+}
 
 // The stage's left edge sits in the middle of the window. The camera stands at cameraX units, plus
-// this share (restShare) of a rest, the name of one of CAMERA_RESTS.
+// this share (restShare) of a rest, the name of one of getCameraRests.
 export function getCameraTransform(cameraX, restShare = 0, rest = "--camera-after") {
   const x = STAGE.left - cameraX;
   return `translateX(calc(${x} * var(--unit) - ${restShare} * var(${rest})))`;
@@ -65,15 +61,19 @@ export function getShare(value, [from, to]) {
   return Math.min(1, Math.max(0, (value - from) / (to - from)));
 }
 
-// The camera on its way from its wait to a rest (CAMERA_RESTS). share: 0 is the wait, 1 the rest.
+// The camera on its way from its wait to a rest (getCameraRests). share: 0 is the wait, 1 the rest.
 function moveToRest(share, rest) {
-  return getCameraTransform(CAMERA_WAIT_X * (1 - share), share, rest);
+  return getCameraTransform(getStaging().camera.wait * (1 - share), share, rest);
 }
 
 // The camera on its way from a rest in the tile before to its wait in this tile. share: 0 is the
 // rest, 1 the wait.
 function moveFromRest(share, rest) {
-  return getCameraTransform(CAMERA_WAIT_X * share - TILE_WIDTH * (1 - share), 1 - share, rest);
+  return getCameraTransform(
+    getStaging().camera.wait * share - TILE_WIDTH * (1 - share),
+    1 - share,
+    rest,
+  );
 }
 
 // After a vote, the camera follows the tram, which is at x.
@@ -83,12 +83,11 @@ export function followVote({ x }) {
 
 // On the drive on to this tile, the camera starts where the drive after the vote left it, keeps the same
 // distance to the tram, and that distance moves smoothly to the one of this tile's wait.
-// offset: the time of the drive so far, as a share.
-export function followDriveOn({ x, offset }) {
-  const { points } = ROUTES.on;
+// offset: the time of the drive so far, as a share. route: the way of the tram (stagings.js).
+export function followDriveOn({ x, offset }, { points }) {
   // Where the tram stopped, in the coordinates of the tile before.
   const stopX = points[0][0] + TILE_WIDTH;
-  const endLead = CAMERA_WAIT_X - points.at(-1)[0];
+  const endLead = getStaging().camera.wait - points.at(-1)[0];
   const share = smoothStep(offset);
   return getCameraTransform(x + endLead * share - stopX * (1 - share), 1 - share);
 }

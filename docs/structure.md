@@ -47,7 +47,8 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | To find                                                                 | Look in                                                                                                  |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | The whole scene and its layers                                          | `PaintedScene.jsx`                                                                                       |
-| Where everything stands, and the ways of the tram                       | `geometry.js`                                                                                            |
+| Where everything stands                                                 | `geometry.js`                                                                                            |
+| What differs on a phone: the player, the camera, the ways of the tram   | `stagings.js`, and `useStaging.js` for the staging of this screen                                        |
 | Who or what is on a track, how it looks, wriggles and gets hit          | `cast/`: `cast.js` turns a label into dolls, `lineup.js` gives each its spot, `kinds.js` lists the kinds |
 | The faces while the player points at an answer                          | `cast/useFaces.js`, `cast/DollPictures.jsx`                                                              |
 | The tram, its 4 views, its cities, a click on it, its wreck             | `tram/`                                                                                                  |
@@ -102,6 +103,6 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 - **the farms on the hills:** `scripts/art/backdrops/country.js` ([the art](art.md#the-countryside)).
 - **a color of the page:** `styles/index.css`. A color in a picture: `scripts/art/palette.js`.
 - **a button or a sign:** `styles/classes.js` and `styles/toy.css`.
-- **the speed of the tram:** `motion/timing.js`. The times of the ride: `ride/rideTimes.js`.
+- **the speed of the tram:** `stagings.js` (how fast on each route) and `motion/timing.js` (how it speeds up and brakes). The times of the ride: `ride/rideTimes.js`.
 - **what a player may send:** `shared/limits.js` and `server/src/validation.js`.
 - **a page:** `client/src/App.jsx`, `shared/pagePaths.js` and `demo-pages.json`.

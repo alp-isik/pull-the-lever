@@ -160,6 +160,31 @@ for (const phone of PHONES) {
   });
 }
 
+// On an upright phone.
+test("the result takes the place of the question, over the land, and the button is under the answers", async () => {
+  for (const phone of PHONES) {
+    const size = `${phone.width} x ${phone.height}`;
+    const page = await openPlayPage(phone);
+    const getBox = (locator) => locator.boundingBox();
+    const question = await getBox(page.locator("h1"));
+    await page.getByRole("button", { name: /Pull it/ }).tap();
+    const button = page.getByRole("button", { name: /Next dilemma/ });
+    await button.waitFor();
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector("h1").parentElement).opacity === "0",
+    );
+    const result = await getBox(
+      page.locator("main p", { hasText: /You are the first|agree with you/ }),
+    );
+    const cards = await getCardBoxes(page);
+    const next = await getBox(button);
+    assert.ok(result.y > question.y - 20 && result.y < question.y + question.height, size);
+    assert.ok(next.y > cards[0].top + cards[0].height, size);
+    assert.ok(next.y + next.height <= phone.height, size);
+    await page.context().close();
+  }
+});
+
 // The texts of both cards that run out of their own box or out of the card.
 function findCutTexts(page) {
   return page.locator("button[aria-disabled]").evaluateAll((cards) =>

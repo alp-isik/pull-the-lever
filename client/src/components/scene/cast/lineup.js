@@ -4,17 +4,15 @@ import {
   DOLL_MIDDLE_X,
   getBaseY,
   getDollX,
-  getLyingSpot,
   getPassengerExit,
-  getPassengerLyingSpot,
   getSolesY,
   PASSENGER_SCALE,
   PLAYER_ON_TRACK,
   SPRITE_MARGIN,
-  THING_REST,
 } from "../geometry.js";
 import { getDollFolder, getEdge, getSprite } from "../pictures/sprites.js";
 import { getVoices } from "../sound/voices.js";
+import { getStaging } from "../useStaging.js";
 import { getCast, getPlace, isThing } from "./cast.js";
 
 // How each place (cast.js) puts a doll on its spot. x, y: the middle between its soles.
@@ -26,20 +24,20 @@ const PLACES = {
   track: (side, count, index) => ({
     x: getDollX(count, index),
     y: getSolesY(side),
-    lying: getLyingSpot(side, count, index),
+    lying: getStaging().getLyingSpot(side, count, index),
     isTied: true,
     isHiddenUntilHit: false,
   }),
   lever: (side) => ({
     x: DOLL_MIDDLE_X,
     y: PLAYER_ON_TRACK.y,
-    lying: getLyingSpot(side, 1, 0),
+    lying: getStaging().getLyingSpot(side, 1, 0),
     isTied: false,
     isHiddenUntilHit: true,
   }),
   tram: (side, count, index) => ({
     ...getPassengerExit(),
-    lying: getPassengerLyingSpot(index),
+    lying: getStaging().getPassengerLyingSpot(index),
     isTied: false,
     isHiddenUntilHit: true,
     startScale: PASSENGER_SCALE,
@@ -66,7 +64,7 @@ export function getLineup(side, { label, people }) {
   const items = names.map((name, index) => {
     const item = { name, side, index, ...PLACES[place](side, names.length, index) };
     if (isThing(name)) {
-      return { ...item, kind: name, y: getBaseY(side), rest: THING_REST[name][side] };
+      return { ...item, kind: name, y: getBaseY(side), rest: getStaging().thingRest[name][side] };
     }
     const folder = getDollFolder(name, item.isTied);
     return { ...item, kind: "doll", folder, voice: voices[index] };

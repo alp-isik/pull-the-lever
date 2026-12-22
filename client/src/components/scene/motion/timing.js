@@ -1,14 +1,12 @@
 // When the tram and the lever move, in seconds. The results on the Play page wait for it too.
-// A route is the name of one of ROUTES in geometry.js.
+// A route is the name of one of the routes in stagings.js.
 import { getItemEdge, getLineup } from "../cast/lineup.js";
-import { DERAIL, ROUTES } from "../geometry.js";
+import { DERAIL } from "../geometry.js";
 import { getDistanceToX, getTouchDistance } from "../tram/tramPose.js";
+import { getStaging } from "../useStaging.js";
 
-// The tram speeds up to its top speed, drives on, and brakes to stop at the end of its route.
-// In scene units per second, and per second each second.
-const TOP_SPEED = 900;
-// The next tram after a derailed one has a long way, so it drives faster.
-const FRESH_TOP_SPEED = 1300;
+// The tram speeds up to the top speed of its route, drives on, and brakes to stop at the end of it.
+// In scene units per second each second.
 const SPEED_UP = 1800;
 const SLOW_DOWN = 1800;
 
@@ -28,15 +26,17 @@ export function prefersReducedMotion() {
   return false;
 }
 
+const getRoute = (name) => getStaging().routes[name];
+
 // The parts of a drive: its top speed, how long the tram speeds up, drives at top speed and
 // brakes, and how far it gets in the first two parts. Every drive is long enough for top speed.
 function getDriveParts(route) {
-  const topSpeed = route === "fresh" ? FRESH_TOP_SPEED : TOP_SPEED;
+  const { topSpeed, length } = getRoute(route);
   const speedUpSeconds = topSpeed / SPEED_UP;
   const brakeSeconds = topSpeed / SLOW_DOWN;
   const speedUpDistance = (topSpeed * speedUpSeconds) / 2;
   const brakeDistance = (topSpeed * brakeSeconds) / 2;
-  const cruiseDistance = ROUTES[route].length - speedUpDistance - brakeDistance;
+  const cruiseDistance = length - speedUpDistance - brakeDistance;
   return {
     topSpeed,
     speedUpSeconds,
@@ -101,7 +101,7 @@ function getSecondsAtDistance(route, distance) {
 
 // How long after it set off the tram leaves the rails when it derails, in seconds.
 export function getLeaveRailsSeconds() {
-  return getSecondsAtDistance("bottom", getDistanceToX("bottom", DERAIL.leaveX));
+  return getSecondsAtDistance("bottom", getDistanceToX(getRoute("bottom"), DERAIL.leaveX));
 }
 
 // How long until the tram hits an item of a lineup (lineup.js), in seconds, from the vote. Its
@@ -114,7 +114,7 @@ export function getSecondsUntilHit(side, place, item) {
   if (place === "tram") {
     return getStartDelaySeconds(side) + getLeaveRailsSeconds() + DERAIL_FLIGHT_SECONDS;
   }
-  const distance = getTouchDistance(side, getItemEdge(item));
+  const distance = getTouchDistance(getRoute(side), getItemEdge(item));
   return getStartDelaySeconds(side) + getSecondsAtDistance(side, distance);
 }
 

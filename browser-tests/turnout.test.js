@@ -8,9 +8,9 @@ import {
   BLADE_LENGTH,
   BLADES,
   getTrackY,
-  ROUTES,
   TURNOUT,
 } from "../client/src/components/scene/geometry.js";
+import { STAGINGS } from "../client/src/components/scene/stagings.js";
 import {
   createDilemma,
   FIVE_PEOPLE,
@@ -76,7 +76,7 @@ async function openPlayPage({
 // The points of a route on the turnout, one for each unit, with the way to the side.
 function getWay(side) {
   const points = [];
-  const { points: route } = ROUTES[side];
+  const { points: route } = STAGINGS.wide.routes[side];
   for (let index = 1; index < route.length; index++) {
     const [[x0, y0], [x1, y1]] = [route[index - 1], route[index]];
     const length = Math.hypot(x1 - x0, y1 - y0);

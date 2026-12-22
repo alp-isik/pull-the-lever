@@ -29,9 +29,9 @@ const VOTES = 3;
 const FRAME_BUDGET_MS = 17;
 // After the results show, the tram drives on a little: measure this long more.
 const AFTER_RESULTS_MS = 1500;
-// The drive on to the next scene takes about 1.3 seconds after either vote, and about 2.6 seconds
+// The drive on to the next scene takes about 2 seconds after either vote on a phone, and about 2.6 seconds
 // after the derail: measure this long after the click.
-const DRIVE_ON_MS = { vote: 1500, derail: 2900 };
+const DRIVE_ON_MS = { vote: 2300, derail: 2900 };
 // The answers on the two cards, the same for every dilemma.
 const PULL_CARD_NAME = /Pull it/;
 const LEAVE_CARD_NAME = /Leave it/;

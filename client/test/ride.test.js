@@ -1,7 +1,7 @@
 // The times and the way of the ride in the tram (client/src/components/scene/ride/).
 import { describe, expect, test } from "vitest";
 import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
-import { PLAYER, SCENE_HEIGHT } from "../src/components/scene/geometry.js";
+import { SCENE_HEIGHT } from "../src/components/scene/geometry.js";
 import { getPlantSpots } from "../src/components/scene/land/plantSpots.js";
 import { getSprite } from "../src/components/scene/pictures/sprites.js";
 import { DOOR, DOOR_FOOT, DOOR_SILL } from "../src/components/scene/ride/door.js";
@@ -10,11 +10,11 @@ import {
   BACK,
   getAwayWay,
   getBackWay,
+  getLeverSpot,
   getRideTimes,
   getStepTimes,
-  LEVER_SPOT,
-  RUN_STEPS,
 } from "../src/components/scene/ride/rideTimes.js";
+import { STAGINGS } from "../src/components/scene/stagings.js";
 
 // The tram alone took 1.8 s. The ride may take 2 to 3 s more.
 const RIDE_MS = { least: 3800, most: 4800 };
@@ -44,26 +44,28 @@ describe("the times", () => {
     expect(BACK.hop).toBe(getRideTimes(false).back.end);
   });
 
-  test("one sound for each step, from the first to the last one", () => {
-    const steps = getStepTimes(AWAY.run, AWAY.hop);
-    expect(steps).toHaveLength(RUN_STEPS);
+  test.each(Object.values(STAGINGS))("one sound for each step, $name", ({ player }) => {
+    const steps = getStepTimes(player, AWAY.run, AWAY.hop);
+    expect(steps).toHaveLength(player.runSteps);
     expect(steps[0]).toBe(AWAY.run);
     expect(steps.at(-1)).toBeLessThan(AWAY.hop);
   });
 });
 
-describe("the way", () => {
-  const away = getAwayWay();
-  const back = getBackWay();
+describe.each(Object.values(STAGINGS))("the way, $name", ({ name, player }) => {
+  const away = getAwayWay(player);
+  const back = getBackWay(player);
+  const lever = getLeverSpot(player);
 
   test("from his place at the lever to the front door, and back to the same place", () => {
-    expect(away[0]).toMatchObject({ ...LEVER_SPOT, scale: 1, at: AWAY.run });
+    expect(away[0]).toMatchObject({ ...lever, scale: player.scale, at: AWAY.run });
     expect(away.at(-2)).toMatchObject(DOOR_FOOT);
     expect(away.at(-1)).toMatchObject({ ...DOOR_SILL, at: AWAY.inside });
     expect(back[0]).toMatchObject({ ...DOOR_SILL, at: BACK.hop });
-    expect(back.at(-1).x).toBeCloseTo(LEVER_SPOT.x);
-    expect(back.at(-1).y).toBeCloseTo(LEVER_SPOT.y);
-    expect(back.at(-1)).toMatchObject({ scale: 1, at: BACK.lever });
+    expect(back.at(-1).x).toBeCloseTo(lever.x);
+    expect(back.at(-1).y).toBeCloseTo(lever.y);
+    expect(back.at(-1).scale).toBeCloseTo(player.scale);
+    expect(back.at(-1).at).toBe(BACK.lever);
   });
 
   // A longer step than the legs can make looks like sliding, and so does a step that is long for his size there.
@@ -81,7 +83,7 @@ describe("the way", () => {
   test("he stops in front of the tram, on the gravel", () => {
     expect(DOOR_FOOT.y).toBeGreaterThan(DOOR_SILL.y);
     expect(DOOR_FOOT.y).toBeLessThan(MAIN_TRACK_FOOT);
-    expect(DOOR_FOOT.y).toBeLessThan(PLAYER.y);
+    expect(DOOR_FOOT.y).toBeLessThan(player.y);
   });
 
   test("he fits through the door: he is not higher than it", () => {
@@ -102,7 +104,7 @@ describe("the way", () => {
       top: y - height * scale,
       bottom: y,
     }));
-    const inTheWay = getPlantSpots(tile, "near").filter(({ plant, x, y, size = 1 }) => {
+    const inTheWay = getPlantSpots(tile, "near", name).filter(({ plant, x, y, size = 1 }) => {
       const picture = getSprite(`plants/${plant}/day`);
       const reach = (picture.width * size) / 2;
       return bodies.some(

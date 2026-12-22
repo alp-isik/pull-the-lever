@@ -1,8 +1,9 @@
 // The question of a dilemma, in a box with room for 3 lines on a phone and a tablet, and 2 on a
 // laptop, where the font is biggest.
 // A long question gets a smaller font instead of a taller box, so the track drawing above it
-// keeps its size from one dilemma to the next.
+// keeps its size from one dilemma to the next. On an upright phone the question is over the scene, in the sky.
 import { useLayoutEffect, useRef } from "react";
+import { questionRoom } from "../../styles/classes.js";
 
 // Below this the text gets hard to read. A question that does not fit even then makes its box taller,
 // for example on a very narrow window.
@@ -10,8 +11,9 @@ const SMALLEST_FONT_PX = 14;
 // Each try makes the font this much smaller.
 const FONT_STEP = 0.92;
 
-// ref: the heading, so the Play page can give it the focus.
-export default function Question({ text, ref }) {
+// ref: the heading, so the Play page can give it the focus. isReplaced: the result is there. On an upright phone it
+// takes the place of the question, which then is only for screen readers.
+export default function Question({ text, isReplaced, ref }) {
   const boxRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -43,7 +45,7 @@ export default function Question({ text, ref }) {
   return (
     <div
       ref={boxRef}
-      className="flex min-h-[3lh] shrink-0 items-end justify-center text-center text-xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:min-h-[2lh] lg:text-4xl short-wide:min-h-[3lh] short-wide:text-xl"
+      className={`${questionRoom} flex shrink-0 items-end justify-center text-center text-xl leading-tight font-extrabold tracking-tight max-sm:relative max-sm:z-1 max-sm:-order-1 max-sm:items-center sm:min-h-[3lh] sm:text-3xl lg:min-h-[2lh] lg:text-4xl short-wide:min-h-[3lh] short-wide:text-xl ${isReplaced ? "max-sm:opacity-0" : ""}`}
     >
       {/* tabIndex -1: the question takes the focus when the next dilemma shows. */}
       <h1 ref={ref} tabIndex={-1} className="min-w-0 text-balance wrap-break-word outline-none">

@@ -71,7 +71,10 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The sun is on the left,** because the light on the dolls, the houses and the plants comes from the upper left, and their shadows fall to the right. It stands over the roofs on every screen, never behind a tower, and beside the text. The far towers of Melbourne and Istanbul are lower for it. Accepted: the dolls are painted with light on their front, though the sun hangs behind them, and the waves of sun and shade on the grass do not follow it.
 - **The clouds are painted wood, not felt.** Why: they hang next to a wooden sun. Felt ones looked like another toy box.
 - **The windows of the houses are dark by day** and lit at night.
-- **After a vote, the player shows whole or not at all.** On a narrow window the camera stops past the player. Why: showing everything on a phone makes the faces too small.
+- **After a vote, the player shows whole or not at all.** On a narrow window of a computer or a tablet the camera stops past the player. Why: showing everything there makes the faces too small.
+- **On a phone the picture stands still from the question to the result.** The player, the trolley and everyone it hits are in it at the hit and after it. Why: a camera that moves over a small screen makes some people feel sick, and it took the player and half of the trolley out of the picture. For it, the player stands in front of the turnout, the trolley brakes next to what it hit, and the dead lie closer together. After “Leave it” the trolley drives on out of sight, or it would hide the dead behind it.
+- **On a phone the player is bigger than the people on the tracks:** he stands nearer to us, and he gets smaller on the way to the trolley by the same rule. Why: he is the one who decides, and his face is the first one to read there.
+- **On an upright phone the question is on the sky, and the result takes its place.** Why: with the question and the result under the scene, the scene was a low strip with an empty page above and below. This way the people are as big as the width of the phone lets them be, and the answers and the next button stay in reach of a thumb. Not picked: the same order with more sky and grass, which made nobody bigger, and the player in front with the old order, where a short phone had no room for it.
 
 ## The dolls
 

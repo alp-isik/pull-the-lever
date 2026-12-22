@@ -72,7 +72,7 @@ for (const [label, thing] of THINGS) {
 
         const size = `${screen.width} x ${screen.height}`;
         assert.ok(Math.abs(hit.touchGap) <= MAX_TOUCH_GAP, `${size}: gap ${hit.touchGap}`);
-        const outside = hit.places.filter((box) => !isInside(box, hit.windowSize));
+        const outside = hit.places.filter((box) => !isInside(box, hit.windowSize, screen));
         assert.deepEqual(outside, [], `${size}: outside the scene`);
         assert.equal(hit.wholeCount, 0);
         assert.equal(hit.broken.length, 1);

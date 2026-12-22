@@ -21,6 +21,7 @@ import {
   TRAM_VIEWS,
 } from "../tram/tramPose.js";
 import { animateCrash } from "../tram/Wreck.jsx";
+import { getStaging } from "../useStaging.js";
 import {
   DERAIL_CAMERA,
   followDerail,
@@ -58,7 +59,7 @@ const DERAIL_TURN = 12;
 function getDrivePoses(route) {
   const seconds = getDriveSeconds(route);
   const getPose = (offset) => ({
-    ...getTramPose(route, getDistanceAt(route, seconds * offset)),
+    ...getTramPose(getStaging().routes[route], getDistanceAt(route, seconds * offset)),
     offset,
   });
   const poses = [getPose(0)];
@@ -117,8 +118,11 @@ function makeDriveAfterVote(route) {
 }
 
 // The drive on to this tile.
-function makeDriveOn() {
-  return makeDrive(getDriveSeconds("on"), getDrivePoses("on"), followDriveOn);
+function makeDriveOn(route) {
+  const way = getStaging().routes[route];
+  return makeDrive(getDriveSeconds(route), getDrivePoses(route), (pose) =>
+    followDriveOn(pose, way),
+  );
 }
 
 // The drive after a pull with passengers in the tram: down the turnout as usual, then off the rails,
@@ -127,13 +131,14 @@ function makeDerail() {
   const leaveSeconds = getLeaveRailsSeconds();
   const landSeconds = leaveSeconds + DERAIL_FLIGHT_SECONDS;
   const seconds = landSeconds + DERAIL_CAMERA[1];
-  const leavePose = getTramPose("bottom", getDistanceAt("bottom", leaveSeconds));
+  const { bottom } = getStaging().routes;
+  const leavePose = getTramPose(bottom, getDistanceAt("bottom", leaveSeconds));
   const { land } = DERAIL;
   const poses = Array.from({ length: SAMPLES + 1 }, (_, step) => {
     const offset = step / SAMPLES;
     const time = offset * seconds;
     if (time <= leaveSeconds) {
-      return { ...getTramPose("bottom", getDistanceAt("bottom", time)), offset };
+      return { ...getTramPose(bottom, getDistanceAt("bottom", time)), offset };
     }
     const share = getShare(time, [leaveSeconds, landSeconds]);
     const hop = DERAIL_HOP * getArc(share);
@@ -153,22 +158,35 @@ function makeFreshDrive() {
   return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), followFreshTram);
 }
 
-// Made once, when the page loads, so the click that starts the drive has less to do. "top",
-// "bottom" and "derail": the drive after a vote. "on" and "fresh": the drive on to the next tile.
-const DRIVES = {
-  top: makeDriveAfterVote("top"),
-  bottom: makeDriveAfterVote("bottom"),
-  derail: makeDerail(),
-  on: makeDriveOn(),
-  fresh: makeFreshDrive(),
-};
+// "top", "bottom" and "derail": the drive after a vote. "on", "onAfterPull" and "fresh": the drive on to the next
+// tile.
+function makeDrives() {
+  return {
+    top: makeDriveAfterVote("top"),
+    bottom: makeDriveAfterVote("bottom"),
+    derail: makeDerail(),
+    on: makeDriveOn("on"),
+    onAfterPull: makeDriveOn("onAfterPull"),
+    fresh: makeFreshDrive(),
+  };
+}
+
+// Those of each staging, made once.
+const madeDrives = {};
+function getDrives() {
+  const { name } = getStaging();
+  madeDrives[name] ??= makeDrives();
+  return madeDrives[name];
+}
+// When the page loads, so the click that starts the drive has less to do.
+getDrives();
 
 // Which tram drives on from the round before: the same one, or a fresh one after a crash.
 function getDriveOn({ stakes, pickedSide }) {
   if (isDerailed(stakes, pickedSide)) {
-    return DRIVES.fresh;
+    return getDrives().fresh;
   }
-  return DRIVES.on;
+  return pickedSide === "bottom" ? getDrives().onAfterPull : getDrives().on;
 }
 
 const STEP_DOWN = makeStepDown(SAMPLES);
@@ -208,13 +226,13 @@ function animateReaction(root, side, face, hitMs) {
 
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the
 // caller can cancel them. root: the stage, the element the camera moves. stakes: { top, bottom }.
-// With reduced motion, every part jumps to its end at once.
-export function startDrive(root, side, stakes) {
+// With reduced motion, or when the drive is over already (isOver), every part jumps to its end at once.
+export function startDrive(root, side, stakes, isOver) {
   const lineup = getLineup(side, stakes[side]);
   const hitTimes = lineup.items.map((item) => getSecondsUntilHit(side, lineup.place, item) * 1000);
   const firstHitMs = Math.min(...hitTimes);
   const hasCrash = isDerailed(stakes, side);
-  const drive = hasCrash ? DRIVES.derail : DRIVES[side];
+  const drive = hasCrash ? getDrives().derail : getDrives()[side];
   const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
   if (side === "bottom") {
     animations.push(...animateLever(root), ...animateBlades(root));
@@ -231,7 +249,7 @@ export function startDrive(root, side, stakes) {
   }
   animations.push(...animateReaction(root, side, getReaction(lineup), firstHitMs));
 
-  if (prefersReducedMotion()) {
+  if (isOver || prefersReducedMotion()) {
     animations.forEach((animation) => animation.finish());
   }
   return animations;
@@ -241,8 +259,8 @@ export function startDrive(root, side, stakes) {
 // stopped to its wait before this tile's turnout, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
 // there fade out. The player there and its passengers fade out too. Returns the animations. With
-// reduced motion, the scene cuts to the end at once.
-export function startArrival(root, roundBefore) {
+// reduced motion, or when the drive is over already (isOver), the scene cuts to the end at once.
+export function startArrival(root, roundBefore, isOver) {
   const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
   root
     .querySelectorAll(".scene-round-before .scene-player, .scene-passengers-before")
@@ -258,7 +276,7 @@ export function startArrival(root, roundBefore) {
       .querySelectorAll('.scene-round-before .scene-dolls[data-side="top"], .scene-plants-before')
       .forEach((element) => animations.push(element.animate(STEP_DOWN.fade, timing)));
   }
-  if (prefersReducedMotion()) {
+  if (isOver || prefersReducedMotion()) {
     animations.forEach((animation) => animation.finish());
   }
   return animations;

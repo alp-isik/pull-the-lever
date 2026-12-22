@@ -1,6 +1,11 @@
 import { Link } from "react-router";
 import { pagePaths } from "../../../../shared/pagePaths.js";
-import { endQuestion, largePrimaryButton, largeSecondaryButton } from "../../styles/classes.js";
+import {
+  bigButtons,
+  endQuestion,
+  largePrimaryButton,
+  largeSecondaryButton,
+} from "../../styles/classes.js";
 import DeleteQuestion from "../delete/DeleteQuestion.jsx";
 import useDeleteAnswers from "../delete/useDeleteAnswers.js";
 import Notice from "../Notice.jsx";
@@ -16,7 +21,7 @@ export default function EndButtons({ onStartOver }) {
     <div className="flex flex-col items-center gap-4">
       {/* The question lies over the buttons, which keep their room, so nothing on the page moves. */}
       <div className="grid *:[grid-area:1/1]">
-        <div className={`flex flex-wrap justify-center gap-3 ${isAsking ? "invisible" : ""}`}>
+        <div className={`${bigButtons} ${isAsking ? "invisible" : ""}`}>
           <button ref={buttonRef} type="button" className={largePrimaryButton} onClick={ask}>
             Play again
           </button>

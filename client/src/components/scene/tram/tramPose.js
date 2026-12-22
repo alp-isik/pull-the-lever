@@ -1,7 +1,8 @@
 // The tram's pose at each point of its drive: where it is, which painted view shows (the tram
 // turns toward the viewer as it takes the curve down), and how far each view turns to fit the rails.
-import { getPointAt, ROUTES, SPRITE_MARGIN } from "../geometry.js";
+import { getPointAt, SPRITE_MARGIN } from "../geometry.js";
 import { EDGE_STEP, getEdge, getSprite, HIDDEN, TRAM_VIEW_NAMES } from "../pictures/sprites.js";
+import { STAGINGS } from "../stagings.js";
 import { TRAMS } from "./trams.js";
 
 // The 4 painted views, from the side to turned about 45 degrees toward the viewer. They are the same
@@ -117,12 +118,12 @@ function getFrontReach(view) {
   return imageX + imageWidth - SPRITE_MARGIN;
 }
 
-// The pose of the tram on a route, distance from its start: x, y, and for each view if it shows
+// The pose of the tram on a route (stagings.js), distance from its start: x, y, and for each view if it shows
 // (opacity), how far it turns (tilt, in degrees), so its wheels lie along the near rail, and how far
 // it moves along the rail (shift), so the front does not jump when the next view takes its place.
 export function getTramPose(route, distance) {
-  const front = getPointAt(ROUTES[route], distance + WHEEL_BASE / 2);
-  const back = getPointAt(ROUTES[route], distance - WHEEL_BASE / 2);
+  const front = getPointAt(route, distance + WHEEL_BASE / 2);
+  const back = getPointAt(route, distance - WHEEL_BASE / 2);
   const direction = Math.atan2(front.y - back.y, front.x - back.x);
   const x = (front.x + back.x) / 2 - Math.sin(direction) * NEAR_RAIL;
   const y = (front.y + back.y) / 2 + Math.cos(direction) * NEAR_RAIL;
@@ -143,6 +144,9 @@ export function getTramPose(route, distance) {
     })),
   };
 }
+
+// The waiting tram. It waits in the same place in every staging.
+export const WAITING_POSE = getTramPose(STAGINGS.wide.routes.top, 0);
 
 // turn: how far the whole tram turns in the air, in degrees.
 export function getTramTransform({ x, y, turn = 0 }) {
@@ -196,7 +200,7 @@ export function getDistanceToX(route, x) {
 // each step halves the part of the route that holds it.
 function findDistance(route, hasArrived) {
   let before = 0;
-  let after = ROUTES[route].length;
+  let after = route.length;
   while (after - before > 0.5) {
     const middle = (before + after) / 2;
     if (hasArrived(getTramPose(route, middle))) {

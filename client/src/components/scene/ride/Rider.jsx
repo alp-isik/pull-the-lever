@@ -1,9 +1,10 @@
 // The player on the ride (rideTimes.js): on the grass between the lever and the tram, and in the tram, at its
 // door and at a window. All of it is on the page only during the ride. playRide.js moves it and picks the
 // picture that shows: each picture starts hidden.
-import { LEVER_OFFSET_X, PASSENGER_SCALE, PLAYER } from "../geometry.js";
+import { LEVER_OFFSET_X, PASSENGER_SCALE } from "../geometry.js";
 import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
 import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
+import { getStaging } from "../useStaging.js";
 import { DOOR } from "./door.js";
 
 // Two running steps to the tram and two back, the look at the tram, and the hops.
@@ -45,6 +46,7 @@ function RidePicture({ picture }) {
 // On the grass, and the lever that stays alone. They stand where the player stands with the lever, behind him
 // in the order of the scene, so he comes back from behind the lever.
 export function RiderOnGrass({ shadowFill }) {
+  const { x, y, scale } = getStaging().player;
   return (
     <>
       <g className="scene-rider">
@@ -59,11 +61,13 @@ export function RiderOnGrass({ shadowFill }) {
       </g>
       <g
         className="scene-ride-lever"
-        transform={`translate(${PLAYER.x + LEVER_OFFSET_X} ${PLAYER.y})`}
+        transform={`translate(${x} ${y}) scale(${scale})`}
         style={{ opacity: HIDDEN }}
       >
-        <GroundShadow rx={64} ry={12} fill={shadowFill} />
-        <StandingSprite name="player/lever-left" />
+        <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
+          <GroundShadow rx={64} ry={12} fill={shadowFill} />
+          <StandingSprite name="player/lever-left" />
+        </g>
       </g>
     </>
   );

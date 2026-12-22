@@ -12,7 +12,7 @@ import {
   waitForPictures,
 } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
-import { FRAME_MS, openPlayPage, secondDilemma } from "./round.js";
+import { FRAME_MS, LAPTOP, openPlayPage, secondDilemma } from "./round.js";
 
 // The rounds that put something on every place of the grass that can get something: each kind of
 // thing on both tracks, the player on the track, and the passengers of a tram that derails.
@@ -59,10 +59,12 @@ async function driveAndFindCoveredPlants(page, button) {
   return covered;
 }
 
-// The last test, because it adds a third dilemma. Each tile has its own plants (geometry.js:
-// PLANT_SPOTS), so the round is the same on 3 dilemmas, one for each tile.
-test("no plant in the grass is ever under the tram, a doll, a thing or the player", async () => {
-  const thirdDilemma = await createDilemma("Third?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
+// Each tile has its own plants (plantSpots.js), so the round is the same on 3 dilemmas, one for each tile.
+let thirdDilemma;
+
+// Each staging of the scene has plants of its own.
+async function findCoveredPlants(screen) {
+  thirdDilemma ??= await createDilemma("Third?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
   for (const round of GRASS_ROUNDS) {
     const tracks = { [round.side]: round, [OTHER_SIDE[round.side]]: round.others ?? FIVE_PEOPLE };
     for (const { id, text } of [secondDilemma, thirdDilemma]) {
@@ -70,7 +72,7 @@ test("no plant in the grass is ever under the tram, a doll, a thing or the playe
     }
     // 3 votes for each round, faster than a player.
     await voteLimit.resetKey("127.0.0.1");
-    const page = await openPlayPage(round);
+    const page = await openPlayPage({ ...round, screen });
     const covered = await page.evaluate(() => window.scene.getCoveredPlants());
     for (let tile = 0; tile < 3; tile++) {
       const answer = page.getByRole("button", { name: ANSWERS[round.side] });
@@ -85,4 +87,10 @@ test("no plant in the grass is ever under the tram, a doll, a thing or the playe
     await page.context().close();
     assert.deepEqual(covered, [], `${round.side}: ${round.label}`);
   }
-});
+}
+
+test("no plant in the grass is ever under the tram, a doll, a thing or the player", () =>
+  findCoveredPlants(LAPTOP));
+
+test("no plant in the grass is ever under them on a phone", () =>
+  findCoveredPlants({ width: 412, height: 915 }));

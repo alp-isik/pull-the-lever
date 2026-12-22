@@ -4,7 +4,6 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 1. The scenes
 
-- **The phone:** use the free room above and below the game, and look again at the view after a pull, where the player and half of the trolley are out of the picture.
 - **Look at every scene together,** one place at a time, day and night, and note what still looks off.
 
 ## 2. The player moves

@@ -50,8 +50,8 @@ test("passengers: a pull derails the tram, and only they die", async () => {
     // They fly out of the tram, so nothing touches them.
     const landings = hit.landings.map((landing) => ({ ...landing, touchGap: 0 }));
     const places = { ...hit, others: [...hit.others.slice(0, -1), wreck] };
-    assert.deepEqual([...findLandingProblems(landings), ...findPlaceProblems(places)], []);
-    assert.ok(isInside(wreck, hit.windowSize), "the wreck lies outside the scene");
+    assert.deepEqual([...findLandingProblems(landings), ...findPlaceProblems(places, screen)], []);
+    assert.ok(isInside(wreck, hit.windowSize, screen), "the wreck lies outside the scene");
     assert.ok(wreck.bottom > hit.trackRows.bottom, "the wreck lies on the track");
     assert.equal(standing.length, 3);
     assert.ok(standing.every(({ opacity }) => opacity === 1));

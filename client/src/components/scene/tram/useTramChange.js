@@ -107,6 +107,9 @@ export default function useTramChange({
     });
     const isBack = await ride.current.finished;
     if (!isBack) {
+      // The scene is gone. When the phone was turned, the scene that took its place shows the end of the ride.
+      onTramChange(newTram);
+      onRide?.(null);
       return;
     }
     await whenLoaded;

@@ -1,7 +1,7 @@
 // The motion of the waiting tram on the ride (playRide.js): the old one backs out of sight, and the next one
 // rolls in. As points in time: keyframes with a time in ms (at).
 import { BACK_OUT_MS, ROLL_IN_MS } from "./rideTimes.js";
-import { getTramPose, getViewLayout, TRAM_VIEWS } from "../tram/tramPose.js";
+import { getViewLayout, TRAM_VIEWS, WAITING_POSE } from "../tram/tramPose.js";
 
 // How far the body of a tram leans over its wheels, in degrees: back before it backs out, and forward when
 // it brakes. With the lean back it also comes forward this far, in scene units.
@@ -16,12 +16,12 @@ const LANDING_ROCK = [
 ];
 // A tram that is out of sight is this far past the edge of the window with its picture, in scene units:
 // room for its shadow, and for the frame in which the picture changes.
-const PAST_THE_EDGE = 40;
+const PAST_THE_EDGE = 30;
 
 // The waiting tram at x, moved from its place. lean: its body leans this many degrees over its wheels, which
 // stay on the rail.
 function getLeaningPose(x, lean) {
-  const { y } = getTramPose("top", 0);
+  const { y } = WAITING_POSE;
   return `translate(${x}px, ${y}px) skewX(${lean}deg) translateY(${-y}px)`;
 }
 

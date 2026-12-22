@@ -8,6 +8,7 @@ import {
   findPlaceProblems,
   measureHit,
   openPlayPage,
+  PHONE,
   SCREENS,
   voteAndPause,
 } from "./round.js";
@@ -44,16 +45,17 @@ const ROLES = [
 
 for (const screen of SCREENS) {
   for (const side of ["top", "bottom"]) {
-    for (const people of [1, 5]) {
+    for (const people of [1, 2, 3, 4, 5]) {
       test(`${people} hit on the ${side} track, ${screen.width} x ${screen.height}`, async () => {
-        const label = people === 1 ? "1 person" : "5 people";
+        const label = people === 1 ? "1 person" : `${people} people`;
         const page = await openPlayPage({ side, label, people, screen });
         await voteAndPause(page, side);
         const hit = await measureHit(page, side);
         await page.context().close();
 
         assert.equal(hit.landings.length, people);
-        assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
+        const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit, screen)];
+        assert.deepEqual(problems, []);
       });
     }
   }
@@ -72,7 +74,10 @@ async function checkRoles({ roles, ...options }) {
     names,
     roles.map((role) => `tied/${role}`),
   );
-  const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit)];
+  const problems = [
+    ...findLandingProblems(hit.landings),
+    ...findPlaceProblems(hit, options.screen),
+  ];
   assert.deepEqual(problems, [], `${roles.length} on the ${options.side} track`);
 }
 
@@ -82,6 +87,7 @@ for (const [label, ...dolls] of ROLES) {
     for (const side of ["top", "bottom"]) {
       await checkRoles({ side, label, roles: roles.slice(0, 1) });
       await checkRoles({ side, label, roles });
+      await checkRoles({ side, label, roles, screen: PHONE });
     }
   });
 }
@@ -130,7 +136,8 @@ test('"You": the player at the lever is the one the tram hits', async () => {
       hit.deadDolls.map(({ name }) => name),
       ["untied/you"],
     );
-    assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
+    const problems = [...findLandingProblems(hit.landings), ...findPlaceProblems(hit, screen)];
+    assert.deepEqual(problems, []);
   }
 });
 

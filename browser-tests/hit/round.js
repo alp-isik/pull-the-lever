@@ -17,14 +17,18 @@ import {
 import { addMeasures } from "../helpers/scene-measures.js";
 import { waitForDrive } from "../helpers/steps.js";
 
-const LAPTOP = { width: 1280, height: 800 };
+export const LAPTOP = { width: 1280, height: 800 };
+export const PHONE = { width: 390, height: 844 };
 export const SCREENS = [
-  { width: 390, height: 844 },
+  PHONE,
   { width: 320, height: 568 },
   { width: 844, height: 390 },
   LAPTOP,
   { width: 1920, height: 1080 },
 ];
+
+// A screen with the staging of a phone (stagings.js): the picture stands still, and the dead lie closer.
+export const isPhone = ({ width, height }) => width < 640 || height <= 480;
 
 // Every player has this tram from the start (trams.js).
 export const TRAM = "oslo";
@@ -35,9 +39,13 @@ const MAX_TURN = 3;
 export const MAX_TOUCH_GAP = 6;
 // A dead plain doll is about 140 units long. Closer than this, two of them lie on a pile.
 const MIN_DISTANCE = 140;
+// On a phone they lie in two rows, or close together in one: the bodies may touch, but none covers another one by
+// more than this.
+const MAX_COVER = 15;
 // The scene fades out over 3% of its height and 4% of its width. A doll may reach into the outer
-// end of the fade by half of it.
+// end of the fade by half of it. On an upright phone the sides do not fade: the window ends at the screen.
 const EDGE = { x: 0.02, y: 0.015 };
+const isUprightPhone = ({ width }) => width < 640;
 export const FRAME_MS = 25;
 
 let browser;
@@ -136,10 +144,11 @@ function getAngleBetween(a, b) {
   return Math.min(difference, 360 - difference);
 }
 
-export function isInside(box, { width, height }) {
+export function isInside(box, { width, height }, screen) {
+  const edgeX = screen !== undefined && isUprightPhone(screen) ? 0 : EDGE.x;
   return (
-    box.left >= width * EDGE.x &&
-    box.right <= width * (1 - EDGE.x) &&
+    box.left >= width * edgeX &&
+    box.right <= width * (1 - edgeX) &&
     box.top >= height * EDGE.y &&
     box.bottom <= height * (1 - EDGE.y)
   );
@@ -175,16 +184,25 @@ export function findLandingProblems(landings) {
   });
 }
 
-// What is wrong with where the dolls fly and lie, in words.
-export function findPlaceProblems({ flights, deadDolls, windowSize, trackRows, others }) {
+// How far one box covers another one, on its shorter side. Negative: they are apart.
+function getCover(a, b) {
+  const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return Math.min(across, down);
+}
+
+// What is wrong with where the dolls fly and lie, in words. screen: the size of the window, a wide one if there is
+// none.
+export function findPlaceProblems({ flights, deadDolls, windowSize, trackRows, others }, screen) {
+  const isOnPhone = screen !== undefined && isPhone(screen);
   const problems = [];
-  const outside = flights.filter((box) => !isInside(box, windowSize));
+  const outside = flights.filter((box) => !isInside(box, windowSize, screen));
   if (outside.length > 0) {
     problems.push(`a doll flies out of the scene in ${outside.length} of ${flights.length} places`);
   }
   deadDolls.forEach(({ x, y, box }, index) => {
     const name = `dead doll ${index + 1}`;
-    if (!isInside(box, windowSize)) {
+    if (!isInside(box, windowSize, screen)) {
       problems.push(`${name} lies outside the scene`);
     }
     if (y >= trackRows.top && y <= trackRows.bottom) {
@@ -192,6 +210,13 @@ export function findPlaceProblems({ flights, deadDolls, windowSize, trackRows, o
     }
     if (!others.every((other) => areApart(box, other))) {
       problems.push(`${name} lies on a living doll, the player or the tram`);
+    }
+    if (isOnPhone) {
+      const covers = deadDolls.slice(index + 1).map((other) => getCover(box, other.box));
+      if (covers.some((cover) => cover > MAX_COVER)) {
+        problems.push(`${name} lies ${Math.max(...covers).toFixed(0)} units on another one`);
+      }
+      return;
     }
     const next = deadDolls[index + 1];
     const distance = next ? Math.hypot(x - next.x, y - next.y) : Infinity;

@@ -5,6 +5,7 @@ import { getThrowKeyframes } from "../motion/flight.js";
 import GrassFringe from "../pictures/GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "../pictures/Sprite.jsx";
 import { HIDDEN } from "../pictures/sprites.js";
+import { getStaging } from "../useStaging.js";
 
 const THROW_MS = 550;
 // Off the main track the bag flies up onto the band of grass, so a lower arc is enough.
@@ -14,7 +15,7 @@ const BURST_MS = 60;
 // The grass in front of the burst bag, from its base.
 const GRASS = { x: 13, width: 110 };
 
-// The loose notes: where each lies at the end, from the bag's rest place, how long it flies, how
+// The loose notes: where each lies at the end, from the bag's rest place (closer on a phone: getNotes), how long it flies, how
 // high, and how far it turns. Above the main track the window ends sooner, so they fly lower there.
 const NOTES = [
   { name: "things/note-1", x: -150, y: -14, ms: 900, height: 190, turn: -260 },
@@ -24,6 +25,12 @@ const NOTES = [
   { name: "things/note-1", x: 236, y: -22, ms: 1100, height: 210, turn: 280 },
   { name: "things/note-3", x: -206, y: -34, ms: 1000, height: 160, turn: -300 },
 ];
+// The notes as they lie on this screen.
+function getNotes() {
+  const { notesReach } = getStaging();
+  return NOTES.map((note) => ({ ...note, x: note.x * notesReach }));
+}
+
 const NOTE_HEIGHT_SHARE = { top: 0.25, bottom: 1 };
 // The notes start at the bag's neck.
 const NECK_Y = -90;
@@ -68,7 +75,7 @@ export default function MoneyBag({ item, state, shadowFill }) {
           style={{ opacity: isBurst ? 1 : HIDDEN }}
         />
       </g>
-      {NOTES.map((note) => (
+      {getNotes().map((note) => (
         <g key={note.x} transform={`translate(${note.x} ${note.y})`}>
           <g className="scene-note" style={{ opacity: isBurst ? 1 : HIDDEN }}>
             <StandingSprite name={note.name} isHidden={!isBurst} />
@@ -94,8 +101,9 @@ export function animateBagHit(element, { side, x, y, rest }, hitMs) {
     swapOpacity(find("scene-thing-broken"), 1, hitMs + BURST_MS),
     ...showGrass(element, hitMs + THROW_MS),
   ];
+  const notes = getNotes();
   element.querySelectorAll(".scene-note").forEach((element, index) => {
-    const note = NOTES[index];
+    const note = notes[index];
     const noteThrow = getThrowKeyframes({
       from: { x: start.x - note.x, y: start.y + NECK_Y - note.y },
       height: note.height * NOTE_HEIGHT_SHARE[side],

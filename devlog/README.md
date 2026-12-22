@@ -2,6 +2,17 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, a bigger picture on a phone
+
+- On an upright phone the scene was a low strip with an empty page above and below. Now it goes from the header down to the answers: the question stands on the sky, and after the hit the result takes its place. The question, both answers and the next button are on one screen, also at 360 x 640.
+- The player stands in front of the turnout now, 41 to 64% bigger than before, and the people and the trolley are 8 to 26% bigger.
+- The picture stands still from the question to the result. Before, it moved to the right with the trolley, 180 px in less than a second, and the player and half of the trolley were gone. Now the trolley brakes next to what it hit, and the player, the trolley and the dead are all in the picture.
+- On a phone on its side, the front page has the scene next to the title and the buttons. Before, the scene there was 124 px high.
+- The big buttons of the end screen are as wide as each other on a phone, as on the front page.
+- A turn of the phone in the middle of a drive never plays it twice. On a computer nothing changed, checked picture by picture.
+
+![A phone: the question, the turn after a pull, the result, and an answer at night](images/2026-12-22-phone.webp)
+
 ## 2026-12-22, along for the ride
 
 - A click on the waiting trolley is a small trip now. The player looks up, runs to it over the grass and squeezes in through the front door. Then the player waves from the window and rides away. The trolley of the next city rolls in with the same face at the window, and the player hops out, runs back and puts a hand on the lever. It takes 4.5 seconds, on the front page and on every question.

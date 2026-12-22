@@ -2,15 +2,8 @@
 // animation that is as long as the part, so a hurry only changes the speed of all of them.
 import { PASSENGER_SCALE } from "../geometry.js";
 import { HIDDEN, PLAYER_FRAMES } from "../pictures/sprites.js";
-import {
-  AWAY,
-  BACK,
-  FRAMES_PER_STEP,
-  getAwayWay,
-  getBackWay,
-  getRideTimes,
-  RUN_STEPS,
-} from "./rideTimes.js";
+import { getStaging } from "../useStaging.js";
+import { AWAY, BACK, FRAMES_PER_STEP, getAwayWay, getBackWay, getRideTimes } from "./rideTimes.js";
 import { getAwaySounds, getBackSounds, stopRideSounds } from "./rideSounds.js";
 import { getBackOutPoints, getRollInPoints, getWayOut } from "./tramMoves.js";
 
@@ -57,17 +50,17 @@ const place = ({ at, x, y, scale }) => ({
 });
 
 // The pictures of a run by their time: two steps go through all of them.
-function getRunFrames(name, from, to) {
-  const count = RUN_STEPS * FRAMES_PER_STEP;
+function getRunFrames({ runSteps }, name, from, to) {
+  const count = runSteps * FRAMES_PER_STEP;
   return Array.from({ length: count }, (_, frame) => ({
     at: from + ((to - from) * frame) / count,
     picture: `${name}-${(frame % (2 * FRAMES_PER_STEP)) + 1}`,
   }));
 }
 
-function getWaddle(from, to) {
-  return Array.from({ length: RUN_STEPS }, (_, step) => ({
-    at: from + ((to - from) * (step + 0.5)) / RUN_STEPS,
+function getWaddle({ runSteps }, from, to) {
+  return Array.from({ length: runSteps }, (_, step) => ({
+    at: from + ((to - from) * (step + 0.5)) / runSteps,
     transform: `rotate(${step % 2 === 0 ? WADDLE : -WADDLE}deg)`,
     easing: "ease-in-out",
   }));
@@ -84,12 +77,12 @@ function getWave(from, to) {
 }
 
 // Each part: what shows when. pictures: { at, picture }, for the pictures of a group, where a null shows none.
-// moves: the points of an element.
-const AWAY_PLAN = {
+// moves: the points of an element. player: see rideTimes.js.
+const getAwayPlan = (player) => ({
   pictures: {
     ".scene-rider-body": [
       { at: 0, picture: "look" },
-      ...getRunFrames("away", AWAY.run, AWAY.hop),
+      ...getRunFrames(player, "away", AWAY.run, AWAY.hop),
       { at: AWAY.hop, picture: "hop-in" },
       { at: AWAY.inside, picture: null },
     ],
@@ -108,7 +101,7 @@ const AWAY_PLAN = {
     ],
   },
   moves: {
-    ".scene-rider": getAwayWay().map(place),
+    ".scene-rider": getAwayWay(player).map(place),
     ".scene-rider-shadow": [
       { at: AWAY.hop, opacity: 1 },
       { at: AWAY.hop + 70, opacity: 0 },
@@ -118,7 +111,7 @@ const AWAY_PLAN = {
       { at: 50, transform: `translateY(${-STARTLE}px)`, easing: "ease-in" },
       { at: 110, transform: "none" },
       { at: AWAY.run, transform: "none" },
-      ...getWaddle(AWAY.run, AWAY.hop),
+      ...getWaddle(player, AWAY.run, AWAY.hop),
       { at: AWAY.hop, transform: SQUAT, easing: "ease-out" },
       { at: AWAY.hop + 110, transform: `translateY(${-HOP_HEIGHT}px) ${THIN}`, easing: "ease-in" },
       { at: AWAY.inside, transform: THIN },
@@ -150,14 +143,14 @@ const AWAY_PLAN = {
       ...getWave(AWAY.wave + 200, AWAY.end),
     ],
   },
-};
+});
 
-const BACK_PLAN = {
+const getBackPlan = (player) => ({
   pictures: {
     ".scene-rider-body": [
       { at: 0, picture: null },
       { at: BACK.hop, picture: "hop-out" },
-      ...getRunFrames("back", BACK.lands, BACK.lever),
+      ...getRunFrames(player, "back", BACK.lands, BACK.lever),
       { at: BACK.lever, picture: null },
     ],
     ".scene-rider-inside": [
@@ -175,7 +168,7 @@ const BACK_PLAN = {
     ],
   },
   moves: {
-    ".scene-rider": getBackWay().map(place),
+    ".scene-rider": getBackWay(player).map(place),
     ".scene-rider-shadow": [
       { at: BACK.lands - 70, opacity: 0 },
       { at: BACK.lands, opacity: 1 },
@@ -184,7 +177,7 @@ const BACK_PLAN = {
       { at: BACK.hop, transform: THIN, easing: "ease-out" },
       { at: BACK.hop + 80, transform: `translateY(${-HOP_HEIGHT}px)`, easing: "ease-in" },
       { at: BACK.lands, transform: SQUAT, easing: "ease-out" },
-      ...getWaddle(BACK.lands, BACK.lever),
+      ...getWaddle(player, BACK.lands, BACK.lever),
       { at: BACK.lever, transform: "none" },
     ],
     ".scene-rider-inside": [
@@ -212,7 +205,7 @@ const BACK_PLAN = {
       { at: BACK.faceGone + 60, transform: ARM_DOWN },
     ],
   },
-};
+});
 
 // ---------- The clock ----------
 
@@ -235,6 +228,7 @@ function toKeyframes(points, length) {
 // - clear: takes the last positions away, when the page has no rider any more.
 export function playRide(root, { hasRider, changePicture }) {
   const times = getRideTimes(hasRider);
+  const { player } = getStaging();
   const tram = root.querySelector(".scene-tram");
   const wayOut = getWayOut(tram);
   const startTime = performance.now();
@@ -312,22 +306,22 @@ export function playRide(root, { hasRider, changePicture }) {
     stopRocking(tram);
     const { away, back } = times;
     await playPart({
-      plan: AWAY_PLAN,
+      plan: getAwayPlan(player),
       length: away.end,
       leverFrames: [{ at: 0, frame: null }],
       tramPoints: getBackOutPoints(wayOut, away),
-      sounds: getAwaySounds(hasRider),
+      sounds: getAwaySounds(hasRider, player),
     });
     changePicture();
     await playPart({
-      plan: BACK_PLAN,
+      plan: getBackPlan(player),
       length: back.end,
       leverFrames: [
         { at: 0, frame: null },
         ...TOUCH_LEVER.map(({ after, frame }) => ({ at: BACK.lever + after, frame })),
       ],
       tramPoints: getRollInPoints(wayOut),
-      sounds: getBackSounds(hasRider),
+      sounds: getBackSounds(hasRider, player),
     });
     return true;
   }

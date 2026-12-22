@@ -1,14 +1,14 @@
 // The waiting tram is a button, on the front page and on every question before the vote. What a press does, also
 // during the ride: useTramChange.js.
-import { CAMERA_WAIT_X } from "../geometry.js";
-import { getTramPose, getViewLayout, TRAM_VIEWS } from "./tramPose.js";
+import { getStaging } from "../useStaging.js";
+import { getViewLayout, TRAM_VIEWS, WAITING_POSE } from "./tramPose.js";
 
 // The place of the waiting tram in the scene, in scene units: how far its sides are from the middle of the
 // window, and its top and height on the stage (scene.css: .scene-tram-button).
 function getPlace() {
-  const { x, y } = getTramPose("top", 0);
+  const { x, y } = WAITING_POSE;
   const { imageX, imageY, imageWidth, imageHeight } = getViewLayout(TRAM_VIEWS[0]);
-  const left = x + imageX - CAMERA_WAIT_X;
+  const left = x + imageX - getStaging().camera.wait;
   return {
     "--tram-left": left,
     "--tram-right": left + imageWidth,

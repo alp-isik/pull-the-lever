@@ -16,35 +16,29 @@
 //    stays where it ended (arrivingFrom).
 // Two labels change a round (cast.js): "You" puts the player on the lower track, and passengers sit in the tram,
 // which derails on a pull. The sounds start and stop with the motion (sceneSounds.js).
-import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
+//
+// On a phone the player stands nearer to us, and the picture stands still until the next dilemma (stagings.js).
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
 import Player, { animateLever } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
 import TrackItems from "./cast/TrackItems.jsx";
 import useFaces from "./cast/useFaces.js";
-import {
-  CAMERA_WAIT_X,
-  EARLY_TRACK_START_X,
-  SCENE_HEIGHT,
-  STAGE,
-  STEP,
-  TILE_WIDTH,
-} from "./geometry.js";
+import { EARLY_TRACK_START_X, SCENE_HEIGHT, STAGE, STEP, TILE_WIDTH } from "./geometry.js";
 import Backdrop from "./land/Backdrop.jsx";
 import Plants from "./land/Plants.jsx";
 import Sky from "./land/Sky.jsx";
 import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
-import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./motion/camera.js";
+import { getCameraRests, getCameraTransform, getDropTransform } from "./motion/camera.js";
 import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
 import { playArrivalSounds, playDriveSounds } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import TramButton from "./tram/TramButton.jsx";
-import { getTramPose } from "./tram/tramPose.js";
+import { WAITING_POSE } from "./tram/tramPose.js";
 import useTramChange from "./tram/useTramChange.js";
 import Wreck from "./tram/Wreck.jsx";
-
-const WAITING_POSE = getTramPose("top", 0);
+import useStaging, { getStaging } from "./useStaging.js";
 
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
@@ -58,7 +52,20 @@ const WAITING_POSE = getTramPose("top", 0);
 // steps: how many steps down the tracks have gone in this game. With it and the tile, the grass stays in its place
 // when the stage moves on to the next tile.
 // act: what a person on a track does before the vote (acts.js), or null.
-export default function PaintedScene({
+//
+// When the player turns the phone and the staging changes with it, the scene mounts again. It then cuts to where it
+// was: no tram drives the same way twice.
+export default function PaintedScene(props) {
+  const staging = useStaging();
+  const [shown, setShown] = useState({ staging, isCut: false });
+  if (shown.staging !== staging) {
+    setShown({ staging, isCut: true });
+  }
+  return <Scene key={shown.staging.name} {...props} isCut={shown.isCut} />;
+}
+
+// isCut: the drive of this moment has played already, in the staging before.
+function Scene({
   pickedSide = null,
   stakes,
   tram,
@@ -69,6 +76,7 @@ export default function PaintedScene({
   steps = 0,
   arrivingFrom = null,
   act = null,
+  isCut,
 }) {
   const stageRef = useRef(null);
   const lineups = getLineups(stakes);
@@ -99,27 +107,32 @@ export default function PaintedScene({
     if (!arrivingFrom) {
       return;
     }
-    const animations = startArrival(stageRef.current, arrivingFrom);
-    const stopSounds = playArrivalSounds(arrivingFrom);
+    const animations = startArrival(stageRef.current, arrivingFrom, isCut);
+    const stopSounds = isCut ? null : playArrivalSounds(arrivingFrom);
     return () => {
       animations.forEach((animation) => animation.cancel());
-      stopSounds();
+      stopSounds?.();
     };
-  }, [arrivingFrom]);
+  }, [arrivingFrom, isCut]);
 
   // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
-  const startDriveNow = useEffectEvent((stage) => startDrive(stage, pickedSide, stakes));
+  const startDriveNow = useEffectEvent((stage, isOver) =>
+    startDrive(stage, pickedSide, stakes, isOver),
+  );
   const playDriveNow = useEffectEvent(() => playDriveSounds(pickedSide, stakes));
+  // True until the player picks again, when the drive is over as the scene mounts.
+  const isDriveOver = useRef(isCut && pickedSide !== null);
   useLayoutEffect(() => {
     if (!pickedSide) {
+      isDriveOver.current = false;
       return;
     }
     const stage = stageRef.current;
-    const animations = startDriveNow(stage);
-    const stopSounds = playDriveNow();
+    const animations = startDriveNow(stage, isDriveOver.current);
+    const stopSounds = isDriveOver.current ? null : playDriveNow();
     return () => {
       animations.forEach((animation) => animation.cancel());
-      stopSounds();
+      stopSounds?.();
       if (pickedSide === "bottom") {
         animateLever(stage, true);
         animateBlades(stage, true);
@@ -168,7 +181,7 @@ export default function PaintedScene({
     <div className="scene-fit">
       <div
         className="scene-window"
-        style={{ "--scene-moonlight": `url(#${baseId}-moonlight)`, ...CAMERA_RESTS }}
+        style={{ "--scene-moonlight": `url(#${baseId}-moonlight)`, ...getCameraRests() }}
       >
         {/* Shows while the panorama loads, or if it does not. The panorama covers it. */}
         <div className="scene-skeleton" />
@@ -177,7 +190,7 @@ export default function PaintedScene({
           ref={stageRef}
           className="scene-stage"
           aria-hidden="true"
-          style={{ transform: getCameraTransform(CAMERA_WAIT_X) }}
+          style={{ transform: getCameraTransform(getStaging().camera.wait) }}
         >
           <div className="scene-near">
             <div className="scene-drop" style={{ transform: getDropTransform(0) }}>
