@@ -170,6 +170,10 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
   test(`the button is in the header, big enough for a finger, and moves nothing, ${name}`, async () => {
     await openFrontPage({ viewport, path });
     await getButton().waitFor();
+    // It comes up when it starts to work.
+    await getButton().evaluate((button) =>
+      Promise.all(button.getAnimations().map((animation) => animation.finished)),
+    );
     const getBoxes = () =>
       page.evaluate(() =>
         [...document.querySelectorAll("header a, header button")].map((part) => {
