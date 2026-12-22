@@ -255,7 +255,12 @@ for (const screen of SCREENS) {
     assert.ok(Math.max(...others) < CALM_TURN.most, "the dolls on the other track wriggle too");
 
     await page.mouse.move(5, 5);
-    await page.waitForTimeout(400);
+    // With the "phew" the struggle goes down to 0 in a quarter of a second (scene-people.css).
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.scene-round .scene-dolls[data-side="top"] .scene-try')].every(
+        (doll) => Number(getComputedStyle(doll).getPropertyValue("--struggle")) === 0,
+      ),
+    );
     const relieved = getFurthest(await getTurns(page, "top", null, 1));
     assert.ok(Math.max(...relieved) < CALM_TURN.most, `the relieved dolls turn ${relieved}`);
     await page.context().close();
