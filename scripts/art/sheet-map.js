@@ -10,7 +10,6 @@ import {
 import {
   CAR_PAINTS,
   MONEY_PAINTS,
-  NIGHT_LAND,
   NIGHT_PLANTS,
   SKIN_PAINTS,
   TRAM_PAINTS,
