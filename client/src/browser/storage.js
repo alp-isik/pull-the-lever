@@ -20,6 +20,14 @@ export function save(key, value) {
   }
 }
 
+export function forget(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing to do.
+  }
+}
+
 // The same for any value, such as an object, kept only until the player closes the tab.
 export function readSavedForTab(key) {
   try {

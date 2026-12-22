@@ -16,7 +16,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on 22.22 an
 
 Players see no link to it. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header.
 
-- **Dilemmas:** edit or delete one in its row. After an edit its votes stay, but a starter dilemma with a new track label or number of people loses its credit and its line on the end screen. A delete takes its votes too.
+- **Dilemmas:** edit or delete one in its row. After an edit its votes stay, but a starter dilemma with a new track label or number of people loses its credit and its line on the end screen, and no longer counts between two friends. A delete takes its votes too.
 - **Suggestions** and **Reports:** what players sent, oldest first. Delete one when you are done with it.
 - **Add a dilemma:** the text, and who is on each track.
 
@@ -46,7 +46,7 @@ They play the built game in Google Chrome, with a database in memory. Run `npm r
 | Command                  | What it checks                                                                                                                         |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run test:vote`      | A game with only the keyboard, and rare vote shares (“<1%”, “>99%”).                                                                   |
-| `npm run test:pages`     | The pages around the game: how they open, a server that is slow or down, the end screen, the forms and the admin page.                 |
+| `npm run test:pages`     | The pages around the game: how they open, a server that is slow or down, the end screen, two friends, the forms and the admin page.    |
 | `npm run test:cards`     | The answers: a vote never changes their size or that of the scene, and every word fits, also on small windows and with a big font.     |
 | `npm run test:hit`       | The trolley touches each doll and thing, the flight ends on its own dead doll, all of it stays in the scene, and no plant is under it. |
 | `npm run test:picture`   | A press on the picture does nothing.                                                                                                   |

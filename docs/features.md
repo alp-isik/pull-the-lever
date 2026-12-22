@@ -39,7 +39,16 @@ Everyone you hit stands in rows for a group photo, with X eyes, behind a board t
 Under it is your verdict: a title from your own answers, such as “Family first”, at most 5 lines, and how many of your picks were mainstream, close calls or hot takes. Without any answer it says why: the browser blocks the cookie that the answers are saved under.
 
 - **Share the photo** opens the share menu of the device with a picture, the title and the address of the game. A browser that can not share a picture saves it and copies the text.
+- **Play against a friend** sends a link: see below.
 - **Play again** asks first, deletes your answers from the server, and starts a new game with another trolley.
+
+## Play against a friend
+
+1. **You send a link** from the end screen. A phone opens its share menu, and a computer copies the link.
+2. **Your friend opens it:** “A friend wants to know: would you do the same?” The friend plays blind. Until the last answer, nothing tells what you picked.
+3. **Both see the same page:** “You agree on 13 of 21”, and your 3 biggest fights, each with whom you hit, whom your friend hit, and who has the other players behind them. For the friend, the end screen leads to it. “Send your answers” sends a link back, and then you see it from your side.
+
+A friend who played before sees the page at once. A link that lost a letter says so, and so does one from a game with only other questions. When a few questions changed, only the ones that you both answered count.
 
 ## The trolley
 
@@ -59,7 +68,7 @@ The game follows the setting of the device until you pick a mode with the wooden
 
 ## What the game saves
 
-The page “What we save” says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Its button deletes your answers and the cookie at any moment. Change its text (`client/src/pages/PrivacyPage.jsx`) when the code saves something else.
+The page “What we save” says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what is in a link to a friend, what comes with an idea or a report, and what the server's log holds. Its button deletes your answers and the cookie at any moment. Change its text (`client/src/pages/PrivacyPage.jsx`) when the code saves something else.
 
 ## Report a problem
 

@@ -107,6 +107,15 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **It is always in the hills, with the countryside trolley.** Why: the end of the line lies out of town, and a city behind up to 61 dolls looks crowded.
 - **The shared picture is drawn in the browser, always by day.** Why: the server needs no image tools, and a day picture shows well in a light and a dark chat.
 
+## Play against a friend
+
+- **The answers are in the link itself,** as 9 letters and digits after the `#`, the part that a browser never sends to a server. Why: no account, no name and no new table. Accepted: somebody who reads the code can read the answers before playing.
+- **Each question has its own place in the link** (`linkKeys.js`), and the list only grows. Why: the order and the questions may change, and an old link must not say something wrong. Not picked: a version for the whole set, because one new question would end every link. A question from the admin page has no key, so it does not count.
+- **Two letters check the others,** so a link that a chat cut is refused, and never shown as other answers.
+- **The biggest fights are about your own people first,** then where one of the two is the most alone. Why: your mom is a better fight than three strangers, and this needs no list of questions.
+- **The texts come from the labels of the tracks:** “You hit the stranger to save your ex's car.” So a new question needs no text of its own.
+- **The friend's link goes with the answers,** at “Play again” and at “Delete my answers”. Why: a second game is not blind.
+
 ## The sound
 
 - **All of it is soft,** and the top of the slider is the normal level. No limiter, because it makes soft sounds louder.

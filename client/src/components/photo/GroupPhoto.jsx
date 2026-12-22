@@ -3,9 +3,9 @@
 // It shows when all its pictures are there, so nobody pops in one by one. The board is there at once.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useTheme from "../../browser/useTheme.js";
-import { MOONLIGHT_MATRIX } from "../scene/pictures/moonlight.js";
 import { getPictureUrl, loadPictures } from "../scene/pictures/sprites.js";
 import { getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
+import PhotoMoonlight from "./PhotoMoonlight.jsx";
 import { describePhoto } from "./photoText.js";
 
 const toUrl = (name) => `url("${getPictureUrl(name)}")`;
@@ -134,18 +134,7 @@ export default function GroupPhoto({ hits, board, boardId }) {
   const layout = isLoaded && size ? getPhotoLayout({ hits, ...size }) : null;
   return (
     <div ref={photoRef} className="photo">
-      <svg className="absolute size-0" aria-hidden="true">
-        <filter
-          id="photo-moonlight"
-          colorInterpolationFilters="sRGB"
-          x="0"
-          y="0"
-          width="1"
-          height="1"
-        >
-          <feColorMatrix values={MOONLIGHT_MATRIX.flat().join(" ")} />
-        </filter>
-      </svg>
+      <PhotoMoonlight />
       <div role="img" aria-label={describePhoto(hits)} className="absolute inset-0">
         {layout && (
           <div className="fade-in absolute inset-0">

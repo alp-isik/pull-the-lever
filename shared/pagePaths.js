@@ -2,6 +2,7 @@
 export const pagePaths = {
   home: "/",
   play: "/play",
+  friend: "/friend",
   suggest: "/suggest",
   report: "/report",
   privacy: "/privacy",

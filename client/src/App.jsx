@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { pagePaths } from "../../shared/pagePaths.js";
 import Layout from "./components/layout/Layout.jsx";
+import FriendPage from "./pages/FriendPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PlayPage from "./pages/PlayPage.jsx";
@@ -21,6 +22,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path={pagePaths.home} element={<HomePage />} />
         <Route path={pagePaths.play} element={<PlayPage />} />
+        <Route path={pagePaths.friend} element={<FriendPage />} />
         <Route path={pagePaths.suggest} element={<SuggestPage />} />
         <Route path={pagePaths.report} element={<ReportPage />} />
         <Route path={pagePaths.privacy} element={<PrivacyPage />} />

@@ -1,0 +1,351 @@
+// "Play against a friend": a player shares a link at the end, the friend plays blind, both see where they differ, and the
+// friend sends a link back.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createDilemma, sequelize, updateDilemma, voteLimit } from "../../scripts/start-game.js";
+import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
+import {
+  card,
+  getFocusedText,
+  LAPTOP,
+  openEmptyPage,
+  origin,
+  page,
+  PHONE,
+  SMALL_PHONE,
+  waitForFocus,
+} from "./player.js";
+
+const main = () => page.locator("main");
+
+// A new game with these starter dilemmas, by their number from 0, and no player yet.
+async function fillGame(numbers) {
+  await sequelize.sync({ force: true });
+  await voteLimit.resetKey("127.0.0.1");
+  for (const { text, doNothing, pullTheLever, key } of numbers.map((n) => starterDilemmas[n])) {
+    await createDilemma(text, doNothing, pullTheLever, { key });
+  }
+}
+
+const THREE = [0, 1, 2];
+const ALL = [...starterDilemmas.keys()];
+
+async function openNewPlayer(viewport = LAPTOP, options = {}) {
+  await openEmptyPage({ viewport, colorScheme: "light", ...options });
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      window.copied = text;
+    };
+  });
+}
+
+// Votes without the page. answers: 1 for "Pull it" and 0 for "Leave it", for each dilemma from the first one on.
+async function answer(answers, { request } = page) {
+  const dilemmas = await (await request.get(`${origin}/api/dilemmas`)).json();
+  for (const [index, position] of answers.entries()) {
+    const { id, options } = dilemmas[index];
+    const data = { optionId: options[position].id };
+    const vote = await request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
+    assert.equal(vote.status(), 200);
+  }
+}
+
+// The link that the button copies.
+async function copyLink(button) {
+  await card(button).click();
+  await main().getByText("Link copied. Paste it in a chat.").waitFor();
+  const lines = (await page.evaluate(() => window.copied)).split("\n");
+  return lines.at(-1);
+}
+
+// The link of a player who gave these answers. The page of that player stays open.
+async function getLinkOfFriend(answers) {
+  await openNewPlayer();
+  await answer(answers);
+  await page.goto(`${origin}/play`);
+  return copyLink("Play against a friend");
+}
+
+test("a friend plays blind, both see where they differ, and the friend sends the answers back", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([1, 0, 1]);
+  const firstPlayer = page;
+  assert.match(link, /\/friend#ask=[0-9a-q]+$/);
+
+  await openNewPlayer();
+  const requests = [];
+  page.on("request", (request) => requests.push(request.url() + (request.postData() ?? "")));
+  await page.goto(link);
+  await main().getByText("A friend wants to know").waitFor();
+  await page.getByRole("heading", { name: "Would you do the same?" }).waitFor();
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  const seen = [];
+  for (const choice of [/Pull it/, /Pull it/, /Leave it/]) {
+    seen.push(await main().innerText());
+    await card(choice).click();
+    await card(/Next dilemma|See your results/).waitFor();
+    seen.push(await main().innerText());
+    await card(/Next dilemma|See your results/).click();
+  }
+  assert.doesNotMatch(seen.join("\n"), /friend/i, "nothing about the friend before the end");
+
+  await main().getByText("You agree on 1 of 3.").waitFor();
+  await page.getByRole("link", { name: "See where you differ" }).click();
+  await waitForFocus("You agree on 1 of 3.");
+  assert.equal(await page.getByRole("listitem").count(), 2);
+  await main().getByText("You hit your grandma to save the baby.").waitFor();
+  await main().getByText("Your friend hit the baby to save their grandma.").waitFor();
+  const letters = link.split("=")[1];
+  assert.deepEqual(
+    requests.filter((text) => text.includes(letters)),
+    [],
+    "the server never gets the answers of the link",
+  );
+
+  const backLink = await copyLink("Send your answers");
+  assert.match(backLink, /\/friend#back=/);
+  await firstPlayer.goto(backLink);
+  const firstMain = firstPlayer.locator("main");
+  await firstPlayer.getByRole("heading", { name: "You agree on 1 of 3." }).waitFor();
+  await firstMain.getByText("You hit the baby to save your grandma.").waitFor();
+  await firstMain.getByText("Your friend hit their grandma to save the baby.").waitFor();
+  assert.equal(await firstPlayer.getByRole("button", { name: "Send your answers" }).count(), 0);
+  await firstPlayer.context().close();
+});
+
+test("the page before the game tells a half-played game, and it waits for the last answer", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([0, 0, 0]);
+  await page.context().close();
+  await openNewPlayer();
+  await answer([1, 0]);
+  await page.goto(link);
+  await page.getByRole("link", { name: "Continue (2 of 3)" }).waitFor();
+  assert.doesNotMatch(await main().innerText(), /agree on|Your friend hit/);
+  await answer([1, 0, 0]);
+  await page.reload();
+  await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+});
+
+test("the player's own link says so", async () => {
+  await fillGame(ALL);
+  const link = await getLinkOfFriend(ALL.map((number) => number % 2));
+  await page.goto(link);
+  await page.getByRole("heading", { name: "You agree on 21 of 21." }).waitFor();
+  await main().getByText("Is this your own link?").waitFor();
+  assert.equal(await page.getByRole("heading", { level: 2 }).count(), 0);
+});
+
+test("questions that left the game do not count, and a link with none left says it is old", async () => {
+  await fillGame([0, 1, 2, 3]);
+  const link = await getLinkOfFriend([1, 1, 1, 1]);
+  const oldLink = link;
+  await page.context().close();
+
+  // The order is another one, one dilemma is gone, and one is new.
+  await fillGame([5, 3, 2, 0]);
+  await openNewPlayer();
+  await answer([1, 1, 0, 1]);
+  await page.goto(link);
+  await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+  await main().getByText("Some questions changed between your two games.").waitFor();
+  await main().getByText("You hit your grandma to save the baby.").waitFor();
+  await page.context().close();
+
+  await fillGame([7, 8]);
+  await openNewPlayer();
+  await page.goto(oldLink);
+  await page.getByRole("heading", { name: "This link is from an older game." }).waitFor();
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await waitForFocus(starterDilemmas[7].text);
+});
+
+test("a dilemma whose tracks changed is another question", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([1, 1, 1]);
+  const [{ id, text }] = await (await page.request.get(`${origin}/api/dilemmas`)).json();
+  await updateDilemma(
+    id,
+    text,
+    ...[2, 3].map((n) => ({ trackLabel: `${n} cats`, peopleOnTrack: n })),
+  );
+  await page.goto(link);
+  await page.getByRole("heading", { name: "You agree on 2 of 2." }).waitFor();
+});
+
+test("a broken link says so, and the player can still play", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([0, 1, 0]);
+  await page.context().close();
+  await openNewPlayer();
+  for (const broken of [link.slice(0, -1), `${origin}/friend`, `${origin}/friend#ask=hello`]) {
+    await page.goto("about:blank");
+    await page.goto(broken);
+    await page.getByRole("heading", { name: "This link took the wrong track." }).waitFor();
+  }
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await waitForFocus(starterDilemmas[0].text);
+});
+
+test("the last of two links counts, also in the same tab, and the back button goes to the one before", async () => {
+  await fillGame(THREE);
+  const first = await getLinkOfFriend([0, 0, 0]);
+  await page.context().close();
+  const second = await getLinkOfFriend([1, 1, 1]);
+  await page.context().close();
+  await openNewPlayer();
+  await answer([1, 1, 0]);
+  await page.goto(first);
+  await page.getByRole("heading", { name: "You agree on 1 of 3." }).waitFor();
+  await page.goto(second);
+  await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+
+  await page.getByRole("link", { name: "See your own results" }).click();
+  await page.getByText("End of the line").waitFor();
+  await main().getByText("You agree on 2 of 3.").waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+  await page.goBack();
+  await page.getByRole("heading", { name: "You agree on 1 of 3." }).waitFor();
+});
+
+test("Play again forgets the friend", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([0, 0, 0]);
+  await page.goto(link);
+  await page.getByRole("link", { name: "See your own results" }).click();
+  await page.getByRole("link", { name: "See where you differ" }).waitFor();
+  await page.getByRole("button", { name: "Play again", exact: true }).click();
+  await card("Delete and play again").click();
+  await waitForFocus(starterDilemmas[0].text);
+  await answer([1, 1, 1]);
+  await page.reload();
+  await card("Play against a friend").waitFor();
+  assert.equal(await page.getByRole("link", { name: "See where you differ" }).count(), 0);
+});
+
+test("without cookies there is nothing to compare, and the end screen says why", async () => {
+  await fillGame([0]);
+  const link = await getLinkOfFriend([0]);
+  await page.context().close();
+  await openNewPlayer();
+  await page.goto(link);
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await card(/Pull it/).click();
+  await card(/See your results/).waitFor();
+  await page.context().clearCookies();
+  await card(/See your results/).click();
+  await waitForFocus("No verdict this time.");
+  assert.match(await main().innerText(), /see where you and your friend differ/);
+});
+
+test("a browser that saves nothing still compares at the end", async () => {
+  await fillGame([0]);
+  const link = await getLinkOfFriend([0]);
+  await page.context().close();
+  await openNewPlayer();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("", "SecurityError");
+      },
+    });
+  });
+  await page.goto(link);
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await card(/Pull it/).click();
+  await card(/See your results/).click();
+  await main().getByText("You agree on 0 of 1.").waitFor();
+});
+
+test("a phone opens its share menu, and a menu that the player closes says nothing", async () => {
+  await fillGame(THREE);
+  await openNewPlayer(PHONE, { hasTouch: true, isMobile: true });
+  await page.addInitScript(() => {
+    window.shared = [];
+    navigator.share = async (data) => {
+      window.shared.push(data);
+      if (window.shareError) {
+        throw new DOMException("", window.shareError);
+      }
+    };
+  });
+  await answer([1, 1, 1]);
+  await page.goto(`${origin}/play`);
+  const button = card("Play against a friend");
+  await button.tap();
+  await page.waitForFunction(() => window.shared.length === 1);
+  const [{ text, url }] = await page.evaluate(() => window.shared);
+  assert.match(text, /Play blind, then see where we differ\.$/);
+  assert.match(url, /^http.+\/friend#ask=/);
+
+  await page.evaluate(() => (window.shareError = "AbortError"));
+  await button.tap();
+  await page.waitForFunction(() => window.shared.length === 2);
+  assert.equal(await page.evaluate(() => window.copied), undefined);
+
+  await page.evaluate(() => (window.shareError = "NotAllowedError"));
+  await button.tap();
+  await main().getByText("Link copied. Paste it in a chat.").waitFor();
+});
+
+test("a link that can not be copied is there to select", async () => {
+  await fillGame(THREE);
+  await openNewPlayer();
+  await answer([1, 1, 1]);
+  await page.goto(`${origin}/play`);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new DOMException("", "NotAllowedError");
+    };
+  });
+  await card("Play against a friend").press("Enter");
+  assert.match(await page.getByLabel("Could not copy.").inputValue(), /\/friend#ask=/);
+  assert.equal(await getFocusedText(), "Play against a friend");
+});
+
+test("a server that is down can be asked again", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([0, 0, 0]);
+  await page.context().close();
+  await openNewPlayer();
+  await page.route("**/api/dilemmas", (route) => route.abort());
+  await page.goto(link);
+  await main().getByText("Could not reach the server.").waitFor();
+  await page.unroute("**/api/dilemmas");
+  await card("Try again").click();
+  await waitForFocus("Would you do the same?");
+});
+
+test("the page of two friends fits every screen, with every fight and a big font", async () => {
+  await fillGame(ALL);
+  const link = await getLinkOfFriend(ALL.map(() => 0));
+  await page.context().close();
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, { width: 844, height: 390 }]) {
+    await openNewPlayer(viewport);
+    await voteLimit.resetKey("127.0.0.1");
+    await answer(ALL.map(() => 1));
+    // The font size of the browser, as in its settings. Also the rem of the media queries follow it.
+    const devTools = await page.context().newCDPSession(page);
+    for (const standard of [16, 32]) {
+      await devTools.send("Page.setFontSizes", { fontSizes: { standard } });
+      for (const [address, heading] of [
+        [link, "You agree on 0 of 21."],
+        [`${origin}/play`, "Full-time lever puller."],
+      ]) {
+        await page.goto("about:blank");
+        await page.goto(address);
+        await page.getByRole("heading", { name: heading }).waitFor();
+        const tooWide = await page.evaluate(() => {
+          const { right: edge } = document.querySelector("main").getBoundingClientRect();
+          return [...document.querySelectorAll("main :not(.photo, .photo *)")]
+            .filter((part) => part.getBoundingClientRect().right > edge + 1)
+            .map(({ tagName, textContent }) => `${tagName} ${textContent.slice(0, 40)}`);
+        });
+        assert.deepEqual(tooWide, [], `${heading} at ${viewport.width}px, font ${standard}px`);
+      }
+    }
+    await page.context().close();
+  }
+  await openNewPlayer();
+});
