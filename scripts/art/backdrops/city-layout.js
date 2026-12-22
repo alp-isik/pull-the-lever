@@ -48,6 +48,10 @@ function getBox(name, kind, { left, base, height, far = 0, white = false, crop, 
   };
 }
 
+function moveToy(toy, left) {
+  return { ...toy, left, right: left + (toy.right - toy.left) };
+}
+
 // The toys of a row. A row with right instead of left ends there. A far row starts again with its first toy
 // until it is full.
 function placeRow({ kind, left, right: end, base, gap = 0, far = 0, white = false, toys }) {
@@ -63,7 +67,7 @@ function placeRow({ kind, left, right: end, base, gap = 0, far = 0, white = fals
   }
   if (end === undefined) return boxes;
   const shift = end - boxes.at(-1).right;
-  return boxes.map((box) => ({ ...box, left: box.left + shift, right: box.right + shift }));
+  return boxes.map((box) => moveToy(box, box.left + shift));
 }
 
 // The rocks or the quay that close a strip of water at both ends. Each end is as high as the water, and
@@ -71,25 +75,32 @@ function placeRow({ kind, left, right: end, base, gap = 0, far = 0, white = fals
 // with no seam: the strip starts lower, below a bank. fades: how far its grass fades into the land at its
 // top and outer side, as a share of the toy.
 function placeShoreEnds(water, { ends, base }) {
-  const height = water[0].base - water[0].top;
   const { names, land, top } = SHORE_ENDS[ends];
+  const height = water[0].base - water[0].top;
+  // The share of the picture that shows, from its outer side.
   const shown = land + END_WATER;
-  const crops = [
-    [0, shown, top, 1],
-    [1 - shown, 1, top, 1],
+  const outerFade = END_GRASS_FADES.outer / shown;
+
+  const leftCrop = [0, shown, top, 1];
+  const leftEnd = getBox(names[0], "shore", { left: 0, base, height, crop: leftCrop });
+  const leftBesideWater = Math.round(leftEnd.right * (1 - END_OVER_WATER));
+
+  const rightCrop = [1 - shown, 1, top, 1];
+  const rightEnd = getBox(names[1], "shore", { left: 0, base, height, crop: rightCrop });
+  const rightOverWater = Math.round(rightEnd.right * END_OVER_WATER);
+
+  return [
+    {
+      ...moveToy(leftEnd, water[0].left - leftBesideWater),
+      fades: { top: END_GRASS_FADES.top, left: outerFade },
+      clearWater: { side: "right", share: END_OVER_WATER },
+    },
+    {
+      ...moveToy(rightEnd, water.at(-1).right - rightOverWater),
+      fades: { top: END_GRASS_FADES.top, right: outerFade },
+      clearWater: { side: "left", share: END_OVER_WATER },
+    },
   ];
-  return names.map((name, side) => {
-    const box = getBox(name, "shore", { left: 0, base, height, crop: crops[side] });
-    const width = box.right - box.left;
-    const left =
-      side === 0
-        ? water[0].left - Math.round(width * (1 - END_OVER_WATER))
-        : water.at(-1).right - Math.round(width * END_OVER_WATER);
-    const [outer, inner] = side === 0 ? ["left", "right"] : ["right", "left"];
-    const fades = { top: END_GRASS_FADES.top, [outer]: END_GRASS_FADES.outer / shown };
-    const clearWater = { side: inner, share: END_OVER_WATER };
-    return { ...box, left, right: left + width, fades, clearWater };
-  });
 }
 
 // A strip of sand gets round ends, as a beach does.
@@ -103,6 +114,7 @@ function roundSandEnds(sand) {
 
 // The part of a toy from one x to another, in scene units, with the matching part of its picture.
 function cutToy(toy, from, to) {
+  if (from === toy.left && to === toy.right) return toy;
   const [cropLeft, cropRight, cropTop, cropBottom] = toy.crop;
   const share = (x) =>
     cropLeft + ((cropRight - cropLeft) * (x - toy.left)) / (toy.right - toy.left);
@@ -116,37 +128,34 @@ function getWaterOnly(toy, wall) {
   return { ...toy, top, crop: [cropLeft, cropRight, wall, cropBottom] };
 }
 
+// The parts of a row between two places, in scene units. Only a toy that crosses one of them is cut.
+function cutRow(toys, from, to) {
+  return toys
+    .filter((toy) => toy.right > from && toy.left < to)
+    .map((toy) => cutToy(toy, Math.max(toy.left, from), Math.min(toy.right, to)));
+}
+
 // Where a bay or a beach meets a river (mouth: the span of the bay or the sand), the quay of the river
 // stops: there only its water is drawn. The quay ends round, with the round ends of the painted strip.
 // wall: the share of the strip at its top that is the quay.
 function openMouth(river, mouth, wall) {
   const piece = river[0];
-  const fullWidth = (piece.right - piece.left) / (piece.crop[1] - piece.crop[0]);
-  const endWidth = Math.round(fullWidth * QUAY_END);
+  const stripWidth = (piece.right - piece.left) / (piece.crop[1] - piece.crop[0]);
+  const endWidth = Math.round(stripWidth * QUAY_END);
+  // The round ends lie outside the mouth, with only water under them.
   const from = mouth.left - endWidth;
   const to = mouth.right + endWidth;
-  const pieces = river.flatMap((toy) => {
-    if (toy.right <= from || toy.left >= to) return [toy];
-    const parts = [
-      getWaterOnly(cutToy(toy, Math.max(toy.left, from), Math.min(toy.right, to)), wall),
-    ];
-    if (toy.left < from) parts.unshift(cutToy(toy, toy.left, from));
-    if (toy.right > to) parts.push(cutToy(toy, to, toy.right));
-    return parts;
-  });
-  const base = piece.top + (piece.base - piece.top) * wall;
-  const getEnd = (left, crop) => ({
-    ...piece,
-    kind: "shore",
-    left,
-    right: left + endWidth,
-    base,
-    crop,
-  });
+
+  const quay = { ...piece, kind: "shore", base: piece.top + (piece.base - piece.top) * wall };
+  const leftQuayEnd = { ...quay, left: from, right: mouth.left, crop: [1 - QUAY_END, 1, 0, wall] };
+  const rightQuayEnd = { ...quay, left: mouth.right, right: to, crop: [0, QUAY_END, 0, wall] };
+
   return [
-    ...pieces,
-    getEnd(from, [1 - QUAY_END, 1, 0, wall]),
-    getEnd(mouth.right, [0, QUAY_END, 0, wall]),
+    ...cutRow(river, piece.left, from),
+    ...cutRow(river, from, to).map((toy) => getWaterOnly(toy, wall)),
+    ...cutRow(river, to, river.at(-1).right),
+    leftQuayEnd,
+    rightQuayEnd,
   ];
 }
 
@@ -216,13 +225,6 @@ function getSpanAt(placed, left, kinds) {
   return getSpan(placed.find(([toy]) => kinds.includes(toy?.kind) && toy.left === left));
 }
 
-// Water that runs on into the next tile reaches the edges of its tile, and the edge cuts its last piece.
-function cutAtEdge(water) {
-  return water
-    .filter((toy) => toy.left < TILE_WIDTH)
-    .map((toy) => (toy.right > TILE_WIDTH ? cutToy(toy, toy.left, TILE_WIDTH) : toy));
-}
-
 // The toys of a tile in drawing order. ground: the line on which the near houses stand, where the deck of a
 // bridge lies. facts: what each toy needs (its ground, if it may be mirrored, if it is a landmark). plants:
 // the nature toys that grow in this city. trees: the trees at the free ends of its rows.
@@ -230,7 +232,8 @@ function layOutTile(rows, { ground, facts, plants, trees }) {
   const placed = rows.map((row) => {
     if (row.kind === "bridge") return [];
     const toys = placeRow(row).map((toy) => ({ ...toy, shore: row.shore, through: row.through }));
-    return row.through ? cutAtEdge(toys) : toys;
+    // Water that runs on into the next tile: the edge of the tile cuts its last piece.
+    return row.through ? cutRow(toys, 0, TILE_WIDTH) : toys;
   });
   rows.forEach((row, index) => {
     if (row.ends) {

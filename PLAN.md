@@ -25,7 +25,6 @@ Rewrite these so they read from top to bottom, or say why they can not be simple
 
 - `pickOption` in `client/src/pages/PlayPage.jsx`: one function for a vote, a slow answer, a vote from another tab, the next trolley after a derail, a removed dilemma and a failed vote.
 - `client/src/components/scene/tram/tramPose.js`: how the 4 painted views of the trolley turn, tilt and shift, so its front never jumps, and how the hit is found from their outlines.
-- `openMouth` and `placeShoreEnds` in `scripts/art/backdrops/city-layout.js`: the crops and shares that close a river and open it to a bay.
 
 ## 4. Go live
 
