@@ -1,15 +1,14 @@
-// Makes the scene images for the Play page from the painted sheets in art-source/raw/ (not in git):
-// cuts each green-screen sheet into sprites, puts the pictures of each doll before the hit (calm,
-// scared, crying and others) on the same spot at one size, makes the backdrops with their borders
-// (cut-backdrops.js, cut-borders.js),
-// stands the dead dolls up for the group photo of the end screen (stand-up.js),
-// makes the grass of the ground (ground.js) and cuts the plants in it, makes the night version of
-// the dolls, the ground and the plants by turning the light off, cuts the track parts (a straight
-// piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
-// grass blades in front of what lies on the grass and along the gravel of the tracks
-// (grass-blades.js), gives the tram the colors of each city, and saves everything as WebP in client/src/assets/scene/, in a folder for each kind of picture,
-// with the sprite sizes in sizes.json. What lies where on the sheets is in sheet-map.js.
-// The pixel work runs in Google Chrome (canvas), so no image library is needed.
+// Makes every picture of the scene from the painted sheets in art-source/raw/ (not in git), and saves it as
+// WebP in client/src/assets/scene/, in a folder for each kind of picture. sizes.json there gets the sizes.
+//
+// What lies where on the sheets: sheet-map/. The colors: palette.js. How each kind of picture is made:
+// - cut/: the tram, the player and the things, the dolls, the plants and the tracks, cut off their sheets.
+// - paint/: the grass of the ground, the shade of the tracks on it, and the blades in front of things.
+// - backdrops/: the hills and the cities behind the tracks, with their borders.
+//
+// The night pictures are the day ones with the light off. The pixel work runs in Google Chrome (canvas), so
+// no image library is needed: page.evaluate sends one function there, so that function gets everything it
+// needs as arguments, also the helpers of tools/.
 // Run: node scripts/art/cut-sprites.js
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -20,446 +19,65 @@ import {
   SHADE_ROOM,
   TRACK_GRASS_PIECES,
 } from "../../client/src/components/scene/geometry.js";
-import { cutBackdrops } from "./cut-backdrops.js";
-import { cutBorderPillar } from "./cut-borders.js";
-import { paintGrassBlades } from "./grass-blades.js";
-import { paintGround, paintTrackShades } from "./ground.js";
+import { cutBackdrops } from "./backdrops/cut-backdrops.js";
+import { cutBorderPillar } from "./backdrops/cut-borders.js";
+import { cutDolls } from "./cut/dolls.js";
+import { cutPlants } from "./cut/plants.js";
+import { cutSprites } from "./cut/sprites.js";
+import { standUpDolls } from "./cut/standing-dolls.js";
+import { cutTrackParts } from "./cut/track-parts.js";
+import { paintTurnout } from "./cut/turnout-blades.js";
+import { paintGrassBlades } from "./paint/grass-blades.js";
+import { paintGround } from "./paint/ground.js";
+import { paintTrackShades } from "./paint/track-shades.js";
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
+import { DOLL_GROUPS } from "./sheet-map/dolls.js";
+import { GRASS_BLADES, GRASS_STRIPS, GROUND, TRACK_SHADE } from "./sheet-map/grass.js";
+import { PLANT_SHEETS } from "./sheet-map/plants.js";
 import {
-  BLADE_PARTS,
-  DOLL_GROUPS,
   DOLL_QUALITY,
   EDGE_BAND,
-  GRASS_BLADES,
-  GRASS_STRIPS,
-  GROUND,
-  JOBS,
-  PLANT_SHEETS,
   PX_PER_UNIT,
   SPRITE_QUALITY,
   STANDING_PX_PER_UNIT,
-  TRACK_PARTS,
+} from "./sheet-map/sizes.js";
+import { JOBS } from "./sheet-map/sprites.js";
+import {
+  BLADE_PARTS,
   TRACK_PART_WIDTHS,
-  TRACK_SHADE,
+  TRACK_PARTS,
   TRACK_SHEET,
   TRACK_UNITS_PER_PIXEL,
   TURNOUT_ART,
-} from "./sheet-map.js";
-import { helpers, readSheet } from "./sheet-tools.js";
-import { standUpDolls } from "./stand-up.js";
-import { paintTurnout } from "./turnout-blades.js";
+} from "./sheet-map/tracks.js";
+import { helpers, readSheet } from "./tools/sheet-tools.js";
 
 const OUT_FOLDER = "client/src/assets/scene";
 
-// name: the folder and the file, such as "dolls/robber/calm".
+// Each step below adds the sizes of its pictures here.
+const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
+
+// name: the folder and the file, such as "dolls/tied/robber/calm".
 function saveImage(name, base64) {
   const file = path.join(OUT_FOLDER, `${name}.webp`);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, Buffer.from(base64, "base64"));
 }
 
-// Runs in the browser. Keys out the green, finds the rows of sprites as runs of rows with paint
-// in them, then the sprites in each row as runs of columns, and returns each sprite as WebP.
-async function cutSheets({
-  urls,
-  unitsPerPixel,
-  pxPerUnit,
-  margin,
-  alignBase,
-  despillAll,
-  lampBox,
-  middles,
-  edgeSide,
-  edgeBand,
-  paints,
-  levers,
-  leverSize,
-  leverColors,
-  quality,
-  helpers,
-}) {
-  const { load, resize, toWebp, keyGreen, findBoxes, getEdge, cleanEdges, repaint, repaintLever } =
-    new Function(`return (${helpers})()`)();
-  const images = await Promise.all(urls.map(load));
-  const keyed = images.map((image) => keyGreen(image, despillAll));
-  for (const sheet of keyed) {
-    if (paints.length > 0 || levers.length > 0) {
-      cleanEdges(sheet);
-    }
-    repaint(sheet, paints);
-    levers.forEach((lever) => repaintLever(sheet, lever, leverSize, leverColors));
-  }
-  const { width, height } = keyed[0];
-  // The two sprites swap the pixels in lampBox, then each is mirrored left to right.
-  function swapLampsAndMirror(sprites) {
-    const { x, y, width: boxWidth, height: boxHeight } = lampBox;
-    const contexts = sprites.map((sprite) => sprite.getContext("2d"));
-    const lamps = contexts.map((context) => context.getImageData(x, y, boxWidth, boxHeight));
-    contexts[0].putImageData(lamps[1], x, y);
-    contexts[1].putImageData(lamps[0], x, y);
-    sprites.forEach((sprite, index) => {
-      const mirrored = new OffscreenCanvas(sprite.width, sprite.height);
-      const context = mirrored.getContext("2d");
-      context.scale(-1, 1);
-      context.drawImage(sprite, -sprite.width, 0);
-      sprites[index] = mirrored;
-    });
-  }
-  // A pixel has paint when any sheet has a solid pixel there. Each box gets a margin around it.
-  const isSolid = (x, y) => keyed.some((sheet) => sheet.pixels[(y * width + x) * 4 + 3] > 40);
-  // paintX0 and paintX1 stay: a lined up box can reach into the next sprite on the sheet.
-  const boxes = findBoxes(width, height, isSolid).map(({ x0, x1, y0, y1 }) => ({
-    x0: x0 - margin,
-    x1: x1 + margin,
-    paintX0: x0 - margin,
-    paintX1: x1 + margin,
-    y0: y0 - margin,
-    y1: y1 + margin,
-  }));
-
-  if (alignBase) {
-    // Line the boxes up on the middle of each sprite's base: its widest row near the bottom.
-    for (const box of boxes) {
-      let left = width;
-      let right = 0;
-      for (let y = box.y1 - 60; y < box.y1; y++) {
-        for (let x = box.x0; x <= box.x1; x++) {
-          if (isSolid(x, y)) {
-            left = Math.min(left, x);
-            right = Math.max(right, x);
-          }
-        }
-      }
-      box.baseMiddle = (left + right) / 2;
-    }
-    const halfWidth = Math.max(
-      ...boxes.map((box) => Math.max(box.baseMiddle - box.x0, box.x1 - box.baseMiddle)),
-    );
-    const top = Math.min(...boxes.map((box) => box.y0));
-    const bottom = Math.max(...boxes.map((box) => box.y1));
-    for (const box of boxes) {
-      box.x0 = Math.round(box.baseMiddle - halfWidth);
-      box.x1 = Math.round(box.baseMiddle + halfWidth);
-      box.y0 = top;
-      box.y1 = bottom;
-    }
-  }
-
-  const scale = unitsPerPixel * pxPerUnit;
-  const sheets = [];
-  for (const sheet of keyed) {
-    const smalls = boxes.map((box) => {
-      const boxWidth = box.x1 - box.x0;
-      const boxHeight = box.y1 - box.y0;
-      const paintWidth = box.paintX1 - box.paintX0;
-      const cut = new OffscreenCanvas(boxWidth, boxHeight);
-      cut
-        .getContext("2d")
-        .drawImage(
-          sheet.canvas,
-          box.paintX0,
-          box.y0,
-          paintWidth,
-          boxHeight,
-          box.paintX0 - box.x0,
-          0,
-          paintWidth,
-          boxHeight,
-        );
-      return resize(cut, Math.round(boxWidth * scale), Math.round(boxHeight * scale));
-    });
-    if (lampBox) {
-      swapLampsAndMirror(smalls);
-    }
-    const sprites = [];
-    for (const [index, small] of smalls.entries()) {
-      const size = { width: small.width, height: small.height };
-      if (middles) {
-        const { x0, x1 } = boxes[index];
-        const middle = ((middles[index] ?? (x0 + x1) / 2) - x0) * scale;
-        size.middleX = Math.round(middle * 10) / 10;
-      }
-      const side = middles ? "left" : edgeSide;
-      if (side) {
-        size.edge = getEdge(small, side, edgeBand);
-      }
-      sprites.push({ base64: await toWebp(small, quality), size });
-    }
-    sheets.push(sprites);
-  }
-  return sheets;
+function saveSprite(name, base64, size) {
+  saveImage(name, base64);
+  sizes.sprites[name] = size;
 }
 
-// Runs in the browser. Cuts the pictures of each doll of a group. The living ones share one box, with
-// the doll's middle line (the middle of its head) in the middle and its soles at the bottom, and all of
-// them are equally long from top to soles, so they swap in place.
-// urls: the sheet of each state. first: where the group starts on it. unitsPerPixel: one for each
-// doll. deadUnitsPerPixel: the same for the dead sheet, or null when the dead doll is as long as the
-// living one.
-// Returns for each doll its pictures by state, each as { base64, size }. A size has the width, the
-// height, and:
-// - edge (scared): the outline of its left side (EDGE_BAND).
-// - middleX, middleY (dead): the middle of the lying body, without the blood.
-async function cutDolls({
-  urls,
-  first,
-  gap,
-  unitsPerPixel,
-  deadUnitsPerPixel,
-  pxPerUnit,
-  edgeBand,
-  paints,
-  quality,
-  helpers,
-}) {
-  const { load, halve, toWebp, keyGreen, findBoxes, getEdge, repaint } = new Function(
-    `return (${helpers})()`,
-  )();
-  // The free edge around each sprite, in image pixels, and how much of a doll's length is
-  // surely its head.
-  const MARGIN = 2;
-  const HEAD_SHARE = 0.3;
-  // The light spots on the green clothes have a green lead of up to about 100 (keyGreen).
-  const CLOTHES_LEAD = 110;
-
-  // Where the head starts and ends across the doll: in columns for a living doll, in rows for a dead
-  // one, whose head is on the left.
-  function findHead(sheet, box, isDead) {
-    const [top, soles] = isDead ? [box.x0, box.x1] : [box.y0, box.y1];
-    const headEnd = top + (soles - top) * HEAD_SHARE;
-    const isHead = (across) => {
-      let count = 0;
-      for (let along = top; along < headEnd; along++) {
-        const [x, y] = isDead ? [along, across] : [across, along];
-        if (sheet.pixels[(y * sheet.width + x) * 4 + 3] > 128) count++;
-      }
-      // Less than this can also be a hand.
-      return count >= (headEnd - top) * 0.25;
-    };
-    let [first, last] = isDead ? [box.y0, box.y1] : [box.x0, box.x1];
-    while (!isHead(first)) first++;
-    while (!isHead(last)) last--;
-    return { first, last };
-  }
-
-  // Draws a doll at this scale, with the top left corner of its box at (left, top).
-  function draw(sheet, box, scale, width, height, left, top) {
-    // A few pixels more, for the soft edge.
-    const edge = 4;
-    const cut = new OffscreenCanvas(box.x1 - box.x0 + 2 * edge, box.y1 - box.y0 + 2 * edge);
-    cut.getContext("2d").drawImage(sheet.canvas, edge - box.x0, edge - box.y0);
-    const result = new OffscreenCanvas(width, height);
-    const context = result.getContext("2d");
-    context.imageSmoothingQuality = "high";
-    context.drawImage(
-      halve(cut, cut.width * scale),
-      left - edge * scale,
-      top - edge * scale,
-      cut.width * scale,
-      cut.height * scale,
-    );
-    return result;
-  }
-
-  const count = unitsPerPixel.length;
-  const sheets = {};
-  for (const [state, url] of Object.entries(urls)) {
-    const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
-    repaint(sheet, paints);
-    const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
-    const start = first[state] ?? 0;
-    const boxes = findBoxes(sheet.width, sheet.height, isSolid, gap).slice(start, start + count);
-    if (boxes.length !== count) {
-      throw new Error(`${state}: found ${boxes.length} dolls, expected ${count}.`);
-    }
-    sheets[state] = { sheet, boxes };
-  }
-
-  // The living doll at index on the sheet of a state. middle: its middle line on the sheet.
-  function findLivingDoll(state, index) {
-    const { sheet, boxes } = sheets[state];
-    const box = boxes[index];
-    const head = findHead(sheet, box, false);
-    const headWidth = head.last - head.first;
-    return {
-      sheet,
-      box,
-      length: box.y1 - box.y0,
-      headWidth,
-      middle: head.first + headWidth / 2,
-    };
-  }
-
-  // The living pictures of a doll by state. finalLength: how long the doll is in image pixels.
-  function makeLiving(index, finalLength) {
-    const placed = Object.keys(sheets)
-      .filter((state) => state !== "dead")
-      .map((state) => {
-        const doll = findLivingDoll(state, index);
-        const scale = finalLength / doll.length;
-        const reachLeft = (doll.middle - doll.box.x0) * scale;
-        const reachRight = (doll.box.x1 - doll.middle) * scale;
-        return { ...doll, state, scale, reachLeft, reachRight };
-      });
-    // The furthest any picture of the doll reaches from its middle line.
-    const reaches = placed.flatMap(({ reachLeft, reachRight }) => [reachLeft, reachRight]);
-    const halfWidth = Math.ceil(Math.max(...reaches)) + MARGIN;
-    const width = 2 * halfWidth;
-    const height = Math.ceil(finalLength) + 2 * MARGIN;
-    const top = height - MARGIN - finalLength;
-    const pictures = placed.map(({ state, sheet, box, scale, reachLeft }) => {
-      const canvas = draw(sheet, box, scale, width, height, halfWidth - reachLeft, top);
-      const more = state === "scared" ? { edge: getEdge(canvas, "left", edgeBand) } : {};
-      return [state, { canvas, size: { width, height, ...more } }];
-    });
-    return Object.fromEntries(pictures);
-  }
-
-  function makeDead(index, scared, livingLength) {
-    const { sheet, boxes } = sheets.dead;
-    const box = boxes[index];
-    const length = box.x1 - box.x0;
-    const scale = deadUnitsPerPixel ? deadUnitsPerPixel[index] * pxPerUnit : livingLength / length;
-    const finalLength = length * scale;
-    const head = findHead(sheet, box, true);
-    // The blood hides where the dead head ends, so it is as wide as the living one.
-    const headWidth = (scared.headWidth * livingLength) / scared.length / scale;
-    const middle = head.first + headWidth / 2;
-    const width = Math.ceil(finalLength) + 2 * MARGIN;
-    const height = Math.ceil((box.y1 - box.y0) * scale) + 2 * MARGIN;
-    return {
-      canvas: draw(sheet, box, scale, width, height, MARGIN, MARGIN),
-      size: {
-        width,
-        height,
-        middleX: round(MARGIN + finalLength / 2),
-        middleY: round(MARGIN + (middle - box.y0) * scale),
-      },
-    };
-  }
-
-  const round = (value) => Math.round(value * 10) / 10;
-  const results = [];
-  for (let index = 0; index < count; index++) {
-    const scared = findLivingDoll("scared", index);
-    const finalLength = scared.length * unitsPerPixel[index] * pxPerUnit;
-    const doll = {
-      ...makeLiving(index, finalLength),
-      dead: makeDead(index, scared, finalLength),
-    };
-    for (const [state, { canvas, size }] of Object.entries(doll)) {
-      doll[state] = { base64: await toWebp(canvas, quality), size };
-    }
-    results.push(doll);
-  }
-  return results;
+// The day and the night picture of one thing, with the same size.
+function saveDayAndNight(name, { day, night, size }) {
+  saveSprite(`${name}/day`, day, size);
+  saveSprite(`${name}/night`, night, size);
 }
 
-// Runs in the browser. Cuts the plants off a sheet: keys out the green, cuts each cell to its paint, so the
-// foot of a plant is the bottom edge, and gives them all the scale of the sheet. The night picture is the
-// day one with the light off, like the grass it stands on. Returns WebP for each mode, and the size, for each
-// plant. footLeft, footRight: where it touches the ground, for its shadow.
-async function cutPlants({ url, sheet, pxPerUnit, quality, helpers }) {
-  const { load, resize, toWebp, keyGreen, turnLightOff } = new Function(`return (${helpers})()`)();
-  const { plants, columnEnds, rowEnds, unitsPerPixel, night } = sheet;
-  const { canvas, pixels, width, height } = keyGreen(await load(url), false);
-  // The box of the paint in a part of a picture. from: how much paint a pixel needs.
-  const findPaint = (data, across, from, box) => {
-    let [left, top, right, bottom] = [box.right, box.bottom, box.left, box.top];
-    for (let y = box.top; y < box.bottom; y++) {
-      for (let x = box.left; x < box.right; x++) {
-        if (data[(y * across + x) * 4 + 3] > from) {
-          [left, top] = [Math.min(left, x), Math.min(top, y)];
-          [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
-        }
-      }
-    }
-    return { left, top, right, bottom };
-  };
-  const results = [];
-  for (const [index, name] of plants.entries()) {
-    if (name === null) continue;
-    const column = index % columnEnds.length;
-    const row = Math.floor(index / columnEnds.length);
-    const { left, top, right, bottom } = findPaint(pixels, width, 10, {
-      left: columnEnds[column - 1] ?? 0,
-      top: rowEnds[row - 1] ?? 0,
-      right: Math.min(columnEnds[column], width),
-      bottom: Math.min(rowEnds[row], height),
-    });
-    const cut = new OffscreenCanvas(right - left, bottom - top);
-    cut.getContext("2d").drawImage(canvas, -left, -top);
-    const scale = unitsPerPixel * pxPerUnit;
-    const small = resize(cut, Math.round(cut.width * scale), Math.round(cut.height * scale));
-    const size = { width: small.width, height: small.height };
-    const day = await toWebp(small, quality);
-    const { data } = small.getContext("2d").getImageData(0, 0, size.width, size.height);
-    // Its lowest rows of paint.
-    const foot = findPaint(data, size.width, 100, {
-      left: 0,
-      top: Math.floor(size.height * 0.85),
-      right: size.width,
-      bottom: size.height,
-    });
-    turnLightOff({ canvas: small, pixels: data, ...size }, night);
-    results.push({
-      name,
-      size: { ...size, footLeft: foot.left, footRight: foot.right },
-      day,
-      night: await toWebp(small, quality),
-    });
-  }
-  return results;
-}
-
-// Runs in the browser. Cuts the track parts off the track sheet, each at its width in the scene
-// (or the sheet's own scale), with how far below its top edge its rails' middle line is.
-async function cutTrackParts({ url, parts, widths, unitsPerPixel, pxPerUnit, quality, helpers }) {
-  const { load, resize, toWebp, keyGreen } = new Function(`return (${helpers})()`)();
-  const sheet = keyGreen(await load(url), true);
-  const results = [];
-  for (const part of parts) {
-    const sheetWidth = part.right - part.left;
-    const sheetHeight = part.bottom - part.top;
-    const unitsAcross = widths[part.name] ?? sheetWidth * unitsPerPixel;
-    const cut = new OffscreenCanvas(Math.ceil(sheetWidth), sheetHeight);
-    cut
-      .getContext("2d")
-      .drawImage(
-        sheet.canvas,
-        part.left,
-        part.top,
-        sheetWidth,
-        sheetHeight,
-        0,
-        0,
-        sheetWidth,
-        sheetHeight,
-      );
-    for (const { from, to, y } of part.gravelEnds ?? []) {
-      cut.getContext("2d").clearRect(from - part.left, y - part.top, to - from, part.bottom - y);
-    }
-    const small = resize(
-      cut,
-      Math.round(unitsAcross * pxPerUnit),
-      Math.round(sheetHeight * unitsPerPixel * pxPerUnit),
-    );
-    results.push({
-      name: part.name,
-      base64: await toWebp(small, quality),
-      width: small.width,
-      height: small.height,
-      railsY: Math.round((part.railsY - part.top) * unitsPerPixel * pxPerUnit * 10) / 10,
-    });
-  }
-  return results;
-}
-
-const browser = await chromium.launch({ channel: "chrome" });
-try {
-  const page = await browser.newPage();
-  const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
-
+// Returns the grass for the steps after it: far, by day and by night, for the land behind the tracks, and
+// middle, for the colors of single blades (paint/ground.js).
+async function makeGround(page) {
   const ground = await page.evaluate(paintGround, {
     urls: Object.fromEntries(
       Object.entries(GROUND.sheets).map(([name, sheet]) => [name, readSheet(sheet)]),
@@ -475,15 +93,23 @@ try {
     saveImage(`ground/blades/${mode}`, ground.blades[mode]);
     saveImage(`ground/waves/${mode}`, ground.waves[mode]);
   }
-  const farGrassUrls = Object.fromEntries(
-    Object.entries(ground.far).map(([mode, base64]) => [mode, `data:image/png;base64,${base64}`]),
-  );
+  const toUrl = (base64) => `data:image/png;base64,${base64}`;
+  return {
+    far: { day: toUrl(ground.far.day), night: toUrl(ground.far.night) },
+    middle: toUrl(ground.middle),
+  };
+}
 
-  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, farGrassUrls);
+async function makeBackdrops(page, farGrass) {
+  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, farGrass);
   sizes.backdrops = boxes;
-  for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
+  for (const mode of ["day", "night"]) {
+    sizes.sprites[`water-end/${mode}`] = joinEnd;
+  }
   sizes.borderPillar = await cutBorderPillar(page, saveImage);
+}
 
+async function makePlants(page) {
   for (const sheet of PLANT_SHEETS) {
     const plants = await page.evaluate(cutPlants, {
       url: readSheet(sheet.source),
@@ -492,27 +118,26 @@ try {
       quality: SPRITE_QUALITY,
       helpers,
     });
-    for (const { name, size, day, night } of plants) {
-      for (const [mode, base64] of Object.entries({ day, night })) {
-        saveImage(`plants/${name}/${mode}`, base64);
-        sizes.sprites[`plants/${name}/${mode}`] = size;
-      }
+    for (const { name, ...pictures } of plants) {
+      saveDayAndNight(`plants/${name}`, pictures);
     }
   }
+}
 
+// Returns the address of the picture of each track part by its name, for the shade and the grass on them.
+async function makeTracks(page) {
   const turnout = await page.evaluate(paintTurnout, {
     ...TURNOUT_ART,
     url: readSheet(TRACK_SHEET),
     groundUrl: readSheet(TURNOUT_ART.ground),
     helpers,
   });
-  // The track parts, for the grass blades along their edges.
-  const trackPictures = {};
-  const trackJobs = [
+  const jobs = [
     { url: turnout.fixed, parts: TRACK_PARTS },
     ...turnout.blades.map((url, index) => ({ url, parts: [BLADE_PARTS[index]] })),
   ];
-  for (const { url, parts } of trackJobs) {
+  const urls = {};
+  for (const { url, parts } of jobs) {
     const trackParts = await page.evaluate(cutTrackParts, {
       url,
       parts,
@@ -522,18 +147,19 @@ try {
       quality: SPRITE_QUALITY,
       helpers,
     });
-    for (const { name, base64, width, height, railsY } of trackParts) {
-      saveImage(name, base64);
-      sizes.sprites[name] = { width, height, railsY };
-      trackPictures[name] = base64;
+    for (const { name, base64, ...size } of trackParts) {
+      saveSprite(name, base64, size);
+      urls[name] = `data:image/webp;base64,${base64}`;
     }
   }
+  return urls;
+}
 
-  const getTrackUrl = (part) => `data:image/webp;base64,${trackPictures[`tracks/${part}`]}`;
-  const trackShades = await page.evaluate(paintTrackShades, {
+async function makeTrackShades(page, trackUrls) {
+  const shades = await page.evaluate(paintTrackShades, {
     parts: ["straight", "turnout", "buffer-stop"].map((name) => ({
       name,
-      url: getTrackUrl(name),
+      url: trackUrls[`tracks/${name}`],
       isRepeated: name === "straight",
       hasEnd: name === "buffer-stop",
     })),
@@ -542,16 +168,18 @@ try {
     pxPerUnit: PX_PER_UNIT,
     helpers,
   });
-  for (const [name, base64] of Object.entries(trackShades)) {
+  for (const [name, base64] of Object.entries(shades)) {
     saveImage(`ground/shade/${name}`, base64);
   }
+}
 
-  const grassBlades = await page.evaluate(paintGrassBlades, {
-    grassUrl: `data:image/png;base64,${ground.middle}`,
+async function makeGrassBlades(page, middleGrass, trackUrls) {
+  const { strips, tracks } = await page.evaluate(paintGrassBlades, {
+    grassUrl: middleGrass,
     strips: GRASS_STRIPS,
     tracks: ["straight", "turnout", "buffer-stop"].map((part, index) => ({
       name: `tracks/${part}`,
-      url: getTrackUrl(part),
+      url: trackUrls[`tracks/${part}`],
       repeats: part === "straight" ? TRACK_GRASS_PIECES : 1,
       // Its other edges are the wood of the stop, high above the grass.
       onlyNear: part === "buffer-stop",
@@ -562,15 +190,15 @@ try {
     pxPerUnit: PX_PER_UNIT,
     helpers,
   });
-  for (const { name, day, night, size } of [...grassBlades.strips, ...grassBlades.tracks]) {
-    for (const [mode, base64] of Object.entries({ day, night })) {
-      saveImage(`grass-blades/${name}/${mode}`, base64);
-      sizes.sprites[`grass-blades/${name}/${mode}`] = size;
-    }
+  for (const { name, ...pictures } of [...strips, ...tracks]) {
+    saveDayAndNight(`grass-blades/${name}`, pictures);
   }
+}
 
+// The tram of each city, the player, the lever, the things and the effects.
+async function makeSprites(page) {
   for (const job of JOBS) {
-    const sheets = await page.evaluate(cutSheets, {
+    const sheets = await page.evaluate(cutSprites, {
       urls: job.sheets.map(readSheet),
       unitsPerPixel: job.unitsPerPixel,
       pxPerUnit: PX_PER_UNIT,
@@ -589,34 +217,34 @@ try {
       helpers,
     });
     job.names.forEach((names, sheetIndex) => {
-      if (sheets[sheetIndex].length !== names.length) {
+      const sprites = sheets[sheetIndex];
+      if (sprites.length !== names.length) {
         throw new Error(
-          `${job.sheets[sheetIndex]}: found ${sheets[sheetIndex].length} sprites, expected ${names.length}.`,
+          `${job.sheets[sheetIndex]}: found ${sprites.length} sprites, expected ${names.length}.`,
         );
       }
       names.forEach((name, index) => {
-        if (name === null) {
-          return;
+        if (name !== null) {
+          saveSprite(name, sprites[index].base64, sprites[index].size);
         }
-        const { base64, size } = sheets[sheetIndex][index];
-        saveImage(name, base64);
-        sizes.sprites[name] = size;
       });
     });
   }
+}
 
+async function makeDolls(page) {
   for (const group of DOLL_GROUPS) {
     const { folder, names, sheets, first = {}, gap, unitsPerPixel, deadUnitsPerPixel } = group;
     const { paints = SKIN_PAINTS, bloodless = [] } = group;
-    const forEachDoll = (size) => names.map((name) => size[name] ?? size.all ?? size);
     const dolls = await page.evaluate(cutDolls, {
       urls: Object.fromEntries(
         Object.entries(sheets).map(([state, sheet]) => [state, readSheet(sheet)]),
       ),
       first,
       gap,
-      unitsPerPixel: forEachDoll(unitsPerPixel),
-      deadUnitsPerPixel: deadUnitsPerPixel ? forEachDoll(deadUnitsPerPixel) : null,
+      count: names.length,
+      unitsPerPixel,
+      deadUnitsPerPixel: deadUnitsPerPixel ?? null,
       pxPerUnit: PX_PER_UNIT,
       edgeBand: EDGE_BAND,
       paints,
@@ -625,8 +253,7 @@ try {
     });
     names.forEach((name, index) => {
       for (const [state, { base64, size }] of Object.entries(dolls[index])) {
-        saveImage(`dolls/${folder}/${name}/${state}`, base64);
-        sizes.sprites[`dolls/${folder}/${name}/${state}`] = size;
+        saveSprite(`dolls/${folder}/${name}/${state}`, base64, size);
       }
     });
 
@@ -646,18 +273,33 @@ try {
     });
     names.forEach((name, index) => {
       const { base64, width, height } = standing[index];
-      saveImage(`dolls/${folder}/${name}/standing`, base64);
       // Every size is in pixels at PX_PER_UNIT. This picture has more pixels than that.
-      sizes.sprites[`dolls/${folder}/${name}/standing`] = {
+      saveSprite(`dolls/${folder}/${name}/standing`, base64, {
         width: Math.round(width * PX_PER_UNIT * 10) / 10,
         height: Math.round(height * PX_PER_UNIT * 10) / 10,
-      };
+      });
     });
   }
+}
 
-  const sizesFile = path.join(OUT_FOLDER, "sizes.json");
-  const formatOptions = { ...(await prettier.resolveConfig(sizesFile)), parser: "json" };
-  writeFileSync(sizesFile, await prettier.format(JSON.stringify(sizes, null, 2), formatOptions));
+async function saveSizes() {
+  const file = path.join(OUT_FOLDER, "sizes.json");
+  const formatOptions = { ...(await prettier.resolveConfig(file)), parser: "json" };
+  writeFileSync(file, await prettier.format(JSON.stringify(sizes, null, 2), formatOptions));
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage();
+  const grass = await makeGround(page);
+  await makeBackdrops(page, grass.far);
+  await makePlants(page);
+  const trackUrls = await makeTracks(page);
+  await makeTrackShades(page, trackUrls);
+  await makeGrassBlades(page, grass.middle, trackUrls);
+  await makeSprites(page);
+  await makeDolls(page);
+  await saveSizes();
   console.log(`Saved the images in ${OUT_FOLDER}.`);
 } finally {
   await browser.close();

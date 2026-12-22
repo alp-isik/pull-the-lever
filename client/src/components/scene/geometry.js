@@ -26,13 +26,13 @@ const LOWER_Y = MAIN_Y + STEP;
 const SLEEPER_STEP = TILE_WIDTH / 36;
 export const TRACK_PIECE_WIDTH = 3 * SLEEPER_STEP;
 // The grass along the straight tracks is one picture as wide as a tile, so its clumps never repeat in
-// sight (scripts/art/grass-blades.js).
+// sight (scripts/art/paint/grass-blades.js).
 export const TRACK_GRASS_PIECES = TILE_WIDTH / TRACK_PIECE_WIDTH;
 // The soft shade on the grass around the gravel reaches this far past the picture of a track part, above and
-// below it, and past the buffer stop. It lies under the tracks (scripts/art/ground.js).
+// below it, and past the buffer stop. It lies under the tracks (scripts/art/paint/ground.js).
 export const SHADE_ROOM = 48;
 // The grass of the ground is three pictures on top of each other, each of which repeats: a soft light over the
-// whole stage, waves of sun and shade, and the blades (scripts/art/ground.js). These are their sizes
+// whole stage, waves of sun and shade, and the blades (scripts/art/paint/ground.js). These are their sizes
 // (scene.css copies them). A width goes a whole number of times into 3 tiles, so the panorama loops.
 export const GROUND_SIZES = {
   light: { width: STAGE.width, height: 5 * STEP },
@@ -56,7 +56,7 @@ export const HORIZON = [240, 272];
 // ends at row 186, and the ground layer fades in under it from 124 to 154 (scene.css copies these rows).
 export const FAR_LIFT = 86;
 // A border splits the city from that band of grass: a quay along water, a wall on land
-// (scripts/art/cut-borders.js). Its foot stands on this row of the far layer, just under the rows where
+// (scripts/art/backdrops/cut-borders.js). Its foot stands on this row of the far layer, just under the rows where
 // the land fades out, and its picture fills BORDER_ROWS (scene.css copies them).
 export const BORDER_FOOT = 282;
 export const BORDER_ROWS = [244, 288];
@@ -237,7 +237,7 @@ function makeRoute(points) {
 const BRANCH_POINTS = [[BRANCH_X, MAIN_Y], ...sampleCurve(BRANCH_CURVE, 60)];
 
 // The two switch blades of the turnout: the thin rails at its start, cut out of the painted turnout
-// (scripts/art/turnout-blades.js). Each one turns on its heel, the end where it joins the fixed
+// (scripts/art/cut/turnout-blades.js). Each one turns on its heel, the end where it joins the fixed
 // rails. The curved blade leads to the lower track: it lies against the main track's far rail when
 // the turnout is set for the lower track. The straight blade leads on along the main track: it lies
 // against the near rail when the turnout is set for the main track. The other blade then stands

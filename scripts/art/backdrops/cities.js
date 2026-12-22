@@ -1,14 +1,14 @@
 // The cities behind the tracks. Each city is 3 tiles, and a tile is rows of toys on an empty land, from far
 // to near. A toy is a picture in art-source/raw/cities/, such as oslo-1/2.
 // A row: { kind, left, base, gap, far, white, toys }, in scene units.
-// - kind: "land" for what stands on the ground, "water", "sand", "bridge" or "boat". city-layout.js checks
+// - kind: "land" for what stands on the ground, "water", "sand", "bridge" or "boat". city-mistakes.js checks
 //   with it that the city could be real.
 // - left: where the first toy starts. base: the line on which the toys stand. gap: the room between them.
 // - far: how much they go into the haze, from 0 to 1. A far row repeats its toys up to the edge.
 // - white: their cream walls turn white.
 // A toy: [name, height, options]. Options: before (extra room), white, flip, and crop (the part of the
 // picture from one share of its width to another).
-import { getBox } from "./sheet-map.js";
+import { getBox } from "../sheet-map/backdrops.js";
 
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
 export const CITY_QUALITY = 0.62;
@@ -120,7 +120,7 @@ export const CITY_PLANTS = {
 };
 
 // The border between each backdrop and the grass band (cut-borders.js): a quay along the river of a city, and a
-// wall in the hills. The names are strips of BORDER_STRIPS in sheet-map.js.
+// wall in the hills. The names are strips of BORDER_STRIPS in sheet-map/backdrops.js.
 // - hills: a dry stone wall.
 // - oslo: a granite quay with iron bollards, along the fjord.
 // - istanbul: a stone quay with an iron railing, as along the Bosphorus.

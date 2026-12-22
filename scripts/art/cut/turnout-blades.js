@@ -1,7 +1,7 @@
 // Cuts the two switch blades out of the painted turnout, so the scene can turn them on their heel
 // (Tracks.jsx), and paints the turnout again without them: the rails and the ground that the blades
 // covered. cut-sprites.js runs paintTurnout in the browser. What lies where: TURNOUT_ART in
-// sheet-map.js.
+// sheet-map/tracks.js.
 
 // Runs in the browser. url: the track sheet. groundUrl: the turnout painted without rails. band: the
 // main track from the stock rail down to the straight blade, copied from a place further right on the

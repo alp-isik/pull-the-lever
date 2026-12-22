@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import backdropLinks from "./vite-plugins/backdrop-links.js";
 import frontPage from "./vite-plugins/front-page.js";
 
-// The scene images and the sounds keep their folders in the build, so "dolls/robber/calm.webp" still
+// The scene images and the sounds keep their folders in the build, so "dolls/tied/robber/calm.webp" still
 // says whose calm picture it is.
 function getAssetFileName({ originalFileNames }) {
   const folder = originalFileNames[0]?.match(/assets\/((scene|sounds)\/.+\/)/)?.[1] ?? "";

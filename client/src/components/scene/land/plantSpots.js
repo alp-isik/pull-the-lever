@@ -7,7 +7,7 @@
 // bottom edge, which cuts them off softly in a low window. Few of them, with open grass between the groups: the
 // dolls, the player and the lever stay the first things a player sees.
 // They stand only where nothing else ever comes, with 10 units to spare. Two places are only behind the tram that
-// passes: the band, and the grass between the tracks from x 1750 on. test-hit.js checks it for every kind of round.
+// passes: the band, and the grass between the tracks from x 1750 on. browser-tests/hit/plants.test.js checks it for every kind of round.
 const PLANT_SPOTS = [
   // Tall grass and poppies.
   [

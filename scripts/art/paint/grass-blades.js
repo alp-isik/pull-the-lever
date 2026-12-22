@@ -14,7 +14,7 @@
 // width, seed } for each strip, width in units. tracks: { name, url, repeats, seed } for each track
 // part: its picture, and for the straight piece how many of it lie side by side in its picture,
 // which then repeats too. onlyNear: blades grow only at its near edge. blades: see GRASS_BLADES in
-// sheet-map.js. Returns WebP for each mode and the size in pixels, for the strips also baseY: the row of
+// sheet-map/grass.js. Returns WebP for each mode and the size in pixels, for the strips also baseY: the row of
 // the base line, where the bottom edge of the thing goes.
 export async function paintGrassBlades({
   grassUrl,

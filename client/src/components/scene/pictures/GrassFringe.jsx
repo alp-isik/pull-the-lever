@@ -1,5 +1,5 @@
 // Grass blades in front of the bottom edge of a thing that stands or lies on the grass, so the grass hides
-// a little of it, like real grass hides feet. scripts/art/grass-blades.js paints them from the grass
+// a little of it, like real grass hides feet. scripts/art/paint/grass-blades.js paints them from the grass
 // of the ground, so they look like the same grass, with a night picture like the ground's. A strip stands
 // with its base line on (0, 0).
 import useTheme from "../../../browser/useTheme.js";

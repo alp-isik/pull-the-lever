@@ -1,5 +1,5 @@
 // Which backdrop lies behind a tram: the panorama of its own city, or the hills for a city without one. A
-// backdrop is a folder in assets/scene/backdrops/, made by scripts/art/cut-backdrops.js.
+// backdrop is a folder in assets/scene/backdrops/, made by scripts/art/backdrops/cut-backdrops.js.
 // Plain JavaScript without React, so the build and the tests can run it without a browser.
 import sizes from "../../../assets/scene/sizes.json" with { type: "json" };
 

@@ -1,7 +1,7 @@
 // When the people on a track speak while the player points (client/src/components/scene/sound/sceneSounds.js),
 // with fake time and no browser: what the player hears for a slow point, a quick touch, a fast sweep over
 // both answers and the stop after it, and when the faces breathe out. The voices of the real game in
-// Chrome: scripts/browser-tests/test-sounds.js.
+// Chrome: browser-tests/sounds/.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getVoices } from "../src/components/scene/sound/voices.js";
 

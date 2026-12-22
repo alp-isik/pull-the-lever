@@ -1,6 +1,6 @@
 // The sounds of the game (client/src/sounds.js), without a browser: the voices of the people on a
 // track, the versions of a sound, and the saved volume. What plays when in the
-// browser: scripts/browser-tests/test-sounds.js.
+// browser: browser-tests/sounds/.
 import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getCast } from "../src/components/scene/cast/cast.js";

@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { helpers } from "./sheet-tools.js";
+import { helpers } from "./tools/sheet-tools.js";
 
 const LEVER_FILE = "client/src/assets/scene/lever/leave.webp";
 const OUT_FOLDER = "client/public";

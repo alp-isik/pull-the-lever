@@ -1,6 +1,6 @@
 // The tracks of the scene: painted track parts in an SVG, placed from geometry.js. A pull turns the
 // two switch blades of the turnout, so they lead to the lower track. Grass grows along the edges of
-// the gravel: a picture over each part, as big as it is (scripts/art/grass-blades.js), with a night
+// the gravel: a picture over each part, as big as it is (scripts/art/paint/grass-blades.js), with a night
 // picture like the ground's. On the Play page they load with the pictures for after a hit, when the player first
 // points at an answer (usePictureOrder.js), so the first dilemma stays light.
 import { useContext } from "react";

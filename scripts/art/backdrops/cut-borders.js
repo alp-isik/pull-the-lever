@@ -7,17 +7,17 @@ import {
   BORDER_FOOT,
   BORDER_ROWS,
   TILE_WIDTH,
-} from "../../client/src/components/scene/geometry.js";
-import { BORDERS } from "./cities.js";
-import { BORDER_AIR, LAND_PAINTS, NIGHT_LAND, TOY_SHADOW } from "./palette.js";
+} from "../../../client/src/components/scene/geometry.js";
+import { BORDER_AIR, LAND_PAINTS, NIGHT_LAND, TOY_SHADOW } from "../palette.js";
 import {
   BORDER_PILLAR,
   BORDER_PX_PER_UNIT,
   BORDER_QUALITY,
   BORDER_SEAM,
   BORDER_STRIPS,
-} from "./sheet-map.js";
-import { helpers, readSheet } from "./sheet-tools.js";
+} from "../sheet-map/backdrops.js";
+import { helpers, readSheet } from "../tools/sheet-tools.js";
+import { BORDERS } from "./cities.js";
 
 // How many times a strip repeats across a tile.
 function getRepeat({ rows, period, height }) {

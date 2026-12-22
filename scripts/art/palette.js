@@ -97,7 +97,7 @@ export const LAND_PAINTS = [
 export const GROUND_COLOR = [133, 175, 65];
 
 // The grass of the land near the tracks, which gets the grass of the ground (growGrass in
-// cut-backdrops.js): its hues (OKLCH degrees, fully between the middle two), how colorful and how light
+// backdrops/far-land.js): its hues (OKLCH degrees, fully between the middle two), how colorful and how light
 // it is, each from none to fully. A tree in the shade is darker, and the water and the stone have other
 // hues.
 export const LAND_GRASS = {

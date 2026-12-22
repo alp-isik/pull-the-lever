@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import { SIGN_COLORS } from "./palette.js";
-import { helpers, readSheet } from "./sheet-tools.js";
+import { helpers, readSheet } from "./tools/sheet-tools.js";
 
 const OUT_FOLDER = "client/src/assets/toy";
 const QUALITY = 0.9;

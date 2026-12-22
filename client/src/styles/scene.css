@@ -164,7 +164,7 @@
 }
 
 /* The grass, a summer meadow: a soft light over the whole stage, waves of sun and shade across a tile, and
-   the blades, each a painted picture that repeats (scripts/art/ground.js). The sizes are GROUND_SIZES in
+   the blades, each a painted picture that repeats (scripts/art/paint/ground.js). The sizes are GROUND_SIZES in
    geometry.js. The upper two only make the blades darker. The ground reaches far above and below the stage
    for the steps down. --ground-x, --ground-y (PaintedScene.jsx): how far the game has come, so the waves stay
    in their place when the stage moves on to the next tile. */
