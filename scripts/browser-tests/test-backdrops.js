@@ -5,6 +5,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { after, afterEach, before, test } from "node:test";
 import {
+  BORDER_FOOT,
+  BORDER_ROWS,
+  FAR_LIFT,
+  SCENE_HEIGHT,
+} from "../../client/src/components/scene/geometry.js";
+import { RIVER_TOP } from "../art/cities.js";
+import {
   ANSWERS,
   createDilemma,
   FIVE_PEOPLE,
@@ -13,13 +20,6 @@ import {
   toTrack,
   waitForPictures,
 } from "../start-game.js";
-import {
-  BORDER_FOOT,
-  BORDER_ROWS,
-  FAR_LIFT,
-  SCENE_HEIGHT,
-} from "../../client/src/components/scene/geometry.js";
-import { RIVER_TOP } from "../art/cities.js";
 
 const BACKDROPS_FOLDER = "client/src/assets/scene/backdrops";
 const BORDERS_FOLDER = "client/src/assets/scene/borders";

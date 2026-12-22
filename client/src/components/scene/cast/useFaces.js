@@ -1,0 +1,61 @@
+// How the people of a round look before the hit, and the voices that go with it (sceneSounds.js): calm, in
+// fear while the player points at their answer, breathing out after that, and with the eyes on the tram from the
+// vote on. From the hit on, drive.js changes the faces.
+import { useEffectEvent, useLayoutEffect, useState } from "react";
+import { relievePeople, scarePeople } from "../sound/sceneSounds.js";
+
+// act: what a person does before the vote (acts.js), or null. atRiskSide: the side that the player points at, or
+// null. pickedSide: null before the vote. lineups: of both tracks (lineup.js).
+// Returns functions of a side: getFace: the face now. getFirstFace: the one at the start of the round.
+// isPleading: somebody begs or shouts there and is not in danger now.
+export default function useFaces({ act, atRiskSide, pickedSide, lineups }) {
+  // The dolls in danger: on the track the player points at, and after the vote on the picked one.
+  const endangeredSide = pickedSide ?? atRiskSide;
+  // After the player points away from the answers, the dolls there stay in fear until their "phew" is
+  // heard, and then breathe out with it (sceneSounds.js). With no "phew" they are just calm again. As
+  // { side, face }, or null. While the player points, and after the vote, nobody breathes out.
+  const [afterLeave, setAfterLeave] = useState(null);
+  if ((atRiskSide || pickedSide) && afterLeave) {
+    setAfterLeave(null);
+  }
+  // Somebody who begs or shouts does it until the vote: pointing only makes them wriggle more.
+  const getFirstFace = (side) => (side === act?.side ? act.face : "calm");
+  const getFace = (side) => {
+    if (side === pickedSide) {
+      return "watching";
+    }
+    if (side === act?.side) {
+      return act.face;
+    }
+    if (side === endangeredSide) {
+      return "scared";
+    }
+    return side === afterLeave?.side ? afterLeave.face : "calm";
+  };
+  const isPleading = (side) => side === act?.side && side !== endangeredSide;
+
+  // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
+  // first, and the drive sounds take it back. The faces change in the same frame, before the browser
+  // paints.
+  const scareNow = useEffectEvent(() =>
+    scarePeople(
+      atRiskSide,
+      lineups[atRiskSide].items.flatMap(({ voice }) => voice ?? []),
+      atRiskSide !== act?.side,
+    ),
+  );
+  useLayoutEffect(() => {
+    if (!atRiskSide) {
+      return;
+    }
+    scareNow();
+    return () => {
+      setAfterLeave({ side: atRiskSide, face: "scared" });
+      relievePeople((relievedSide) =>
+        setAfterLeave(relievedSide && { side: relievedSide, face: "relieved" }),
+      );
+    };
+  }, [atRiskSide]);
+
+  return { getFace, getFirstFace, isPleading };
+}

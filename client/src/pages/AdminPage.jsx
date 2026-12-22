@@ -22,7 +22,7 @@ import { isSessionEnded } from "../components/admin/session.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import { describeReportFacts } from "../components/report/reportFacts.js";
-import { secondaryButton } from "../styles/classes.js";
+import { pageTitle, secondaryButton } from "../styles/classes.js";
 
 // A report in the shape MessageList shows. The dilemma's number is its place in the list now.
 function toReportMessage(report, dilemmas) {
@@ -30,6 +30,12 @@ function toReportMessage(report, dilemmas) {
   const deletedNote = report.dilemmaId === null ? null : "deleted";
   const dilemmaNumber = index === -1 ? deletedNote : index + 1;
   return { ...report, facts: describeReportFacts({ ...report, dilemmaNumber }) };
+}
+
+// Changes one of the lists: the newest one, not the list from the time of the click. So a delete and an add that
+// run at the same time do not undo each other. Without a list, the admin logged out in the meantime.
+function changeList(setItems, change) {
+  setItems((items) => (items === null ? null : change(items)));
 }
 
 export default function AdminPage() {
@@ -148,15 +154,7 @@ export default function AdminPage() {
   }
 
   function handleAdded(dilemma) {
-    // Add to the newest list, not the list from the time of the click.
-    // Then a dilemma deleted while the add was on its way does not come back.
-    setDilemmas((currentDilemmas) => {
-      // The admin logged out while the add was on its way, so there is no list to add to.
-      if (currentDilemmas === null) {
-        return null;
-      }
-      return [...currentDilemmas, dilemma];
-    });
+    changeList(setDilemmas, (list) => [...list, dilemma]);
     setAddedDilemmaId(dilemma.id);
     setActiveTab("dilemmas");
     focusTab("dilemmas");
@@ -164,16 +162,9 @@ export default function AdminPage() {
 
   function handleEdited(editedDilemma) {
     setErrorMessage(null);
-    // Change the newest list, not the list from the time of the click, like handleAdded.
-    setDilemmas((currentDilemmas) => {
-      // The admin logged out while the save was on its way, so there is no list to change.
-      if (currentDilemmas === null) {
-        return null;
-      }
-      return currentDilemmas.map((dilemma) =>
-        dilemma.id === editedDilemma.id ? editedDilemma : dilemma,
-      );
-    });
+    changeList(setDilemmas, (list) =>
+      list.map((dilemma) => (dilemma.id === editedDilemma.id ? editedDilemma : dilemma)),
+    );
   }
 
   // Delete one item on the server with sendDelete, then take it out of its list with setItems.
@@ -182,15 +173,7 @@ export default function AdminPage() {
     setErrorMessage(null);
     try {
       await sendDelete(itemId);
-      // Filter the newest list, not the list from the time of the click.
-      // Then two quick deletes do not bring a removed item back.
-      setItems((currentItems) => {
-        // The admin logged out while the delete was on its way, so there is no list to change.
-        if (currentItems === null) {
-          return null;
-        }
-        return currentItems.filter((item) => item.id !== itemId);
-      });
+      changeList(setItems, (list) => list.filter((item) => item.id !== itemId));
       return true;
     } catch (error) {
       showError(error);
@@ -241,11 +224,7 @@ export default function AdminPage() {
       )}
       <section hidden={!isAdmin} className="flex flex-col gap-5 pt-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1
-            ref={adminHeadingRef}
-            tabIndex={-1}
-            className="text-4xl font-extrabold tracking-tight outline-none"
-          >
+          <h1 ref={adminHeadingRef} tabIndex={-1} className={pageTitle}>
             Admin
           </h1>
           <ActionButton

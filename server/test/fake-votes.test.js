@@ -1,8 +1,8 @@
 // The fake demo votes of npm run seed:votes: each dilemma's split stays near its target share,
 // and early dilemmas get more votes than late ones.
 import { describe, expect, test } from "vitest";
-import { pickFakeVoteCounts } from "../src/db/fake-vote-counts.js";
 import starterDilemmas from "../src/db/dilemmas.json" with { type: "json" };
+import { pickFakeVoteCounts } from "../src/db/fake-vote-counts.js";
 import voteTargets from "../src/db/fake-vote-targets.json" with { type: "json" };
 
 // The share may drift 4 points from its target, and rounding to whole votes adds a little.

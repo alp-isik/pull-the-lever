@@ -6,9 +6,9 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 import { pickFakeVoteCounts } from "../server/src/db/fake-vote-counts.js";
 import voteTargets from "../server/src/db/fake-vote-targets.json" with { type: "json" };
-import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 import { createDilemma, startGame, stopGame, Vote, voteLimit } from "./start-game.js";
 
 const PICTURES_FOLDER = path.resolve(import.meta.dirname, "..", "docs", "screenshots");

@@ -1,6 +1,6 @@
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
-import { Dilemma, Option, sequelize, Vote } from "../models/index.js";
 import { httpError } from "../errors.js";
+import { Dilemma, Option, sequelize, Vote } from "../models/index.js";
 
 // Below this many votes, the percentages say too little about other players.
 const MIN_VOTES_FOR_RESULT = 5;

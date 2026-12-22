@@ -3,9 +3,9 @@ import { SERVER_DOWN_MESSAGE } from "../../api.js";
 import { announce } from "../../browser/announce.js";
 import { readSavedForTab, saveForTab } from "../../browser/storage.js";
 import { card, primaryButton, textField } from "../../styles/classes.js";
+import ActionButton from "../ActionButton.jsx";
 import FormMessage from "./FormMessage.jsx";
 import { announceExcess, describeExcess } from "./textLength.js";
-import ActionButton from "../ActionButton.jsx";
 
 // A form with one text box, for the pages where a player writes to the admin.
 // draftKey: the browser keeps the text under this name until it is sent, so a player can look at another

@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
-import { sequelize, Vote } from "../src/models/index.js";
 import { apiLimit, voteLimit } from "../src/middleware/rateLimits.js";
+import { sequelize, Vote } from "../src/models/index.js";
 import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the

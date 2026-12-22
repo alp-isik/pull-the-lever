@@ -3,8 +3,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
-import config from "./config.js";
 import { pagePaths } from "../../shared/pagePaths.js";
+import config from "./config.js";
 
 // The pages of the React app, such as "/play". They get index.html with status 200.
 const clientPages = Object.values(pagePaths);

@@ -3,7 +3,7 @@
 import { Component } from "react";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { focusHeading } from "../../browser/pageStart.js";
-import { primaryButton, secondaryButton } from "../../styles/classes.js";
+import { pageTitle, primaryButton, secondaryButton } from "../../styles/classes.js";
 
 export default class PageErrorBoundary extends Component {
   state = { isBroken: false };
@@ -22,7 +22,7 @@ export default class PageErrorBoundary extends Component {
     }
     return (
       <section className="flex flex-col items-start gap-4 pt-6">
-        <h1 tabIndex={-1} className="text-4xl font-extrabold tracking-tight outline-none">
+        <h1 tabIndex={-1} className={pageTitle}>
           The trolley is off the rails.
         </h1>
         <p className="text-muted">

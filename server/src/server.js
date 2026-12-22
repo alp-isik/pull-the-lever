@@ -1,7 +1,7 @@
-import config, { checkRequiredSettings } from "./config.js";
-import { sequelize } from "./models/index.js";
-import { setFastWrites } from "./db/connection.js";
 import app from "./app.js";
+import config, { checkRequiredSettings } from "./config.js";
+import { setFastWrites } from "./db/connection.js";
+import { sequelize } from "./models/index.js";
 
 checkRequiredSettings();
 

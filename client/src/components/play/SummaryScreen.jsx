@@ -9,6 +9,7 @@ import {
   largeSecondaryButton,
   numbersSign,
   openingLine,
+  pageTitle,
   photoBox,
   quietLinks,
 } from "../../styles/classes.js";
@@ -131,10 +132,7 @@ export default function SummaryScreen({ onStartOver }) {
   if (summary.answered === 0) {
     return (
       <section className="flex flex-col items-start gap-4 pt-6">
-        <h1
-          tabIndex={-1}
-          className="text-4xl font-extrabold tracking-tight text-balance outline-none"
-        >
+        <h1 tabIndex={-1} className={`${pageTitle} text-balance`}>
           No verdict this time.
         </h1>
         <p className="text-pretty text-muted">
@@ -186,7 +184,7 @@ export default function SummaryScreen({ onStartOver }) {
           <h1
             tabIndex={-1}
             aria-describedby={boardId}
-            className="text-4xl font-extrabold tracking-tight text-balance outline-none max-md:mb-2 max-md:text-center sm:text-5xl"
+            className={`${pageTitle} text-balance max-md:mb-2 max-md:text-center sm:text-5xl`}
           >
             {verdict.title ? `${verdict.title}.` : `You made ${decisionCount}.`}
           </h1>

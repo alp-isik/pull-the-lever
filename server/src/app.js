@@ -9,11 +9,11 @@ import { getAllowedScripts, serveClientFiles } from "./clientFiles.js";
 import config from "./config.js";
 import { handleErrors, httpError } from "./errors.js";
 import { apiLimit } from "./middleware/rateLimits.js";
+import adminRouter from "./routes/admin.js";
 import dilemmasRouter from "./routes/dilemmas.js";
 import playersRouter from "./routes/players.js";
-import suggestionsRouter from "./routes/suggestions.js";
 import reportsRouter from "./routes/reports.js";
-import adminRouter from "./routes/admin.js";
+import suggestionsRouter from "./routes/suggestions.js";
 
 const app = express();
 

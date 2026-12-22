@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
-import { Report, sequelize } from "../src/models/index.js";
 import { reportLimit } from "../src/middleware/rateLimits.js";
+import { Report, sequelize } from "../src/models/index.js";
 import { loginAsAdmin } from "./helpers.js";
 
 // Every request in this file comes from one IP address, the key of the rate limits.

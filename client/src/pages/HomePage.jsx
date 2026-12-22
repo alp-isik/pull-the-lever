@@ -11,6 +11,7 @@ import { getTram } from "../components/scene/tram/trams.js";
 import {
   gameButton,
   largeSecondaryButton,
+  pageTitle,
   quietLink,
   quietLinks,
   sceneBox,
@@ -71,7 +72,7 @@ export default function HomePage() {
         </p>
         <h1
           tabIndex={-1}
-          className="outline-none max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl short:text-4xl"
+          className={`${pageTitle} max-w-2xl text-balance sm:text-6xl short:text-4xl`}
         >
           Would you pull the lever?
         </h1>

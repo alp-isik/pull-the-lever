@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { loginAsAdmin, SERVER_DOWN_MESSAGE } from "../../api.js";
 import { announce } from "../../browser/announce.js";
-import { card, inFieldButton, primaryButton, textField } from "../../styles/classes.js";
+import { card, inFieldButton, pageTitle, primaryButton, textField } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import AppLogo from "../AppLogo.jsx";
 import FormMessage from "../forms/FormMessage.jsx";
@@ -71,11 +71,7 @@ export default function LoginForm({ notice, headingRef, onLogin }) {
     >
       <header className="flex flex-col items-center gap-3 text-center">
         <AppLogo className="size-12" />
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-4xl font-extrabold tracking-tight outline-none"
-        >
+        <h1 ref={headingRef} tabIndex={-1} className={pageTitle}>
           Admin
         </h1>
         <p className="text-balance text-muted">

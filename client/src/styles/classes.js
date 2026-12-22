@@ -45,6 +45,10 @@ export const quietLink =
 export const quietLinks =
   "flex flex-wrap items-baseline justify-center gap-x-4 text-center text-sm text-muted";
 
+// The title of a page. It takes the focus when the page opens (pageStart.js), and shows no mark then: only the page itself
+// gives it the focus.
+export const pageTitle = "text-4xl font-extrabold tracking-tight outline-none";
+
 // The box of the painted scene, which fills it (PaintedScene.jsx). It gets only the height that is left
 // over on the page. On a phone it uses the whole width of the screen, and on a wide screen it is wider
 // than the text.

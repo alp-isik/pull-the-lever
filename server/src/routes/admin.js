@@ -6,7 +6,14 @@ import {
   MIN_PEOPLE_ON_TRACK,
 } from "../../../shared/limits.js";
 import { httpError } from "../errors.js";
-import { parseId, parseText, parseTrack } from "../validation.js";
+import {
+  endAdminSession,
+  isAdminRequest,
+  isCorrectAdminPassword,
+  requireAdmin,
+  startAdminSession,
+} from "../middleware/admin.js";
+import { adminLoginLimit } from "../middleware/rateLimits.js";
 import {
   createDilemma,
   deleteDilemma,
@@ -19,14 +26,7 @@ import {
   findOldestSuggestions,
   toSuggestionJson,
 } from "../services/suggestions.js";
-import {
-  endAdminSession,
-  isAdminRequest,
-  isCorrectAdminPassword,
-  requireAdmin,
-  startAdminSession,
-} from "../middleware/admin.js";
-import { adminLoginLimit } from "../middleware/rateLimits.js";
+import { parseId, parseText, parseTrack } from "../validation.js";
 
 const router = Router();
 

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { pagePaths } from "../../../shared/pagePaths.js";
 import usePageTitle from "../browser/usePageTitle.js";
-import { primaryButton } from "../styles/classes.js";
+import { pageTitle, primaryButton } from "../styles/classes.js";
 
 // Any address the app does not know. The server sends this page with status 404.
 export default function NotFoundPage() {
@@ -9,7 +9,7 @@ export default function NotFoundPage() {
 
   return (
     <section className="flex flex-col items-start gap-4 pt-6">
-      <h1 tabIndex={-1} className="outline-none text-4xl font-extrabold tracking-tight">
+      <h1 tabIndex={-1} className={pageTitle}>
         This track goes nowhere.
       </h1>
       <p className="text-muted">There is no page at this address.</p>

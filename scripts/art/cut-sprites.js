@@ -20,6 +20,10 @@ import {
   SHADE_ROOM,
   TRACK_GRASS_PIECES,
 } from "../../client/src/components/scene/geometry.js";
+import { cutBackdrops } from "./cut-backdrops.js";
+import { cutBorderPillar } from "./cut-borders.js";
+import { paintGrassBlades } from "./grass-blades.js";
+import { paintGround, paintTrackShades } from "./ground.js";
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
   BLADE_PARTS,
@@ -42,10 +46,6 @@ import {
   TURNOUT_ART,
 } from "./sheet-map.js";
 import { helpers, readSheet } from "./sheet-tools.js";
-import { cutBackdrops } from "./cut-backdrops.js";
-import { cutBorderPillar } from "./cut-borders.js";
-import { paintGrassBlades } from "./grass-blades.js";
-import { paintGround, paintTrackShades } from "./ground.js";
 import { standUpDolls } from "./stand-up.js";
 import { paintTurnout } from "./turnout-blades.js";
 

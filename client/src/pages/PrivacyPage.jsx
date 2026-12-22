@@ -1,5 +1,6 @@
 import usePageTitle from "../browser/usePageTitle.js";
 import DeleteMyAnswers from "../components/delete/DeleteMyAnswers.jsx";
+import TextPage from "../components/layout/TextPage.jsx";
 import { card } from "../styles/classes.js";
 
 // Each text here says what the code does. Change it when the code saves something else: the cookie
@@ -32,16 +33,10 @@ export default function PrivacyPage() {
   usePageTitle("What we save");
 
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-6 pt-6">
-      <header className="flex flex-col gap-2">
-        <h1 tabIndex={-1} className="outline-none text-4xl font-extrabold tracking-tight">
-          What we save
-        </h1>
-        <p className="text-muted">
-          As little as we can: no name, no email, no tracking and no ads.
-        </p>
-      </header>
-
+    <TextPage
+      title="What we save"
+      intro="As little as we can: no name, no email, no tracking and no ads."
+    >
       <div className={`${card} flex flex-col gap-5`}>
         {parts.map(({ title, text }) => (
           <section key={title} className="flex flex-col gap-1">
@@ -51,6 +46,6 @@ export default function PrivacyPage() {
         ))}
         <DeleteMyAnswers />
       </div>
-    </section>
+    </TextPage>
   );
 }

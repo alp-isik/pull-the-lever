@@ -1,30 +1,26 @@
-// The painted scene on the Play page: a wooden toy world with a tram, the player at the lever of a
-// turnout, and peg dolls on two tracks, tied up across the rails. Each dilemma has its own tile
-// (geometry.js), and a camera window shows part of the stage. The stage has 3 layers: the ground
-// with a few plants and the tracks, the backdrop (panorama tiles, CSS backgrounds, so only the
-// current mode's pictures load), and an SVG of sprites on top. Grass blades stand in front of the
-// bottom of what stands or lies on the grass (GrassFringe.jsx) and along the gravel of the tracks. The
-// ground and the sprites step down after a pull, and the backdrop stays. Who or what is on each track comes from its label (lineup.js). Before the
-// vote the dolls are calm and try again and again to get out of their ropes (wriggle.js). When the
-// player points at an option, its dolls look at the player in fear and wriggle a lot. In two dilemmas a person
-// begs or shouts from the start (acts.js, Shout.jsx). After the vote
-// they look at the tram and fight with the rope until it hits them. The tram drives over the picked
-// track (drive.js): on a pull, the player throws the lever first, and the turnout's blades turn to
-// the lower track. What the tram touches flies off (kinds.js) and lies behind the main track, or in front of the
-// lower one. From the first hit every doll on the other track cries. Two labels change the round: "You"
-// puts the player and the lever on the lower track, and passengers sit in the tram, which derails on a
-// pull.
-// A new dilemma starts with the tram driving on from the last tile, where the last round stays, and
-// its player fades out: the player is only at the current turnout. Passengers who lived fade out
-// too.
-// After a crash the wreck stays and the next tram comes.
-// Before the vote, a click on the waiting tram brings the tram of the next city (TramButton.jsx).
-// The sounds start and stop together with the motion (sceneSounds.js).
-import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+// The painted scene of the front page and the Play page: a toy world with a tram, the player at the lever of a
+// turnout, and dolls tied up on two tracks. It shows a part of a long stage, as a camera does.
+//
+// The layers of the stage, from the back:
+// 1. The grass with the near plants and the tracks. They step down after a pull (geometry.js: STEP).
+// 2. The backdrop: the city of the tram, or the hills (land/). It never steps down.
+// 3. The far plants, and then the sprites: the dolls (cast/), the tram (tram/) and the player.
+//
+// One round:
+// 1. Before the vote the dolls try to get loose, and get scared when the player points at their answer
+//    (useFaces.js). A click on the waiting tram brings the tram of the next city (TramButton.jsx).
+// 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
+//    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
+// 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on from the round before, which
+//    stays where it ended (arrivingFrom).
+// Two labels change a round (cast.js): "You" puts the player on the lower track, and passengers sit in the tram,
+// which derails on a pull. The sounds start and stop with the motion (sceneSounds.js).
+import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
 import Player, { animateLever } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
 import TrackItems from "./cast/TrackItems.jsx";
+import useFaces from "./cast/useFaces.js";
 import {
   CAMERA_WAIT_X,
   EARLY_TRACK_START_X,
@@ -39,12 +35,7 @@ import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tra
 import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./motion/camera.js";
 import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
-import {
-  playArrivalSounds,
-  playDriveSounds,
-  relievePeople,
-  scarePeople,
-} from "./sound/sceneSounds.js";
+import { playArrivalSounds, playDriveSounds } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import TramButton from "./tram/TramButton.jsx";
 import { getTramPose } from "./tram/tramPose.js";
@@ -129,54 +120,8 @@ export default function PaintedScene({
     };
   }, [pickedSide]);
 
-  // The dolls in danger: on the track the player points at, and after the vote on the picked one.
-  const endangeredSide = pickedSide ?? atRiskSide;
-  // After the player points away from the answers, the dolls there stay in fear until their "phew" is
-  // heard, and then breathe out with it (sceneSounds.js). With no "phew" they are just calm again. As
-  // { side, face }, or null. While the player points, and after the vote, nobody breathes out.
-  const [afterLeave, setAfterLeave] = useState(null);
-  if ((atRiskSide || pickedSide) && afterLeave) {
-    setAfterLeave(null);
-  }
-  // Somebody who begs or shouts does it until the vote: pointing only makes them wriggle more.
-  const getFirstFace = (side) => (side === act?.side ? act.face : "calm");
-  const getFace = (side) => {
-    if (side === pickedSide) {
-      return "watching";
-    }
-    if (side === act?.side) {
-      return act.face;
-    }
-    if (side === endangeredSide) {
-      return "scared";
-    }
-    return side === afterLeave?.side ? afterLeave.face : "calm";
-  };
-  const isPleading = (side) => side === act?.side && side !== endangeredSide;
   const lineups = getLineups(stakes);
-
-  // The voices go with the faces. A layout effect too, so at a vote the relief of the cleanup comes
-  // first, and the drive sounds take it back. The faces change in the same frame, before the browser
-  // paints.
-  const scareNow = useEffectEvent(() =>
-    scarePeople(
-      atRiskSide,
-      lineups[atRiskSide].items.flatMap(({ voice }) => voice ?? []),
-      atRiskSide !== act?.side,
-    ),
-  );
-  useLayoutEffect(() => {
-    if (!atRiskSide) {
-      return;
-    }
-    scareNow();
-    return () => {
-      setAfterLeave({ side: atRiskSide, face: "scared" });
-      relievePeople((relievedSide) =>
-        setAfterLeave(relievedSide && { side: relievedSide, face: "relieved" }),
-      );
-    };
-  }, [atRiskSide]);
+  const { getFirstFace, getFace, isPleading } = useFaces({ act, atRiskSide, pickedSide, lineups });
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;

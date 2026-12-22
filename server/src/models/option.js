@@ -1,6 +1,6 @@
 import { DataTypes } from "sequelize";
-import sequelize from "../db/connection.js";
 import { MAX_TRACK_LABEL_LENGTH } from "../../../shared/limits.js";
+import sequelize from "../db/connection.js";
 
 const Option = sequelize.define(
   "Option",
