@@ -29,7 +29,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - A check refuses what could not be real, such as a sheep in the wheat, a house without a path or a tree in front of a door. It runs with the tests, without the pictures.
 - The sails of the mill turn, and one sheep lifts its head from time to time.
 - Every place has one sky now: a soft blue that comes out of the page, a sun by day, a moon and a few stars at night, and wooden clouds that drift. The sun and the moon are the same toys as those of the theme switch. A flip of the switch lets one go down behind the land and the other one come up.
-- The sky uses the room behind the number of the dilemma, so the sun shows over the roofs on every screen. The toys got up to 5% smaller for it on a low laptop screen, and in return the whole skyline shows there. Before, the edge cut the roofs.
+- The sky uses the room behind the number of the dilemma, so the sun shows over the roofs on every screen. On low laptop screens, such as 1280 x 800, the toys got 2 to 9% smaller for it on the Play page and 3 to 11% on the front page, and in return the whole skyline shows there. Before, the edge cut the roofs.
 - The hills load less than before, although there is much more on them. The sky adds about 12 KB by day and 11 KB at night.
 
 ![The countryside by day and by night, with the sun and the moon](images/2026-12-22-countryside.webp)

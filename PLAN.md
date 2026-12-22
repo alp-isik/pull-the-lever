@@ -8,10 +8,7 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 2. The player moves
 
-The ride to the next city is built (`client/src/components/scene/ride/`). What is left:
-
-- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice. The run, the hop and the door are there to use. It still needs: a painted cab with the player at the controls, seen from inside (calm, and a hand on the switch, by day and by night), a place for that window on a phone, a mark on the question that says who decides, the words of the two answers (nobody pulls a lever there), and what the player does after the hit.
-- **Real recordings for the ride:** the steps on grass, the folding door and the landing in the tram are made in code. The steps would gain the most.
+- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice. The run, the hop and the door of the ride (`client/src/components/scene/ride/`) are there to use. It still needs: a painted cab with the player at the controls, seen from inside (calm, and a hand on the switch, by day and by night), a place for that window on a phone, a mark on the question that says who decides, the words of the two answers (nobody pulls a lever there), and what the player does after the hit.
 
 ## 3. The review
 
@@ -48,6 +45,7 @@ In this order:
 
 ## Ideas
 
+- **Real recordings for the ride:** the steps on grass, the folding door and the landing in the tram are made in code. The steps would gain the most.
 - **Pick your character:** the player picks who stands at the lever, from the dolls the game has already. Each one needs its own painted frames: the reach and the pull of the lever, and the run to the tram once that is built. Paint them only for the characters that are offered, as a few at first.
 - **A cat:** a cat walks along the bottom of the scene on its own and does cat things, such as licking itself. The grass shows where it steps (the blades bend under its paws). It needs a set of painted frames for each action.
 - **Party mode:** friends join a room with a code, vote live on the same dilemma, and the majority pulls the lever.
