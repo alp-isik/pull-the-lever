@@ -117,6 +117,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **Two letters check the others,** so a link that a chat cut is refused, and never shown as other answers.
 - **The biggest fights are about your own people first,** then where one of the two is the most alone. Why: your mom is a better fight than three strangers, and this needs no list of questions.
 - **The texts come from the labels of the tracks:** “You hit the stranger to save your ex's car.” So a new question needs no text of its own.
+- **The photo goes out with this link too,** and the text says so. Why: who laughs at the photo wants to play, and then there is somebody to play against. Without a starter question to compare, it is the front page.
 - **The friend's link goes with the answers,** at “Play again” and at “Delete my answers”. Why: a second game is not blind.
 
 ## The sound

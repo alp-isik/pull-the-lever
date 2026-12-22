@@ -17,7 +17,7 @@ const parts = [
   },
   {
     title: "A link to a friend",
-    text: "Your answers are in the link itself, as a few letters without your name. Anybody who has the link can compare with you. The letters never go to our server.",
+    text: "Your answers are in the link itself, as a few letters without your name. The link that goes with your photo has them too. Anybody who has the link can compare with you. The letters never go to our server.",
   },
   {
     title: "Ideas and problem reports",

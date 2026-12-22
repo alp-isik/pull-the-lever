@@ -42,7 +42,7 @@ Everyone you hit stands in rows for a group photo, with X eyes, behind a board t
 
 Under it is your verdict: a title from your own answers, such as “Family first”, at most 5 lines, and how many of your picks were mainstream, close calls or hot takes. Without any answer it says why: the browser blocks the cookie that the answers are saved under.
 
-- **Share the photo** opens the share menu of the device with a picture, the title and the address of the game. A browser that can not share a picture saves it and copies the text.
+- **Share the photo** opens the share menu of the device with a picture, the title and the link of “Play against a friend”, so who sees the photo can play too. A browser that can not share a picture saves it and copies the text.
 - **Play against a friend** sends a link: see below.
 - **Play again** asks first, deletes your answers from the server, and starts a new game with another trolley.
 
