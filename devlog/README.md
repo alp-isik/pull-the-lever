@@ -2,6 +2,20 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, farms on the hills and a sky over every place
+
+- The hills behind the dark blue trolley are no longer empty: a sheep farm with a red barn and a church behind the hills, a mill with the harvest around it, and cows at a pond with two small houses. Everything is a single painted toy with a reason to be there: a path to each door, the tractor on the ploughed field, the scarecrow over the cabbages, the hens near their house.
+- Each of the 3 scenes has hills of its own, all shaped from one painted land. The fields lie on them like a cloth, with rows that run away from us. A thing gets its size from its place, so what stands higher on a hill is smaller.
+- A check refuses what could not be real, such as a sheep in the wheat, a house without a path or a tree in front of a door. It runs with the tests, without the pictures.
+- The sails of the mill turn, and one sheep lifts its head from time to time.
+- Every place has one sky now: a soft blue that comes out of the page, a sun by day, a moon and a few stars at night, and wooden clouds that drift. The sun and the moon are the same toys as those of the theme switch. A flip of the switch lets one go down behind the land and the other one come up.
+- The sky uses the room behind the number of the dilemma, so the sun shows over the roofs on every screen. The toys got up to 5% smaller for it on a low laptop screen, and in return the whole skyline shows there. Before, the edge cut the roofs.
+- The hills load less than before, although there is much more on them. The sky adds about 12 KB.
+
+![The countryside by day and by night, with the sun and the moon](images/2026-12-22-countryside.webp)
+
+![The switch from day to night](images/2026-12-22-day-to-night.webp)
+
 ## 2026-12-22, a tidy house
 
 - The folders say what is in them: the scene is in `cast/`, `tram/`, `land/`, `motion/`, `pictures/` and `sound/`, the styles are in one folder, and the art scripts are split into what lies on the sheets, the cutting, the grass and the backdrops. No code file is much longer than 400 lines now. The game looks and works the same, checked picture by picture, and the art scripts make every picture byte for byte as before.

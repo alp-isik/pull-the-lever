@@ -1,5 +1,10 @@
 /* The sky of the painted scene (components/scene/land/Sky.jsx), behind the land. It has no edge of its own: its color
    comes out of the page at the top, and the window fades out at its sides (scene.css). */
+:root {
+  --sky-day: rgb(126 190 232 / 0.55);
+  --sky-night: rgb(28 48 92 / 0.55);
+}
+
 .scene-sky {
   position: absolute;
   inset: 0;
@@ -13,11 +18,11 @@
 }
 
 .scene-sky-color.is-day {
-  --sky: rgb(126 190 232 / 0.55);
+  --sky: var(--sky-day);
 }
 
 .scene-sky-color.is-night {
-  --sky: rgb(28 48 92 / 0.55);
+  --sky: var(--sky-night);
 }
 
 .scene-sky-toy {
@@ -38,8 +43,8 @@
   top: max(var(--unit), (var(--stage-top) + (9 - 72) * var(--unit)) / 2);
 }
 
-/* The one that is not there: the sun and the day at night, the moon, the stars and the night by day. Hidden this
-   way, their small pictures still load, so they are there at a flip of the theme switch. */
+/* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the
+   night by day. */
 :root[data-theme="dark"] :is(.scene-sun, .scene-sky-color.is-day),
 :root:not([data-theme="dark"]) :is(.scene-moon, .scene-stars, .scene-sky-color.is-night) {
   visibility: hidden;

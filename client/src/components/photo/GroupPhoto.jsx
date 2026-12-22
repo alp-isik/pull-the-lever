@@ -30,10 +30,18 @@ function usePhotoSize() {
   return { photoRef, boardRef, size };
 }
 
-function Land({ land, ground, tracks, mode }) {
+function Land({ sky, land, ground, tracks, mode }) {
   const pictures = getLandPictures(mode);
+  const { x, y, width, height } = sky.light;
   return (
     <>
+      <div className="photo-sky" style={{ height: sky.height }} />
+      <img
+        src={getPictureUrl(pictures.skyLight)}
+        alt=""
+        className="photo-toy object-contain"
+        style={{ left: x, top: y, width, height }}
+      />
       <div
         className="photo-land inset-x-0 bottom-0"
         style={{

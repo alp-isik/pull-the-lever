@@ -48,21 +48,28 @@ export default function Sky() {
   if (theme !== firstTheme && !hasTurned) {
     setHasTurned(true);
   }
+  // The other half of the day is there only for the way out, so its pictures load after a flip.
+  const hasDay = theme === "light" || hasTurned;
+  const hasNight = theme === "dark" || hasTurned;
   return (
     <div className={`scene-sky ${hasTurned ? "has-turned" : ""}`} aria-hidden="true">
-      <div className="scene-sky-color is-day" />
-      <div className="scene-sky-color is-night" />
-      <div className="scene-stars">
-        {STARS.map((star) => (
-          <div
-            key={star.left}
-            className="scene-sky-toy"
-            style={getToyStyle(`sky/${star.name}`, star)}
-          />
-        ))}
-      </div>
-      <div className="scene-sky-toy scene-sun" style={getToyStyle("sky/sun", LIGHT)} />
-      <div className="scene-sky-toy scene-moon" style={getToyStyle("sky/moon", LIGHT)} />
+      {hasDay && <div className="scene-sky-color is-day" />}
+      {hasNight && <div className="scene-sky-color is-night" />}
+      {hasNight && (
+        <div className="scene-stars">
+          {STARS.map((star) => (
+            <div
+              key={star.left}
+              className="scene-sky-toy"
+              style={getToyStyle(`sky/${star.name}`, star)}
+            />
+          ))}
+        </div>
+      )}
+      {hasDay && <div className="scene-sky-toy scene-sun" style={getToyStyle("sky/sun", LIGHT)} />}
+      {hasNight && (
+        <div className="scene-sky-toy scene-moon" style={getToyStyle("sky/moon", LIGHT)} />
+      )}
       {CLOUDS.map((cloud) => (
         <Cloud key={cloud.start} {...cloud} />
       ))}

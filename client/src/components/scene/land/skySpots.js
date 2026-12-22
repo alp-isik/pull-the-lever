@@ -7,11 +7,11 @@
 export const LIGHT = { left: 0.12 };
 
 // seconds: how long a cloud takes from one side of the window to the other. start: how far it is when the page opens,
-// as a share of that.
+// as a share of that. The dark lower rim of each one is lower than the text above the scene, which stays easy to read.
 export const CLOUDS = [
   { name: "cloud-wide", row: 34, seconds: 420, start: 0.72 },
   { name: "cloud-small", row: 58, seconds: 520, start: 0.42 },
-  { name: "cloud-long", row: 44, seconds: 470, start: 0.06, size: 0.8 },
+  { name: "cloud-long", row: 56, seconds: 470, start: 0.06, size: 0.8 },
 ];
 
 // Few, high enough to stand free over the hills, and none behind the text in the middle.

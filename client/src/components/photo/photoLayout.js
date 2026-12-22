@@ -31,7 +31,11 @@ const LEAST_DEPTH = 74;
 const RAILS = 24;
 const BORDER = 82;
 // How much of the land shows over the foot of the border.
-const LAND_ROWS = 212;
+const LAND_ROWS = 242;
+// The sun, or the moon, stands in the sky over the tram: the share of the photo where its middle is, and the row of
+// the land where it starts. The color of the sky reaches down behind the land to the row SKY_END.
+const LIGHT = { left: 0.13, row: 43 };
+const SKY_END = 210;
 // The land is this tile of the hills, the one with the sheep. HOUSE: the middle of its white house, and how much room
 // that and its barn need to the edge of the photo.
 const LAND_TILE = 0;
@@ -80,6 +84,7 @@ export function getLandPictures(mode) {
     blades: `ground/blades/${mode}`,
     hills: getTilePicture("hills", LAND_TILE, theme),
     border: getBorderPicture("hills", theme),
+    skyLight: mode === "night" ? "sky/moon" : "sky/sun",
     trackShade: "ground/shade/straight",
     track: "tracks/straight",
     trackGrass: `grass-blades/tracks/straight/${mode}`,
@@ -184,6 +189,7 @@ function placeThings(hits, { isWide, half, side }) {
 // Returns, all in px:
 // - toys: { name, x, y, width, height, isDoll, shadow } from the back to the front. name: the picture.
 //   shadow: { x, y, width, height } of the soft shadow at its feet.
+// - sky: how far down its color goes, and the place of the sun or the moon.
 // - land: the picture of the hills and its border. Its copies on both sides are mirrored, so the land runs on and no other tile loads.
 // - ground: the top of the grass, and the size of each of its pictures.
 // - tracks: the same for the rails, with the shade under them and the grass blades along them, from the back.
@@ -261,7 +267,18 @@ function placeLand({ tramX, depth, width, toX, toY, unit }) {
   const rowY = (row) => toY(footY + BORDER_FOOT - row);
   const landHeight = landRows * unit;
   const track = getSprite("tracks/straight");
+  // The moon is a little smaller. Both get the same place.
+  const light = getSprite("sky/sun");
   return {
+    sky: {
+      height: rowY(SKY_END),
+      light: {
+        x: width * LIGHT.left - (light.width * unit) / 2,
+        y: rowY(LIGHT.row),
+        width: light.width * unit,
+        height: light.height * unit,
+      },
+    },
     land: {
       // The copies go 1 px over the tile, or a thin line shows where they meet.
       xs: [-1, 0, 1].map((place) => ({

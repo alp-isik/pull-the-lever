@@ -25,6 +25,9 @@ const COLORS = {
   quiet: "#bdbdbd",
   quietEdge: "#8e8e8e",
   middle: "#757575",
+  // In sky.css it comes out of the paper in the same way.
+  skyTop: "rgb(126 190 232 / 0)",
+  sky: "rgb(126 190 232 / 0.55)",
 };
 const BOARD = { padding: 36, lines: [40, 25], height: 106, posts: 16, radius: 18 };
 const MOST_BOARD_WIDTH = 1040;
@@ -73,6 +76,16 @@ function fillPattern(context, image, { y, width, height, bottom }) {
   pattern.setTransform(new DOMMatrix().translate(0, y).multiply(scale));
   context.fillStyle = pattern;
   context.fillRect(0, y, WIDTH, bottom - y);
+}
+
+function drawSky(context, images, { height, light }) {
+  const color = context.createLinearGradient(0, 0, 0, height);
+  color.addColorStop(0, COLORS.skyTop);
+  color.addColorStop(0.5, COLORS.sky);
+  context.fillStyle = color;
+  context.fillRect(0, 0, WIDTH, height);
+  const sun = images.get(getLandPictures("day").skyLight);
+  context.drawImage(sun, light.x, light.y, light.width, light.height);
 }
 
 function drawLand(context, images, { land, ground, tracks }) {
@@ -182,17 +195,6 @@ function drawHeader(context, title, logo) {
   context.fillText(title, EDGE, 83);
 }
 
-// The land comes out of the paper at its top, as on the page.
-function fadeTop(context) {
-  const fade = context.createLinearGradient(0, 0, 0, 32);
-  fade.addColorStop(0, "rgb(0 0 0 / 1)");
-  fade.addColorStop(1, "rgb(0 0 0 / 0)");
-  context.globalCompositeOperation = "destination-out";
-  context.fillStyle = fade;
-  context.fillRect(0, 0, WIDTH, 32);
-  context.globalCompositeOperation = "source-over";
-}
-
 function createCanvas(height) {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -219,8 +221,8 @@ export async function drawPhotoFile({ hits, title, board }) {
     boardWidth,
     boardHeight: BOARD.height + BOARD.posts,
   });
+  drawSky(context, images, layout.sky);
   drawLand(context, images, layout);
-  fadeTop(context);
   drawToys(context, images, layout.toys);
   drawBoard(context, board, boardWidth);
   if (layout.tag) {

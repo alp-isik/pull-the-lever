@@ -2,7 +2,7 @@
    everything stands, in px, so here is only how it looks. */
 
 /* It takes about half of the screen, so the verdict under it is in view too. The land fades out at its
-   edges, as in the scene (scene.css). */
+   edges, as in the scene (scene.css), and the sky comes out of the page at the top. */
 .photo {
   position: relative;
   overflow: hidden;
@@ -21,8 +21,19 @@
       rgb(0 0 0 / 0.16) 98.5%,
       transparent
     ),
-    linear-gradient(to bottom, transparent, #000 5%, #000 96%, transparent);
+    linear-gradient(to bottom, #000 96%, transparent);
   mask-composite: intersect;
+}
+
+/* The same sky as in the scene (sky.css). */
+.photo-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  background-image: linear-gradient(to bottom, transparent, var(--sky-day) 50%);
+}
+
+:root[data-theme="dark"] .photo-sky {
+  background-image: linear-gradient(to bottom, transparent, var(--sky-night) 50%);
 }
 
 .photo-land {

@@ -30,7 +30,7 @@ function getLight(name) {
   return page.evaluate(
     ([name, roofRow]) => {
       const light = document.querySelector(`.scene-${name}`);
-      if (getComputedStyle(light).visibility === "hidden") return null;
+      if (!light || getComputedStyle(light).visibility === "hidden") return null;
       const toBox = (element) => {
         const { left, right, top, bottom } = element.getBoundingClientRect();
         return { left, right, top, bottom };
@@ -137,6 +137,22 @@ test("the clouds drift on from one question to the next, without a jump", async 
     const moved = place - before[index];
     assert.ok(moved > 0 && moved < 0.02, `cloud ${index + 1} moved ${moved} of the window`);
   });
+});
+
+test("only the sky of the mode loads", async () => {
+  for (const [theme, shown, hidden] of [
+    ["light", "sun", /moon|star|night/],
+    ["dark", "moon", /sun|day/],
+  ]) {
+    await openPage("/", { tram: "oslo", theme });
+    const names = await page.evaluate(() =>
+      performance.getEntriesByType("resource").map(({ name }) => name),
+    );
+    const sky = names.filter((name) => name.includes("/scene/sky/"));
+    assert.ok(sky.some((name) => name.includes(`/${shown}-`)));
+    assert.ok(!sky.some((name) => hidden.test(name)), sky.join("\n"));
+    if (theme === "light") await page.context().close();
+  }
 });
 
 test("in the countryside the sails of the mill turn, and with reduced motion they stand still", async () => {

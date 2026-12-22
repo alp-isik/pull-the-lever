@@ -14,6 +14,8 @@ const SAND = "cities/shore-ends/7";
 
 // The sheep that lifts its head shows as two pictures of the same sheep.
 const LOOKING = "sheep-looking";
+// Their sizes on the sheet, in pixels.
+const SHEEP = { grazing: { width: 285, height: 204 }, looking: { width: 288, height: 226 } };
 // The grass around the moving sheep that is on its picture too, in scene units. The picture starts and ends on
 // whole steps of this size, so its pixels are those of the tile.
 const PATCH_ROOM = 6;
@@ -68,9 +70,6 @@ function getLookingBoxes(toy) {
     : { left: toy.right - width, right: toy.right };
   return [{ ...box, ...place, top: toy.base - height }];
 }
-// The sizes of the two pictures of it on the sheet, in pixels.
-const SHEEP = { grazing: { width: 285, height: 204 }, looking: { width: 288, height: 226 } };
-
 // Paints the fields and the paths of a tile, and returns the address of each picture that placeToys needs.
 async function getUrls(page, { fields, paths, ground, water, toys }, index) {
   const crops = [...new Set(fields.map(({ crop }) => crop))];
