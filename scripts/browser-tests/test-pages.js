@@ -648,6 +648,39 @@ test("a text that was not sent is still there when the player comes back, until 
   }
 });
 
+test("a paste that is too long stays whole, and the form says how much too long it is", async () => {
+  await openPage("/suggest");
+  let suggestions = 0;
+  page.on("request", (request) => {
+    suggestions += request.url().endsWith("/api/suggestions") ? 1 : 0;
+  });
+  const field = page.getByLabel("Your idea");
+  await field.focus();
+  await page.keyboard.insertText("x".repeat(345));
+  assert.equal((await field.inputValue()).length, 345);
+  await getSeenText("Too long by 45 characters.").waitFor();
+  assert.equal(await field.getAttribute("aria-invalid"), "true");
+  await page
+    .locator("#status-announcer")
+    .getByText("Too long by 45 characters.")
+    .waitFor({ state: "attached" });
+
+  await card("Send it").click();
+  assert.equal(await field.evaluate((box) => box === document.activeElement), true);
+  assert.equal(suggestions, 0);
+
+  for (let press = 0; press < 44; press += 1) {
+    await page.keyboard.press("Backspace");
+  }
+  await getSeenText("Too long by 1 character.").waitFor();
+  await page.keyboard.press("Backspace");
+  await getSeenText("Too long").waitFor({ state: "detached" });
+  assert.equal(await field.getAttribute("aria-invalid"), "false");
+  await card("Send it").click();
+  await getSeenText("Thanks! Your idea is on its way.").waitFor();
+  assert.equal(suggestions, 1);
+});
+
 test("the button of a form keeps its place and its width while it sends, and at every message", async () => {
   for (const [path, label, api, thanks] of TEXT_FORMS) {
     for (const [viewport, fontSize] of [
