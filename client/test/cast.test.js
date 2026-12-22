@@ -102,6 +102,13 @@ describe("the dolls on a track", () => {
     expect(getCast("top", "Bags of money", 4)).toEqual(["bag"]);
   });
 
+  test("a thing always stands on the track: it has no face, so it never sits in the tram", () => {
+    for (const label of ["1 passenger car", "2 passengers and bags of money"]) {
+      expect(getCast("bottom", label, 1)).toHaveLength(1);
+      expect(getPlace("bottom", label)).toBe("track");
+    }
+  });
+
   test("only two labels on the lower track change where the people are", () => {
     expect(getPlace("bottom", "2 passengers")).toBe("tram");
     expect(getPlace("bottom", "You")).toBe("lever");
