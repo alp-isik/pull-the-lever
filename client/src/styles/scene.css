@@ -377,6 +377,19 @@
   fill: rgb(70 35 10 / 0.16);
 }
 
+/* The open front door of the tram, while the player hops in or out (ride/Rider.jsx). */
+.scene-door-inside {
+  fill: #2b1509;
+}
+
+.scene-door-step {
+  fill: #6b4a33;
+}
+
+:root[data-theme="dark"] :is(.scene-door-inside, .scene-door-step) {
+  filter: var(--scene-moonlight);
+}
+
 /* The waiting tram rocks a little forward and back, 3 times, then stands still. */
 .tram-wait {
   animation: tram-wait 1.6s ease-in-out 3;

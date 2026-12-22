@@ -1,5 +1,5 @@
 // A click on the waiting tram, Enter or Space: it backs out to the left until it is out of sight, and the tram of the
-// next city rolls in from there to the same place.
+// next city rolls in from there to the same place. The player who rides along: ride.test.js.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TRAMS } from "../../client/src/components/scene/tram/trams.js";
@@ -25,8 +25,8 @@ const SCREENS = [
   { width: 320, height: 568 },
   { width: 844, height: 390 },
 ];
-// The whole change is one quick move.
-const CHANGE_MS = { least: 1500, most: 2100 };
+// The whole ride, from the click until the player is back at the lever.
+const CHANGE_MS = { least: 4000, most: 4900 };
 // How far the tram may come forward when it leans, before it backs out, in CSS px.
 const MAX_FORWARD = 6;
 // The track is empty only for a moment, between the two trams.
@@ -63,7 +63,7 @@ test("five clicks show all five trams, in the order of the list", async () => {
   assert.deepEqual(page.errors, []);
 });
 
-test("a click while a tram drives does nothing", async () => {
+test("more clicks while a tram drives bring no other tram", async () => {
   await openFrontPage();
   await getButton().click();
   await waitForStart();

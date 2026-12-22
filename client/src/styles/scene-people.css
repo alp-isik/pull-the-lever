@@ -32,6 +32,10 @@
   --picture: var(--watching);
 }
 
+[data-face="looking"] .scene-steps {
+  --picture: var(--looking);
+}
+
 [data-face="crying"] .scene-steps {
   --picture: var(--crying);
 }

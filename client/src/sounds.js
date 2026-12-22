@@ -17,9 +17,13 @@ const urls = import.meta.glob("./assets/sounds/**/*.mp3", {
 });
 
 // The URL of each file by its name, such as "man-scared-1" or "bell".
+const getFileName = (path) => path.split("/").at(-1).replace(".mp3", "");
 const files = Object.fromEntries(
-  Object.entries(urls).map(([path, url]) => [path.split("/").at(-1).replace(".mp3", ""), url]),
+  Object.entries(urls).map(([path, url]) => [getFileName(path), url]),
 );
+const RIDE_SOUNDS = Object.keys(urls)
+  .filter((path) => path.includes("/ride/"))
+  .map(getFileName);
 
 const MUSIC = "marty-gots-a-plan-loop";
 
@@ -56,13 +60,20 @@ function loadSound(file) {
   return loadings[file];
 }
 
-// Every file but the music. One at a time and with a low priority, so they are hardly in the way of
+// Every file but the music and those of the ride. One at a time and with a low priority, so they are hardly in the way of
 // the pictures. They do not wait for the pictures: the first pull needs its sounds, also on a slow line.
 async function loadShortSounds() {
   for (const file of Object.keys(files)) {
-    if (file !== MUSIC) {
+    if (file !== MUSIC && !RIDE_SOUNDS.includes(file)) {
       await loadSound(file);
     }
+  }
+}
+
+// The sounds of the ride in the tram (components/scene/ride/), when the player comes near the tram.
+export function loadRideSounds() {
+  if (volume > 0) {
+    RIDE_SOUNDS.forEach(loadSound);
   }
 }
 

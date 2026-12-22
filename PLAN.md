@@ -9,10 +9,10 @@ What comes next, in this order. Done work moves to the [devlog](devlog/README.md
 
 ## 2. The player moves
 
-One build, because both parts share the painted running frames:
+The ride to the next city is built (`client/src/components/scene/ride/`). What is left:
 
-- **The player fetches the new trolley:** a click on the trolley makes the player run to it, get in and ride away with it. The next one rolls in, and the player gets out and runs back to the lever.
-- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice.
+- **"You drive the tram" questions:** on some questions the player runs from the lever into the tram and drives it. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the player at the lever: the game is "pull the lever", and a bystander who steps in is the harder choice. The run, the hop and the door are there to use. It still needs: a painted cab with the player at the controls, seen from inside (calm, and a hand on the switch, by day and by night), a place for that window on a phone, a mark on the question that says who decides, the words of the two answers (nobody pulls a lever there), and what the player does after the hit.
+- **Real recordings for the ride:** the steps on grass, the folding door and the landing in the tram are made in code. The steps would gain the most.
 
 ## 3. The review
 

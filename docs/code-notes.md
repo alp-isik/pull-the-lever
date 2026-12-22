@@ -36,8 +36,18 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 ## The tram
 
 - `tram/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. After a derail another one takes over.
-- **A click on the waiting tram** brings the next city (`tram/useTramChange.js`), on the front page and on every question before the vote. An answer that comes while the next tram still loads goes with the old one. An answer while a tram drives out or in counts at once, and the drive waits until the new tram stands there. `PlayPage.jsx` gets a promise of that time, so the results still come at the hit.
+- **A click on the waiting tram** sends the player on a ride to the next city (`tram/useTramChange.js`), on the front page and on every question before the vote. An answer that comes while the next tram still loads goes with the old one. During the ride `PlayPage.jsx` has `ride`, and takes no answer.
 - **Two places meet** after a derail or a click. A pillar stands between their borders, and a quay end closes the river where only one side has it (`getJoinWater` and `hasBorderPillar` in `land/backdrops.js`).
+
+## The ride
+
+In `scene/ride/`. `ride.js` is a part of the app of its own: its code, pictures and sounds load when the player comes near the tram.
+
+1. **The times and the way** are plain numbers in `rideTimes.js`, in two parts: away with the old tram, and back with the new one. Between them no tram is in sight, and React gives it the next picture.
+2. **One clock:** in `playRide.js` every element has one animation that is as long as its part, also each sound (an empty animation that ends at its moment). So a hurry only changes the speed of all of them, and nothing can get out of step.
+3. **Four places for one doll:** on the grass, in the door, at the window, and in the painted picture with the lever. In each frame one of them shows, or none. During the ride the lever stands alone.
+4. **The door** is the painted one: two halves of the tram's own picture fold away, so each city has its own door with no new art. The doll in it is cut to the frame.
+5. **The feet:** each step gets shorter by the same share as the doll gets smaller, so they do not slide.
 
 ## The group photo
 

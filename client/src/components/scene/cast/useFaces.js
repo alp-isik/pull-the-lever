@@ -1,14 +1,15 @@
 // How the people of a round look before the hit, and the voices that go with it (sceneSounds.js): calm, in
-// fear while the player points at their answer, breathing out after that, and with the eyes on the tram from the
-// vote on. From the hit on, drive.js changes the faces.
+// fear while the player points at their answer, breathing out after that, with the eyes on the player who runs
+// away to the tram, and with the eyes on the tram from the vote on. From the hit on, drive.js changes the faces.
 import { useEffectEvent, useLayoutEffect, useState } from "react";
 import { relievePeople, scarePeople } from "../sound/sceneSounds.js";
 
 // act: what a person does before the vote (acts.js), or null. atRiskSide: the side that the player points at, or
-// null. pickedSide: null before the vote. lineups: of both tracks (lineup.js).
+// null. pickedSide: null before the vote. isRiderGone: the player is on a ride (ride/). lineups: of both tracks
+// (lineup.js).
 // Returns functions of a side: getFace: the face now. getFirstFace: the one at the start of the round.
 // isPleading: somebody begs or shouts there and is not in danger now.
-export default function useFaces({ act, atRiskSide, pickedSide, lineups }) {
+export default function useFaces({ act, atRiskSide, pickedSide, isRiderGone, lineups }) {
   // The dolls in danger: on the track the player points at, and after the vote on the picked one.
   const endangeredSide = pickedSide ?? atRiskSide;
   // After the player points away from the answers, the dolls there stay in fear until their "phew" is
@@ -29,6 +30,9 @@ export default function useFaces({ act, atRiskSide, pickedSide, lineups }) {
     }
     if (side === endangeredSide) {
       return "scared";
+    }
+    if (isRiderGone) {
+      return "looking";
     }
     return side === afterLeave?.side ? afterLeave.face : "calm";
   };

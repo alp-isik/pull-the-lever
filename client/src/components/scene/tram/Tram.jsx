@@ -78,6 +78,7 @@ function Passengers({ passengers, face, windows, clipId, ...group }) {
 // passengers: the dolls in the tram, as items of a lineup (lineup.js). face: the face they show.
 // passengersBefore, faceBefore: those of the round before, who fade out when the tram drives on
 // (drive.js). The tram drives straight then, so they sit only in that view.
+// rider: the parts of ride/ride.js while the player rides along, at the first window that has no passenger, or null.
 export default function Tram({
   tram,
   pose,
@@ -87,6 +88,7 @@ export default function Tram({
   face,
   passengersBefore = [],
   faceBefore,
+  rider = null,
   shadowFill,
 }) {
   const clipId = useId();
@@ -100,6 +102,8 @@ export default function Tram({
           const layout = getViewLayout(view);
           const windows = getViewWindows(view);
           const style = getViewStyle(pose.views[index]);
+          const picture = `tram/${tram}/${view.name}`;
+          const riderWindow = windows[passengers.length];
           return (
             <g key={view.name} className="scene-tram-view" data-view={index} style={style}>
               <GroundShadow
@@ -110,7 +114,7 @@ export default function Tram({
                 fill={shadowFill}
               />
               <Picture
-                name={`tram/${tram}/${view.name}`}
+                name={picture}
                 isHidden={index !== 0}
                 className="scene-tram-picture"
                 x={layout.imageX}
@@ -136,6 +140,16 @@ export default function Tram({
                   windows={windows}
                   clipId={`${clipId}-before`}
                 />
+              )}
+              {index === 0 && rider && (
+                <>
+                  <rider.RiderAtDoor picture={picture} layout={layout} clipId={`${clipId}-door`} />
+                  <rider.RiderAtWindow
+                    window={riderWindow}
+                    path={getWindowPath(riderWindow)}
+                    clipId={`${clipId}-rider`}
+                  />
+                </>
               )}
             </g>
           );

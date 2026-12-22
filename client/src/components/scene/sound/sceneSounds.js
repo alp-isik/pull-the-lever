@@ -121,7 +121,7 @@ const LEVER_SECONDS = 0.18;
 // In a row of people, the first hit is the loud one.
 const NEXT_HIT_VOLUME = 0.35;
 // About as long as the tram speeds up and brakes.
-const RAILS_FADE_SECONDS = 0.5;
+export const RAILS_FADE_SECONDS = 0.5;
 // A tram that derails leaves the rails at full speed.
 const RAILS_CUT_SECONDS = 0.1;
 // The hit is heard alone: the music comes back this long after the last one. A crash rings longer.
@@ -130,11 +130,11 @@ const MUSIC_WAIT_AFTER_CRASH_SECONDS = 1.6;
 
 let fadeOutRails = () => {};
 
-function startRails() {
+export function startRails() {
   fadeOutRails = playLoop("rails-loop", RAILS_FADE_SECONDS);
 }
 
-function stopRails(seconds) {
+export function stopRails(seconds) {
   fadeOutRails(seconds);
 }
 

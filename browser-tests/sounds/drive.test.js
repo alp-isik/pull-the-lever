@@ -108,25 +108,6 @@ test("the loudest moment stays under the limit: a fast answer over five voices",
   await closePage(page);
 });
 
-test("a change of the tram makes no sound, and an answer in the middle of it gets one fright", async () => {
-  const page = await openLoudPage();
-  await page.getByRole("button", { name: "Change the trolley" }).click();
-  await page.waitForFunction(
-    () => document.querySelector(".scene-tram").getAnimations().length > 0,
-    undefined,
-    { polling: "raf" },
-  );
-  await page.waitForTimeout(200);
-  assert.deepEqual(await getKinds(page), []);
-  const { sounds } = await vote(page, "top");
-  const kinds = new Set(sounds.map(getKind).map((kind) => kind.replace(/^.*-scared$/, "scared")));
-  assert.deepEqual([...kinds].sort(), ["bell", "click", "hit", "rails-loop", "scared"]);
-  // The bell rings with the new tram, not with the answer.
-  assertAt(findSounds(sounds, "bell")[0], 0);
-  assert.ok(findSounds(sounds, "click")[0].at < -500);
-  await closePage(page);
-});
-
 test("a leave has no lever", async () => {
   const page = await openLoudPage({ top: { label: "1 stranger", people: 1 } });
   const { sounds, tramStart, hitTimes } = await vote(page, "top");
