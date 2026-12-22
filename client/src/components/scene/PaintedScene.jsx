@@ -45,6 +45,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
+// waitingSide: the picked side while the tram can not go yet, or null. pickedSide comes when it goes.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: gets the new city after a ride. null while the tram can not change now.
 // onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
@@ -74,6 +75,7 @@ function Scene({
   onTramChange = null,
   onRide = null,
   atRiskSide: pointedSide = null,
+  waitingSide = null,
   tile = 0,
   steps = 0,
   arrivingFrom = null,
@@ -98,7 +100,7 @@ function Scene({
   const atRiskSide = rideParts ? null : pointedSide;
   // On the track he puts his hands up in place of it.
   const handFrame = useReach({
-    isPointed: atRiskSide === "bottom" && lineups.bottom.place !== "lever",
+    isPointed: (waitingSide ?? atRiskSide) === "bottom" && lineups.bottom.place !== "lever",
     isPulled: pickedSide === "bottom",
   });
   // useId gives IDs that no other element on the page has.
@@ -150,6 +152,7 @@ function Scene({
   const { getFirstFace, getFace, isPleading } = useFaces({
     act,
     atRiskSide,
+    waitingSide,
     pickedSide,
     isRiderGone: rider !== null,
     lineups,

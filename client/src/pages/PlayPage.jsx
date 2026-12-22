@@ -377,12 +377,12 @@ export default function PlayPage() {
   // The tram has arrived, and every picture is there.
   const canSceneMove = isReady && !isArriving;
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
-  // The dolls on the track of the pointed option get scared. After an early vote, those of the picked one stay
-  // in fear until the tram can go.
-  const canDollsFear = canDollsReact && !isArriving && !(hasPicked && canSceneMove);
-  const atRiskSide = canDollsFear
-    ? getSide(dilemma.options, pickedOptionId ?? pointedOptionId)
-    : null;
+  const pickedSide = getSide(dilemma.options, pickedOptionId);
+  // Before the vote, the dolls on the track of the pointed option get scared.
+  const atRiskSide =
+    canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
+  // After an early vote, those of the picked one stay in fear until the pictures of the hit are there.
+  const waitingSide = canDollsReact && !isArriving && !isReady ? pickedSide : null;
 
   return (
     // The scene takes the height that is left over, so the whole game fits on one screen. Every
@@ -409,7 +409,8 @@ export default function PlayPage() {
           <PicturesToLoad value={picturesToLoad}>
             <PaintedScene
               key={`${dilemma.id}-${driveCount}`}
-              pickedSide={canSceneMove ? getSide(dilemma.options, pickedOptionId) : null}
+              pickedSide={canSceneMove ? pickedSide : null}
+              waitingSide={waitingSide}
               stakes={getStakes(dilemma.options)}
               tram={tram}
               onTramChange={canChangeTram ? setTram : null}
