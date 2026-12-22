@@ -88,13 +88,18 @@ describe("the voice of each person", () => {
     expect(getLabelVoices(label, people).map(({ file }) => file)).toEqual(files);
   });
 
-  test.each(["5 people", "5 workers", "5 babies", "5 influencers", "Family of 5", "5 old women"])(
-    "%s: five people with five voices",
-    (label) => {
-      const voices = getLabelVoices(label, 5).map(({ file, pitch }) => `${file} ${pitch}`);
-      expect(new Set(voices).size).toBe(5);
-    },
-  );
+  test.each([
+    "5 people",
+    "5 workers",
+    "5 babies",
+    "5 influencers",
+    "Family of 5",
+    "5 old women",
+    "5 dogs",
+  ])("%s: five of them with five voices", (label) => {
+    const voices = getLabelVoices(label, 5).map(({ file, pitch }) => `${file} ${pitch}`);
+    expect(new Set(voices).size).toBe(5);
+  });
 });
 
 describe("the versions of a sound", () => {

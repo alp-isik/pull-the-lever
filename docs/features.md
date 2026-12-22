@@ -26,6 +26,8 @@ A wrong press? “Rewind” runs the question backwards: the trolley goes back u
 
 ## Results
 
+The big line says what your answer did: “Your boss is gone. So is your wallet.” Below it: “Only 34% would do the same. 1262 votes.” A dilemma from the admin page has no line of its own, so there the big line says how many agree.
+
 The results include your own vote. The API rounds each share to a whole percent, and the two always add up to 100. A share that rounds to 0 but has votes shows as “<1%”, and one that rounds to 100 while the other answer has votes as “>99%”.
 
 A pick counts once its dilemma has at least 5 votes:
@@ -36,7 +38,7 @@ A pick counts once its dilemma has at least 5 votes:
 
 ## The end screen
 
-Everyone you hit stands in rows for a group photo, with X eyes, behind a board that counts them: “You hit 39 people, a dog and yourself.” What you broke lies next to them.
+Everyone you hit stands in rows for a group photo, with X eyes, behind a board that counts them: “You hit 32 people, a dog and yourself.” What you broke lies next to them.
 
 Under it is your verdict: a title from your own answers, such as “Family first”, at most 5 lines, and how many of your picks were mainstream, close calls or hot takes. Without any answer it says why: the browser blocks the cookie that the answers are saved under.
 

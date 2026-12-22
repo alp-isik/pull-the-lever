@@ -116,7 +116,7 @@ test("everyone the player hit is on the photo, and the board counts them", async
     ...{ "tied/doll-6": 3, "tied/old": 1, "tied/baby": 1, "tied/ceo": 1, "tied/teenager": 1 },
     ...{ "tied/firefighter": 1, "tied/dog": 1, "tied/boss": 1, "tied/beggar": 1 },
     ...{ "tied/mother": 1, "untied/you": 1 },
-    ...{ "things/car-wreck": 2, "things/bag-burst": 1, "player/lever-pulled": 1 },
+    ...{ "things/car-wreck": 1, "things/bag-burst": 1, "player/lever-pulled": 1 },
   });
   assert.equal(await page.locator(".photo-tag").innerText(), "YOU");
 });

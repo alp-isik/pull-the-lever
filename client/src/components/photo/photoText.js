@@ -7,7 +7,7 @@
 // 3. When only things were hit, they are the big line, and the small one says "Nobody got hurt."
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { isThing } from "../scene/cast/cast.js";
-import { getKind } from "./hits.js";
+import { EX_CAR_KEYS, getKind, isExCar } from "./hits.js";
 
 // The board on the page speaks to the player, and the one on the shared picture is the player who speaks.
 const VOICES = {
@@ -15,9 +15,8 @@ const VOICES = {
   me: { subject: "I", self: "myself", owner: "my" },
 };
 
-// The two things of the starter dilemmas, with a name of their own. The car of the ex is in two of them. Any
-// other car or bag, from the admin form, is just "a car" or "a bag of money".
-const STARTER_CARS = ["stranger-or-car", "ex-or-car"];
+// The money of the starter dilemmas and the car of the ex have a name of their own. Any other car or bag, from the
+// admin form, is just "a car" or "a bag of money".
 const STARTER_MONEY = "stranger-or-money";
 
 // What each kind of doll is called in the description.
@@ -69,8 +68,7 @@ function nameThings(hits, owner) {
   const parts = [];
   const cars = hits.filter(({ name }) => name === "car");
   const bags = hits.filter(({ name }) => name === "bag");
-  if (cars.length > 0 && cars.every(({ key }) => STARTER_CARS.includes(key))) {
-    // It is the same car.
+  if (cars.length > 0 && cars.every(isExCar)) {
     parts.push(`${owner} ex's car${cars.length === 1 ? "" : " twice"}`);
   } else if (cars.length > 0) {
     parts.push(cars.length === 1 ? "a car" : `${cars.length} cars`);
@@ -107,7 +105,7 @@ function describeSpared(picks, owner) {
   if (hasAnswered(STARTER_MONEY)) {
     return "The money is fine.";
   }
-  if (STARTER_CARS.some(hasAnswered)) {
+  if (EX_CAR_KEYS.some(hasAnswered)) {
     return `${owner.charAt(0).toUpperCase()}${owner.slice(1)} ex's car is fine.`;
   }
   return null;

@@ -18,10 +18,12 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The answers are “Leave it” and “Pull it”.** The question tells the rest, so the labels of the tracks are short and fit a card at 320 px.
 - **At most 5 people on a track,** also in the text, and no chance: the player knows who dies. Why: more looks crowded, and “100 people” over 5 dolls does not match the picture.
 - **What stands on a track comes from its label** (`cast.js`): “Your boss” gets the boss. So a question from the admin page needs no extra field.
-- **Who begs or shouts comes from the key of the question** (`acts.js`), not from the label. Why: “Your mom” is also in the question before it, where she is silent.
-- **A question with a new label or number is another question:** it loses its credit and its line in the verdict.
+- **Who begs, cries or shouts comes from the key of the question** (`acts.js`), not from the label. Why: “Your mom” is also in the question before it, where she is silent.
+- **A question with a new label or number is another question:** it loses its credit, the lines about its answers and its line in the verdict. So a key always means the same question, and a new question gets a new key.
+- **The result starts with what the answer did,** and how many would do the same is small below it. Why: the big percent is on the card already, and the line is the joke. Not picked: both in one big sentence, which takes 3 rows on a phone. A question from the admin page has no such line, so it says how many agree.
+- **The lines about the answers come from `dilemmas.json` and not from the database.** Why: a better line then needs no new database.
 - **You on the track is the last question,** after the first one came back. Why: it is the strongest one, and a player who dies in it would else stand at the lever again in the next.
-- **The influencers come far from the teenager on his phone,** because both questions are about a phone and about blame.
+- **Two questions with one plain stranger never follow each other.** Why: the same doll on the same spot looks like the same question. The ex comes right after the car of the ex, with another face than the stranger before.
 - **The Moral Machine** (MIT, Nature, 2018) has pairs that fit the game, here in our own words. No text is close to Absurd Trolley Problems. Not used: men or women, and body weight.
 
 ## Votes and players
@@ -103,9 +105,9 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 ## The end screen
 
 - **The verdict comes from the player's own answers,** by rules in one file without React (`verdict.js`).
-- **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, and it is funny and not gross. Up to 61 bodies in blood would be gross, and living faces would look saved.
-- **Yourself and the dog count apart,** because they are not “people” like the others. The board says who was spared only when no thing was hit.
-- **It is always in the hills, with the countryside trolley.** Why: the end of the line lies out of town, and a city behind up to 61 dolls looks crowded.
+- **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, and it is funny and not gross. Up to 58 bodies in blood would be gross, and living faces would look saved.
+- **Yourself and the dog count apart,** because they are not “people” like the others. The board says who was spared only when no thing was hit. The car of the ex is on two tracks but is one car: the photo shows one wreck, and the board says “twice”.
+- **It is always in the hills, with the countryside trolley.** Why: the end of the line lies out of town, and a city behind up to 58 dolls looks crowded.
 - **The shared picture is drawn in the browser, always by day.** Why: the server needs no image tools, and a day picture shows well in a light and a dark chat.
 
 ## The sound

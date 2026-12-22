@@ -2,6 +2,13 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-22, five new questions, and a line about what you did
+
+- The five weakest questions are gone. In their place: your ex or your ex's car, a robber or your boss, your brother or his husband, a firefighter or the kid he saved, and five dogs or one person who hates dogs.
+- After a vote, the big line now says what your answer did: “The dog hater is gone. Five dogs want to lick your hand.” How many would do the same is in the small line under it.
+
+![Five dogs are safe, and your ex's car is not](images/2026-12-22-new-questions.webp)
+
 ## 2026-12-22, rewind and choose again
 
 - A wrong press is no problem any more: “Rewind” plays the question backwards, like a film. The wreck gets whole, the dead get up, the lever swings back, and only the new vote counts.

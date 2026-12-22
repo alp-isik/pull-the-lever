@@ -15,7 +15,7 @@ import {
 } from "../scene/geometry.js";
 import { getBorderPicture, getTilePicture } from "../scene/land/backdrops.js";
 import { getDollFolder, getSprite } from "../scene/pictures/sprites.js";
-import { getKind } from "./hits.js";
+import { getKind, isExCar } from "./hits.js";
 
 // From this width on, the tram and the lever stand next to the group. On a phone the group fills the
 // photo, and the broken things lie in front of it.
@@ -175,8 +175,10 @@ function placeThings(hits, { isWide, half, side }) {
         car: { x: hasDolls ? 125 - half : -70, y: hasDolls ? -58 : 0 },
         bag: { x: hasDolls ? half - 95 : 130, y: hasDolls ? -58 : -20 },
       };
+  const exCar = hits.find(isExCar);
+  const things = hits.filter((hit) => !isExCar(hit) || hit === exCar);
   return Object.keys(THINGS).flatMap((thing) => {
-    const count = hits.filter(({ name }) => name === thing).length;
+    const count = things.filter(({ name }) => name === thing).length;
     return Array.from({ length: count }, (_, index) => ({
       name: THINGS[thing],
       x: spots[thing].x - index * 30,

@@ -29,7 +29,7 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 
 - **Faces.** `data-face` on a group around a doll says how it looks, and `scene-people.css` shows the pictures on the way there. While a doll says “phew”, `--breath` holds the open mouth for the length of its own voice (`getReliefSeconds` in `sound/voices.js`).
 - **The hand on the lever** (`cast/useReach.js`) is one number, the frame of the player that shows. It goes one step at a time, so a change of mind only turns its way, and a vote starts the pull from that frame.
-- **Two starter questions say what a person does** (`cast/acts.js`): one begs, and the mom shouts in a speech bubble (`cast/Shout.jsx`).
+- **Three starter questions say what a person does** (`cast/acts.js`): the brother and his husband both cry, one begs, and the mom shouts in a speech bubble (`cast/Shout.jsx`).
 - **A new doll** needs its pictures ([The art](art.md)), a rule in `cast/cast.js`, a voice in `sound/voices.js` and a word in `photo/photoText.js`. A new kind of thing, like the car, needs its own file and a line in `cast/kinds.js`.
 
 ## The ride

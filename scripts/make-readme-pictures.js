@@ -239,7 +239,7 @@ async function filmVote(page, tempFolder) {
   await filmSeconds(0.1);
   await page.mouse.up();
   // The answer of the server is in the page before the film goes on. It shows at the hit.
-  await page.getByText("people agree with you").waitFor({ state: "attached" });
+  await page.getByText("would do the same").waitFor({ state: "attached" });
   await filmSeconds(6);
 }
 

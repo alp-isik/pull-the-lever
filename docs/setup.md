@@ -16,7 +16,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on 22.22 an
 
 Players see no link to it. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header.
 
-- **Dilemmas:** edit or delete one in its row. After an edit its votes stay, but a starter dilemma with a new track label or number of people loses its credit and its line on the end screen. A delete takes its votes too.
+- **Dilemmas:** edit or delete one in its row. After an edit its votes stay, but a starter dilemma with a new track label or number of people loses its credit, the lines about its answers and its line on the end screen. A delete takes its votes too.
 - **Suggestions** and **Reports:** what players sent, oldest first. Delete one when you are done with it.
 - **Add a dilemma:** the text, and who is on each track.
 
@@ -27,7 +27,7 @@ Run these from the project root.
 | Command                   | What it does                                                                                                                                                                     |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`             | Starts the API on port 3000 and the client on port 5173.                                                                                                                         |
-| `npm run seed`            | Adds the starter dilemmas, only to an empty database.                                                                                                                            |
+| `npm run seed`            | Adds the starter dilemmas, only to an empty database. In any other one it changes nothing, and says how many are missing.                                                        |
 | `npm run seed:votes`      | Adds demo votes near published survey results or estimates. A new run replaces them, and `npm run seed:votes -- --remove` removes them. Not in production.                       |
 | `npm test`                | Runs the tests of the server and the client, on databases of their own.                                                                                                          |
 | `npm run lint`            | Checks the code with ESLint.                                                                                                                                                     |
@@ -56,7 +56,7 @@ They play the built game in Google Chrome, with a database in memory. Run `npm r
 | `npm run test:turnout`   | The switch blades turn with the lever, and the tram always has rails under it.                                                         |
 | `npm run test:tied`      | How the people lie on the tracks, and how they wriggle.                                                                                |
 | `npm run test:faces`     | The faces from calm to the hit, the hand on the lever, and the order in which the pictures load.                                       |
-| `npm run test:acts`      | The one who begs, and the mom who shouts with her speech bubble.                                                                       |
+| `npm run test:acts`      | The ones who beg and cry, and the mom who shouts with her speech bubble.                                                               |
 | `npm run test:photo`     | The group photo of the end screen, and the picture to share.                                                                           |
 | `npm run test:sounds`    | Which sound starts and when, the volume, and a game without its sound files. Chrome is muted.                                          |
 
@@ -96,6 +96,7 @@ Too low, and all players share one limit. Too high, and a player can make up a n
 
 - **Its files belong together.** While the server runs, the newest votes are in `game.db-wal`, with a helper file `game.db-shm`. To copy or move the database, stop the server first, and take every file whose name starts with `game.db`. A power cut can lose the votes of the last moments, but it does not break the database.
 - **A change to a model needs a new database.** The server creates missing tables and indexes at its start, but no new columns. An old file then gives “Something went wrong on the server”, and `no such column` in the log. Stop the server, move the `game.db` files out of `server/data/`, run `npm run seed`, and start again. The old votes stay in the old files.
+- **New starter dilemmas need a new database too,** with the same steps. Until then an old one works, with its old dilemmas and votes.
 
 ## Security
 

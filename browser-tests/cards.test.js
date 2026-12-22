@@ -1,5 +1,6 @@
 // Check the Play page of the built game in Chrome: on phones, a vote never changes the size of the
-// answer cards. On every screen, the scene keeps its size at a vote, with and without a credit. On
+// answer cards. On every screen, the scene keeps its size at a vote, with and without a credit, and the line
+// about each answer fits in its room. On
 // every window, also a small one or with a big browser font, every word of the answers fits. Here and
 // on the front page there is no hole under the scene. It uses a fresh database in memory.
 import assert from "node:assert/strict";
@@ -106,7 +107,7 @@ function getSceneBox(page) {
   });
 }
 
-// 1 of 5 votes: "Only 20% of people agree with you. Hot take." takes 2 rows on a phone.
+// 1 of 5 votes: "Only 20% would do the same. 5 votes."
 async function addOtherVotes(dilemma) {
   await Vote.destroy({ where: {} });
   await Vote.bulkCreate(
@@ -129,10 +130,9 @@ test("the scene keeps its size at a vote, with and without a credit, and nothing
       boxes.push(await getSceneBox(page));
       await page.getByRole("button", { name: /Leave it/ }).click();
       await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
-      await page
-        .getByText("Only 20% of people agree with you. Hot take.", { exact: true })
-        .waitFor();
-      const { credit } = starterDilemmas[index];
+      const { credit, doNothing } = starterDilemmas[index];
+      await page.locator("main").getByText(doNothing.outcome, { exact: true }).waitFor();
+      await page.getByText("Only 20% would do the same. 5 votes.", { exact: true }).waitFor();
       assert.equal(
         await page.getByText(credit ?? /^(By|Based on) /, { exact: true }).count(),
         credit ? 1 : 0,
@@ -143,6 +143,31 @@ test("the scene keeps its size at a vote, with and without a credit, and nothing
     for (const box of boxes) {
       assert.deepEqual(box, { ...boxes[0], scroll: 0 }, size);
     }
+  }
+});
+
+test("the line about each answer has 2 rows at most, and the share under it one", async () => {
+  const outcomes = starterDilemmas.flatMap(({ doNothing, pullTheLever }) => [
+    doNothing.outcome,
+    pullTheLever.outcome,
+  ]);
+  for (const screen of [...PHONES, { width: 640, height: 800 }, { width: 1280, height: 800 }]) {
+    const page = await openPlayPage(screen);
+    await page.getByRole("button", { name: /Pull it/ }).click();
+    await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
+    const line = page.locator("main").getByText(starterDilemmas[0].pullTheLever.outcome);
+    const tooLong = await line.evaluate((element, texts) => {
+      const countRows = (text) => text.offsetHeight / parseFloat(getComputedStyle(text).lineHeight);
+      const share = element.parentElement.querySelector(":scope > div > p");
+      share.textContent = "Only 40% would do the same. 1130 votes.";
+      const isNarrow = window.innerWidth < 640;
+      return texts.filter((text) => {
+        element.textContent = text;
+        return countRows(element) > (isNarrow ? 2.1 : 1.1) || countRows(share) > 1.1;
+      });
+    }, outcomes);
+    assert.deepEqual(tooLong, [], `${screen.width}px`);
+    await page.context().close();
   }
 });
 
@@ -179,7 +204,7 @@ test("the result takes the place of the question, over the land, and the button 
       () => getComputedStyle(document.querySelector("h1").parentElement).opacity === "0",
     );
     const result = await getBox(
-      page.locator("main p", { hasText: /You are the first|agree with you/ }),
+      page.locator("main").getByText(starterDilemmas[0].pullTheLever.outcome, { exact: true }),
     );
     const cards = await getCardBoxes(page);
     const next = await getBox(button);

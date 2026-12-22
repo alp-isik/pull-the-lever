@@ -26,6 +26,8 @@ All endpoints start with `/api`. Errors come back as `{ "error": "message" }`. T
 
 Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
 
+Each option also has an `outcome`, the line that says what this answer did, such as `"Your dog is gone. Two strangers say sorry."`. It is `null` for a dilemma without a `key`.
+
 Each dilemma also has a `key` and a `credit`. The `key` is the fixed name of a starter dilemma, such as `"strangers-or-mom"`. The `credit` says who thought of the question first, such as `"Based on the Moral Machine, 2018"`. The seed sets them. Both are `null` for a dilemma from the admin page. A new text keeps them. A new track label or number of people sets both to `null`, because it is then another question.
 
 The first vote gives the browser a cookie with a random player ID. Before it, the dilemmas have no picks and the summary is empty.

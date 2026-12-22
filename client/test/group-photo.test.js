@@ -187,11 +187,13 @@ describe("the places on the photo", () => {
 
   test.each(Object.keys(GAMES))("%s: everyone is there, and nobody is cut off", (name) => {
     const hits = getHits(GAMES[name]);
+    // The car of the ex shows once, also when the trolley hit it twice.
+    const count = hits.length - (hits.filter((hit) => hit.name === "car").length === 2 ? 1 : 0);
     for (const size of SIZES) {
       const { toys } = getPhotoLayout({ hits, ...size });
       const dolls = toys.filter(({ isDoll }) => isDoll);
       const things = toys.filter((toy) => toy.name.startsWith("things/"));
-      expect(dolls.length + things.length).toBe(hits.length);
+      expect(dolls.length + things.length).toBe(count);
       for (const { x, y, width, height } of [...dolls, ...things]) {
         expect(x).toBeGreaterThanOrEqual(0);
         expect(x + width).toBeLessThanOrEqual(size.width);
@@ -217,6 +219,16 @@ describe("the places on the photo", () => {
         expect(doubles).toEqual([]);
       }
     }
+  });
+
+  test("the car of the ex is one wreck after two hits, and any other car is one more", () => {
+    const countWrecks = (picks) =>
+      getPhotoLayout({ hits: getHits(picks), ...SIZES[0] }).toys.filter(
+        ({ name }) => name === "things/car-wreck",
+      ).length;
+    const bothHits = [pickStarter("stranger-or-car", "pull"), pickStarter("ex-or-car", "pull")];
+    expect(countWrecks(bothHits)).toBe(1);
+    expect(countWrecks([...bothHits, pickCustom("A car", 1)])).toBe(2);
   });
 
   test("only a player who was hit gets the tag", () => {

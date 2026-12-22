@@ -3,6 +3,13 @@
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { getCast, getPlace } from "../scene/cast/cast.js";
 
+// The car of the ex is on the track in these two dilemmas. It is one car, so the photo shows it once.
+export const EX_CAR_KEYS = ["stranger-or-car", "ex-or-car"];
+
+export function isExCar({ name, key }) {
+  return name === "car" && EX_CAR_KEYS.includes(key);
+}
+
 // picks: from the summary, each with key, pickedPosition, trackLabel and peopleOnTrack.
 // Returns one item for each doll or thing, the same ones that lay on the tracks:
 // - name: see cast.js. key: of its dilemma, or null for one from the admin form.

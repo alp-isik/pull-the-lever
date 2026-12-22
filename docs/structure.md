@@ -66,19 +66,19 @@ How these parts work together: [Notes on the code](code-notes.md).
 
 Paths in this part are inside `server/src/`. A request goes through `app.js` > `middleware/` > `routes/` > `services/` > `models/` > SQLite.
 
-| Folder or file                     | What it holds                                                                                                         |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `server.js`, `app.js`              | The start of the server, and the app itself. The tests load `app.js` without a port.                                  |
-| `config.js`                        | Every setting from `.env`.                                                                                            |
-| `clientFiles.js`                   | Serves the built client.                                                                                              |
-| `routes/`                          | One file for each group of endpoints: read the request, check it, call a service, answer.                             |
-| `services/`                        | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.           |
-| `middleware/`                      | The admin login, and the rate limits.                                                                                 |
-| `validation.js`, `errors.js`       | The input checks, and what the client gets when something goes wrong.                                                 |
-| `cookies.js`, `playerCookie.js`    | The settings of every cookie, and the random ID of a player.                                                          |
-| `models/`                          | The tables.                                                                                                           |
-| `db/`                              | The connection, the starter dilemmas (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
-| `shared/` (at the top of the repo) | The text limits and the paths of the pages, for the client and the server.                                            |
+| Folder or file                     | What it holds                                                                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server.js`, `app.js`              | The start of the server, and the app itself. The tests load `app.js` without a port.                                                                     |
+| `config.js`                        | Every setting from `.env`.                                                                                                                               |
+| `clientFiles.js`                   | Serves the built client.                                                                                                                                 |
+| `routes/`                          | One file for each group of endpoints: read the request, check it, call a service, answer.                                                                |
+| `services/`                        | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.                                              |
+| `middleware/`                      | The admin login, and the rate limits.                                                                                                                    |
+| `validation.js`, `errors.js`       | The input checks, and what the client gets when something goes wrong.                                                                                    |
+| `cookies.js`, `playerCookie.js`    | The settings of every cookie, and the random ID of a player.                                                                                             |
+| `models/`                          | The tables.                                                                                                                                              |
+| `db/`                              | The connection, the starter dilemmas with the lines about their answers (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
+| `shared/` (at the top of the repo) | The text limits and the paths of the pages, for the client and the server.                                                                               |
 
 ## The tests
 
@@ -97,7 +97,7 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 
 ## I want to change ...
 
-- **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game.
+- **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game. A starter question also has a line for each answer (`outcome`) and a share for the demo votes (`fake-vote-targets.json`).
 - **which doll a label gets:** `cast/cast.js`, with its test `client/test/cast.test.js`.
 - **a line of the verdict:** `play/verdict.js`.
 - **the sun, the clouds or the stars:** `land/skySpots.js` and `styles/sky.css`.

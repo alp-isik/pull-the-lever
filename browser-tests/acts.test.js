@@ -1,5 +1,6 @@
-// Check the two questions whose text says what a person does (client/src/components/scene/cast/acts.js), in the
-// built game in Chrome. The one who begs cries from the first frame and never calms down before the vote. The
+// Check the questions whose text says what a person does (client/src/components/scene/cast/acts.js), in the
+// built game in Chrome. The one who begs cries from the first frame and never calms down before the vote, and so do
+// the brother and his husband, one on each track. The
 // mom who shouts has a speech bubble: it comes after the tram, covers no doll, tram or edge on any screen, can
 // be read by day and by night, and goes at the vote. The same tracks without the key show nothing of it. It
 // uses a database in memory.
@@ -7,6 +8,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {
   createDilemma,
+  OTHER_SIDE,
   startGame,
   stopGame,
   voteLimit,
@@ -36,18 +38,26 @@ const BUBBLE_MS = 600;
 
 let browser;
 let origin;
-// The questions in play order. The last one has the tracks of "mom-shouts" and no key, as from the admin.
+// The questions in play order. NO_KEY has the tracks of "mom-shouts" and no key, as from the admin.
 let dilemmas;
+const NO_KEY = 3;
+const BOTH_BEG = 4;
+
+async function addStarter(key) {
+  const { text, doNothing, pullTheLever } = starterDilemmas.find((item) => item.key === key);
+  dilemmas.push(await createDilemma(text, doNothing, pullTheLever, { key }));
+}
 
 before(async () => {
   ({ browser, origin } = await startGame());
   dilemmas = [];
   for (const key of ["one-begs", "strangers-or-mom", "mom-shouts"]) {
-    const { text, doNothing, pullTheLever } = starterDilemmas.find((item) => item.key === key);
-    dilemmas.push(await createDilemma(text, doNothing, pullTheLever, { key }));
+    await addStarter(key);
   }
   const { doNothing, pullTheLever } = starterDilemmas.find(({ key }) => key === "mom-shouts");
   dilemmas.push(await createDilemma("From the admin?", doNothing, pullTheLever));
+  await addStarter("brother-or-husband");
+  await addStarter("classic");
 });
 
 after(stopGame);
@@ -88,16 +98,19 @@ function getFaces(page, side) {
   return page.evaluate(getFacesInPage, side);
 }
 
-// Notes every face of the person on the side track, from now on.
-async function recordFaces(page) {
-  await page.evaluate((source) => {
-    const getFaces = new Function(`return ${source}`)();
-    window.seenFaces = new Set();
-    (function look() {
-      window.seenFaces.add(getFaces("bottom"));
-      requestAnimationFrame(look);
-    })();
-  }, getFacesInPage.toString());
+// Notes every face of the people on these tracks, from now on.
+async function recordFaces(page, sides = ["bottom"]) {
+  await page.evaluate(
+    ([source, sides]) => {
+      const getFaces = new Function(`return ${source}`)();
+      window.seenFaces = new Set();
+      (function look() {
+        sides.forEach((side) => window.seenFaces.add(getFaces(side)));
+        requestAnimationFrame(look);
+      })();
+    },
+    [getFacesInPage.toString(), sides],
+  );
 }
 
 function getSeenFaces(page) {
@@ -190,9 +203,36 @@ for (const { key, index, face } of [
   });
 }
 
+test("the brother and his husband both cry, from the first frame until the one who is left", async () => {
+  for (const side of ["top", "bottom"]) {
+    const other = OTHER_SIDE[side];
+    const page = await openQuestion(BOTH_BEG);
+    await recordFaces(page, ["top", "bottom"]);
+    await waitForPictures(page);
+    for (const pointed of ["top", "bottom"]) {
+      await getAnswer(page, pointed).hover();
+      await page.waitForTimeout(500);
+    }
+    // Away, until the time of a "phew" is over.
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1200);
+    assert.deepEqual(await getSeenFaces(page), ["crying"]);
+
+    await getAnswer(page, side).click();
+    await waitForDrive(page);
+    await page.waitForTimeout(150);
+    assert.equal(await getFaces(page, side), "watching");
+    assert.equal(await getFaces(page, other), "crying");
+    await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
+    await page.waitForTimeout(500);
+    assert.equal(await getFaces(page, other), "crying");
+    await page.context().close();
+  }
+});
+
 for (const [index, name] of [
   [1, "the question before the shout"],
-  [3, "a question without a key"],
+  [NO_KEY, "a question without a key"],
 ]) {
   test(`${name}: the mom is calm and silent`, async () => {
     const page = await openQuestion(index);

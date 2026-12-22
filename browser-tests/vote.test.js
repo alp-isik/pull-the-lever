@@ -72,7 +72,7 @@ test("keyboard votes and rare vote shares", async (t) => {
     assert.match(await pull.ariaSnapshot(), /less than 1%/);
     assert.match(await leaveIt.innerText(), />99%/);
     assert.match(await leaveIt.ariaSnapshot(), /more than 99%/);
-    assert.match(await body.innerText(), /Less than 1% of people agree/);
+    assert.match(await body.innerText(), /Less than 1% would do the same\. 301 votes\./);
   });
 
   await page.keyboard.press("Enter");
@@ -103,7 +103,7 @@ test("keyboard votes and rare vote shares", async (t) => {
   await t.test("all votes on one option show as 100%", async () => {
     assert.match(await leaveIt.innerText(), /^100%$/m);
     assert.match(await pull.innerText(), /^0%$/m);
-    assert.match(await body.innerText(), /100% of people agree with you\./);
+    assert.match(await body.innerText(), /100% would do the same\. 6 votes\./);
   });
 
   await t.test(
