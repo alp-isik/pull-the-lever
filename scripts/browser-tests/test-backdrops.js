@@ -44,9 +44,13 @@ after(stopGame);
 
 // The page for a player with this tram. page.backdrops, page.borders: the backdrop and border pictures that
 // it asked for.
-async function openPage(path, { tram, theme = "light", reducedMotion, viewport = LAPTOP } = {}) {
+async function openPage(
+  path,
+  { tram, theme = "light", reducedMotion, viewport = LAPTOP, deviceScaleFactor = 1 } = {},
+) {
   const context = await browser.newContext({
     viewport,
+    deviceScaleFactor,
     reducedMotion,
     storageState: {
       cookies: [],
@@ -313,6 +317,56 @@ test("after a change and a derail, the next question waits for the join with the
   assert.deepEqual(await getShown(), ["hills/day-1", "oslo/day-2"]);
   assert.equal(await page.locator(".scene-join-end").count(), 1);
 });
+
+// With every tile painted plain red on a white page: the least red column of the window, as how white it is
+// from 0 to 255. A gap between two tiles shows as a white line.
+async function findGap() {
+  await page.addStyleTag({
+    content: `
+      .scene-near, .scene-stage > .scene-drop { visibility: hidden !important; }
+      .scene-window { background: #fff; mask-image: none !important; }
+      .scene-tile {
+        background-image: linear-gradient(#f00, #f00), linear-gradient(#f00, #f00) !important;
+      }`,
+  });
+  const picture = await page.locator(".scene-window").screenshot();
+  return page.evaluate(
+    async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const context = new OffscreenCanvas(image.width, 1).getContext("2d");
+      // A row of the land, above the border, without the soft edges of the window itself.
+      context.drawImage(image, 0, -Math.round(image.height * 0.12));
+      const { data } = context.getImageData(4, 0, image.width - 8, 1);
+      return Math.max(...data.filter((_, index) => index % 4 === 1));
+    },
+    `data:image/png;base64,${picture.toString("base64")}`,
+  );
+}
+
+// Small scenes, where a unit is less than a pixel.
+for (const { viewport, deviceScaleFactor } of [
+  { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 },
+  { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 },
+]) {
+  const size = `${viewport.width} x ${viewport.height} at ${deviceScaleFactor}x`;
+  test(`no line shows where two tiles meet, ${size}`, async () => {
+    await openPage("/play", {
+      tram: "lisbon",
+      reducedMotion: "reduce",
+      viewport,
+      deviceScaleFactor,
+    });
+    await getAnswer("bottom").click();
+    const next = page.getByRole("button", { name: "Next dilemma" });
+    await next.waitFor();
+    assert.equal(await findGap(), 0, "after a pull");
+    await next.click();
+    await page.getByText("Second?").waitFor();
+    assert.equal(await findGap(), 0, "in the next question");
+  });
+}
 
 test("a new game has the backdrop of its new tram", async () => {
   await openPage("/play", { tram: "lisbon" });
