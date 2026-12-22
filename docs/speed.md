@@ -2,7 +2,7 @@
 
 Back to the [README](../README.md).
 
-Measured on 2026-12-20: a phone screen at 3x density, a 4x slower processor, slow 4G and an empty cache for the loads, and the middle of 3 to 7 runs. `npm run speed` measures the load and the frames of three votes.
+Measured on 2026-12-20 on a phone screen at 3x density, with a 4x slower processor, slow 4G and an empty cache: the middle of 3 to 7 runs. `npm run speed` measures the load and the frames of three votes.
 
 | What                                        | Before        | Now             | The floor                                                                  |
 | ------------------------------------------- | ------------- | --------------- | -------------------------------------------------------------------------- |
@@ -18,24 +18,20 @@ Measured on 2026-12-20: a phone screen at 3x density, a 4x slower processor, slo
 
 No vote was lost in any run.
 
-**The Play page trades its first paint for its people.** Measured again on 2026-12-22, for the first dilemma with the trolley of Oslo by day, on the same line and processor, the middle of 5 runs. All the people are there after 4.2 s, 0.5 s sooner than before `early.js` and the order of the pictures (4.7 s), although the page has a sky, plants and borders now. But the first paint comes later: 2.1 s against 1.2 s. Why: the backdrop and the dilemmas load next to the script and take a part of the line. That first paint was only the words “Loading the tracks…”.
+Since then the scene got a sky, plants and borders. Measured on 2026-12-22: all the people are there after 4.2 s, and the first words of the page after 2.1 s, not 1.2. Why later: the backdrop and the dilemmas load next to the script and take a part of the line. That trade is fine, because the first words were only “Loading the tracks…”.
 
 ## What made it faster
 
-- **The first request leaves early.** `client/public/early.js` asks for the dilemmas and the first backdrop tile while the app still loads.
-- **The build draws the front page,** with its styles inside (`client/vite-plugins/front-page.js`). So its texts and links show after one answer of the server, and the app takes the page over when it is there.
-- **The pictures that show come first,** and then the hidden ones, such as the scared faces (`usePictureOrder.js`). Only a vote before they are there waits, with the trolley, for 10 seconds at most.
+- **The first request leaves early.** `client/public/early.js` asks for the dilemmas and the first backdrop while the app still loads.
+- **The build draws the front page,** with its styles inside (`client/vite-plugins/front-page.js`).
+- **The pictures that show come first,** and then the hidden ones, such as the scared faces (`usePictureOrder.js`).
 - **SQLite writes to a log** and waits for the disk less often (`setFastWrites` in `server/src/db/connection.js`), and an index counts the votes.
 - **The sound starts just after the first click,** so the click gets its frame first.
 
 ## Where the rest goes
 
-- **The load** waits for the script: 129 KB, two thirds of it React and its router.
-- **A vote on the server** waits for Sequelize, with 4 queries for each vote.
+- **The load** waits for the script: 134 KB, most of it React and its router.
+- **A vote on the server** waits for Sequelize, with 4 queries for each vote. Fewer queries are harder code, and only worth it with many players at once.
 - **The first frame of a vote** is React, the styles, and the first paint of the pictures in their new place.
 
-## What could come next
-
-- **Fewer queries for each vote:** harder code, and only worth it with many players at once.
-- **Tried and left out:** a higher priority for the pictures that show (no gain), and a smaller picture of the tracks (0.15 s, but the grain of the wood gets softer).
-- **A trap:** a `box-shadow` on a part of the first paint, such as the theme switch, cost about 50 ms.
+Tried and left out: a higher priority for the pictures that show (no gain), and a smaller picture of the tracks (0.15 s, but the wood gets softer). A trap: a `box-shadow` on a part of the first paint cost about 50 ms.
