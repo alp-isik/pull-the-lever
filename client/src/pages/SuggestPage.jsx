@@ -20,6 +20,7 @@ export default function SuggestPage() {
       </header>
 
       <TextForm
+        draftKey="ideaDraft"
         label="Your idea"
         placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
         maxLength={MAX_SUGGESTION_LENGTH}

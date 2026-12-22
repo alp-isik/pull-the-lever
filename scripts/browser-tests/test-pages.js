@@ -617,6 +617,37 @@ const TEXT_FORMS = [
   ["/report", "The problem", "**/api/reports", "Thanks! Your report is on its way."],
 ];
 
+test("a text that was not sent is still there when the player comes back, until it is sent", async () => {
+  for (const [path, label, , thanks] of TEXT_FORMS) {
+    await openPage(path);
+    const field = page.getByLabel(label);
+    const leaveAndComeBack = async () => {
+      await page.getByRole("link", { name: "Pull the Lever" }).click();
+      await waitForFocus("Would you pull the lever?");
+      await page.goBack();
+      await field.waitFor();
+    };
+    await field.fill("My cat");
+    await leaveAndComeBack();
+    assert.equal(await field.inputValue(), "My cat", path);
+    await page.reload();
+    assert.equal(await field.inputValue(), "My cat", `${path} after a reload`);
+    // The other form has a text of its own.
+    const [otherPath, otherLabel] = TEXT_FORMS.find(([other]) => other !== path);
+    await page.goto(`${origin}${otherPath}`);
+    assert.equal(await page.getByLabel(otherLabel).inputValue(), "", otherPath);
+    await page.goBack();
+
+    await card("Send it").click();
+    await getSeenText(thanks).waitFor();
+    await leaveAndComeBack();
+    assert.equal(await field.inputValue(), "", `${path} after it was sent`);
+    if (path === "/suggest") {
+      await page.context().close();
+    }
+  }
+});
+
 test("the button of a form keeps its place and its width while it sends, and at every message", async () => {
   for (const [path, label, api, thanks] of TEXT_FORMS) {
     for (const [viewport, fontSize] of [

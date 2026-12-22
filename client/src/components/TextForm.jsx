@@ -1,14 +1,18 @@
 import { useEffect, useId, useState } from "react";
 import { SERVER_DOWN_MESSAGE } from "../api.js";
 import { announce } from "../browser/announce.js";
+import { readSavedForTab, saveForTab } from "../browser/storage.js";
 import ActionButton from "./ActionButton.jsx";
 import { card, fieldMessage, primaryButton, sameSpot, textField } from "./styles.js";
 
 // A form with one text box, for the pages where a player writes to the admin.
+// draftKey: the browser keeps the text under this name until it is sent, so a player can look at another
+// page, or reload, and write on. It goes away with the tab.
 // blankMessage shows when the player sends the box empty, and thanks when the text is sent.
 // onSend(text) sends it, and throws an error with a message for the player when that fails.
 // children: what the page shows between the box and the button.
 export default function TextForm({
+  draftKey,
   label,
   placeholder,
   maxLength,
@@ -17,7 +21,7 @@ export default function TextForm({
   onSend,
   children,
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => readSavedForTab(draftKey) ?? "");
   const [isSending, setIsSending] = useState(false);
   // What the last press on the button brought, or null: { isBlank }, { failure } or { isSent }.
   const [result, setResult] = useState(null);
@@ -36,8 +40,13 @@ export default function TextForm({
     }
   }, [result, thanks]);
 
+  function changeText(newText) {
+    setText(newText);
+    saveForTab(draftKey, newText);
+  }
+
   function handleTextChange(event) {
-    setText(event.target.value);
+    changeText(event.target.value);
     // The message was about the last text, not about the one the player writes now.
     setResult(null);
   }
@@ -54,7 +63,7 @@ export default function TextForm({
     setIsSending(true);
     try {
       await onSend(text);
-      setText("");
+      changeText("");
       setResult({ isSent: true });
     } catch (error) {
       setResult({ failure: error.message });

@@ -12,7 +12,7 @@ const parts = [
   },
   {
     title: "Only in your browser",
-    text: "The sound volume, day or night mode, your trolley and, until you close the tab, the last dilemma you saw.",
+    text: "The sound volume, day or night mode, your trolley and, until you close the tab, the last dilemma you saw and a text you have not sent yet.",
   },
   {
     title: "Ideas and problem reports",
