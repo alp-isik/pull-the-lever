@@ -2,10 +2,24 @@
 // an empty database in memory, and Chrome. They also get the parts of the server they use from here,
 // because the server reads its settings at import time, so the settings must come first.
 import { once } from "node:events";
+import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { chromium } from "playwright-core";
 
 export const ADMIN_PASSWORD = "test-admin-password";
 
+// A copy of the build. Else a build that runs during a test takes files away: a picture then does not decode, or
+// the page has no styles, and a check fails for no reason.
+const buildFolder = path.resolve(import.meta.dirname, "..", "client", "dist");
+// The build writes this file last (client/vite-plugins/front-page.js).
+if (!existsSync(path.join(buildFolder, "front-page.html"))) {
+  throw new Error("Run npm run build first.");
+}
+const servedFolder = mkdtempSync(path.join(tmpdir(), "pull-the-lever-build-"));
+cpSync(buildFolder, servedFolder, { recursive: true });
+
+process.env.CLIENT_BUILD_FOLDER = servedFolder;
 process.env.DATABASE_FILE = ":memory:";
 process.env.NODE_ENV = "test";
 process.env.ADMIN_PASSWORD = ADMIN_PASSWORD;
@@ -59,4 +73,5 @@ export async function stopGame() {
   await browser?.close();
   server?.close();
   await sequelize.close();
+  rmSync(servedFolder, { recursive: true, force: true });
 }

@@ -28,7 +28,7 @@ No vote was lost in any run.
 
 ## Where the rest goes
 
-- **The load** waits for the script: 113 KB, two thirds of it React and its router.
+- **The load** waits for the script: 129 KB, two thirds of it React and its router.
 - **A vote on the server** waits for Sequelize, with 4 queries for each vote.
 - **The first frame of a vote** is React, the styles, and the first paint of the pictures in their new place.
 

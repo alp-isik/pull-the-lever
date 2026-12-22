@@ -251,7 +251,7 @@ export const BLADES = [
 // moves about a tenth of the width of the track: that is 2 px on a screen. These move a third of
 // it, so a player sees the gap close on one side and open on the other.
 export const BLADE_LENGTH = 115;
-export const BLADE_THROW = 19;
+const BLADE_THROW = 19;
 const BLADE_TURN = (Math.atan(BLADE_THROW / BLADE_LENGTH) * 180) / Math.PI;
 
 // The turn of a blade, as a CSS transform around its heel. share: from 0, set for the main track, to

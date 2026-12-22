@@ -226,7 +226,7 @@ function cutAtEdge(water) {
 // The toys of a tile in drawing order. ground: the line on which the near houses stand, where the deck of a
 // bridge lies. facts: what each toy needs (its ground, if it may be mirrored, if it is a landmark). plants:
 // the nature toys that grow in this city. trees: the trees at the free ends of its rows.
-export function layOutTile(rows, { ground, facts, plants, trees }) {
+function layOutTile(rows, { ground, facts, plants, trees }) {
   const placed = rows.map((row) => {
     if (row.kind === "bridge") return [];
     const toys = placeRow(row).map((toy) => ({ ...toy, shore: row.shore, through: row.through }));

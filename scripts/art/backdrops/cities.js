@@ -147,7 +147,7 @@ const getWater = ({ name, height, count, parts, ...row }) => ({
 // wide river shows between the quay and the border. The land under the water fades out (HORIZON), but the
 // water stays whole down behind the border, so there is no gap and no line at a join. The painted water is
 // not as high as that, so it is stretched down, without its quay (deepenWater in city-layout.js).
-export const RIVER_LIFT = 28;
+const RIVER_LIFT = 28;
 
 // Water with a low quay, at the front of a city. lift: see RIVER_LIFT.
 const QUAY_STRIP = {

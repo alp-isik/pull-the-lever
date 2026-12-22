@@ -9,6 +9,7 @@ One short entry per work session, newest first, with a picture when the look cha
 - The dilemma form of the admin keeps a long paste whole and says how much too long it is. Before, it was cut without a word.
 - An error of the server never moves the button of the login or of the dilemma form.
 - A player who left the Play page during a vote on a question that was just removed keeps the focus and the scroll of the other page.
+- The browser check that failed twice with no known cause ("the player shows not at all on 1280 x 1024") has one: a new build that ran at the same time took the pictures and the styles away under the test. Both failures came back that way. The checks now play a copy of the build.
 - The docs start with one page that says [where things are](../docs/structure.md).
 
 ## 2026-12-22, a summer meadow
