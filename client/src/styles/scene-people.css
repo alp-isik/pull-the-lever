@@ -1,0 +1,279 @@
+/* The people of the scene: their faces and hands, how they tremble and wriggle, and the speech bubble. The rest
+   of the scene: scene.css. */
+
+/* The pictures of a doll lie on top of each other (DollPictures.jsx), and --shown is the number of the
+   one that shows: --picture, or --breath while the doll breathes out. data-face on a group around it
+   says which. On the way between calm and scared, the hands of an untied doll show each step for a moment.
+   In a row, one doll starts after the other. The number is whole, so a doll that turns back goes on from
+   the step it is at. */
+@property --picture {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --breath {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene-steps {
+  --picture: 0;
+  --shown: max(var(--picture), var(--breath));
+  transition: --picture var(--steps-time) linear var(--steps-delay);
+}
+
+[data-face="scared"] .scene-steps {
+  --picture: var(--scared);
+}
+
+[data-face="watching"] .scene-steps {
+  --picture: var(--watching);
+}
+
+[data-face="crying"] .scene-steps {
+  --picture: var(--crying);
+}
+
+/* The mouth stays open for as long as the "phew" is heard (voices.js). An untied doll closes it with the
+   last step of the hands. The sound needs about 50 ms to start, so the mouth waits for that too. */
+[data-face="relieved"] .scene-steps {
+  animation: scene-breathe-out calc(var(--relief) + var(--relief-delay) + 50ms) step-end;
+}
+
+@keyframes scene-breathe-out {
+  from {
+    --breath: var(--relief-picture);
+  }
+  92%,
+  to {
+    --breath: var(--relief-end);
+  }
+}
+
+/* --number: the number of this picture. The hidden ones are not fully hidden, so they are ready when
+   they show (sprites.js: HIDDEN). */
+.scene-picture {
+  opacity: clamp(0.004, 1 - max(var(--shown) - var(--number), var(--number) - var(--shown)), 1);
+}
+
+/* The player on the track: from the first step of the hands, another picture shows. After the vote
+   the player is no longer in scene-steps, and the first one shows at once: after a quick tap, the
+   hands are still on their way up. */
+.scene-steps > .scene-hands-down {
+  opacity: calc(1 - var(--shown));
+}
+
+.scene-hands-up {
+  opacity: clamp(0.004, var(--shown), 1);
+}
+
+/* The scared player on the track trembles from the feet, 3 times, then stands still. */
+.scene-tremble {
+  transform-origin: 0 0;
+  animation: scene-tremble 0.45s ease-in-out 6 alternate;
+}
+
+@keyframes scene-tremble {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* A small shadow right under a tied doll, so it lies on the rails and does not float over them. */
+.scene-tied .scene-sprite {
+  filter: drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
+}
+
+:root[data-theme="dark"] .scene-tied .scene-sprite {
+  filter: var(--scene-moonlight) drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
+}
+
+/* A tied doll wriggles in its rope (wriggle.js gives it its own rhythm). Calm, it tries to get loose: it
+   pulls to both sides and up, and then it rests. Scared, it also leans and twists from side to side all the
+   time, until the player points away: then --struggle goes back to 0. */
+@property --struggle {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene-try,
+.scene-lean,
+.scene-twist {
+  transform-origin: 0 var(--middle);
+}
+
+.scene-try {
+  transition: --struggle 0.25s ease-out;
+  animation: scene-try var(--try-time) ease-in-out var(--try-delay) infinite;
+}
+
+.scene-lean {
+  animation: scene-lean var(--lean-time) ease-in-out infinite paused;
+}
+
+.scene-twist {
+  animation: scene-twist var(--twist-time) ease-in-out infinite paused;
+}
+
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"]) .scene-try {
+  --struggle: 1;
+}
+
+:is([data-face="scared"], [data-face="watching"], [data-face="crying"])
+  :is(.scene-lean, .scene-twist) {
+  animation-play-state: running;
+}
+
+/* Somebody who begs or shouts (acts.js) never rests, but wriggles a lot only while in danger. */
+.scene-dolls.is-pleading .scene-try {
+  --struggle: 0.3;
+}
+
+@keyframes scene-try {
+  0%,
+  54%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: translate(calc(var(--way) * -1.5px), 0) rotate(calc(var(--way) * -5deg));
+  }
+  15% {
+    transform: translate(calc(var(--way) * 2.6px), 0) rotate(calc(var(--way) * 7deg));
+  }
+  21% {
+    transform: translate(calc(var(--way) * 2.6px), -5px) rotate(calc(var(--way) * 5deg));
+  }
+  26% {
+    transform: translate(calc(var(--way) * 2.6px), 0) rotate(calc(var(--way) * 7.2deg));
+  }
+  34% {
+    transform: translate(calc(var(--way) * -2.2px), 0) rotate(calc(var(--way) * -5.6deg));
+  }
+  39% {
+    transform: translate(calc(var(--way) * -2.2px), -4px) rotate(calc(var(--way) * -4deg));
+  }
+  45% {
+    transform: translate(calc(var(--way) * 1.4px), 0) rotate(calc(var(--way) * 3.4deg));
+  }
+}
+
+@keyframes scene-lean {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -6.5deg));
+  }
+  32% {
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 10deg));
+  }
+  44% {
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), calc(var(--struggle) * -6px))
+      rotate(calc(var(--struggle) * var(--way) * 8deg));
+  }
+  52% {
+    transform: translate(calc(var(--struggle) * var(--way) * 2.4px), 0)
+      rotate(calc(var(--struggle) * var(--way) * 9.5deg));
+  }
+  70% {
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), 0)
+      rotate(calc(var(--struggle) * var(--way) * -9deg));
+  }
+  78% {
+    transform: translate(calc(var(--struggle) * var(--way) * -2px), calc(var(--struggle) * -5px))
+      rotate(calc(var(--struggle) * var(--way) * -6.5deg));
+  }
+  86% {
+    transform: translate(0, 0) rotate(calc(var(--struggle) * var(--way) * -6.5deg));
+  }
+}
+
+@keyframes scene-twist {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: skewX(calc(var(--struggle) * var(--way) * 7deg));
+  }
+  40% {
+    transform: skewX(calc(var(--struggle) * var(--way) * -7deg));
+  }
+  80% {
+    transform: skewX(calc(var(--struggle) * var(--way) * -5.5deg));
+  }
+}
+
+/* The speech bubble of a person who shouts (Shout.jsx). left and top are the mouth. The tip of its
+   tail points at it from --tip-away units: past the hair, also while the doll wriggles.
+   The words follow the size of the scene, and stay big enough to read on a phone. It pops out of the mouth
+   (--tip-x and --tip-y: toy.css). */
+.scene-shout {
+  position: absolute;
+  font-size: clamp(14px, 36 * var(--unit), 26px);
+  --tip-away: 70;
+  --tip-down: 0;
+  translate: calc(var(--tip-away) * var(--unit)) calc(var(--tip-down) * var(--unit));
+  user-select: none;
+}
+
+@container (width < 50rem) {
+  .scene-shout {
+    --tip-away: -70;
+  }
+}
+
+/* On the smallest screens the words keep their size next to small dolls, so the bubble goes a little lower,
+   clear of the feet above it. */
+@container (width < 24rem) {
+  .scene-shout {
+    --tip-down: 44;
+  }
+}
+
+.scene-shout > .toy-bubble {
+  translate: calc(-1 * var(--tip-x)) calc(-1 * var(--tip-y));
+  transform-origin: var(--tip-x) var(--tip-y);
+  animation: scene-shout 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+.scene-shout.is-over {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+@keyframes scene-shout {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-steps {
+    transition: none;
+  }
+
+  .scene-tremble,
+  .scene-try,
+  .scene-lean,
+  .scene-twist,
+  .scene-shout > .toy-bubble {
+    animation: none;
+  }
+
+  .scene-shout.is-over {
+    transition: none;
+  }
+}

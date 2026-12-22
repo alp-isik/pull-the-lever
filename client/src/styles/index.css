@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./toy.css" layer(components);
+@import "./toy-controls.css" layer(components);
 @import "./scene.css";
+@import "./scene-people.css";
 @import "./photo.css";
 
 /* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
@@ -114,7 +116,7 @@ main {
 }
 
 /* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
-   until the tram hits the first doll. PlayPage.jsx sets it from scene/timing.js. */
+   until the tram hits the first doll. PlayPage.jsx sets it from timing.js. */
 .bar-grow {
   animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
 }
