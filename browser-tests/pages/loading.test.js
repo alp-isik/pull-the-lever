@@ -52,6 +52,20 @@ test("an answer that is not from our server shows the error, not a white page", 
   assert.match(await page.locator("main").innerText(), /Could not reach the server/);
 });
 
+// What a page has loaded over the network, as { url, isBeforeApp }. The app runs when the browser has read the page to
+// its end (domInteractive), and early.js runs before that.
+// The browser itself says it. A test that holds the app back with page.route also turns the cache of the browser off:
+// a picture that has left its memory by the time the app shows it then loads again, which never happens to a player.
+function getLoads(player) {
+  return player.evaluate(() => {
+    const [{ domInteractive }] = performance.getEntriesByType("navigation");
+    return performance
+      .getEntriesByType("resource")
+      .filter(({ transferSize }) => transferSize > 0)
+      .map(({ name, startTime }) => ({ url: name, isBeforeApp: startTime < domInteractive }));
+  });
+}
+
 // The system's color mode, the saved one, the saved tram, and the backdrop that belongs to them. A player
 // without a saved tram gets a random one.
 for (const { system, saved, tram, backdrop } of [
@@ -78,22 +92,22 @@ for (const { system, saved, tram, backdrop } of [
     );
     const player = await context.newPage();
     const messages = [];
-    const urls = [];
     player.on("console", (message) => messages.push(message.text()));
-    player.on("request", (request) => urls.push(request.url()));
-    // The app waits until both requests are out.
-    await player.route("**/assets/index-*.js", async (route) => {
-      await player.waitForFunction(() => globalThis.earlyDilemmas);
-      assert.equal(urls.filter((url) => /api\/dilemmas|backdrops/.test(url)).length, 2);
-      await route.continue();
-    });
     await player.goto(`${origin}/play`);
     await player.getByText("First question?").waitFor();
     await player.waitForLoadState("networkidle");
-    assert.equal(urls.filter((url) => url.endsWith("/api/dilemmas")).length, 1);
-    const loadedBackdrops = urls.filter((url) => url.includes("/backdrops/"));
-    assert.equal(loadedBackdrops.length, 1);
-    assert.match(loadedBackdrops[0], new RegExp(`/backdrops/${backdrop}-`));
+    const loads = await getLoads(player);
+    const loadedBackdrops = loads.filter(({ url }) => url.includes("/backdrops/"));
+    for (const loaded of [
+      loads.filter(({ url }) => url.endsWith("/api/dilemmas")),
+      loadedBackdrops,
+    ]) {
+      assert.deepEqual(
+        loaded.map(({ isBeforeApp }) => isBeforeApp),
+        [true],
+      );
+    }
+    assert.match(loadedBackdrops[0].url, new RegExp(`/backdrops/${backdrop}-`));
     assert.deepEqual(messages, []);
     await context.close();
   });
