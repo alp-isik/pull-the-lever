@@ -7,13 +7,7 @@ import {
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "../../client/src/components/scene/geometry.js";
-import {
-  CAR_PAINTS,
-  MONEY_PAINTS,
-  NIGHT_PLANTS,
-  SKIN_PAINTS,
-  TRAM_PAINTS,
-} from "./palette.js";
+import { CAR_PAINTS, MONEY_PAINTS, NIGHT_PLANTS, SKIN_PAINTS, TRAM_PAINTS } from "./palette.js";
 
 // Image pixels per scene unit. A scene unit is one pixel of a painted panorama tile (2172 x 724).
 // The scene on a laptop shows up to about 0.45 CSS px per unit, so 0.9 is 2x for sharp screens.
