@@ -1,8 +1,8 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { SERVER_DOWN_MESSAGE } from "../api.js";
+import { announce } from "../browser/announce.js";
 import ActionButton from "./ActionButton.jsx";
-import FieldError from "./FieldError.jsx";
-import Notice from "./Notice.jsx";
-import { card, primaryButton, textField } from "./styles.js";
+import { card, fieldMessage, primaryButton, sameSpot, textField } from "./styles.js";
 
 // A form with one text box, for the pages where a player writes to the admin.
 // blankMessage shows when the player sends the box empty, and thanks when the text is sent.
@@ -19,28 +19,34 @@ export default function TextForm({
 }) {
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
-  // A message under the field, when the player sends it blank.
-  const [textError, setTextError] = useState(null);
-  // An error only the server can find, for example when it is down.
-  const [errorMessage, setErrorMessage] = useState(null);
-  const [isSent, setIsSent] = useState(false);
+  // What the last press on the button brought, or null: { isBlank }, { failure } or { isSent }.
+  const [result, setResult] = useState(null);
   const textFieldId = useId();
   const textCounterId = useId();
-  const textErrorId = useId();
+  const messageId = useId();
+
+  // The line under the box is not a live region (see announce.js). A blank box gets the focus, and then
+  // screen readers read its message with it.
+  useEffect(() => {
+    if (result?.failure) {
+      announce(result.failure, true);
+    }
+    if (result?.isSent) {
+      announce(thanks);
+    }
+  }, [result, thanks]);
 
   function handleTextChange(event) {
     setText(event.target.value);
-    setTextError(null);
-    // The thanks was for the last text, not for the one the player writes now.
-    setIsSent(false);
+    // The message was about the last text, not about the one the player writes now.
+    setResult(null);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setErrorMessage(null);
-    setIsSent(false);
+    setResult(null);
     if (text.trim() === "") {
-      setTextError(blankMessage);
+      setResult({ isBlank: true });
       event.currentTarget.elements.text.focus();
       return;
     }
@@ -49,13 +55,15 @@ export default function TextForm({
     try {
       await onSend(text);
       setText("");
-      setIsSent(true);
+      setResult({ isSent: true });
     } catch (error) {
-      setErrorMessage(error.message);
+      setResult({ failure: error.message });
     } finally {
       setIsSending(false);
     }
   }
+
+  const errorMessage = result?.isBlank ? blankMessage : result?.failure;
 
   return (
     // noValidate: the form shows its own message under the field, not the browser's bubble.
@@ -82,16 +90,20 @@ export default function TextForm({
           className={textField}
           value={text}
           onChange={handleTextChange}
-          aria-invalid={textError !== null}
-          aria-describedby={`${textCounterId} ${textErrorId}`}
+          aria-invalid={Boolean(result?.isBlank)}
+          aria-describedby={`${textCounterId} ${messageId}`}
         />
-        <FieldError id={textErrorId} message={textError} />
+        {/* All that the form says to the player comes here. The unseen texts are the longest ones, so
+            also on a phone the room for them is there from the start. */}
+        <div id={messageId} className={`${fieldMessage} ${sameSpot}`}>
+          <p className="invisible">{SERVER_DOWN_MESSAGE}</p>
+          <p className="invisible">{thanks}</p>
+          {errorMessage && <p className="text-danger-text">{errorMessage}</p>}
+          {result?.isSent && <p>{thanks}</p>}
+        </div>
       </div>
 
       {children}
-
-      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
-      {isSent && <Notice>{thanks}</Notice>}
 
       <ActionButton
         type="submit"

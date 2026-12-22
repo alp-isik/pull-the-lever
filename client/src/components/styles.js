@@ -94,9 +94,15 @@ export const choiceArrow = "pointer-events-none absolute inset-y-0 right-4 flex 
 export const openingLine =
   "flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden group-open:[&>svg]:rotate-180";
 
-// A message under a form field that the user must fix (FieldError.jsx). Its empty line uses a part of
-// the gaps around it.
-export const fieldError = "-mt-1 -mb-4 min-h-5 text-sm font-semibold text-danger-text";
+// A message under a form field. Its empty line uses a part of the gaps around it.
+export const fieldMessage = "-mt-1 -mb-4 min-h-5 text-sm font-semibold";
+
+// The same, about something that the user must fix (FieldError.jsx).
+export const fieldError = `${fieldMessage} text-danger-text`;
+
+// Texts that take turns in the same place. All of them are there, one on the other, and only the one of
+// the moment is not "invisible". So the place is always as big as the biggest one, and nothing moves.
+export const sameSpot = "grid *:[grid-area:1/1]";
 
 // The tabs of a page, such as the sections of the admin page: pieces in a wooden tray. The selected
 // one stands up, and the others lie flat. On a phone there are two in a row (basis-[49%]).

@@ -66,6 +66,9 @@ async function waitForFocus(text) {
 
 const getScroll = () => page.evaluate(() => document.querySelector("main").scrollTop);
 const card = (name) => page.getByRole("button", { name });
+// A text on the page that a player sees: not the unseen copies that keep the room for it, and not what
+// only screen readers get.
+const getSeenText = (text) => page.locator("main").getByText(text).filter({ visible: true });
 
 test("a link opens a page at its top, with the focus on its heading", async () => {
   await openPage("/", { width: 390, height: 500 });
@@ -321,7 +324,7 @@ async function openEndScreen(viewport) {
 
 // Exact, or it also finds "Delete and play again".
 const playAgain = () => page.getByRole("button", { name: "Play again", exact: true });
-const getFocusedText = () => page.evaluate(() => document.activeElement.textContent);
+const getFocusedText = () => page.evaluate(() => document.activeElement.innerText);
 
 test("Play again asks first, deletes the answers and starts with another tram", async () => {
   await openEndScreen();
@@ -605,7 +608,65 @@ test("a form takes no typing while it sends", async () => {
   await page.keyboard.type(" and my dog");
   assert.equal(await field.inputValue(), "My cat");
   letGo();
-  await page.locator("main").getByText("Thanks! Your idea is on its way.").waitFor();
+  await getSeenText("Thanks! Your idea is on its way.").waitFor();
+});
+
+// The two pages with the same form: its path, the name of its field, where it sends the text, and its thanks.
+const TEXT_FORMS = [
+  ["/suggest", "Your idea", "**/api/suggestions", "Thanks! Your idea is on its way."],
+  ["/report", "The problem", "**/api/reports", "Thanks! Your report is on its way."],
+];
+
+test("the button of a form keeps its place and its width while it sends, and at every message", async () => {
+  for (const [path, label, api, thanks] of TEXT_FORMS) {
+    for (const [viewport, fontSize] of [
+      [LAPTOP, 16],
+      [LAPTOP, 32],
+      [PHONE, 16],
+      [PHONE, 32],
+      [SMALL_PHONE, 16],
+      [SMALL_PHONE, 32],
+    ]) {
+      const name = `${path} at ${viewport.width}px, font ${fontSize}px`;
+      await openPage(path, viewport);
+      const devTools = await page.context().newCDPSession(page);
+      await devTools.send("Page.setFontSizes", { fontSizes: { standard: fontSize } });
+      const send = page.locator("button[type=submit]");
+      // Its place in the form, because a click can scroll the page. The mouse goes away, because the
+      // button lifts under it.
+      const getPlace = async () => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(200);
+        return send.evaluate((button) => {
+          const { left, top, width } = button.getBoundingClientRect();
+          const form = button.form.getBoundingClientRect();
+          return { left, top: top - form.top, width, formHeight: form.height };
+        });
+      };
+      const before = await getPlace();
+      const letGo = await holdAnswers(api);
+      await page.getByLabel(label).fill("My cat");
+      await send.click();
+      await card("Sending…").waitFor();
+      // It is pressed down while it sends, so its top is lower.
+      const { top, ...busy } = await getPlace();
+      assert.ok(top - before.top <= 4, name);
+      assert.deepEqual({ top: before.top, ...busy }, before, `${name}, while it sends`);
+      letGo();
+      await getSeenText(thanks).waitFor();
+      assert.deepEqual(await getPlace(), before, `${name}, after the thanks`);
+
+      await page.unroute(api);
+      await page.route(api, (route) => route.abort());
+      await page.getByLabel(label).fill("My cat");
+      await send.click();
+      await getSeenText("Could not reach the server.").waitFor();
+      assert.deepEqual(await getPlace(), before, `${name}, after an error`);
+      if (path !== "/report" || viewport !== SMALL_PHONE || fontSize !== 32) {
+        await page.context().close();
+      }
+    }
+  }
 });
 
 async function logIn() {
@@ -642,7 +703,7 @@ test("a message under a field does not move the button below it", async () => {
     await openPage(path, PHONE);
     const before = await card(button).boundingBox();
     await card(button).click();
-    await page.getByText(message).waitFor();
+    await getSeenText(message).waitFor();
     // The mouse lies on the button, which lifts it.
     await page.mouse.move(0, 0);
     await page.waitForTimeout(200);
