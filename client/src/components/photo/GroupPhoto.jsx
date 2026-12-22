@@ -30,7 +30,7 @@ function usePhotoSize() {
   return { photoRef, boardRef, size };
 }
 
-function Land({ land, ground, track, mode }) {
+function Land({ land, ground, tracks, mode }) {
   const pictures = getLandPictures(mode);
   return (
     <>
@@ -70,15 +70,19 @@ function Land({ land, ground, track, mode }) {
           />
         </div>
       ))}
-      <div
-        className="photo-land photo-moonlit inset-x-0"
-        style={{
-          top: track.y,
-          height: track.height,
-          backgroundImage: toUrl(pictures.track),
-          backgroundSize: `${track.width}px 100%`,
-        }}
-      />
+      {/* The grass has a night picture of its own. */}
+      {tracks.map(({ name, y, width, height }) => (
+        <div
+          key={name}
+          className={`photo-land inset-x-0 ${name === "track" ? "photo-moonlit" : ""}`}
+          style={{
+            top: y,
+            height,
+            backgroundImage: toUrl(pictures[name]),
+            backgroundSize: `${width}px 100%`,
+          }}
+        />
+      ))}
     </>
   );
 }

@@ -9,6 +9,7 @@ import {
   BORDER_ROWS,
   GROUND_SIZES,
   HORIZON,
+  SHADE_ROOM,
   TILE_WIDTH,
   TRACK_PIECE_WIDTH,
 } from "../scene/geometry.js";
@@ -79,7 +80,9 @@ export function getLandPictures(mode) {
     blades: `ground/blades/${mode}`,
     hills: getTilePicture("hills", LAND_TILE, theme),
     border: getBorderPicture("hills", theme),
+    trackShade: "ground/shade/straight",
     track: "tracks/straight",
+    trackGrass: `grass-blades/tracks/straight/${mode}`,
   };
 }
 
@@ -183,7 +186,8 @@ function placeThings(hits, { isWide, half, side }) {
 //   shadow: { x, y, width, height } of the soft shadow at its feet.
 // - land: the picture of the hills and its border, with the clip that takes the clouds out of the sky.
 //   Its copies on both sides are mirrored, so the land runs on and no other tile loads.
-// - ground: the top of the grass, and the size of each of its pictures. track: the same for the rails.
+// - ground: the top of the grass, and the size of each of its pictures.
+// - tracks: the same for the rails, with the shade under them and the grass blades along them, from the back.
 // - tag: where the name of the player lies on the player's feet, or null.
 export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight }) {
   const isWide = width >= WIDE;
@@ -287,10 +291,15 @@ function placeLand({ tramX, depth, width, toX, toY, unit }) {
         height: size.height * unit,
       })),
     },
-    track: {
-      y: toY(depth + RAILS) - track.railsY * unit,
-      width: TRACK_PIECE_WIDTH * unit,
-      height: track.height * unit,
-    },
+    tracks: [
+      { name: "trackShade", width: TRACK_PIECE_WIDTH, room: SHADE_ROOM },
+      { name: "track", width: TRACK_PIECE_WIDTH, room: 0 },
+      { name: "trackGrass", width: TILE_WIDTH, room: 0 },
+    ].map(({ name, width, room }) => ({
+      name,
+      y: toY(depth + RAILS) - (track.railsY + room) * unit,
+      width: width * unit,
+      height: (track.height + 2 * room) * unit,
+    })),
   };
 }

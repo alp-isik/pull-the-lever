@@ -75,7 +75,7 @@ function fillPattern(context, image, { y, width, height, bottom }) {
   context.fillRect(0, y, WIDTH, bottom - y);
 }
 
-function drawLand(context, images, { land, ground, track }) {
+function drawLand(context, images, { land, ground, tracks }) {
   const pictures = getLandPictures("day");
   // From the blades up: the light and the waves only make them darker.
   for (const { name, width, height } of ground.layers.toReversed()) {
@@ -98,7 +98,9 @@ function drawLand(context, images, { land, ground, track }) {
     context.drawImage(border, 0, land.borderY, land.width, land.borderHeight);
     context.restore();
   }
-  fillPattern(context, images.get(pictures.track), { ...track, bottom: track.y + track.height });
+  for (const { name, ...place } of tracks) {
+    fillPattern(context, images.get(pictures[name]), { ...place, bottom: place.y + place.height });
+  }
 }
 
 function drawShadow(context, { x, y, width, height }) {

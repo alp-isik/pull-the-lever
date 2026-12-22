@@ -368,6 +368,43 @@ for (const { viewport, deviceScaleFactor } of [
   });
 }
 
+// Where the waves of the grass lie in the window, in shares of their size, from 0 to 1.
+function getWavePlace() {
+  const ground = document.querySelector(".scene-ground");
+  const { left, top } = ground.getBoundingClientRect();
+  const style = getComputedStyle(ground);
+  const [x, y] = style.backgroundPosition.split(" ").map(parseFloat);
+  const [width, height] = style.backgroundSize.split(",")[1].trim().split(" ").map(parseFloat);
+  const toShare = (value) => ((value % 1) + 1) % 1;
+  return [toShare((left + x) / width), toShare((top + y) / height)];
+}
+
+for (const side of ["top", "bottom"]) {
+  test(`the grass does not jump when the drive on starts, after an answer on the ${side} track`, async () => {
+    await openPage("/play", { tram: "lisbon" });
+    await getAnswer(side).click();
+    const next = page.getByRole("button", { name: "Next dilemma" });
+    await next.waitFor();
+    // The camera is at rest.
+    await page.waitForTimeout(3000);
+    const before = await page.evaluate(getWavePlace);
+    await next.evaluate(async (button) => {
+      button.click();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      // Back to the first moment of the drive on.
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    });
+    const after = await page.evaluate(getWavePlace);
+    after.forEach((share, index) => {
+      const moved = Math.abs(share - before[index]);
+      assert.ok(Math.min(moved, 1 - moved) < 0.002, `from ${before} to ${after}`);
+    });
+  });
+}
+
 test("a new game has the backdrop of its new tram", async () => {
   await openPage("/play", { tram: "lisbon" });
   await getAnswer("top").click();

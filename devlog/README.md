@@ -2,6 +2,16 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, a summer meadow
+
+- The grass is a summer meadow now: small painted blades under broad, soft waves of sun and shade, with a soft shade along the gravel and a darker front.
+- It is one grass everywhere: the ground, the blades along the gravel, at the feet and in front of the buffer stop, the band under the border, the land behind the tracks (at half the size, as it is further away) and the group photo, also in the picture to share.
+- The night is the same grass, blade by blade, with the light off. Only the tips of the blades stay lighter, so the grass does not turn into a flat dark area.
+- The blades, the waves and the light are three small pictures that repeat. The first view loads about 25 KB more than with the old even grass.
+- The thin white line in the city where two tiles meet is gone. In a small scene, the overlap of the two tiles was less than a pixel. It now has 2 real pixels more, and a check looks for a gap.
+
+![The meadow by day and by night](images/2026-12-22-meadow.webp)
+
 ## 2026-12-22, wild plants in the grass
 
 - The grass near the tracks is no longer empty: 13 kinds of wild plants (ferns, tall grass, small bushes, clover, heather, stones with moss and more) stand there with the 8 single flowers, each on a soft shadow.
