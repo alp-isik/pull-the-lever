@@ -41,6 +41,10 @@ export function sendVote(player, dilemma, option) {
   return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
 }
 
+export function changeVote(player, dilemma, option) {
+  return player.put(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
+}
+
 export async function loginAsAdmin(app) {
   const admin = request.agent(app);
   await admin.post("/api/admin/login").send({ password: process.env.ADMIN_PASSWORD }).expect(200);

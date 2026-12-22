@@ -13,9 +13,9 @@ process.env.DATABASE_FILE = path.join(databaseFolder, "game.db");
 // Import the app after the setting above, because the database connection reads it at import.
 const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
-const { createFiveOrOneDilemma } = await import("./helpers.js");
+const { changeVote, createFiveOrOneDilemma } = await import("./helpers.js");
 
-// Every request here comes from one IP address. Keep the votes in this file (now 41) under the
+// Every request here comes from one IP address. Keep the votes in this file (now 52) under the
 // vote limit of 60 a minute, or the last ones get 429.
 let server;
 let dilemma;
@@ -74,5 +74,19 @@ describe("votes at the same moment", () => {
     for (const response of responses) {
       expect(response.body.pickedOptionId).toBe(savedVotes[0].optionId);
     }
+  });
+
+  test("keeps one vote when one player changes it many times", async () => {
+    const player = request.agent(server);
+    await sendVote(player, dilemma.Options[0].id).expect(200);
+    const votesBefore = await Vote.count();
+
+    const changes = Array.from({ length: 10 }, (_, index) =>
+      changeVote(player, dilemma, dilemma.Options[index % 2]),
+    );
+    const responses = await Promise.all(changes);
+
+    expect(responses.map((response) => response.status)).toEqual(Array(10).fill(200));
+    expect(await Vote.count()).toBe(votesBefore);
   });
 });

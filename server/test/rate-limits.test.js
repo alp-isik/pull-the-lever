@@ -3,7 +3,7 @@ import request from "supertest";
 import app from "../src/app.js";
 import { apiLimit, voteLimit } from "../src/middleware/rateLimits.js";
 import { sequelize, Vote } from "../src/models/index.js";
-import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
+import { changeVote, createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the
 // limits here start at zero and no other test uses them up. The test of all requests is the last one,
@@ -31,6 +31,8 @@ describe("rate limits", () => {
 
     const response = await sendVote(doNothing).expect(429);
     expect(response.body.error).toMatch(/voted very fast/);
+    // A changed vote counts for the same limit.
+    await changeVote(request(app), dilemma, doNothing).expect(429);
   });
 
   test("blocks votes after 300 in an hour, also when they come slowly", async () => {

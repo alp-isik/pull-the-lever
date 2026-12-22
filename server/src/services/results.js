@@ -76,7 +76,7 @@ async function getDilemmaResults(dilemmaId) {
 }
 
 // Save the vote and return it. If the player voted on this dilemma before, keep and return
-// the first vote: a player cannot change an answer.
+// the first vote. Only changeVote below replaces it.
 // The database has a unique key on player and dilemma, so a second vote fails to save.
 // This is safe when votes arrive at the same moment. Do not use findOrCreate here: on SQLite
 // it opens a transaction on a new connection, and parallel votes then lock each other.
@@ -95,15 +95,32 @@ async function saveFirstVote(playerId, dilemmaId, optionId) {
   }
 }
 
+// Save the vote in the place of the player's old one, and return it. It is one statement (INSERT ... ON
+// CONFLICT DO UPDATE), so it needs no transaction, and the player has one vote at every moment. Without
+// an old vote, it is the first one.
+// Return null if the admin deleted the dilemma during the vote.
+async function replaceVote(playerId, dilemmaId, optionId) {
+  try {
+    const [vote] = await Vote.upsert({ playerId, dilemmaId, optionId });
+    return vote;
+  } catch (error) {
+    if (error instanceof ForeignKeyConstraintError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 // The client moves the player on to the next dilemma when the admin removed this one.
 function dilemmaGoneError() {
   return httpError(404, "This dilemma is no longer in the game.");
 }
 
-// Save the player's vote and return how everyone voted on this dilemma.
+// Save the player's vote with save (saveFirstVote or replaceVote), and return how everyone voted on this
+// dilemma.
 // Throw 400 if the option belongs to another dilemma, and 404 if the admin deleted the
 // dilemma before or during the vote. The delete can come between any two steps below.
-export async function castVote(playerId, dilemmaId, optionId) {
+async function saveAndCount(save, playerId, dilemmaId, optionId) {
   const option = await Option.findOne({ where: { id: optionId, dilemmaId } });
   if (!option) {
     // Its options go with a deleted dilemma, so check which case this is.
@@ -113,7 +130,7 @@ export async function castVote(playerId, dilemmaId, optionId) {
     throw httpError(400, "This option is not part of this dilemma.");
   }
 
-  const vote = await saveFirstVote(playerId, dilemmaId, optionId);
+  const vote = await save(playerId, dilemmaId, optionId);
   if (!vote) {
     throw dilemmaGoneError();
   }
@@ -128,6 +145,16 @@ export async function castVote(playerId, dilemmaId, optionId) {
     category: classifyPick(pickedResult.percent, results.totalVotes),
     ...results,
   };
+}
+
+// The first vote of the player on this dilemma counts, also when more come after it.
+export function castVote(playerId, dilemmaId, optionId) {
+  return saveAndCount(saveFirstVote, playerId, dilemmaId, optionId);
+}
+
+// The last vote counts: the player took the old one back.
+export function changeVote(playerId, dilemmaId, optionId) {
+  return saveAndCount(replaceVote, playerId, dilemmaId, optionId);
 }
 
 export async function deleteVotesOfPlayer(playerId) {
