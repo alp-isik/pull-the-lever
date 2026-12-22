@@ -1,6 +1,7 @@
 // The front door of the waiting tram, where the player gets in and out.
 import { PASSENGER_SCALE } from "../geometry.js";
-import { getViewLayout, TRAM_VIEWS, WAITING_POSE } from "../tram/tramPose.js";
+import { WAITING_POSE } from "../tram/tramPose.js";
+import { getViewLayout, TRAM_VIEWS } from "../tram/tramViews.js";
 
 // Its left and top edge, its width and its height, as shares of the picture of the first view.
 const SHARES = [0.862, 0.296, 0.102, 0.494];
@@ -18,7 +19,7 @@ function getDoor() {
   };
 }
 
-// In scene units from the anchor of the tram (tramPose.js).
+// In scene units from the anchor of the tram (tramViews.js).
 export const DOOR = getDoor();
 
 // Where the player stands in the door, and on the gravel in front of it: the middle of the shoes, in the scene.

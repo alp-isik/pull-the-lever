@@ -1,7 +1,8 @@
 // The motion of the waiting tram on the ride (playRide.js): the old one backs out of sight, and the next one
 // rolls in. As points in time: keyframes with a time in ms (at).
 import { BACK_OUT_MS, ROLL_IN_MS } from "./rideTimes.js";
-import { getViewLayout, TRAM_VIEWS, WAITING_POSE } from "../tram/tramPose.js";
+import { WAITING_POSE } from "../tram/tramPose.js";
+import { getViewLayout, TRAM_VIEWS } from "../tram/tramViews.js";
 
 // How far the body of a tram leans over its wheels, in degrees: back before it backs out, and forward when
 // it brakes. With the lean back it also comes forward this far, in scene units.
