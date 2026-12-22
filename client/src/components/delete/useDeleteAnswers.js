@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { deletePlayer } from "../../api.js";
+import { forgetFriend } from "../friend/savedFriend.js";
 
 // The steps of a button that deletes the player's answers: it asks first (DeleteQuestion.jsx), then it
 // deletes, or it says what went wrong. Put buttonRef on the button, and keep it on the page while the
@@ -35,6 +36,8 @@ export default function useDeleteAnswers(onDeleted) {
       setIsDeleting(false);
       return;
     }
+    // There is nothing to compare now.
+    forgetFriend();
     // No button: the player went to another page in the meantime.
     if (buttonRef.current) {
       onDeleted();

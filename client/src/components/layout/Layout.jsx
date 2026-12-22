@@ -20,7 +20,7 @@ function getNameClass(hasAdminLink, hasRideButton) {
   return hasRideButton ? "max-[21.5rem]:sr-only" : "max-[15rem]:sr-only";
 }
 
-const SCENE_PAGES = [pagePaths.home, pagePaths.play];
+const SCENE_PAGES = [pagePaths.home, pagePaths.play, pagePaths.friend];
 
 export default function Layout() {
   const { pathname } = useLocation();

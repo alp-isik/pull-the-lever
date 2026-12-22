@@ -52,6 +52,10 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 4. **The page** (`photo/GroupPhoto.jsx`) shows these places as HTML images. The last vote asks for them already (`photo/preloadPhoto.js`).
 5. **The picture to share** (`photo/photoFile.js`) draws the same places on a canvas of 1200 x 630.
 
+## Two friends
+
+In `friend/`. `friendLink.js` turns the answers into the letters of a link and back, by the places in `linkKeys.js`. `pages/FriendPage.jsx` reads the link and picks what to show: the first screen of the game, the comparison, or why the link compares nothing. `savedFriend.js` keeps the last link in the browser until the end of the game, where `FriendSign.jsx` uses it. The own answers always come from the server, so the page and the end screen agree.
+
 ## The toy parts
 
 The signs, the answer cards, the sun and the moon are painted pictures in `client/src/assets/toy/`. CSS draws the rest: the buttons, the fields and the tabs. `toy.css` uses only the colors of `index.css`, which come in pairs for day and night. The painted signs get the same colors from `SIGN_COLORS` in `scripts/art/palette.js`: change both together.

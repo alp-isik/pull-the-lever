@@ -15,6 +15,13 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 
 ![A derail that runs back: the wreck, the dust, the bend, and the open question](images/2026-12-22-rewind.webp)
 
+## 2026-12-22, play against a friend
+
+- The end screen has a link for a friend, who plays blind. Then both see “You agree on 13 of 21” and their 3 biggest fights, each with whom they hit.
+- The answers are in the link itself, in a few letters and digits that never reach the server.
+
+![Two friends: how often they agree, and their biggest fights](images/2026-12-22-two-friends.webp)
+
 ## 2026-12-22, a trip to the next city
 
 - Press the small trolley in the header, and the player sprints to it, squeezes in, waves from the window and comes back with the trolley of the next city. The whole trip takes 3.2 seconds, and all that effort for a few meters is the joke.

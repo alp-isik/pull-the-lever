@@ -32,6 +32,8 @@ Paths in this part are inside `client/`.
 | `src/components/delete/`      | The question before every delete, and the delete of the player's own answers.                                                                          |
 | `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                 |
 | `src/components/photo/`       | The group photo of the end screen, and the picture to share.                                                                                           |
+| `src/components/friend/`      | “Play against a friend”: the link with the answers, the comparison and its words.                                                                      |
+| `src/components/front/`       | The first screen of the game, for the front page and for the link of a friend.                                                                         |
 | `src/components/scene/`       | The painted scene: [see below](#the-scene).                                                                                                            |
 | `src/components/report/`      | The facts that go with a problem report.                                                                                                               |
 | `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                 |
@@ -97,7 +99,7 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 
 ## I want to change ...
 
-- **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game. A starter question also has a line for each answer (`outcome`) and a share for the demo votes (`fake-vote-targets.json`).
+- **a question:** `server/src/db/dilemmas.json` for a new database, or the admin page for a running game. A starter question also has a line for each answer (`outcome`) and a share for the demo votes (`fake-vote-targets.json`). A new key also goes at the end of `friend/linkKeys.js`, and into the list of its test, `client/test/friend.test.js`.
 - **which doll a label gets:** `cast/cast.js`, with its test `client/test/cast.test.js`.
 - **a line of the verdict:** `play/verdict.js`.
 - **the sun, the clouds or the stars:** `land/skySpots.js` and `styles/sky.css`.

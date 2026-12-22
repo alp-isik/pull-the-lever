@@ -18,3 +18,15 @@ export function keepPick(dilemmas, dilemmaId, pickedOptionId) {
     dilemma.id === dilemmaId ? { ...dilemma, pickedOptionId } : dilemma,
   );
 }
+
+// The text of the button that starts the game or goes on with it, from the list with the player's picks.
+export function describeGame(dilemmas) {
+  const answered = dilemmas.filter((dilemma) => dilemma.pickedOptionId !== null).length;
+  if (answered === 0) {
+    return "Play";
+  }
+  if (answered === dilemmas.length) {
+    return "See your verdict";
+  }
+  return `Continue (${answered} of ${dilemmas.length})`;
+}

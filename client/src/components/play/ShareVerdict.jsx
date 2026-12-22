@@ -1,12 +1,14 @@
 // The button on the end screen that shares the group photo, with the player's verdict as text: a title, its
 // first line and the address of the game. A device whose share menu takes a picture opens it. Any other one
 // saves the picture and copies the text, to paste in a chat.
-import { useId, useState } from "react";
+import { useState } from "react";
 import { announce } from "../../browser/announce.js";
-import { largePrimaryButton, textField } from "../../styles/classes.js";
+import { copyText, openShareMenu } from "../../browser/share.js";
+import { largePrimaryButton } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import { ShareIcon } from "../icons.jsx";
 import { drawPhotoFile } from "../photo/photoFile.js";
+import ShareResult from "./ShareResult.jsx";
 
 // What the button did with the picture and with the text, and what it says then.
 const MESSAGES = {
@@ -44,7 +46,6 @@ export default function ShareVerdict({ verdict, photo }) {
   const [isDrawing, setIsDrawing] = useState(false);
   // What happened, as { message } or { failure }, or null before the first tap and after the share menu.
   const [result, setResult] = useState(null);
-  const fieldId = useId();
   const text = describeVerdict(verdict);
   const url = window.location.origin;
   const textWithUrl = `${text}\n${url}`;
@@ -56,16 +57,8 @@ export default function ShareVerdict({ verdict, photo }) {
     const file = await drawPhotoFile(photo).catch(() => null);
     setIsDrawing(false);
     setResult(null);
-    if (hasPictureMenu && file) {
-      try {
-        await navigator.share({ files: [file], text, url });
-        return;
-      } catch (error) {
-        // The player closed the menu, or it is still open after a double click.
-        if (error.name === "AbortError" || error.name === "InvalidStateError") {
-          return;
-        }
-      }
+    if (hasPictureMenu && file && (await openShareMenu({ files: [file], text, url }))) {
+      return;
     }
     if (file) {
       saveFile(file);
@@ -73,20 +66,16 @@ export default function ShareVerdict({ verdict, photo }) {
     await copyVerdict(file !== null);
   }
 
-  // The clipboard needs a secure page (https or localhost) and the player's permission, so it can
-  // fail, for example on a phone that opens the game over http on the home network. Then the
-  // player gets the text in a field that selects all of it on a tap.
   async function copyVerdict(isSaved) {
-    try {
-      await navigator.clipboard.writeText(textWithUrl);
+    if (await copyText(textWithUrl)) {
       const message = MESSAGES[isSaved ? "saved and copied" : "only copied"];
       setResult({ message });
       announce(message);
-    } catch {
-      const failure = NOT_COPIED_TEXTS[isSaved ? "saved" : "not saved"];
-      setResult({ failure });
-      announce(failure, true);
+      return;
     }
+    const failure = NOT_COPIED_TEXTS[isSaved ? "saved" : "not saved"];
+    setResult({ failure });
+    announce(failure, true);
   }
 
   const label = (
@@ -105,25 +94,7 @@ export default function ShareVerdict({ verdict, photo }) {
         onClick={handlePress}
         className={`${largePrimaryButton} w-full`}
       />
-      {/* An empty line keeps the room for the message, so nothing moves when it comes. */}
-      {!result?.failure && (
-        <p className="min-h-5 text-center text-sm text-muted">{result?.message}</p>
-      )}
-      {result?.failure && (
-        <div className="flex flex-col gap-2 py-2">
-          <label htmlFor={fieldId} className="text-sm text-muted">
-            {result.failure}
-          </label>
-          <textarea
-            id={fieldId}
-            readOnly
-            rows={4}
-            value={textWithUrl}
-            onFocus={(event) => event.target.select()}
-            className={`${textField} resize-none`}
-          />
-        </div>
-      )}
+      <ShareResult result={result} text={textWithUrl} />
     </div>
   );
 }

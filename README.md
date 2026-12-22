@@ -11,6 +11,7 @@ A browser game of trolley problems in a painted toy world, inspired by [Absurd T
 - **Ride along.** Five trolleys, each in its own place: Istanbul, Oslo, Lisbon, Melbourne and the countryside. Press the small trolley at the top, and you run over, hop in and come back with the next one.
 - **Hear it.** The people get a fright when you point at their track, and they are relieved when you point away.
 - **Meet everyone you hit.** After 21 dilemmas they all stand for a group photo that you can share. Under it is your verdict: a title and a few lines about your own answers.
+- **Play against a friend.** Send a link, your friend plays blind, and then you both see where you differ. The answers are in the link itself, so nobody needs an account.
 
 | A vote at night                                                                       | The end: everyone you hit, and your verdict                                                 |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

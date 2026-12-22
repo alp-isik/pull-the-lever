@@ -1,6 +1,7 @@
 [
   { "name": "Home", "path": "/" },
   { "name": "Play", "path": "/play" },
+  { "name": "A friend asks", "path": "/friend#ask=ehhnnngi5" },
   { "name": "Suggest", "path": "/suggest" },
   { "name": "Report", "path": "/report" },
   { "name": "What we save", "path": "/privacy" },

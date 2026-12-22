@@ -13,6 +13,10 @@ import {
   photoBox,
   quietLinks,
 } from "../../styles/classes.js";
+import { getAnswers } from "../friend/friendLink.js";
+import FriendSign from "../friend/FriendSign.jsx";
+import { getSavedFriend } from "../friend/savedFriend.js";
+import ShareLink from "../friend/ShareLink.jsx";
 import { ChevronDownIcon } from "../icons.jsx";
 import LoadError from "../LoadError.jsx";
 import Notice from "../Notice.jsx";
@@ -70,7 +74,7 @@ function StatRow({ value, label, hint }) {
 // The lines of the verdict as the stops of a line, like a metro map.
 function VerdictLines({ lines }) {
   return (
-    <ul className="flex max-w-2xl flex-col">
+    <ul className="flex max-w-2xl flex-col max-md:order-1 max-md:mt-3">
       {lines.map((line) => (
         <li
           key={line}
@@ -141,7 +145,8 @@ export default function SummaryScreen({ onStartOver }) {
         </h1>
         <p className="text-pretty text-muted">
           Your votes count, but the game does not know which ones are yours. Your browser blocks its
-          cookie. Allow cookies for this site and play again to get your verdict.
+          cookie. Allow cookies for this site and play again to get your verdict
+          {getSavedFriend() ? ", and to see where you and your friend differ." : "."}
         </p>
         {/* Nothing to delete, so it does not ask first. */}
         <div className="flex flex-wrap gap-3">
@@ -158,6 +163,8 @@ export default function SummaryScreen({ onStartOver }) {
 
   const hottestTakes = findHottestTakes(summary.picks);
   const verdict = getVerdict(summary.picks);
+  const answers = getAnswers(summary.picks);
+  const friend = getSavedFriend();
   // Only dilemmas with at least 5 votes (minVotesForResult) count in the three numbers. Without any, such
   // as for the first players, the numbers would be 0, 0 and 0, so they do not show.
   const hasSortedPicks = summary.counts.notEnoughData < summary.answered;
@@ -182,40 +189,56 @@ export default function SummaryScreen({ onStartOver }) {
           />
         </div>
 
-        {/* On a phone everything is in one column: the title, the button, the lines, the numbers. */}
-        <div className="mt-4 grid gap-x-10 sm:mt-5 md:grid-cols-[1fr_19rem]">
-          {/* The heading takes the focus, below the photo. So a screen reader says the board with it. */}
-          <h1
-            tabIndex={-1}
-            aria-describedby={boardId}
-            className={`${pageTitle} text-balance max-md:mb-2 max-md:text-center sm:text-5xl`}
-          >
-            {verdict.title ? `${verdict.title}.` : `You made ${decisionCount}.`}
-          </h1>
-          <ShareVerdict verdict={verdict} photo={photo} />
-          {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
-          {hasSortedPicks && (
-            <div className={`${numbersSign} max-md:mt-6 md:col-start-2`}>
-              <p className="pb-2 text-sm text-muted">Your {decisionCount}, compared</p>
-              <ul>
-                <StatRow
-                  value={summary.counts.mainstream}
-                  label="Mainstream"
-                  hint={`${summary.mainstreamPercent}% or more agreed with you`}
-                />
-                <StatRow
-                  value={summary.counts.closeCall}
-                  label="Close calls"
-                  hint="People were split"
-                />
-                <StatRow
-                  value={summary.counts.hotTake}
-                  label="Hot takes"
-                  hint={`${summary.hotTakePercent}% or fewer agreed with you`}
-                />
-              </ul>
-            </div>
-          )}
+        {/* On a phone everything is in one column: the title, the friend, the buttons, the lines, the numbers. The two
+            columns are "contents" there, and the lines and the numbers go to the end. */}
+        <div className="mt-4 grid grid-cols-1 gap-x-10 sm:mt-5 md:grid-cols-[1fr_19rem]">
+          <div className="max-md:contents md:flex md:flex-col md:gap-5">
+            {/* The heading takes the focus, below the photo. So a screen reader says the board with it. */}
+            <h1
+              tabIndex={-1}
+              aria-describedby={boardId}
+              className={`${pageTitle} text-balance max-md:mb-2 max-md:text-center sm:text-5xl`}
+            >
+              {verdict.title ? `${verdict.title}.` : `You made ${decisionCount}.`}
+            </h1>
+            {friend && <FriendSign friend={friend} answers={answers} />}
+            {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
+          </div>
+          <div className="max-md:contents md:flex md:flex-col">
+            <ShareVerdict verdict={verdict} photo={photo} />
+            {/* A link can only tell the starter dilemmas apart. */}
+            {answers.size > 0 && (
+              <ShareLink
+                kind="ask"
+                answers={answers}
+                label="Play against a friend"
+                hint="They play blind. Then you compare."
+                className={largeSecondaryButton}
+              />
+            )}
+            {hasSortedPicks && (
+              <div className={`${numbersSign} max-md:order-2 max-md:mt-6 md:mt-4 md:self-stretch`}>
+                <p className="pb-2 text-sm text-muted">Your {decisionCount}, compared</p>
+                <ul>
+                  <StatRow
+                    value={summary.counts.mainstream}
+                    label="Mainstream"
+                    hint={`${summary.mainstreamPercent}% or more agreed with you`}
+                  />
+                  <StatRow
+                    value={summary.counts.closeCall}
+                    label="Close calls"
+                    hint="People were split"
+                  />
+                  <StatRow
+                    value={summary.counts.hotTake}
+                    label="Hot takes"
+                    hint={`${summary.hotTakePercent}% or fewer agreed with you`}
+                  />
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

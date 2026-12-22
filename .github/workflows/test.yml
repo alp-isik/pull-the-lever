@@ -15,6 +15,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push stops the run of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -41,9 +46,14 @@ jobs:
       - run: npm run build
 
   # Plays the built game in the Chrome of the runner: the votes, and the pages around them.
+  # Three runners at the same time, a third of the test files each.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,5 +62,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run test:vote
-      - run: npm run test:pages
+      - run: node --test --test-concurrency=1 --test-shard=${{ matrix.part }}/3 "browser-tests/vote.test.js" "browser-tests/pages/*.test.js"

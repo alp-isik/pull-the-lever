@@ -1,0 +1,58 @@
+// The button that sends a friend a link with the player's own answers (friendLink.js). A phone opens its share menu, and
+// a computer copies the link, to paste in a chat.
+import { useState } from "react";
+import { announce } from "../../browser/announce.js";
+import { copyText, openShareMenu } from "../../browser/share.js";
+import { ShareIcon } from "../icons.jsx";
+import ShareResult from "../play/ShareResult.jsx";
+import { makeFriendPath } from "./friendLink.js";
+
+const COPIED = "Link copied. Paste it in a chat.";
+const NOT_COPIED = "Could not copy. Select the text below and copy it.";
+
+const TEXTS = {
+  ask: "I already chose who gets hit by the trolley. Would you do the same? Play blind, then see where we differ.",
+  back: "I played it too. See where we differ.",
+};
+
+// A link is easy to paste, so only a phone or a tablet gets the menu.
+function hasShareMenu() {
+  return Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
+}
+
+// kind: "ask" for a new friend, or "back" for the friend whose link the player opened. answers: from getAnswers.
+// hint: what the button is for, under it. className: of the button.
+export default function ShareLink({ kind, answers, label, hint, className }) {
+  // As ShareResult takes it.
+  const [result, setResult] = useState(null);
+  const text = TEXTS[kind];
+  const url = `${window.location.origin}${makeFriendPath(kind, answers)}`;
+  const textWithUrl = `${text}\n${url}`;
+
+  async function handlePress() {
+    setResult(null);
+    if (hasShareMenu() && (await openShareMenu({ text, url }))) {
+      return;
+    }
+    if (await copyText(textWithUrl)) {
+      setResult({ message: COPIED });
+      announce(COPIED);
+      return;
+    }
+    setResult({ failure: NOT_COPIED });
+    announce(NOT_COPIED, true);
+  }
+
+  return (
+    <div className="flex flex-col">
+      <button type="button" onClick={handlePress} className={`${className} w-full`}>
+        {/* With a big font on a small phone, the words need its room. */}
+        <span className="max-[19rem]:hidden">
+          <ShareIcon />
+        </span>
+        {label}
+      </button>
+      <ShareResult result={result} text={textWithUrl} hint={hint} />
+    </div>
+  );
+}

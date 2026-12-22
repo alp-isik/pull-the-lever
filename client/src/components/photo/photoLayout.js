@@ -62,9 +62,14 @@ function getStandingPicture({ name, isTied }) {
   return `${getDollFolder(name, isTied)}/standing`;
 }
 
+// The picture of somebody or something after the hit. hit: from getHits.
+export function getHitPicture(hit) {
+  return THINGS[hit.name] ?? getStandingPicture(hit);
+}
+
 // Every picture that the photo needs, on the page and as a file. mode: "day" or "night".
 export function getPhotoPictures(hits, mode) {
-  const names = hits.map((hit) => THINGS[hit.name] ?? getStandingPicture(hit));
+  const names = hits.map(getHitPicture);
   const hasYou = hits.some(({ name }) => name === "you");
   return [
     ...Object.values(getLandPictures(mode)),
