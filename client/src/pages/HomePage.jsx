@@ -15,6 +15,7 @@ import {
   quietLink,
   quietLinks,
   sceneBox,
+  skyRoom,
 } from "../styles/classes.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
@@ -80,7 +81,7 @@ export default function HomePage() {
 
       {/* On a phone the links at the bottom take 3 rows. The scene does not shrink for them: the page
           scrolls. */}
-      <div className={`${sceneBox} self-stretch not-short:max-sm:min-h-42`}>
+      <div className={`${sceneBox} ${skyRoom.underTitle} self-stretch not-short:max-sm:min-h-42`}>
         {isAppRunning && <PaintedScene stakes={classicStakes} tram={tram} onTramChange={setTram} />}
       </div>
 

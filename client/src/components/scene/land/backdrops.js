@@ -1,4 +1,5 @@
-// Which backdrop lies behind a tram: the panorama of its own city, or the hills for a city without one. A
+// Which backdrop lies behind a tram: the panorama of its own city, or the hills of the
+// countryside. A
 // backdrop is a folder in assets/scene/backdrops/, made by scripts/art/backdrops/cut-backdrops.js.
 // Plain JavaScript without React, so the build and the tests can run it without a browser.
 import sizes from "../../../assets/scene/sizes.json" with { type: "json" };
@@ -35,9 +36,10 @@ export function hasBorderPillar(tramBefore, backdrop) {
   return getBackdrop(tramBefore) !== backdrop;
 }
 
-// The boxes around the 2 clouds of a tile, in scene units, from the top of the tile. tile: from 0.
-export function getClouds(backdrop, tile) {
-  return sizes.backdrops[backdrop][tile].clouds;
+// What moves in a tile, as { name, kind, left, top, width, height } in scene units: the "sails" of a mill, or a
+// "sheep". tile: from 0.
+export function getMovingParts(backdrop, tile) {
+  return sizes.backdrops[backdrop][tile].moving;
 }
 
 // The picture of a tile, in the folder assets/scene/. theme: "light" or "dark".

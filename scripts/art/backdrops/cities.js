@@ -8,20 +8,9 @@
 // - white: their cream walls turn white.
 // A toy: [name, height, options]. Options: before (extra room), white, flip, and crop (the part of the
 // picture from one share of its width to another).
-import { getBox } from "../sheet-map/backdrops.js";
 
 // WebP quality. A city has much more in it than the hills, so it is a little lower.
 export const CITY_QUALITY = 0.62;
-
-// The empty hills on which every city stands. Its clouds go (hasClouds): the roofs of a city reach up to
-// them, and where the window hides the clouds (scene.css), it would cut the roofs too.
-export const CITY_LAND = {
-  sheet: "cities/land",
-  clouds: [getBox(490, 0, 655, 97), getBox(1435, 0, 1610, 121)],
-  windows: [],
-  skyHoles: [],
-  hasClouds: false,
-};
 
 // The line on which the near houses stand, and where the deck of a bridge lies.
 export const CITY_GROUND = 232;

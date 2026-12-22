@@ -57,7 +57,6 @@ function Land({ land, ground, tracks, mode }) {
               top: land.y,
               height: land.height,
               backgroundImage: toUrl(pictures.hills),
-              clipPath: `path(evenodd, "${land.clip}")`,
             }}
           />
           <div

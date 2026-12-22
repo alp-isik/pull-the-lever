@@ -1,49 +1,103 @@
 // The far land of a backdrop tile, before any toy stands on it: cut off its painted sheet, joined with the other
 // tiles, and with the grass of the ground on it. cut-backdrops.js runs it.
 
-// Runs in the browser. Cuts the far land off a panorama tile: the rows above the horizon, which
-// fade out from horizon[0] to horizon[1], with the plain sky keyed out. A city's tile first gets the
-// outer edges of a hills tile (edgeUrl), up to the columns of edge. Makes the night version from it.
-// Returns both, for blendSeams, placeToys and saveTiles.
+// Runs in the browser. Cuts the far land off a painted panorama: the rows above the horizon, which fade out from
+// horizon[0] to horizon[1], with the plain sky keyed out. clouds: boxes around the clouds of the painting, which
+// go: the sky of the scene has its own. columns: where each column of the tile comes from (country-land.js), or null
+// for the land as it is painted. The tile gets the outer edges of another one (edgeUrl), up to the columns of edge,
+// so any two tiles join. Makes the night version from it. Returns both, for blendSeams, placeToys and saveTiles.
 export async function cutFarTile({
   url,
   edgeUrl,
   edge,
   horizon,
   landPaints,
-  cloudPaints,
   clouds,
-  hasClouds = true,
-  windows,
-  windowPaints,
-  skyHoles,
+  columns,
   nightLand,
   helpers,
 }) {
-  const { load, toOklch, ramp, isInBoxes, cleanEdges, repaint, turnLightOff } = new Function(
-    `return (${helpers})()`,
-  )();
-  // Where a cloud begins, as a share of how colorful the sky is.
-  const CLOUD_EDGE = [1.15, 1.4];
+  const { load, ramp, cleanEdges, repaint, turnLightOff } = new Function(`return (${helpers})()`)();
+  // Up to this column the land goes back to its own height.
+  const EDGE_SLOPE = 260;
   const image = await load(url);
   const width = image.width;
   const height = horizon[1];
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0);
+  context.drawImage(await load(edgeUrl), 0, 0);
+  const edgePixels = context.getImageData(0, 0, width, height).data;
+  context.drawImage(drawLand(), 0, 0);
   const pixels = context.getImageData(0, 0, width, height).data;
-  if (edgeUrl) {
-    context.drawImage(await load(edgeUrl), 0, 0);
-    const edgePixels = context.getImageData(0, 0, width, height).data;
-    for (let i = 0; i < pixels.length; i++) {
-      const x = Math.floor(i / 4) % width;
-      const share = ramp(Math.min(x, width - 1 - x), edge);
-      pixels[i] = edgePixels[i] + (pixels[i] - edgePixels[i]) * share;
+  for (let i = 0; i < pixels.length; i++) {
+    const x = Math.floor(i / 4) % width;
+    const share = ramp(Math.min(x, width - 1 - x), edge);
+    pixels[i] = edgePixels[i] + (pixels[i] - edgePixels[i]) * share;
+  }
+
+  // The row where the land starts in a column: the first one that is much darker than the sky at the top.
+  function findSkyline(data, x) {
+    const skyBlue = data[x * 4 + 2];
+    let row = 0;
+    while (row < height - 1 && data[(row * width + x) * 4 + 2] > skyBlue - 90) row++;
+    return row;
+  }
+
+  // The painted land without its clouds, with each column in its place. Near the outer edges, its hills go as high as
+  // those of the edge sheet, or both would show where they blend. A place between two pixels gets a mix
+  // of them, so a hill that moved keeps a smooth line.
+  function drawLand() {
+    const land = new OffscreenCanvas(width, image.height);
+    const landContext = land.getContext("2d");
+    landContext.drawImage(image, 0, 0);
+    const [red, green, blue] = landContext.getImageData(width / 2, 0, 1, 1).data;
+    landContext.fillStyle = `rgb(${red} ${green} ${blue})`;
+    for (const { left, top, right, bottom } of clouds) {
+      landContext.fillRect(left, top, right - left, bottom - top);
     }
+    if (!columns) return land;
+    const moved = new OffscreenCanvas(width, height);
+    const movedContext = moved.getContext("2d");
+    movedContext.fillStyle = landContext.fillStyle;
+    movedContext.fillRect(0, 0, width, height);
+    const source = landContext.getImageData(0, 0, width, image.height).data;
+    const target = movedContext.getImageData(0, 0, width, height);
+    const read = (x, y, channel) => {
+      const [left, top] = [Math.floor(x), Math.floor(y)];
+      const at = (column, row) =>
+        source[
+          (Math.min(image.height - 1, row) * width + Math.min(width - 1, column)) * 4 + channel
+        ];
+      const upper = at(left, top) + (at(left + 1, top) - at(left, top)) * (x - left);
+      const lower = at(left, top + 1) + (at(left + 1, top + 1) - at(left, top + 1)) * (x - left);
+      return upper + (lower - upper) * (y - top);
+    };
+    const lift = (x) => {
+      const fromEdge = Math.min(x, width - 1 - x);
+      const nearest = fromEdge > edge[1] ? (x < width / 2 ? edge[1] : width - 1 - edge[1]) : x;
+      const { from, drop } = columns[nearest];
+      const difference =
+        findSkyline(edgePixels, nearest) - drop - findSkyline(source, Math.round(from));
+      return difference * (1 - ramp(fromEdge, [edge[1], EDGE_SLOPE]));
+    };
+    columns.forEach(({ from, drop: moved }, x) => {
+      const drop = moved + lift(x);
+      for (let y = 0; y < height; y++) {
+        for (let channel = 0; channel < 3; channel++) {
+          target.data[(y * width + x) * 4 + channel] = read(
+            Math.max(0, from),
+            Math.max(0, y - drop),
+            channel,
+          );
+        }
+      }
+    });
+    movedContext.putImageData(target, 0, 0);
+    return moved;
   }
 
   // The sky is one plain color: the middle value of each channel in the top row. Flood fill from the
-  // top edge and from the holes with pixels close to it, with a soft edge.
+  // top edge with pixels close to it, with a soft edge.
   function clearSky() {
     const skyColor = [0, 1, 2].map((channel) => {
       const row = Array.from({ length: width }, (_, x) => pixels[x * 4 + channel]);
@@ -52,11 +106,7 @@ export async function cutFarTile({
     const distance = (i) =>
       Math.hypot(...skyColor.map((value, channel) => pixels[i * 4 + channel] - value));
     const sky = new Uint8Array(width * height);
-    const stack = [];
-    for (let i = 0; i < width * height; i++) {
-      const isHole = isInBoxes(skyHoles, i % width, Math.floor(i / width)) && distance(i) < 20;
-      if (i < width || isHole) stack.push(i);
-    }
+    const stack = Array.from({ length: width }, (_, x) => x);
     while (stack.length > 0) {
       const i = stack.pop();
       if (i < 0 || i >= width * height || sky[i] || distance(i) > 30) {
@@ -68,20 +118,9 @@ export async function cutFarTile({
       if (x < width - 1) stack.push(i + 1);
       stack.push(i - width, i + width);
     }
-    // The light edge of a cloud is as light as the sky, but more colorful.
-    const skyChroma = toOklch(skyColor).chroma;
-    const cloudChromas = CLOUD_EDGE.map((share) => share * skyChroma);
-    const alphas = new Uint8ClampedArray(width * height).fill(255);
-    for (let i = 0; i < width * height; i++) {
-      if (isInBoxes(clouds, i % width, Math.floor(i / width))) {
-        alphas[i] = hasClouds
-          ? 255 * ramp(toOklch(pixels.subarray(i * 4, i * 4 + 3)).chroma, cloudChromas)
-          : 0;
-      } else if (sky[i]) {
-        alphas[i] = 255 * ramp(distance(i), [18, 30]);
-      }
-    }
-    alphas.forEach((alpha, i) => (pixels[i * 4 + 3] = alpha));
+    sky.forEach((isSky, i) => {
+      pixels[i * 4 + 3] = isSky ? 255 * ramp(distance(i), [18, 30]) : 255;
+    });
   }
 
   // A picture of these pixels that fades out at the horizon.
@@ -98,16 +137,11 @@ export async function cutFarTile({
 
   clearSky();
   const sheet = { canvas, pixels, width, height };
-  // Else a thin line of the old sky shows around the hills. Not on thin things such as the sails of
-  // the mill: they are all edge.
-  cleanEdges(sheet, skyHoles);
+  // Else a thin line of the old sky shows around the hills.
+  cleanEdges(sheet);
   repaint(sheet, landPaints);
-  repaint(sheet, cloudPaints, clouds);
-  const lit = pixels.slice();
-  repaint(sheet, windowPaints, windows);
   const day = drawFaded(pixels);
-  pixels.set(lit);
-  turnLightOff(sheet, nightLand, windows);
+  turnLightOff(sheet, nightLand);
   return { day, night: drawFaded(pixels) };
 }
 

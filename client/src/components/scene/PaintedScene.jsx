@@ -1,7 +1,7 @@
 // The painted scene of the front page and the Play page: a toy world with a tram, the player at the lever of a
 // turnout, and dolls tied up on two tracks. It shows a part of a long stage, as a camera does.
 //
-// The layers of the stage, from the back:
+// Behind the stage is the sky (land/Sky.jsx), which stands still. The layers of the stage, from the back:
 // 1. The grass with the near plants and the tracks. They step down after a pull (geometry.js: STEP).
 // 2. The backdrop: the city of the tram, or the hills (land/). It never steps down.
 // 3. The far plants, and then the sprites: the dolls (cast/), the tram (tram/) and the player.
@@ -31,6 +31,7 @@ import {
 } from "./geometry.js";
 import Backdrop from "./land/Backdrop.jsx";
 import Plants from "./land/Plants.jsx";
+import Sky from "./land/Sky.jsx";
 import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
 import { CAMERA_RESTS, getCameraTransform, getDropTransform } from "./motion/camera.js";
 import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
@@ -160,6 +161,7 @@ export default function PaintedScene({
       >
         {/* Shows while the panorama loads, or if it does not. The panorama covers it. */}
         <div className="scene-skeleton" />
+        <Sky />
         <div
           ref={stageRef}
           className="scene-stage"

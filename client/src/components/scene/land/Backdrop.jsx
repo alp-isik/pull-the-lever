@@ -8,8 +8,8 @@ import { getPictureUrl, getSprite } from "../pictures/sprites.js";
 import {
   getBackdrop,
   getBorderPicture,
-  getClouds,
   getJoinWater,
+  getMovingParts,
   getTileNumber,
   getTilePicture,
   hasBorderPillar,
@@ -17,7 +17,6 @@ import {
 
 // Both modes are in the style, and the browser loads only the one that scene.css uses.
 function getTileStyle(backdrop, tile, place) {
-  const [first, second] = getClouds(backdrop, tile);
   const getUrl = (picture) => `url("${getPictureUrl(picture)}")`;
   return {
     left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%`,
@@ -25,26 +24,47 @@ function getTileStyle(backdrop, tile, place) {
     "--night": getUrl(getTilePicture(backdrop, tile, "dark")),
     "--border-day": getUrl(getBorderPicture(backdrop, "light")),
     "--border-night": getUrl(getBorderPicture(backdrop, "dark")),
-    "--cloud-1-left": first.left,
-    "--cloud-1-width": first.width,
-    "--cloud-1-height": first.height,
-    "--cloud-2-left": second.left,
-    "--cloud-2-width": second.width,
-    "--cloud-2-height": second.height,
   };
+}
+
+// What moves in a tile: the sails of the mill, which turn, and a sheep, whose picture with its head up shows from time
+// to time over the one of the tile (scene.css).
+function MovingParts({ backdrop, tile }) {
+  const toUnits = (units) => `calc(${units} * var(--unit))`;
+  return getMovingParts(backdrop, tile).map(({ name, kind, left, top, width, height }) => (
+    <div
+      key={name}
+      className={`scene-moving is-${kind}`}
+      style={{
+        left: toUnits(left),
+        top: toUnits(top),
+        width: toUnits(width),
+        height: toUnits(height),
+        "--day": `url("${getPictureUrl(`moving/${name}/day`)}")`,
+        "--night": `url("${getPictureUrl(`moving/${name}/night`)}")`,
+      }}
+    />
+  ));
 }
 
 // place: -1 is the tile before, 0 this dilemma's, 1 the next. tile: this dilemma's, from 0.
 function Tile({ backdrop, tile, place }) {
+  const number = getTileNumber(tile, place);
   return (
-    <div className="scene-tile" style={getTileStyle(backdrop, getTileNumber(tile, place), place)} />
+    <div className="scene-tile" style={getTileStyle(backdrop, number, place)}>
+      <MovingParts backdrop={backdrop} tile={number} />
+    </div>
   );
 }
 
 // In a round with no tile before it, a wide, low window still shows a small part of that place. This
 // tile's own picture lies there, mirrored, so the land runs on and no other picture loads.
 function MirroredTile({ backdrop, tile }) {
-  return <div className="scene-tile is-mirrored" style={getTileStyle(backdrop, tile, -1)} />;
+  return (
+    <div className="scene-tile is-mirrored" style={getTileStyle(backdrop, tile, -1)}>
+      <MovingParts backdrop={backdrop} tile={tile} />
+    </div>
+  );
 }
 
 // The quay end over the join of the tile before and this one, when only one of them has water there

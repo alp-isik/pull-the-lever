@@ -84,16 +84,11 @@ function drawLand(context, images, { land, ground, tracks }) {
     fillPattern(context, images.get(pictures[name]), place);
   }
   context.globalCompositeOperation = "source-over";
-  const clip = new Path2D(land.clip);
   for (const { x, isMirrored } of land.xs) {
     context.save();
     context.translate(isMirrored ? x + land.width : x, 0);
     context.scale(isMirrored ? -1 : 1, 1);
-    context.save();
-    context.translate(0, land.y);
-    context.clip(clip, "evenodd");
-    context.drawImage(images.get(pictures.hills), 0, 0, land.width, land.height);
-    context.restore();
+    context.drawImage(images.get(pictures.hills), 0, land.y, land.width, land.height);
     const border = images.get(pictures.border);
     context.drawImage(border, 0, land.borderY, land.width, land.borderHeight);
     context.restore();

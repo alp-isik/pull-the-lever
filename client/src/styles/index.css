@@ -2,6 +2,7 @@
 @import "./toy.css" layer(components);
 @import "./toy-controls.css" layer(components);
 @import "./scene.css";
+@import "./sky.css";
 @import "./scene-people.css";
 @import "./photo.css";
 

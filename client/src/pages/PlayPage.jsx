@@ -31,7 +31,7 @@ import {
 import { getTramChangeSeconds } from "../components/scene/tram/tramChange.js";
 import { changeTram, getTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
-import { sceneBox } from "../styles/classes.js";
+import { sceneBox, skyRoom } from "../styles/classes.js";
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",
@@ -349,11 +349,11 @@ export default function PlayPage() {
       style={{ "--results-delay": `${results?.delaySeconds ?? 0}s` }}
     >
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
-        <p className="text-center text-sm font-semibold text-muted">
+        <p className="relative z-1 text-center text-sm font-semibold text-muted">
           Dilemma {currentIndex + 1} of {dilemmas.length}
         </p>
 
-        <div className={`${sceneBox} short-wide:mx-0`}>
+        <div className={`${sceneBox} ${skyRoom.behindCount} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
             wait again. */}
           <PicturesToLoad value={picturesToLoad}>

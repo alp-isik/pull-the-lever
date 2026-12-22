@@ -55,6 +55,13 @@ export const pageTitle = "text-4xl font-extrabold tracking-tight outline-none";
 export const sceneBox =
   "scene-box relative -mx-4 min-h-28 flex-1 sm:mx-0 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";
 
+// The room above that box which its sky may use too (scene.css): on the front page the gap under the title, and on the
+// Play page also the line with the number of the dilemma. The text then needs "relative z-1", so it stays in front.
+export const skyRoom = {
+  underTitle: "[--sky-room:1.5rem] short:[--sky-room:0.75rem]",
+  behindCount: "[--sky-room:2rem] sm:[--sky-room:2.25rem] short:[--sky-room:1.75rem]",
+};
+
 // The box of the group photo on the end screen (GroupPhoto.jsx): the whole width of a phone, and wider
 // than the text on a wide screen.
 export const photoBox = "-mx-4 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";

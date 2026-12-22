@@ -1,4 +1,4 @@
-// Runs in the browser. Builds a city on a land tile: fades the land out at the horizon, and draws each toy
+// Runs in the browser. Builds a city, or the countryside, on a land tile: fades the land out at the horizon, and draws each toy
 // on both versions of it, from far to near. urls: the picture of each toy by its name.
 export async function placeToys(
   tile,
@@ -66,7 +66,8 @@ export async function placeToys(
     canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
   }
 
-  // The toy at its size, by day and by night. round: its round end. fades: the sides that fade into
+  // The toy at its size, by day and by night. round: its round end. windowsFrom:
+  // its windows lie below this share of its height, or null when it has none. fades: the sides that fade into
   // what is around it. clearWater: the side where its own water is cleared.
   function getPictures(
     image,
@@ -84,6 +85,8 @@ export async function placeToys(
       stretch,
       fades = {},
       clearWater: water,
+      isPlant = /^(nature|shore)/.test(name),
+      windowsFrom = 0,
     },
   ) {
     const [width, height] = [right - left, stretch?.painted ?? base - top];
@@ -101,12 +104,22 @@ export async function placeToys(
     const day = resize(source, width, height);
     const { data } = day.getContext("2d").getImageData(0, 0, width, height);
     const sheet = { canvas: day, pixels: data, width, height };
-    if (/^(nature|shore)/.test(name)) repaint(sheet, landPaints);
+    if (isPlant) repaint(sheet, landPaints);
     if (white) repaint(sheet, whitePaints);
     if (water) clearWater(sheet, water);
     const night = new OffscreenCanvas(width, height);
-    turnLightOff({ canvas: night, pixels: data.slice(), width, height }, nightLand, [], getGlow);
-    if (!/^(nature|shore)/.test(name)) repaint(sheet, windowPaints);
+    // Straw is as light and as yellow as a window with its light on.
+    const isWindowRow = (row) => windowsFrom !== null && row >= windowsFrom * height;
+    turnLightOff(
+      { canvas: night, pixels: data.slice(), width, height },
+      nightLand,
+      [],
+      (color, row) => (isWindowRow(row) ? getGlow(color) : 0),
+    );
+    if (windowsFrom !== null && !isPlant) {
+      const windows = { left: 0, top: windowsFrom * height, right: width, bottom: height };
+      repaint(sheet, windowPaints, [windows]);
+    }
     for (const [canvas, color] of [
       [day, haze.day],
       [night, haze.night],
@@ -138,6 +151,25 @@ export async function placeToys(
     );
   }
 
+  // The sun stands on the left (scene/sky/), so a toy throws its shadow on the grass to its right: its own outline,
+  // laid down flat from its foot. The tile keeps only what falls on the land.
+  function drawCastShadow(context, picture, { left, base }, { lean, flat, blur, color }) {
+    const { width, height } = picture;
+    const outline = new OffscreenCanvas(width, height);
+    const outlineContext = outline.getContext("2d");
+    outlineContext.drawImage(picture, 0, 0);
+    outlineContext.globalCompositeOperation = "source-in";
+    outlineContext.fillStyle = color;
+    outlineContext.fillRect(0, 0, width, height);
+    context.save();
+    context.globalCompositeOperation = "source-atop";
+    context.filter = `blur(${blur}px)`;
+    // The foot stays, and the top falls to the right and a little toward us.
+    context.setTransform(1, 0, -lean, -flat, left + lean * height, base + flat * height - 1);
+    context.drawImage(outline, 0, 0);
+    context.restore();
+  }
+
   // The land fades out at the horizon before the toys come. Only the water and what is on it reach
   // that low, and they stay whole down to the border: so the river shows whole, and where two tiles
   // overlap at a join, no water shows twice as thick.
@@ -158,6 +190,9 @@ export async function placeToys(
     const pictures = getPictures(images[toy.name], toy);
     for (const mode of ["day", "night"]) {
       const context = tile[mode].getContext("2d");
+      if (toy.castsShadow) {
+        drawCastShadow(context, pictures[mode], toy, shadow.cast);
+      }
       if (toy.kind === "land") {
         context.save();
         context.filter = `blur(${shadow.blur}px)`;

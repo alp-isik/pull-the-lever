@@ -2,9 +2,10 @@
 // WebP in client/src/assets/scene/, in a folder for each kind of picture. sizes.json there gets the sizes.
 //
 // What lies where on the sheets: sheet-map/. The colors: palette.js. How each kind of picture is made:
-// - cut/: the tram, the player and the things, the dolls, the plants and the tracks, cut off their sheets.
+// - cut/: the tram, the player and the things, the dolls, the plants, the sky and the tracks, cut off their
+//   sheets.
 // - paint/: the grass of the ground, the shade of the tracks on it, and the blades in front of things.
-// - backdrops/: the hills and the cities behind the tracks, with their borders.
+// - backdrops/: the countryside and the cities behind the tracks, with their borders.
 //
 // The night pictures are the day ones with the light off. The pixel work runs in Google Chrome (canvas), so
 // no image library is needed: page.evaluate sends one function there, so that function gets everything it
@@ -23,6 +24,7 @@ import { cutBackdrops } from "./backdrops/cut-backdrops.js";
 import { cutBorderPillar } from "./backdrops/cut-borders.js";
 import { cutDolls } from "./cut/dolls.js";
 import { cutPlants } from "./cut/plants.js";
+import { cutSky } from "./cut/sky.js";
 import { cutSprites } from "./cut/sprites.js";
 import { standUpDolls } from "./cut/standing-dolls.js";
 import { cutTrackParts } from "./cut/track-parts.js";
@@ -30,7 +32,14 @@ import { paintTurnout } from "./cut/turnout-blades.js";
 import { paintGrassBlades } from "./paint/grass-blades.js";
 import { paintGround } from "./paint/ground.js";
 import { paintTrackShades } from "./paint/track-shades.js";
-import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
+import {
+  CLOUD_PAINTS,
+  GROUND_COLOR,
+  LEVER_COLORS,
+  NIGHT_CLOUD,
+  NIGHT_LAND,
+  SKIN_PAINTS,
+} from "./palette.js";
 import { DOLL_GROUPS } from "./sheet-map/dolls.js";
 import { GRASS_BLADES, GRASS_STRIPS, GROUND, TRACK_SHADE } from "./sheet-map/grass.js";
 import { PLANT_SHEETS } from "./sheet-map/plants.js";
@@ -41,6 +50,7 @@ import {
   SPRITE_QUALITY,
   STANDING_PX_PER_UNIT,
 } from "./sheet-map/sizes.js";
+import { SKY_PX_PER_UNIT, SKY_SHEETS } from "./sheet-map/sky.js";
 import { JOBS } from "./sheet-map/sprites.js";
 import {
   BLADE_PARTS,
@@ -101,12 +111,33 @@ async function makeGround(page) {
 }
 
 async function makeBackdrops(page, farGrass) {
-  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, farGrass);
-  sizes.backdrops = boxes;
+  const { places, joinEnd } = await cutBackdrops(page, saveImage, farGrass);
+  sizes.backdrops = places;
   for (const mode of ["day", "night"]) {
     sizes.sprites[`water-end/${mode}`] = joinEnd;
   }
   sizes.borderPillar = await cutBorderPillar(page, saveImage);
+}
+
+async function makeSky(page) {
+  for (const { source, toys } of SKY_SHEETS) {
+    const pictures = await page.evaluate(cutSky, {
+      url: readSheet(source),
+      toys,
+      pxPerUnit: SKY_PX_PER_UNIT,
+      quality: SPRITE_QUALITY,
+      cloudPaints: CLOUD_PAINTS,
+      nightCloud: NIGHT_CLOUD,
+      helpers,
+    });
+    for (const { name, base64, size } of pictures) {
+      // Every size is in pixels at PX_PER_UNIT. These pictures have more pixels than that.
+      saveSprite(`sky/${name}`, base64, {
+        width: Math.round((size.width * PX_PER_UNIT * 10) / SKY_PX_PER_UNIT) / 10,
+        height: Math.round((size.height * PX_PER_UNIT * 10) / SKY_PX_PER_UNIT) / 10,
+      });
+    }
+  }
 }
 
 async function makePlants(page) {
@@ -293,6 +324,7 @@ try {
   const page = await browser.newPage();
   const grass = await makeGround(page);
   await makeBackdrops(page, grass.far);
+  await makeSky(page);
   await makePlants(page);
   const trackUrls = await makeTracks(page);
   await makeTrackShades(page, trackUrls);

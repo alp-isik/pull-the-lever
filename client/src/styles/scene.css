@@ -1,17 +1,20 @@
 /* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the Play
    page. --unit is how many CSS px one scene unit gets: as many as fit, so the window shows at
-   least 1040 units across (the lever, every doll and a part of the tram) and the rows from 50 to 642
-   (the city, the dolls' flight to the blood and the wreck in front of the lower track, with room for
-   the soft edge at the bottom, which is 3% of the window), but no more than the images
+   least 1040 units across (the lever, every doll and a part of the tram) and the 700 rows from -58 to 642: the sun
+   or the moon in the sky, the roofs and the hills under it, the dolls' flight to the blood and the wreck in front of
+   the lower track, with room for the soft edge at the bottom, which is 3% of the window. But no more than the images
    have pixels for (cut-sprites.js makes them at 0.9 px per unit), so they stay sharp. Then the window
-   is as wide and as tall as the room lets it be, up to 2000 by 810 units: the 724 rows of the stage,
-   and the 86 rows of the far layer above it (geometry.js: FAR_LIFT). The rows here are those of the
-   stage, so the window can start at row -86. The scene runs on past both sides and the bottom, so
+   is as wide and as tall as the room lets it be, up to 2000 by 860 units: the 724 rows of the stage, the 86 rows of
+   the far layer above it (geometry.js: FAR_LIFT), and more sky. The rows here are those of the
+   stage. The scene runs on past both sides and the bottom, so
    they fade out instead of ending in a hard cut. At the sides the fade starts and ends slowly, or the
-   dark rails would still look cut off on the light page. */
+   dark rails would still look cut off on the light page. The top needs none: the sky comes out of the page there
+   (sky.css).
+   --sky-room: how far the sky goes up over the box, behind the text above it (skyRoom in classes.js). Only sky is
+   there, and no roof or hill, so the text stays easy to read. */
 .scene-fit {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--sky-room, 0px)) 0 0;
   container-type: size;
   display: grid;
   place-items: center;
@@ -70,21 +73,18 @@
   initial-value: 0px;
 }
 
-/* --stage-top: where the top of the stage lies in the window. Rows 0 to 642 are in the middle, with
-   the whole city in them. A window too low for them still shows row 642, so the city loses its top
-   first, down to row 50. The window never shows past the stage at the bottom or past the far layer at
-   the top, 86 rows above the stage. */
+/* --stage-top: where the top of the stage lies in the window. Rows -58 to 642 are in the middle, with
+   the sky and the whole city in them. The window never shows past the stage at the bottom. */
 .scene-window {
-  --unit: min(100cqw / 1040, 100cqh / 592, var(--unit-limit));
-  --stage-top: clamp(
+  --unit: min(100cqw / 1040, 100cqh / 700, var(--unit-limit));
+  --stage-top: max(
     calc(100% - 724 * var(--unit)),
-    min(calc(50% - 321 * var(--unit)), calc(100% - 642 * var(--unit))),
-    calc(86 * var(--unit))
+    min(calc(50% - 292 * var(--unit)), calc(100% - 642 * var(--unit)))
   );
   position: relative;
   overflow: hidden;
   width: min(100cqw, 2000 * var(--unit));
-  height: min(100cqh, 810 * var(--unit));
+  height: min(100cqh, 860 * var(--unit));
   mask-image:
     linear-gradient(
       to right,
@@ -99,31 +99,23 @@
       rgb(0 0 0 / 0.16) 99%,
       transparent
     ),
-    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+    linear-gradient(to bottom, #000 97%, transparent);
   mask-composite: intersect;
 }
 
 /* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
 @container (width >= 50rem) {
   .scene-window {
-    --unit: min(100cqw / 1340, 100cqh / 592, var(--unit-limit));
+    --unit: min(100cqw / 1340, 100cqh / 700, var(--unit-limit));
   }
 }
 
 /* After a drive, a window that shows 1790 units across has room for the whole player, the tram and
-   the buffer stop (geometry.js: WHOLE_ROUND). From 1790 / 592 = 3.0 on, the window shows that much.
+   the buffer stop (geometry.js: WHOLE_ROUND). From 1790 / 700 = 2.56 on, the window shows that much.
    When only a little is missing, the scene gets smaller for it, by 3% at most. */
-@container (width >= 50rem) and (aspect-ratio >= 2.95) {
+@container (width >= 50rem) and (aspect-ratio >= 2.5) {
   .scene-window {
-    --unit: min(100cqw / 1790, 100cqh / 592, var(--unit-limit));
-  }
-}
-
-/* A still wider window also shows the city behind the tracks: rows 0 to 642 instead of 50 to 642,
-   with a little smaller toys. Only when it is high enough, or the toys get too small. */
-@container (width >= 50rem) and (aspect-ratio >= 3.4) and (height >= 22rem) {
-  .scene-window {
-    --unit: min(100cqw / 1790, 100cqh / 642, var(--unit-limit));
+    --unit: min(100cqw / 1790, 100cqh / 700, var(--unit-limit));
   }
 }
 
@@ -248,10 +240,7 @@
   }
 }
 
-/* A window without room for all 810 rows would cut through the 2 clouds of each tile at its top edge.
-   So there, a mask takes them out (a city has none, cities.js): each lies alone in the sky, in a box from the top of the tile
-   (--cloud-1 and --cloud-2, from Backdrop.jsx). --hide-clouds is 0 or far more than a box is high.
-   Each tile goes 1 unit and 2 real pixels under the next one (--overlap): in units alone, a small scene gave
+/* Each tile goes 1 unit and 2 real pixels under the next one (--overlap): in units alone, a small scene gave
    less than a pixel, and a thin white line showed where two tiles meet. The land spans the tile with that
    part. The border goes only 2 units under the next one, because its soft shadow shows twice there. It has no
    gap, because its next one starts right at the edge.
@@ -261,7 +250,6 @@
    a thin line. The land of the tile before fills that unit. Only the tiles on the stage load, in the
    current mode: the browser fetches a background image only when a rule that applies uses it. */
 .scene-tile {
-  --hide-clouds: max(0px, (802 * var(--unit) - 100cqh) * 1000);
   --overlap: calc(var(--unit) + 2px);
   position: absolute;
   top: 0;
@@ -277,19 +265,6 @@
   background-repeat: no-repeat;
   padding-left: var(--unit);
   background-clip: border-box, content-box;
-  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
-  mask-position:
-    calc(var(--cloud-1-left) * var(--unit)) 0,
-    calc(var(--cloud-2-left) * var(--unit)) 0,
-    0 0;
-  mask-size:
-    calc(var(--cloud-1-width) * var(--unit))
-      min(var(--hide-clouds), var(--cloud-1-height) * var(--unit)),
-    calc(var(--cloud-2-width) * var(--unit))
-      min(var(--hide-clouds), var(--cloud-2-height) * var(--unit)),
-    100% 100%;
-  mask-repeat: no-repeat;
-  mask-composite: exclude;
 }
 
 :root[data-theme="dark"] .scene-tile {
@@ -305,6 +280,42 @@
   background-position-x: calc(var(--overlap) - 2 * var(--unit)), 0;
 }
 
+/* The sails of the mill, and the sheep with its head up (Backdrop.jsx). */
+.scene-moving {
+  position: absolute;
+}
+
+.scene-moving.is-sails {
+  animation: sails-turn 24s linear infinite;
+}
+
+/* Steps, so the browser paints nothing between two pictures. */
+.scene-moving.is-sheep {
+  opacity: 0;
+  animation: sheep-looks 13s step-end infinite;
+}
+
+@keyframes sails-turn {
+  to {
+    transform: rotate(-1turn);
+  }
+}
+
+@keyframes sheep-looks {
+  30% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0;
+  }
+}
+
 /* The quay end and the border pillar over the join of the tiles of two places (Backdrop.jsx). */
 .scene-join-end {
   position: absolute;
@@ -315,15 +326,17 @@
   position: absolute;
 }
 
-/* The quay end, the border pillar and the plants. */
+/* The quay end, the border pillar, what moves in the land, and the plants. */
 .scene-join-end,
 .scene-border-pillar,
+.scene-moving,
 .scene-plant-picture {
   background-image: var(--day);
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] :is(.scene-join-end, .scene-border-pillar, .scene-plant-picture) {
+:root[data-theme="dark"]
+  :is(.scene-join-end, .scene-border-pillar, .scene-moving, .scene-plant-picture) {
   background-image: var(--night);
 }
 
@@ -409,7 +422,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tram-wait {
+  .tram-wait,
+  .scene-moving {
     animation: none;
   }
 }

@@ -106,10 +106,9 @@ export const LAND_GRASS = {
   light: [0.55, 0.62],
 };
 
-// The clouds: the painted wood is light gray, so they go with the white page and with the black one.
-export const CLOUD_PAINTS = [
-  { hues: [20, 40, 110, 130], light: [0.5, 0.6], from: "#fbc973", to: "#dfe1e3", keepHue: 0 },
-];
+// The clouds of the sky: white, with a cool gray shade, so they go with the white page and with the black one. At
+// night they are darker than the land, so a text in front of them stays easy to read.
+export const CLOUD_PAINTS = [{ from: "#f0e2cd", to: "#f3f5f7", keepHue: 0 }];
 
 // White walls and sails of a city that were painted cream, such as the marble of the Opera House.
 export const WHITE_PAINTS = [
@@ -150,14 +149,35 @@ export const WINDOW_PAINTS = [
   },
 ];
 
-// The soft shadow on the grass under each toy of a city.
-export const TOY_SHADOW = { color: "rgb(20 45 10 / 0.45)", blur: 4 };
+// The soft shadow on the grass under each toy of a city. cast: the shadow of a toy in the countryside, which falls to
+// the right, away from the sun: how far it leans over, how flat it lies, both as a share of the height of the toy.
+export const TOY_SHADOW = {
+  color: "rgb(20 45 10 / 0.45)",
+  blur: 4,
+  cast: { lean: 0.5, flat: 0.12, blur: 1, color: "rgb(20 45 10 / 0.34)" },
+};
+
+// The fields and the paths of the countryside (backdrops/paint-fields.js), sizes in scene units at the front of the
+// land. rowWidth: of one row of a crop. edge: how far the edge of a field runs off a straight line. shade: how
+// dark the grass right under a field is. pathEdge: how far the darker edge of a path reaches past it.
+export const FIELD_LOOK = {
+  rowWidth: 13,
+  edge: 1.2,
+  shade: 0.35,
+  pathColor: "#ecd3a0",
+  pathGrain: 0.35,
+  pathEdge: 1.1,
+  pathEdgeColor: "rgb(120 110 45 / 0.75)",
+};
 
 // The land at night is the land by day with the light off: the same hues, this much darker. The trams,
 // the dolls and the tracks stay a bit lighter (moonlight.js), so they stand out.
 // - colorful: how colorful it stays for its new lightness.
 // - greenTurn: a dark yellow-green looks brown to the eye, so the greens turn by this many degrees.
 export const NIGHT_LAND = { light: 0.5, colorful: 1.05, greenTurn: 6 };
+
+// The clouds at night.
+export const NIGHT_CLOUD = { ...NIGHT_LAND, light: 0.33, colorful: 4 };
 
 // The flowers and the wild plants keep more light than the grass, or nobody sees them there at night.
 export const NIGHT_PLANTS = { ...NIGHT_LAND, light: 0.66 };

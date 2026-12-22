@@ -13,7 +13,7 @@ import {
   TILE_WIDTH,
   TRACK_PIECE_WIDTH,
 } from "../scene/geometry.js";
-import { getBorderPicture, getClouds, getTilePicture } from "../scene/land/backdrops.js";
+import { getBorderPicture, getTilePicture } from "../scene/land/backdrops.js";
 import { getDollFolder, getSprite } from "../scene/pictures/sprites.js";
 import { getKind } from "./hits.js";
 
@@ -32,10 +32,10 @@ const RAILS = 24;
 const BORDER = 82;
 // How much of the land shows over the foot of the border.
 const LAND_ROWS = 212;
-// The land is this tile of the hills, without its clouds: they would be cut off at the top. HOUSE: the
-// middle of its house, and how much room that needs to the edge of the photo.
-const LAND_TILE = 2;
-const HOUSE = { x: 712, room: 150 };
+// The land is this tile of the hills, the one with the sheep. HOUSE: the middle of its white house, and how much room
+// that and its barn need to the edge of the photo.
+const LAND_TILE = 0;
+const HOUSE = { x: 1236, room: 210 };
 // How much of the photo fades out at each side (photo.css), as a share of its width.
 const FADE = 0.045;
 // The free room under the board, and between the board and the feet of the group, in px.
@@ -184,8 +184,7 @@ function placeThings(hits, { isWide, half, side }) {
 // Returns, all in px:
 // - toys: { name, x, y, width, height, isDoll, shadow } from the back to the front. name: the picture.
 //   shadow: { x, y, width, height } of the soft shadow at its feet.
-// - land: the picture of the hills and its border, with the clip that takes the clouds out of the sky.
-//   Its copies on both sides are mirrored, so the land runs on and no other tile loads.
+// - land: the picture of the hills and its border. Its copies on both sides are mirrored, so the land runs on and no other tile loads.
 // - ground: the top of the grass, and the size of each of its pictures.
 // - tracks: the same for the rails, with the shade under them and the grass blades along them, from the back.
 // - tag: where the name of the player lies on the player's feet, or null.
@@ -256,18 +255,11 @@ function placeLand({ tramX, depth, width, toX, toY, unit }) {
   const [, landRows] = HORIZON;
   const [borderTop, borderBottom] = BORDER_ROWS;
   const footY = depth + BORDER;
-  // The tile starts behind the middle of the tram, which then hides the daisy near its left edge and the
-  // mirrored one next to that. On a phone it can start further left, so the whole house shows.
+  // The tile starts behind the middle of the tram, or further left, so the whole house shows.
   const tileX = Math.min(tramX, width / 2 / unit - HOUSE.room - HOUSE.x);
   const tileWidth = TILE_WIDTH * unit;
   const rowY = (row) => toY(footY + BORDER_FOOT - row);
   const landHeight = landRows * unit;
-  const boxes = [
-    [0, 0, tileWidth, landHeight],
-    ...getClouds("hills", LAND_TILE).map((cloud) =>
-      [cloud.left, 0, cloud.width, cloud.height].map((length) => length * unit),
-    ),
-  ];
   const track = getSprite("tracks/straight");
   return {
     land: {
@@ -279,7 +271,6 @@ function placeLand({ tramX, depth, width, toX, toY, unit }) {
       width: tileWidth,
       y: rowY(0),
       height: landHeight,
-      clip: boxes.map(([x, y, w, h]) => `M${x} ${y}h${w}v${h}h${-w}z`).join(""),
       borderY: rowY(borderTop),
       borderHeight: (borderBottom - borderTop) * unit,
     },
