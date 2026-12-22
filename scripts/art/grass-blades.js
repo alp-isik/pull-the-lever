@@ -1,6 +1,6 @@
 // Paints short grass blades that stand in front of the bottom edge of what lies on the grass, so the grass
-// hides a little of it, like real grass hides feet. Each blade gets a color of the felt grass of the ground
-// (makeGround in cut-sprites.js), so the blades look like the same grass. Two kinds of picture:
+// hides a little of it, like real grass hides feet. Each blade gets a color of the grass of the ground
+// (ground.js), so the blades look like the same grass. Two kinds of picture:
 // - a strip of blades in front of a thing that stands on the grass (GrassFringe.jsx), a few of each size,
 //   so two of them do not look copied;
 // - a picture to lay over a track part, as big as it is, with blades along the edges of its gravel
@@ -10,14 +10,14 @@
 //   in sight.
 // The night pictures are the day ones with the light off, like the ground. cut-sprites.js runs it.
 
-// Runs in the browser. feltUrl: the felt grass of the ground by day, 1 pixel a unit. strips: { name,
+// Runs in the browser. grassUrl: the grass of the ground by day in the middle light. strips: { name,
 // width, seed } for each strip, width in units. tracks: { name, url, repeats, seed } for each track
 // part: its picture, and for the straight piece how many of it lie side by side in its picture,
-// which then repeats too. blades: see GRASS_BLADES in
+// which then repeats too. onlyNear: blades grow only at its near edge. blades: see GRASS_BLADES in
 // sheet-map.js. Returns WebP for each mode and the size in pixels, for the strips also baseY: the row of
 // the base line, where the bottom edge of the thing goes.
 export async function paintGrassBlades({
-  feltUrl,
+  grassUrl,
   strips,
   tracks,
   blades,
@@ -26,57 +26,23 @@ export async function paintGrassBlades({
   helpers,
 }) {
   const { quality } = blades;
-  const { load, resize, toWebp, turnLightOff, ramp } = new Function(`return (${helpers})()`)();
+  const { load, resize, toWebp, turnLightOff, ramp, makeRandom, paintBlade } = new Function(
+    `return (${helpers})()`,
+  )();
   // The blades are painted this many times bigger, and then made smaller, so their edges are soft.
   const SUPER = 4;
   const scale = pxPerUnit * SUPER;
 
-  // A random number from 0 to 1 that is the same in each run for the same seed (mulberry32).
-  function makeRandom(seed) {
-    let state = seed >>> 0;
-    return () => {
-      state = (state + 0x6d2b79f5) >>> 0;
-      let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  const felt = await load(feltUrl);
-  const feltCanvas = new OffscreenCanvas(felt.width, felt.height);
-  feltCanvas.getContext("2d").drawImage(felt, 0, 0);
-  const feltPixels = feltCanvas.getContext("2d").getImageData(0, 0, felt.width, felt.height).data;
-  // The color of one pixel of the felt, at random, so the blades have the same colors as its blades.
+  const grass = await load(grassUrl);
+  const grassCanvas = new OffscreenCanvas(grass.width, grass.height);
+  grassCanvas.getContext("2d").drawImage(grass, 0, 0);
+  const grassPixels = grassCanvas
+    .getContext("2d")
+    .getImageData(0, 0, grass.width, grass.height).data;
+  // The color of one pixel of the grass, at random, so the blades have the same colors as its blades.
   function pickColor(random) {
-    const at = Math.floor(random() * felt.width * felt.height) * 4;
-    return [feltPixels[at], feltPixels[at + 1], feltPixels[at + 2]];
-  }
-
-  // One blade, in units from its root: a thin leaf that bends a little and narrows to its tip. It is
-  // darker at the root and lighter at the tip, and its root fades out, so it grows out of the felt.
-  function paintBlade(context, { x, y, length, width, lean, color }) {
-    const [rootShade, tipShade] = blades.shade;
-    const angle = (lean * Math.PI) / 180;
-    const [rootX, rootY] = [x * scale, y * scale];
-    const tip = [
-      rootX + Math.sin(angle) * length * scale,
-      rootY - Math.cos(angle) * length * scale,
-    ];
-    const bend = [rootX + Math.sin(angle) * length * scale * 0.3, rootY - length * scale * 0.55];
-    const half = (width * scale) / 2;
-    const toCss = (shade, alpha) =>
-      `rgb(${color.map((value) => Math.min(255, value * shade)).join(" ")} / ${alpha})`;
-    const gradient = context.createLinearGradient(rootX, rootY, ...tip);
-    gradient.addColorStop(0, toCss(rootShade, 0));
-    gradient.addColorStop(blades.rootFade, toCss(rootShade, 1));
-    gradient.addColorStop(1, toCss(tipShade, 1));
-    context.fillStyle = gradient;
-    context.beginPath();
-    context.moveTo(rootX - half, rootY);
-    context.quadraticCurveTo(bend[0] - half / 2, bend[1], ...tip);
-    context.quadraticCurveTo(bend[0] + half / 2, bend[1], rootX + half, rootY);
-    context.closePath();
-    context.fill();
+    const at = Math.floor(random() * grass.width * grass.height) * 4;
+    return [grassPixels[at], grassPixels[at + 1], grassPixels[at + 2]];
   }
 
   // How thick the grass is along an edge, from 0 (a thin spot) to 1 (a clump): a few soft waves of
@@ -116,7 +82,9 @@ export async function paintGrassBlades({
     list.sort((a, b) => a.y - b.y);
     const shifts = repeatWidth ? [-repeatWidth, 0, repeatWidth] : [0];
     for (const blade of list) {
-      for (const shift of shifts) paintBlade(context, { ...blade, x: blade.x + shift });
+      for (const shift of shifts) {
+        paintBlade(context, { ...blade, x: blade.x + shift }, scale, blades);
+      }
     }
     return canvas;
   }
@@ -166,9 +134,9 @@ export async function paintGrassBlades({
 
   // Blades along the edges of the gravel of a track part. At the near edge, the blades grow in the grass
   // in front of it and hide its bottom. At the far edge, a few short ones grow in the gravel itself, never
-  // on a sleeper or a rail. At a side, short ones grow next to it. At the near edge and the sides, some
+  // on a sleeper or a rail. At a side with grass below it, short ones grow next to it. At the near edge and the sides, some
   // short ones also creep into the gravel. All of them grow in clumps.
-  async function paintTrackEdges({ name, url, repeats = 1, seed }) {
+  async function paintTrackEdges({ name, url, repeats = 1, onlyNear = false, seed }) {
     const random = makeRandom(seed);
     const track = await load(url);
     const isRepeated = repeats > 1;
@@ -190,6 +158,7 @@ export async function paintGrassBlades({
     };
     const { height: longest, density, clumps } = blades;
     const toUnits = (px) => px / pxPerUnit;
+    const behind = Math.round((longest / 2) * pxPerUnit);
     const clumpAt = makeClumps(random, width);
     const list = [];
     for (let y = 0; y < height; y++) {
@@ -206,6 +175,10 @@ export async function paintGrassBlades({
         if (reach === 0) continue;
         const [wayX, wayY] = [towardX / reach, towardY / reach];
         const side = wayY > 0.5 ? "near" : wayY < -0.5 ? "far" : "side";
+        if (onlyNear && side !== "near") continue;
+        // Next to a sleeper that reaches out of the far edge, a blade would stand alone behind the gravel.
+        // Such a small spot turns gray in the WebP.
+        if (side === "side" && isTrack(x + Math.sign(wayX) * behind, y + behind)) continue;
         const clump = clumpAt(x);
         const kinds = side === "far" ? [side] : [side, "creep"];
         for (const kind of kinds) {

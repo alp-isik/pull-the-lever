@@ -38,8 +38,11 @@ function Land({ land, ground, track, mode }) {
         className="photo-land inset-x-0 bottom-0"
         style={{
           top: ground.y,
-          backgroundImage: toUrl(pictures.ground),
-          backgroundSize: `${ground.width}px ${ground.height}px`,
+          backgroundImage: ground.layers.map(({ name }) => toUrl(pictures[name])).join(", "),
+          backgroundSize: ground.layers
+            .map(({ width, height }) => `${width}px ${height}px`)
+            .join(", "),
+          backgroundBlendMode: "multiply",
         }}
       />
       {land.xs.map(({ x, isMirrored }) => (

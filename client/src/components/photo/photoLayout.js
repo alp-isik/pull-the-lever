@@ -7,6 +7,7 @@ import { getBorderPicture, getClouds, getTilePicture } from "../scene/backdrops.
 import {
   BORDER_FOOT,
   BORDER_ROWS,
+  GROUND_SIZES,
   HORIZON,
   TILE_WIDTH,
   TRACK_PIECE_WIDTH,
@@ -68,11 +69,14 @@ export function getPhotoPictures(hits, mode) {
   ];
 }
 
-// The pictures of the parts that placeLand places. mode: "day" or "night".
+// The pictures of the parts that placeLand places. mode: "day" or "night". light, waves and blades: the grass,
+// from the top one down.
 export function getLandPictures(mode) {
   const theme = mode === "night" ? "dark" : "light";
   return {
-    ground: `ground/${mode}`,
+    light: "ground/light",
+    waves: `ground/waves/${mode}`,
+    blades: `ground/blades/${mode}`,
     hills: getTilePicture("hills", LAND_TILE, theme),
     border: getBorderPicture("hills", theme),
     track: "tracks/straight",
@@ -179,7 +183,7 @@ function placeThings(hits, { isWide, half, side }) {
 //   shadow: { x, y, width, height } of the soft shadow at its feet.
 // - land: the picture of the hills and its border, with the clip that takes the clouds out of the sky.
 //   Its copies on both sides are mirrored, so the land runs on and no other tile loads.
-// - ground: the top of the grass, and the size of its picture. track: the same for the rails.
+// - ground: the top of the grass, and the size of each of its pictures. track: the same for the rails.
 // - tag: where the name of the player lies on the player's feet, or null.
 export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight }) {
   const isWide = width >= WIDE;
@@ -275,7 +279,14 @@ function placeLand({ tramX, depth, width, toX, toY, unit }) {
       borderY: rowY(borderTop),
       borderHeight: (borderBottom - borderTop) * unit,
     },
-    ground: { y: toY(footY + 40), width: 543 * unit, height: 170 * unit },
+    ground: {
+      y: toY(footY + 40),
+      layers: Object.entries(GROUND_SIZES).map(([name, size]) => ({
+        name,
+        width: size.width * unit,
+        height: size.height * unit,
+      })),
+    },
     track: {
       y: toY(depth + RAILS) - track.railsY * unit,
       width: TRACK_PIECE_WIDTH * unit,

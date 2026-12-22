@@ -163,44 +163,38 @@
   inset: 0;
 }
 
-/* Felt grass, one painted piece repeated. It is 543 by 170 units: 4 pieces across a tile and one
-   for each step down, so the grass lines up again after a step and on the next tile. It reaches
-   far above and below the stage for the steps. */
+/* The grass, a summer meadow: a soft light over the whole stage, waves of sun and shade across a tile, and
+   the blades, each a painted picture that repeats (scripts/art/ground.js). The sizes are GROUND_SIZES in
+   geometry.js. The upper two only make the blades darker. The ground reaches far above and below the stage
+   for the steps down. --ground-x, --ground-y (PaintedScene.jsx): how far the game has come, so the waves stay
+   in their place when the stage moves on to the next tile. */
 .scene-ground {
   position: absolute;
   inset: -50% 0;
-  background-image: url("./assets/scene/ground/day.webp");
-  background-size: calc(543 * var(--unit)) calc(170 * var(--unit));
+  background-image:
+    url("./assets/scene/ground/light.webp"), url("./assets/scene/ground/waves/day.webp"),
+    url("./assets/scene/ground/blades/day.webp");
+  background-blend-mode: multiply;
+  background-size:
+    calc(6516 * var(--unit)) calc(850 * var(--unit)),
+    calc(2172 * var(--unit)) calc(680 * var(--unit)),
+    calc(724 * var(--unit)) calc(340 * var(--unit));
+  background-position: calc(var(--ground-x) * var(--unit)) calc(var(--ground-y) * var(--unit));
 }
 
 :root[data-theme="dark"] .scene-ground {
-  background-image: url("./assets/scene/ground/night.webp");
-}
-
-/* A grass to choose (grassOptions.js): the blades, and over them the soft light and shade. The light is the
-   same picture by day and by night. It only makes the blades darker. */
-.scene-ground[style] {
-  --blades: var(--day);
-  background-image: var(--light), var(--blades);
-  background-blend-mode: multiply;
-  background-size:
-    calc(var(--light-width) * var(--unit)) calc(var(--light-height) * var(--unit)),
-    calc(var(--blades-width) * var(--unit)) calc(var(--blades-height) * var(--unit));
-  background-position: calc(var(--ground-x) * var(--unit)) calc(var(--ground-y) * var(--unit));
+  background-image:
+    url("./assets/scene/ground/light.webp"), url("./assets/scene/ground/waves/night.webp"),
+    url("./assets/scene/ground/blades/night.webp");
 }
 
 /* The grass gets darker to the front, below the lower track, so the ground has depth. It stays with the
    window when the tracks go a step down. */
-.scene-near:has(> .scene-drop > .scene-ground[style])::after {
+.scene-near::after {
   content: "";
   position: absolute;
   inset: calc(500 * var(--unit)) 0 0;
   background-image: linear-gradient(to bottom, transparent, rgb(22 62 12 / 0.34));
-}
-
-:root[data-theme="dark"] .scene-ground[style] {
-  --blades: var(--night);
-  background-image: var(--light), var(--blades);
 }
 
 /* A plant in the grass and its shadow, in the colors of the shadows of the sprites (Plants.jsx). */

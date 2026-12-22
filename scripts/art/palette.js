@@ -92,11 +92,11 @@ export const LAND_PAINTS = [
   },
 ];
 
-// The average color of the felt grass of the ground by day, as red, green and blue: the grass of the
+// The average color of the grass of the ground by day, as red, green and blue: the grass of the
 // hills after the land paints, so the ground runs on into them.
 export const GROUND_COLOR = [133, 175, 65];
 
-// The grass of the land near the tracks, which gets the blades of the felt (feltGrass in
+// The grass of the land near the tracks, which gets the grass of the ground (growGrass in
 // cut-backdrops.js): its hues (OKLCH degrees, fully between the middle two), how colorful and how light
 // it is, each from none to fully. A tree in the shade is darker, and the water and the stone have other
 // hues.

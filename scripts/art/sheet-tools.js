@@ -206,7 +206,62 @@ function pageHelpers() {
     return edge;
   }
 
-  return { load, halve, resize, toWebp, toPng, keyGreen, findBoxes, getEdge };
+  // A random number from 0 to 1 that is the same in each run for the same seed (mulberry32).
+  function makeRandom(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // One blade of grass, in units from its root: a thin leaf that bends a little and narrows to its tip. Its root
+  // fades out, so it grows out of the grass. blade: { x, y, length, width, lean, color }, lean in degrees.
+  // scale: the pixels in a unit. shade: how light the root and the tip are, times the color. rootFade: the
+  // share of the blade where its root fades out.
+  function paintBlade(
+    context,
+    { x, y, length, width, lean, color },
+    scale,
+    { shade: [rootShade, tipShade], rootFade },
+  ) {
+    const angle = (lean * Math.PI) / 180;
+    const [rootX, rootY] = [x * scale, y * scale];
+    const tip = [
+      rootX + Math.sin(angle) * length * scale,
+      rootY - Math.cos(angle) * length * scale,
+    ];
+    const bend = [rootX + Math.sin(angle) * length * scale * 0.3, rootY - length * scale * 0.55];
+    const half = (width * scale) / 2;
+    const toCss = (shade, alpha) =>
+      `rgb(${color.map((value) => Math.min(255, value * shade)).join(" ")} / ${alpha})`;
+    const gradient = context.createLinearGradient(rootX, rootY, ...tip);
+    gradient.addColorStop(0, toCss(rootShade, 0));
+    gradient.addColorStop(rootFade, toCss(rootShade, 1));
+    gradient.addColorStop(1, toCss(tipShade, 1));
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.moveTo(rootX - half, rootY);
+    context.quadraticCurveTo(bend[0] - half / 2, bend[1], ...tip);
+    context.quadraticCurveTo(bend[0] + half / 2, bend[1], rootX + half, rootY);
+    context.closePath();
+    context.fill();
+  }
+
+  return {
+    load,
+    halve,
+    resize,
+    toWebp,
+    toPng,
+    keyGreen,
+    findBoxes,
+    getEdge,
+    makeRandom,
+    paintBlade,
+  };
 }
 
 // Both sets of helpers as one piece of code, to pass to the browser.

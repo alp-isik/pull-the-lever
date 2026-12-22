@@ -28,6 +28,17 @@ export const TRACK_PIECE_WIDTH = 3 * SLEEPER_STEP;
 // The grass along the straight tracks is one picture as wide as a tile, so its clumps never repeat in
 // sight (scripts/art/grass-blades.js).
 export const TRACK_GRASS_PIECES = TILE_WIDTH / TRACK_PIECE_WIDTH;
+// The soft shade on the grass around the gravel reaches this far past the picture of a track part, above and
+// below it, and past the buffer stop. It lies under the tracks (scripts/art/ground.js).
+export const SHADE_ROOM = 48;
+// The grass of the ground is three pictures on top of each other, each of which repeats: a soft light over the
+// whole stage, waves of sun and shade, and the blades (scripts/art/ground.js). These are their sizes
+// (scene.css copies them). A width goes a whole number of times into 3 tiles, so the panorama loops.
+export const GROUND_SIZES = {
+  light: { width: STAGE.width, height: 5 * STEP },
+  waves: { width: TILE_WIDTH, height: 4 * STEP },
+  blades: { width: TILE_WIDTH / 3, height: 2 * STEP },
+};
 // The painted turnout lies between these two gaps between sleepers, so the straight tracks join
 // it without a jump.
 export const TURNOUT = { left: 10 * SLEEPER_STEP, right: 21 * SLEEPER_STEP };

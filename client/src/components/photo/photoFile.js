@@ -66,19 +66,24 @@ function fillBox(context, color, x, y, width, height, radius) {
   context.fill();
 }
 
-// Repeats a picture across the photo, down to the bottom of the box.
-function fillPattern(context, image, { y, width, height }, bottom) {
-  for (let top = y; top < bottom; top += height) {
-    for (let left = 0; left < WIDTH; left += width) {
-      // One px more, or thin lines show between the pieces.
-      context.drawImage(image, left, top, width + 1, height + 1);
-    }
-  }
+// Repeats a picture of this size across the photo, from y down to the bottom.
+function fillPattern(context, image, { y, width, height, bottom }) {
+  const pattern = context.createPattern(image, "repeat");
+  const scale = new DOMMatrix().scale(width / image.width, height / image.height);
+  pattern.setTransform(new DOMMatrix().translate(0, y).multiply(scale));
+  context.fillStyle = pattern;
+  context.fillRect(0, y, WIDTH, bottom - y);
 }
 
 function drawLand(context, images, { land, ground, track }) {
   const pictures = getLandPictures("day");
-  fillPattern(context, images.get(pictures.ground), ground, PHOTO_HEIGHT);
+  // From the blades up: the light and the waves only make them darker.
+  for (const { name, width, height } of ground.layers.toReversed()) {
+    context.globalCompositeOperation = name === "blades" ? "source-over" : "multiply";
+    const place = { y: ground.y, width, height, bottom: PHOTO_HEIGHT };
+    fillPattern(context, images.get(pictures[name]), place);
+  }
+  context.globalCompositeOperation = "source-over";
   const clip = new Path2D(land.clip);
   for (const { x, isMirrored } of land.xs) {
     context.save();
@@ -93,7 +98,7 @@ function drawLand(context, images, { land, ground, track }) {
     context.drawImage(border, 0, land.borderY, land.width, land.borderHeight);
     context.restore();
   }
-  fillPattern(context, images.get(pictures.track), track, track.y + 1);
+  fillPattern(context, images.get(pictures.track), { ...track, bottom: track.y + track.height });
 }
 
 function drawShadow(context, { x, y, width, height }) {

@@ -11,19 +11,22 @@ import {
   getBladeTurn,
   getStraightTracks,
   getTrackY,
+  SHADE_ROOM,
   TRACK_END_X,
   TRACK_GRASS_PIECES,
   TRACK_PIECE_WIDTH,
   TURNOUT,
 } from "./geometry.js";
-import { GRASS_BLADES_FOLDER, grassOption, SHADE_ROOM } from "./grassOptions.js";
 import { Picture } from "./Sprite.jsx";
 import { getPictureUrl, getSprite, PicturesToLoad, PLAYER_FRAMES } from "./sprites.js";
 
 // The name of the grass picture over a track part, in this mode.
 function getGrassName(part, mode) {
-  return `${GRASS_BLADES_FOLDER}/${part}/${mode === "dark" ? "night" : "day"}`;
+  return `grass-blades/${part}/${mode === "dark" ? "night" : "day"}`;
 }
+
+// The ID of the pattern with the soft shade of a straight track. id: the one of the track itself.
+const getShadeId = (id) => `${id}-shade`;
 
 // A picture that repeats along the straight tracks, for the defs of the SVG. pieces: how many straight
 // pieces of track it is wide. room: how far it reaches above and below the track.
@@ -51,13 +54,11 @@ export function TrackPattern({ id, grassId }) {
   return (
     <>
       <PiecePattern id={id} name="tracks/straight" />
-      {grassOption && (
-        <PiecePattern
-          id={`${id}-shade`}
-          href={getPictureUrl("ground/shade/straight")}
-          room={SHADE_ROOM}
-        />
-      )}
+      <PiecePattern
+        id={getShadeId(id)}
+        href={getPictureUrl("ground/shade/straight")}
+        room={SHADE_ROOM}
+      />
       {hasGrass && (
         <PiecePattern
           id={grassId}
@@ -172,20 +173,16 @@ export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatte
     ));
   return (
     <g className={`scene-tracks-${place}`} transform={`translate(${x} ${y})`}>
-      {grassOption && (
-        <>
-          {drawStraight("scene-grass", `${patternId}-shade`, SHADE_ROOM)}
-          <TrackPart
-            name="tracks/turnout"
-            x={TURNOUT.left}
-            railsY={getTrackY("top")}
-            href={getPictureUrl("ground/shade/turnout")}
-            room={SHADE_ROOM}
-            className="scene-grass"
-          />
-          {endedSide && <BufferStopShade railsY={getTrackY(endedSide)} />}
-        </>
-      )}
+      {drawStraight("scene-grass", getShadeId(patternId), SHADE_ROOM)}
+      <TrackPart
+        name="tracks/turnout"
+        x={TURNOUT.left}
+        railsY={getTrackY("top")}
+        href={getPictureUrl("ground/shade/turnout")}
+        room={SHADE_ROOM}
+        className="scene-grass"
+      />
+      {endedSide && <BufferStopShade railsY={getTrackY(endedSide)} />}
       {drawStraight("scene-sprite", patternId)}
       <TrackPart name="tracks/turnout" x={TURNOUT.left} railsY={getTrackY("top")} />
       <Blades isSet={!isNow && endSide === "bottom"} />
@@ -203,6 +200,15 @@ export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatte
       )}
       {endedSide && (
         <TrackPart name="tracks/buffer-stop" x={TRACK_END_X} railsY={getTrackY(endedSide)} />
+      )}
+      {endedSide && hasGrass && (
+        <TrackPart
+          name="tracks/buffer-stop"
+          x={TRACK_END_X}
+          railsY={getTrackY(endedSide)}
+          href={getSprite(getGrassName("tracks/buffer-stop", mode)).href}
+          className="scene-grass"
+        />
       )}
     </g>
   );

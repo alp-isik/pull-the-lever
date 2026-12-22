@@ -3,7 +3,7 @@
 // scared, crying and others) on the same spot at one size, makes the backdrops with their borders
 // (cut-backdrops.js, cut-borders.js),
 // stands the dead dolls up for the group photo of the end screen (stand-up.js),
-// makes the repeated felt grass of the ground and the plants in it, makes the night version of
+// makes the grass of the ground (ground.js) and cuts the plants in it, makes the night version of
 // the dolls, the ground and the plants by turning the light off, cuts the track parts (a straight
 // piece, the turnout, its two switch blades (turnout-blades.js) and the buffer stop), paints the
 // grass blades in front of what lies on the grass and along the gravel of the tracks
@@ -15,7 +15,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import * as prettier from "prettier";
-import { TRACK_GRASS_PIECES } from "../../client/src/components/scene/geometry.js";
+import {
+  GROUND_SIZES,
+  SHADE_ROOM,
+  TRACK_GRASS_PIECES,
+} from "../../client/src/components/scene/geometry.js";
 import { GROUND_COLOR, LEVER_COLORS, NIGHT_LAND, SKIN_PAINTS } from "./palette.js";
 import {
   BLADE_PARTS,
@@ -32,6 +36,7 @@ import {
   STANDING_PX_PER_UNIT,
   TRACK_PARTS,
   TRACK_PART_WIDTHS,
+  TRACK_SHADE,
   TRACK_SHEET,
   TRACK_UNITS_PER_PIXEL,
   TURNOUT_ART,
@@ -40,6 +45,7 @@ import { helpers, readSheet } from "./sheet-tools.js";
 import { cutBackdrops } from "./cut-backdrops.js";
 import { cutBorderPillar } from "./cut-borders.js";
 import { paintGrassBlades } from "./grass-blades.js";
+import { paintGround, paintTrackShades } from "./ground.js";
 import { standUpDolls } from "./stand-up.js";
 import { paintTurnout } from "./turnout-blades.js";
 
@@ -349,125 +355,6 @@ async function cutDolls({
   return results;
 }
 
-// Runs in the browser. Makes the grass of the ground from the grass swatch: a piece that repeats
-// without a seam, with only its small blades (no lighter or darker areas), at the grass color. The
-// night piece is the day piece with the light off. ground: see GROUND. Returns WebP for each mode.
-async function makeGround({ url, ground, color, nightLand, helpers }) {
-  const { load, resize, toWebp, turnLightOff } = new Function(`return (${helpers})()`)();
-  const { swatchPxPerUnit, blend, flatten, gain, pxPerUnit, quality } = ground;
-  const width = Math.floor(ground.width * swatchPxPerUnit);
-  const height = Math.floor(ground.height * swatchPxPerUnit);
-  const swatch = await load(url);
-
-  // A piece of the swatch as red, green and blue values. The patch is blend pixels bigger than the
-  // piece each way. Near its left and top edges, the piece blends into the pixels just past its right
-  // and bottom edges, so where two pieces meet, the pixels run on.
-  function cutPiece([x, y]) {
-    const patch = new OffscreenCanvas(width + blend, height + blend);
-    patch.getContext("2d").drawImage(swatch, -x, -y);
-    const source = patch.getContext("2d").getImageData(0, 0, patch.width, patch.height).data;
-    const read = (px, py, channel) => source[(py * patch.width + px) * 4 + channel];
-    // A row of the piece: near the left edge it blends into the pixels past the right edge.
-    const readRow = (px, py, channel) => {
-      const share = Math.min(1, px / blend);
-      if (share === 1) {
-        return read(px, py, channel);
-      }
-      return read(px, py, channel) * share + read(px + width, py, channel) * (1 - share);
-    };
-    const piece = new Float32Array(width * height * 3);
-    for (let py = 0; py < height; py++) {
-      const share = Math.min(1, py / blend);
-      for (let px = 0; px < width; px++) {
-        for (let channel = 0; channel < 3; channel++) {
-          let value = readRow(px, py, channel);
-          if (share < 1) {
-            value = value * share + readRow(px, py + height, channel) * (1 - share);
-          }
-          piece[(py * width + px) * 3 + channel] = value;
-        }
-      }
-    }
-    return piece;
-  }
-
-  // The average of each value and its neighbors up to radius away, first across, then down. It wraps
-  // around the edges, as the piece repeats.
-  function blur(values, radius) {
-    const size = 2 * radius + 1;
-    const across = new Float32Array(values.length);
-    for (let py = 0; py < height; py++) {
-      const at = (px) => values[py * width + ((px + width) % width)];
-      let sum = 0;
-      for (let step = -radius; step <= radius; step++) sum += at(step);
-      for (let px = 0; px < width; px++) {
-        across[py * width + px] = sum / size;
-        sum += at(px + radius + 1) - at(px - radius);
-      }
-    }
-    const result = new Float32Array(values.length);
-    for (let px = 0; px < width; px++) {
-      const at = (py) => across[((py + height) % height) * width + px];
-      let sum = 0;
-      for (let step = -radius; step <= radius; step++) sum += at(step);
-      for (let py = 0; py < height; py++) {
-        result[py * width + px] = sum / size;
-        sum += at(py + radius + 1) - at(py - radius);
-      }
-    }
-    return result;
-  }
-  const blurTimes = (values, radius, times) =>
-    Array.from({ length: times }).reduce((result) => blur(result, radius), values);
-
-  // Each pixel divided by the soft light around it: every area gets the same light, and only the
-  // blades stay. Three blurs in a row come close to a soft one.
-  const piece = cutPiece([0, 0]);
-  const light = Float32Array.from(
-    { length: width * height },
-    (_, at) => piece[at * 3] * 0.3 + piece[at * 3 + 1] * 0.59 + piece[at * 3 + 2] * 0.11,
-  );
-  const around = blurTimes(light, flatten, 3);
-  const even = piece.map((value, at) => value / around[Math.floor(at / 3)]);
-  const averages = [0, 1, 2].map(
-    (channel) =>
-      even.reduce((sum, value, at) => (at % 3 === channel ? sum + value : sum), 0) /
-      (width * height),
-  );
-  // The blades stand out gain times as much, around the grass color.
-  const canvas = new OffscreenCanvas(width, height);
-  const pixels = new Uint8ClampedArray(width * height * 4);
-  for (let pixel = 0; pixel < width * height; pixel++) {
-    for (let channel = 0; channel < 3; channel++) {
-      const share = even[pixel * 3 + channel] / averages[channel];
-      pixels[pixel * 4 + channel] = color[channel] * (1 + gain * (share - 1));
-    }
-    pixels[pixel * 4 + 3] = 255;
-  }
-  canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
-
-  // Makes it smaller as 3 by 3 pieces, and keeps the middle one, so the edges still meet.
-  async function save() {
-    const [smallWidth, smallHeight] = [ground.width, ground.height].map((size) =>
-      Math.round(size * pxPerUnit),
-    );
-    const tiled = new OffscreenCanvas(width * 3, height * 3);
-    for (let column = 0; column < 3; column++) {
-      for (let row = 0; row < 3; row++) {
-        tiled.getContext("2d").drawImage(canvas, column * width, row * height);
-      }
-    }
-    const small = new OffscreenCanvas(smallWidth, smallHeight);
-    small
-      .getContext("2d")
-      .drawImage(resize(tiled, smallWidth * 3, smallHeight * 3), -smallWidth, -smallHeight);
-    return toWebp(small, quality);
-  }
-  const day = await save();
-  turnLightOff({ canvas, pixels, width, height }, nightLand);
-  return { day, night: await save() };
-}
-
 // Runs in the browser. Cuts the plants off a sheet: keys out the green, cuts each cell to its paint, so the
 // foot of a plant is the bottom edge, and gives them all the scale of the sheet. The night picture is the
 // day one with the light off, like the grass it stands on. Returns WebP for each mode, and the size, for each
@@ -573,21 +460,26 @@ try {
   const page = await browser.newPage();
   const sizes = { pxPerUnit: PX_PER_UNIT, edgeBand: EDGE_BAND, backdrops: {}, sprites: {} };
 
-  const ground = await page.evaluate(makeGround, {
-    url: readSheet(GROUND.source),
+  const ground = await page.evaluate(paintGround, {
+    urls: Object.fromEntries(
+      Object.entries(GROUND.sheets).map(([name, sheet]) => [name, readSheet(sheet)]),
+    ),
     ground: GROUND,
+    sizes: GROUND_SIZES,
     color: GROUND_COLOR,
     nightLand: NIGHT_LAND,
     helpers,
   });
-  for (const [mode, base64] of Object.entries(ground)) {
-    saveImage(`ground/${mode}`, base64);
+  saveImage("ground/light", ground.light);
+  for (const mode of ["day", "night"]) {
+    saveImage(`ground/blades/${mode}`, ground.blades[mode]);
+    saveImage(`ground/waves/${mode}`, ground.waves[mode]);
   }
-  const feltUrls = Object.fromEntries(
-    Object.entries(ground).map(([mode, base64]) => [mode, `data:image/webp;base64,${base64}`]),
+  const farGrassUrls = Object.fromEntries(
+    Object.entries(ground.far).map(([mode, base64]) => [mode, `data:image/png;base64,${base64}`]),
   );
 
-  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, feltUrls);
+  const { boxes, joinEnd } = await cutBackdrops(page, saveImage, farGrassUrls);
   sizes.backdrops = boxes;
   for (const mode of ["day", "night"]) sizes.sprites[`water-end/${mode}`] = joinEnd;
   sizes.borderPillar = await cutBorderPillar(page, saveImage);
@@ -637,13 +529,32 @@ try {
     }
   }
 
+  const getTrackUrl = (part) => `data:image/webp;base64,${trackPictures[`tracks/${part}`]}`;
+  const trackShades = await page.evaluate(paintTrackShades, {
+    parts: ["straight", "turnout", "buffer-stop"].map((name) => ({
+      name,
+      url: getTrackUrl(name),
+      isRepeated: name === "straight",
+      hasEnd: name === "buffer-stop",
+    })),
+    shade: TRACK_SHADE,
+    room: SHADE_ROOM,
+    pxPerUnit: PX_PER_UNIT,
+    helpers,
+  });
+  for (const [name, base64] of Object.entries(trackShades)) {
+    saveImage(`ground/shade/${name}`, base64);
+  }
+
   const grassBlades = await page.evaluate(paintGrassBlades, {
-    feltUrl: feltUrls.day,
+    grassUrl: `data:image/png;base64,${ground.middle}`,
     strips: GRASS_STRIPS,
-    tracks: ["straight", "turnout"].map((part, index) => ({
+    tracks: ["straight", "turnout", "buffer-stop"].map((part, index) => ({
       name: `tracks/${part}`,
-      url: `data:image/webp;base64,${trackPictures[`tracks/${part}`]}`,
+      url: getTrackUrl(part),
       repeats: part === "straight" ? TRACK_GRASS_PIECES : 1,
+      // Its other edges are the wood of the stop, high above the grass.
+      onlyNear: part === "buffer-stop",
       seed: index + 1,
     })),
     blades: GRASS_BLADES,
