@@ -5,6 +5,7 @@
 // so the camera also steps down with the tram (geometry.js).
 // Each part plays from a time worked out in timing.js, so the parts stay in step without a check
 // on every frame.
+// A rewind plays the drive after a vote backwards, all its parts on one clock.
 // Everything moves with transform and opacity only, so the browser can play it off the main
 // thread.
 import { animateFace } from "../cast/DollPictures.jsx";
@@ -46,6 +47,9 @@ const FADE_OUT_MS = 250;
 // A derailed tram flies this high above the straight way from the rails to the grass, and its nose
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
+// A rewind is a bit faster than the drive, and it never takes longer than this.
+const REWIND_SPEED = 1.3;
+const LONGEST_REWIND_MS = 2600;
 const DERAIL_TURN = 12;
 
 // The poses of a whole drive on a route, each with its time as a share of the drive (offset). There is
@@ -249,6 +253,24 @@ export function startDrive(root, side, stakes, { isOver, handFrame }) {
     animations.forEach((animation) => animation.finish());
   }
   return animations;
+}
+
+// Runs the drive of startDrive back, from where it is now to the moment of the vote. animations: those of the drive.
+// Returns how long that takes, in ms.
+export function rewindDrive(animations) {
+  // They all started together, and each one stands still at its own end. So the furthest one knows the time.
+  const drivenMs = Math.max(...animations.map(({ currentTime }) => currentTime));
+  const speed = Math.max(REWIND_SPEED, drivenMs / LONGEST_REWIND_MS);
+  const rewindMs = drivenMs / speed;
+  const startTime = document.timeline.currentTime + rewindMs;
+  for (const animation of animations) {
+    // The browser drops an animation that is over when a later one covers it. Backwards it shows again.
+    animation.persist();
+    animation.playbackRate = -speed;
+    // Not reverse(): it starts each one at its own end, and then they are out of step.
+    animation.startTime = startTime;
+  }
+  return rewindMs;
 }
 
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it

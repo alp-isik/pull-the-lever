@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { getDilemmas, sendVote } from "../api.js";
+import { changeVote, getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
 import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
@@ -28,7 +28,7 @@ import {
   preloadTram,
   waitForPictures,
 } from "../components/scene/pictures/sprites.js";
-import { changeTram, getTram } from "../components/scene/tram/trams.js";
+import { changeTram, getTram, keepTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { sceneBox, skyRoom } from "../styles/classes.js";
 
@@ -38,6 +38,7 @@ const REMOVED_DILEMMA_MESSAGE = {
 };
 
 const SAVING_TEXT = "Saving your vote…";
+const REWOUND_TEXT = "The question is open again. Pick a track.";
 // While the player is away with the trolley, and in a question where he stays on the track (ride/).
 const RIDE_TEXT_ID = "ride-text";
 const RIDE_TEXT = "You are on the trolley. Pick when you are back.";
@@ -70,6 +71,9 @@ export default function PlayPage() {
   const [message, setMessage] = useState(null);
   // Goes up when the tram must start its drive again (restartDrive).
   const [driveCount, setDriveCount] = useState(0);
+  // True from a press on "Rewind" until the next pick. The pick and its results stay until the drive has run back
+  // in the scene, and then the question is open again (openQuestion).
+  const [isRewound, setIsRewound] = useState(false);
   // The panorama tile of this dilemma's scene. Each "Next dilemma" goes on to the next tile.
   const [tile, setTile] = useState(0);
   // How many steps down the tracks have gone: one for each pull (geometry.js: STEP).
@@ -210,6 +214,13 @@ export default function PlayPage() {
   const isLastDilemma = nextIndex === dilemmas.length;
   const nextTile = getTileNumber(tile, 1);
 
+  // How every question starts: no pick, and no results. The end of a question is getRoundEnd (cast/lineup.js).
+  function clearAnswer() {
+    setPickedOptionId(null);
+    setResults(null);
+    setAreResultsShown(false);
+  }
+
   // Show the dilemma at index in list, or the end screen when index is past the end.
   // flushSync draws the new dilemma at once, so its question can take the focus. The end screen has
   // no heading yet: it takes the focus itself when its numbers have loaded.
@@ -222,10 +233,9 @@ export default function PlayPage() {
       setIsArriving(round !== null);
       setDilemmas(list);
       setCurrentIndex(index);
-      setPickedOptionId(null);
+      clearAnswer();
       setPointedOptionId(null);
-      setResults(null);
-      setAreResultsShown(false);
+      setIsRewound(false);
       setMessage(newMessage);
     });
     const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
@@ -276,10 +286,12 @@ export default function PlayPage() {
       return;
     }
     startDrive(optionId);
+    // The list has a pick of this dilemma only after a rewind. The server keeps that vote until the new one comes.
+    const saveVote = dilemma.pickedOptionId === null ? sendVote : changeVote;
     let voteResults;
     let readyTime;
     try {
-      [voteResults, readyTime] = await Promise.all([sendVote(dilemma.id, optionId), whenReady]);
+      [voteResults, readyTime] = await Promise.all([saveVote(dilemma.id, optionId), whenReady]);
     } catch (error) {
       handleVoteError(error);
       return;
@@ -300,6 +312,7 @@ export default function PlayPage() {
   function startDrive(optionId) {
     hitTime.current = getHitTime(Math.max(performance.now(), arrivalTime.current));
     setPickedOptionId(optionId);
+    setIsRewound(false);
     setIsAnswerLate(false);
     setMessage(null);
   }
@@ -355,6 +368,25 @@ export default function PlayPage() {
     setMessage({ tone: "error", text: getVoteErrorMessage(error) });
   }
 
+  // Runs the same question back, for a wrong press. The results hide, and the scene plays the drive backwards.
+  function rewind() {
+    if (isMovingOn.current) {
+      return;
+    }
+    // After a derail the game had another tram already. The one in the scene gets whole again.
+    keepTram(tram);
+    nextBackdrop.current = null;
+    setAreResultsShown(false);
+    setIsRewound(true);
+    showPageTop();
+  }
+
+  // The scene is back at the moment before the vote.
+  function openQuestion() {
+    clearAnswer();
+    announce(REWOUND_TEXT);
+  }
+
   async function goToNextDilemma() {
     if (isMovingOn.current) {
       return;
@@ -374,6 +406,7 @@ export default function PlayPage() {
   }
 
   const hasPicked = pickedOptionId !== null;
+  const isRewinding = isRewound && hasPicked;
   // The tram has arrived, and every picture is there.
   const canSceneMove = isReady && !isArriving;
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
@@ -410,6 +443,8 @@ export default function PlayPage() {
             <PaintedScene
               key={`${dilemma.id}-${driveCount}`}
               pickedSide={canSceneMove ? pickedSide : null}
+              isRewound={isRewound}
+              onRewound={openQuestion}
               waitingSide={waitingSide}
               stakes={getStakes(dilemma.options)}
               tram={tram}
@@ -432,6 +467,7 @@ export default function PlayPage() {
           options={dilemma.options}
           pickedOptionId={pickedOptionId}
           results={results}
+          isRewinding={isRewinding}
           canPreload={picturesToLoad !== "shown"}
           waitTextId={ride ? RIDE_TEXT_ID : null}
           onPick={pickOption}
@@ -457,6 +493,7 @@ export default function PlayPage() {
               isShown={areResultsShown}
               isLastDilemma={isLastDilemma}
               nextButtonRef={nextButtonRef}
+              onRewind={rewind}
               onNext={goToNextDilemma}
             />
           )}

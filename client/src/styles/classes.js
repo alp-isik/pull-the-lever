@@ -11,6 +11,15 @@ export const primaryButton = `toy-main ${bigButton}`;
 
 export const secondaryButton = `toy-second ${bigButton}`;
 
+// The button to the next dilemma stays in the middle, and Rewind stands on its left. Where that has no room, both move
+// a bit to the right, and with a very big browser font Rewind stands under it.
+export const nextRow =
+  "grid w-full grid-cols-[1fr_auto_1fr] max-[19rem]:flex max-[19rem]:flex-col-reverse max-[19rem]:items-center max-[19rem]:gap-2";
+
+// As high as the button next to it, but quieter. On a phone the word is under the icon.
+export const rewindButton =
+  "toy-second toy-button toy-press mr-3 inline-flex items-center justify-center gap-2 justify-self-end px-5 pt-[11.5px] pb-[16.5px] font-semibold max-sm:mr-2 max-sm:flex-col max-sm:gap-0 max-sm:px-2 max-sm:pt-[5px] max-sm:pb-[10px] max-sm:text-xs max-[19rem]:mr-0 short-wide:mr-2 short-wide:flex-col short-wide:gap-0 short-wide:px-2 short-wide:pt-[5px] short-wide:pb-[10px] short-wide:text-xs";
+
 // Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
 export const largePrimaryButton = `${primaryButton} px-12 text-lg max-[19rem]:px-8`;
 

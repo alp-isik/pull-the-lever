@@ -14,6 +14,7 @@
 //    of the next city (ride/).
 // 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
 //    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
+//    "Rewind" plays all of it backwards, and the player picks again.
 // 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on from the round before, which
 //    stays where it ended (arrivingFrom).
 // Two labels change a round (cast.js): "You" puts the player on the lower track, and passengers sit in the tram,
@@ -33,9 +34,10 @@ import Plants from "./land/Plants.jsx";
 import Sky from "./land/Sky.jsx";
 import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
 import { getCameraRests, getCameraTransform, getDropTransform } from "./motion/camera.js";
-import { getArrivalSeconds, startArrival, startDrive } from "./motion/drive.js";
+import { getArrivalSeconds, rewindDrive, startArrival, startDrive } from "./motion/drive.js";
+import { prefersReducedMotion } from "./motion/timing.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
-import { playArrivalSounds, playDriveSounds } from "./sound/sceneSounds.js";
+import { playArrivalSounds, playDriveSounds, playRewindSound } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import { WAITING_POSE } from "./tram/tramPose.js";
 import useTramChange from "./tram/useTramChange.js";
@@ -46,6 +48,8 @@ import useStaging, { getStaging } from "./useStaging.js";
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
 // atRiskSide: the side the player points at before the vote, or null.
 // waitingSide: the picked side while the tram can not go yet, or null. pickedSide comes when it goes.
+// isRewound: true from a press on "Rewind" until the next pick. While pickedSide is still there, the drive runs back.
+// onRewound: runs when it is back, and takes pickedSide away.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: gets the new city after a ride. null while the tram can not change now.
 // onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
@@ -70,6 +74,8 @@ export default function PaintedScene(props) {
 // isCut: the drive of this moment has played already, in the staging before.
 function Scene({
   pickedSide = null,
+  isRewound = false,
+  onRewound = null,
   stakes,
   tram,
   onTramChange = null,
@@ -102,6 +108,7 @@ function Scene({
   const handFrame = useReach({
     isPointed: (waitingSide ?? atRiskSide) === "bottom" && lineups.bottom.place !== "lever",
     isPulled: pickedSide === "bottom",
+    isRewound,
   });
   // useId gives IDs that no other element on the page has.
   const baseId = useId();
@@ -129,6 +136,9 @@ function Scene({
     startDrive(stage, pickedSide, stakes, { isOver, handFrame }),
   );
   const playDriveNow = useEffectEvent(() => playDriveSounds(pickedSide, stakes));
+  const hasRewound = useEffectEvent(() => isRewound);
+  // The drive of this vote, as { animations, stopSounds }, for a rewind.
+  const drive = useRef(null);
   // True until the player picks again, when the drive is over as the scene mounts.
   const isDriveOver = useRef(isCut && pickedSide !== null);
   useLayoutEffect(() => {
@@ -139,15 +149,41 @@ function Scene({
     const stage = stageRef.current;
     const animations = startDriveNow(stage, isDriveOver.current);
     const stopSounds = isDriveOver.current ? null : playDriveNow();
+    drive.current = { animations, stopSounds };
     return () => {
       animations.forEach((animation) => animation.cancel());
       stopSounds?.();
-      if (pickedSide === "bottom") {
+      // A rewind has put the lever back already.
+      if (pickedSide === "bottom" && !hasRewound()) {
         animateLeverBack(stage);
         animateBlades(stage, true);
       }
     };
   }, [pickedSide]);
+
+  // The drive runs back, and then the question is open again. With reduced motion it cuts back, and so does a scene
+  // that mounts in the middle of a rewind, after a turn of the phone.
+  const isRewinding = isRewound && pickedSide !== null;
+  const mustCutBack = useRef(isRewinding);
+  const finishRewind = useEffectEvent(() => onRewound());
+  useLayoutEffect(() => {
+    if (!isRewinding) {
+      mustCutBack.current = false;
+      return;
+    }
+    drive.current.stopSounds?.();
+    if (mustCutBack.current || prefersReducedMotion()) {
+      finishRewind();
+      return;
+    }
+    const stopSound = playRewindSound();
+    // A timer, so a missing animation can never keep the player from going on.
+    const timer = setTimeout(() => finishRewind(), rewindDrive(drive.current.animations));
+    return () => {
+      clearTimeout(timer);
+      stopSound();
+    };
+  }, [isRewinding]);
 
   const { getFirstFace, getFace, isPleading } = useFaces({
     act,

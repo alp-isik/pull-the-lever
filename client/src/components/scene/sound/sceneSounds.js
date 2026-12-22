@@ -127,6 +127,8 @@ const RAILS_CUT_SECONDS = 0.1;
 // The hit is heard alone: the music comes back this long after the last one. A crash rings longer.
 const MUSIC_WAIT_SECONDS = 0.8;
 const MUSIC_WAIT_AFTER_CRASH_SECONDS = 1.6;
+// A short rewind ends before its sound.
+const REWIND_FADE_SECONDS = 0.1;
 
 let fadeOutRails = () => {};
 
@@ -194,6 +196,16 @@ export function playDriveSounds(side, stakes) {
   const stopMoments = playMoments(moments);
   return () => {
     stopMoments();
+    returnMusic();
+  };
+}
+
+// The drive goes back (drive.js: rewindDrive), with one sound and no music. Returns a function that stops it.
+export function playRewindSound() {
+  hushMusic();
+  const fadeOutRewind = playSound("rewind");
+  return () => {
+    fadeOutRewind(REWIND_FADE_SECONDS);
     returnMusic();
   };
 }

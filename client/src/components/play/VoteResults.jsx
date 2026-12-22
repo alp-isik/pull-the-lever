@@ -1,14 +1,22 @@
-// What shows under the answers after a vote: the result in words, and the button to the next dilemma.
-import { inQuestionRoom, primaryButton } from "../../styles/classes.js";
-import { ArrowRightIcon } from "../icons.jsx";
+// What shows under the answers after a vote: the result in words, the button to the next dilemma, and the quiet one
+// next to it that runs this one back.
+import { inQuestionRoom, nextRow, primaryButton, rewindButton } from "../../styles/classes.js";
+import { ArrowRightIcon, RewindIcon } from "../icons.jsx";
 
 // texts: from describeResults in voteTexts.js. isShown: false until the tram hits. Until then the
 // block is invisible, but takes its room. On an upright phone the words take the place of the question, so the
 // button is right under the answers and the scene has the room between them.
-export default function VoteResults({ texts, isShown, isLastDilemma, nextButtonRef, onNext }) {
+export default function VoteResults({
+  texts,
+  isShown,
+  isLastDilemma,
+  nextButtonRef,
+  onRewind,
+  onNext,
+}) {
   return (
     <div
-      className={`flex flex-col items-center gap-2 short:gap-1.5 ${isShown ? "fade-up-parts" : "invisible"}`}
+      className={`flex w-full flex-col items-center gap-2 short:gap-1.5 ${isShown ? "fade-up-parts" : "invisible"}`}
     >
       <div
         className={`${inQuestionRoom} flex flex-col items-center gap-2 max-sm:z-1 max-sm:justify-center max-sm:gap-0.5 sm:short:gap-1.5`}
@@ -28,10 +36,18 @@ export default function VoteResults({ texts, isShown, isLastDilemma, nextButtonR
           )}
         </div>
       </div>
-      <button ref={nextButtonRef} type="button" className={primaryButton} onClick={onNext}>
-        {isLastDilemma ? "See your results" : "Next dilemma"}
-        <ArrowRightIcon />
-      </button>
+      <div className={nextRow}>
+        <button type="button" className={rewindButton} onClick={onRewind}>
+          <RewindIcon />
+          <span>
+            Rewind<span className="sr-only"> and pick again</span>
+          </span>
+        </button>
+        <button ref={nextButtonRef} type="button" className={primaryButton} onClick={onNext}>
+          {isLastDilemma ? "See your results" : "Next dilemma"}
+          <ArrowRightIcon />
+        </button>
+      </div>
     </div>
   );
 }

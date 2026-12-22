@@ -48,6 +48,11 @@ export function sendVote(dilemmaId, optionId) {
   return sendJson("POST", `/dilemmas/${dilemmaId}/votes`, { optionId });
 }
 
+// After a rewind: this vote takes the place of the player's old one.
+export function changeVote(dilemmaId, optionId) {
+  return sendJson("PUT", `/dilemmas/${dilemmaId}/votes`, { optionId });
+}
+
 export function getPlayerSummary() {
   return request("/players/me/summary");
 }

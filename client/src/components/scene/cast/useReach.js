@@ -13,16 +13,16 @@ const START_MS = 100;
 const canHover = () => matchMedia("(hover: hover)").matches;
 
 // isPointed: the player points at “Pull it”, and an answer counts now. isPulled: the lever is on its way over, or it is
-// there.
+// there. isRewound: a rewind put the lever back, so the hand is where it was at the vote, and goes on from there.
 // Returns the frame of the player to show. During a pull it stays as it was at the vote, so the pull goes on from there.
-export default function useReach({ isPointed, isPulled }) {
+export default function useReach({ isPointed, isPulled, isRewound }) {
   const [frame, setFrame] = useState(0);
   const [wasPulled, setWasPulled] = useState(isPulled);
   // After a vote that failed, the lever goes back and he lets it go. Until then the hand stays down.
   const isFreeAt = useRef(0);
   if (wasPulled !== isPulled) {
     setWasPulled(isPulled);
-    if (!isPulled) {
+    if (!isPulled && !isRewound) {
       setFrame(0);
     }
   }

@@ -16,7 +16,7 @@ import { watchSounds } from "./watch-sounds.js";
 export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 export const MUSIC = "marty-gots-a-plan-loop";
 // Every file but the music.
-export const SHORT_SOUND_COUNT = 49;
+export const SHORT_SOUND_COUNT = 50;
 // How far a sound may be from its moment in the motion: three frames at 60 fps.
 export const MAX_LATE_MS = 50;
 // The voices of 5 people start in this time, each one a bit after the one before.

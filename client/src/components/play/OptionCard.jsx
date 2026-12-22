@@ -47,9 +47,10 @@ function ResultPercent({ result, totalVotes }) {
 
 // iconSrc: a picture of the lever in this answer's position.
 // result: this option's votes and percent, or null before the vote. totalVotes: the votes of all
-// options. onPointAt(optionId) runs when the mouse, a finger or the keyboard focus enters the card,
-// and onPointAt(null) when it leaves, also when a touch becomes a scroll. The Play page uses it to
-// show who is on this option's track.
+// options. isRewinding: the percent is gone, and the bar runs empty.
+// onPointAt(optionId) runs when the mouse, a finger or the keyboard focus enters the card, and
+// onPointAt(null) when it leaves, also when a touch becomes a scroll. The Play page uses it to show who is
+// on this option's track.
 // waitTextId: the id of the text on the page that says why the card takes no answer for a moment, or null.
 // onPick also runs for a press then: the page knows what to do with it.
 export default function OptionCard({
@@ -61,6 +62,7 @@ export default function OptionCard({
   waitTextId,
   result,
   totalVotes,
+  isRewinding,
   onPick,
   onPointAt,
 }) {
@@ -73,6 +75,7 @@ export default function OptionCard({
     onPick(option.id);
   }
 
+  const isPercentShown = result !== null && !isRewinding;
   const canPick = !isLocked && waitTextId === null;
   return (
     <button
@@ -114,9 +117,9 @@ export default function OptionCard({
             {option.text}
           </span>
           <span
-            className={`min-w-[2.95em] shrink-0 text-right text-base font-extrabold tabular-nums max-[24.375rem]:text-[0.9375rem] sm:text-xl short-wide:text-base ${result ? "" : "invisible"}`}
+            className={`min-w-[2.95em] shrink-0 text-right text-base font-extrabold tabular-nums max-[24.375rem]:text-[0.9375rem] sm:text-xl short-wide:text-base ${isPercentShown ? "" : "invisible"}`}
           >
-            {result ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
+            {isPercentShown ? <ResultPercent result={result} totalVotes={totalVotes} /> : "0%"}
           </span>
         </span>
 
@@ -137,7 +140,7 @@ export default function OptionCard({
       {result && (
         <span className="toy-groove absolute inset-x-2.5 bottom-[14px] h-[6px] sm:inset-x-5 short:bottom-[12px] short:h-[5px] short-wide:inset-x-2.5">
           <span
-            className={`toy-bar bar-grow block h-full ${isPicked ? "bg-main" : "bg-middle"}`}
+            className={`toy-bar ${isRewinding ? "bar-shrink" : "bar-grow"} block h-full ${isPicked ? "bg-main" : "bg-middle"}`}
             style={{ width: `${result.percent}%` }}
           />
         </span>

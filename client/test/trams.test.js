@@ -70,6 +70,15 @@ describe("the tram of a game", () => {
     }
   });
 
+  test("the crashed one comes back after a rewind, and stays after a reload", async () => {
+    stubStorage({ tram: "oslo" });
+    const { changeTram, getTram, keepTram } = await loadPage();
+    changeTram();
+    keepTram("oslo");
+    expect(getTram()).toBe("oslo");
+    expect((await loadPage()).getTram()).toBe("oslo");
+  });
+
   test("a saved name that is no tram gives a new one", async () => {
     stubStorage({ tram: "atlantis" });
     const { getTram } = await loadPage();

@@ -128,6 +128,17 @@ main {
   }
 }
 
+/* On a rewind they run empty again. */
+.bar-shrink {
+  animation: bar-shrink 0.4s ease-in forwards;
+}
+
+@keyframes bar-shrink {
+  to {
+    width: 0;
+  }
+}
+
 /* Short fade-in for things that appear after a vote. PlayPage.jsx shows the results text when
    the tram hits, so it fades in at once. */
 .fade-up {

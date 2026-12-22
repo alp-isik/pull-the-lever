@@ -44,7 +44,9 @@ export function takeNextTram() {
   return keepTram(getNextTram());
 }
 
-function keepTram(tram) {
+// Makes this one the tram of the game: also the one that crashed, when the player runs the question back.
+// Returns it.
+export function keepTram(tram) {
   currentTram = tram;
   save(STORAGE_KEY, currentTram);
   return currentTram;
