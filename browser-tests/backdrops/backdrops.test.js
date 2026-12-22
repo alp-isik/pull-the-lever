@@ -75,6 +75,9 @@ for (const { tram, theme, picture } of [
   });
 }
 
+// The tram can change again when the player is back at the lever.
+const waitForPlayer = () => page.waitForFunction(() => !document.querySelector(".scene-rider"));
+
 test("a click on the tram changes the backdrop with it", async () => {
   await openPage("/", { tram: "istanbul" });
   await getTramButton().click();
@@ -106,7 +109,7 @@ test("a click on the tram changes the backdrop with it", async () => {
   }
   assert.deepEqual(await getShown(), ["oslo/day-1", "oslo/day-1"]);
 
-  await page.waitForTimeout(1200);
+  await waitForPlayer();
   await getTramButton().click();
   await waitForShown(["lisbon/day-1", "lisbon/day-1"]);
   // After the blend only the new backdrop stays on the page.
@@ -207,7 +210,7 @@ test("a new tram on a question gets the tile of that question, and joins the old
   assert.deepEqual(new Set(page.backdrops), new Set(["hills/day-2"]));
 
   // The river runs on from Melbourne to Istanbul, so only the pillar stays.
-  await page.waitForTimeout(1200);
+  await waitForPlayer();
   await getTramButton().click();
   await waitForShown(["melbourne/day-1", "istanbul/day-2"]);
   assert.deepEqual([await joinEnd.count(), await pillar.count()], [0, 1]);
@@ -216,8 +219,11 @@ test("a new tram on a question gets the tile of that question, and joins the old
 test("after a change and a derail, the next question waits for the join with the new tram's land", async () => {
   await openPage("/play", { tram: "melbourne" });
   const letGo = await holdRequests(page, "**/water-end/**");
-  // The answer comes while the tram of Melbourne still backs out, and the one of the countryside derails.
+  // The answer comes as soon as the player is back, and the tram of the countryside derails.
   await getTramButton().click();
+  // Before the ride starts, an answer would go with the old tram.
+  await page.locator(".scene-rider").waitFor({ state: "attached" });
+  await waitForPlayer();
   await getAnswer(page, "bottom").click();
   await waitForShown(["hills/day-1", "hills/day-1", "hills/day-2"]);
   const next = page.getByRole("button", { name: "Next dilemma" });

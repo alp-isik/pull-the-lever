@@ -178,6 +178,28 @@ test("no answer counts while he is away, the cards say why, and a press on one m
   assert.deepEqual(page.errors, []);
 });
 
+for (const waitMs of [0, 8, 20, 40, 80]) {
+  test(`an answer ${waitMs} ms after the click on the tram: a vote or a ride, never both`, async () => {
+    await openQuestion();
+    await getButton().hover();
+    await page.waitForTimeout(400);
+    await page.evaluate((waitMs) => {
+      document.querySelector(".scene-tram-button").click();
+      const answer = [...document.querySelectorAll("main button")].find((button) =>
+        button.textContent.includes("Leave it"),
+      );
+      setTimeout(() => answer.click(), waitMs);
+    }, waitMs);
+    await page.waitForTimeout(600);
+    const hasVoted = (await page.getByText("Your pick").count()) === 1;
+    const isGone = (await countRiders()) > 0;
+    assert.notEqual(hasVoted, isGone);
+    // A vote goes with the old tram.
+    assert.equal(await getSavedTram(), CITIES[hasVoted ? 0 : 1]);
+    assert.deepEqual(page.errors, []);
+  });
+}
+
 test("the people on the tracks look after him, and nobody is in fear while he is away", async () => {
   await openQuestion();
   const getFaces = () =>

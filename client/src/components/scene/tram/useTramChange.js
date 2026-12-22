@@ -48,6 +48,8 @@ export default function useTramChange({
   onRide,
 }) {
   const isBusy = useRef(false);
+  // The loaded part of the app with the ride (ride/ride.js), or null.
+  const rideCode = useRef(null);
   // The ride that plays now (playRide.js), or null.
   const ride = useRef(null);
   const [rideParts, setRideParts] = useState(null);
@@ -55,12 +57,17 @@ export default function useTramChange({
   // The scene can go away in the middle of the ride.
   useEffect(() => () => ride.current?.stop(), []);
 
+  async function loadRideCode() {
+    rideCode.current = await loadRide(hasRider);
+    return rideCode.current !== null;
+  }
+
   async function loadNextTram() {
     const tram = getNextTram();
     const loaded = await Promise.all([
       loadTram(tram),
       loadBackdrop(tram, tile, tramBefore),
-      prefersReducedMotion() || loadRide(hasRider),
+      prefersReducedMotion() || loadRideCode(),
     ]);
     return loaded.every(Boolean);
   }
@@ -74,11 +81,12 @@ export default function useTramChange({
     }
     const newTram = takeNextTram();
     announce(`A trolley in the colors of ${CITY_NAMES[newTram]}`);
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || !rideCode.current) {
       onTramChange(newTram);
       return;
     }
-    await rideTo(newTram, await loadRide(hasRider));
+    // With no wait since the check of the button: an answer in between would start a drive too.
+    await rideTo(newTram, rideCode.current);
   }
 
   async function rideTo(newTram, { playRide, ...parts }) {
