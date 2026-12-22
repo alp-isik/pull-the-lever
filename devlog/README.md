@@ -2,6 +2,15 @@
 
 One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
 
+## 2026-12-22, another trolley inside a question
+
+- A click on the waiting trolley now works on every question before the vote, as on the front page: it backs out, the trolley of the next city rolls in, and the city behind it changes at the same part of the panorama. The question, the answers, the people and the speech bubble stay as they are.
+- An answer in the middle of it counts at once. The people on its track stay in fear, and the new trolley takes the track when it is there. While the next trolley still loads, the old one drives.
+- In the question with two passengers, they sit in the new trolley too, and that one derails.
+- Where the scene before is of another city, a quay end closes the river and a pillar stands between the two borders, as after a derail.
+
+![A trolley of Oslo with two passengers backs out, and one of Lisbon rolls in with them](images/2026-12-22-trolley-change.webp)
+
 ## 2026-12-22, the last question is you
 
 - The question with you on the side track is the last one now, with a new text: “Last stop.” Before, a player could die in it and stood at the lever again in the next. The first question comes back right before it.
