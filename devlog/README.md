@@ -10,6 +10,8 @@ One short entry per work session, newest first, with a picture when the look cha
 - On a phone on its side, the front page has the scene next to the title and the buttons. Before, the scene there was 124 px high.
 - The big buttons of the end screen are as wide as each other on a phone, as on the front page.
 - A turn of the phone in the middle of a drive never plays it twice. On a computer nothing changed, checked picture by picture.
+- Four small faults are gone. A faint line went through the sky of a phone. After a turn of the phone, the bubble of the mom who shouts was away for 2 seconds. With less motion, the clouds jumped a little at each new question. And after a ride, a screen reader read out an error from before it again.
+- The check of the five trolleys failed now and then: one slow frame of the browser was enough to end its wait in the middle of a ride. Now it asks if the trolley still moves.
 
 ![A phone: the question, the turn after a pull, the result, and an answer at night](images/2026-12-22-phone.webp)
 
