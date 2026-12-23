@@ -18,11 +18,11 @@ Only the admin adds dilemmas, on [the admin page](setup.md#the-admin-page). Play
 
 The people lie tied up across the rails, look at you and try to get loose. Point at an answer (on a phone: put a finger on it), and the ones on its track look at you in fear. Point away, and they breathe out. The doll that stands for you waits at the lever, and lays its hand on it while you point at “Pull it”.
 
-After the vote the trolley drives over the picked track. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one question a pull derails the trolley with its two passengers, and a trolley of another city takes over.
+After the vote the trolley drives over the picked track. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one dilemma a pull derails the trolley with its two passengers, and a trolley of another city takes over.
 
 At the hit you see what share of players chose the same, and with “Next dilemma” you catch the trolley to the next one: you run over, squeeze in, wave, and hop out at the next lever. You can answer at once, and any press makes you hurry. When you stand on a track yourself, or the trolley derailed, it drives on without you.
 
-A wrong press? “Rewind” runs the question backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
+A wrong press? “Rewind” runs the scene backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
 
 ## Results
 
@@ -52,13 +52,13 @@ Under it is your verdict: a title from your own answers, such as “Family first
 2. **Your friend opens it:** “A friend wants to know: would you do the same?” The friend plays blind. Until the last answer, nothing tells what you picked.
 3. **Both see the same page:** “You agree on 13 of 21”, and your 3 biggest fights, each with whom you hit, whom your friend hit, and who has the other players behind them. For the friend, the end screen leads to it. “Send your answers” sends a link back, and then you see it from your side.
 
-A friend who played before sees the page at once. A link that lost a letter says so, and so does one from a game with only other questions. When a few questions changed, only the ones that you both answered count.
+A friend who played before sees the page at once. A link that lost a letter says so, and so does one from a game with only other dilemmas. When a few dilemmas changed, only the ones that you both answered count.
 
 ## The trolley
 
 Each new game gets a trolley in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne, or the dark blue one of the countryside. It drives through its own place.
 
-Press the small trolley in the header, on the front page or before you answer, and you ride to the next city. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the question where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
+Press the small trolley in the header, on the front page or before you answer, and you ride to the next city. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the dilemma where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
 
 ## The sound
 

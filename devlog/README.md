@@ -2,6 +2,13 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, one look
+
+- The far trees and houses of the cities stood on the sky, and half of the waves were cut off. Now they stand on grass, and every wave is whole.
+- The end is called “your verdict” everywhere, and a broken link, a page that is not there and a game without a verdict look the same.
+
+![Oslo from close by, before and after](images/2026-12-23-one-look.webp)
+
 ## 2026-12-23, every picture makes sense
 
 - In the last question you stand on the track with your lever. The trolley drove straight through that lever, and now it throws it into the grass.

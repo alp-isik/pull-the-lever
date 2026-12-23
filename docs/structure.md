@@ -19,30 +19,30 @@ Back to the [README](../README.md). `client/` is the React app, `server/` the Ex
 
 Paths in this part are inside `client/`.
 
-| Folder or file                | What it holds                                                                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/main.jsx`, `src/App.jsx` | The start of the app, and the page for each address.                                                                                                   |
-| `src/drawFrontPage.jsx`       | Draws the front page as HTML, at the build.                                                                                                            |
-| `src/api.js`                  | Every call to the server.                                                                                                                              |
-| `src/sounds.js`               | How a sound loads and plays, the music and the volume.                                                                                                 |
-| `src/pages/`                  | One file for each page.                                                                                                                                |
-| `src/components/`             | Small parts of many pages: a message, a button that waits for the server, the icons, `words.js` for lists and counts in a sentence.                    |
-| `src/components/layout/`      | The frame of every page: the header with the ride, the sound and the light switch, the page of text, and the message for a page that broke.            |
-| `src/components/forms/`       | The form of the Suggest and the report page, the field for a long text, and the messages of every form.                                                |
-| `src/components/delete/`      | The question before every delete, and the delete of the player's own answers.                                                                          |
-| `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                 |
-| `src/components/photo/`       | The group photo of the end screen, and the picture to share.                                                                                           |
-| `src/components/friend/`      | “Play against a friend”: the link with the answers, the comparison and its words.                                                                      |
-| `src/components/share/`       | What a share button does after a copy: the message under it, or a field with the text.                                                                 |
-| `src/components/front/`       | The first screen of the game, for the front page and for the link of a friend.                                                                         |
-| `src/components/scene/`       | The painted scene: [see below](#the-scene).                                                                                                            |
-| `src/components/report/`      | The facts that go with a problem report.                                                                                                               |
-| `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                 |
-| `src/styles/`                 | `index.css` (the colors and the font), the CSS of the toy parts, the scene and the photo, and `classes.js`: the class names that the components share. |
-| `src/browser/`                | Small helpers around the page: the storage, the focus after a new page, texts for screen readers, day or night.                                        |
-| `src/assets/`                 | The pictures and the sounds. Scripts make the pictures: see [the art](art.md).                                                                         |
-| `public/`                     | The icons, and two scripts that run before the app: `theme.js` (day or night) and `early.js` (asks for the first data and pictures of the Play page).  |
-| `vite-plugins/`               | What the build adds: the drawn front page (`front-page.js`), the title of each page (`page-texts.js`), links for `early.js` (`backdrop-links.js`).     |
+| Folder or file                | What it holds                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/main.jsx`, `src/App.jsx` | The start of the app, and the page for each address.                                                                                                               |
+| `src/drawFrontPage.jsx`       | Draws the front page as HTML, at the build.                                                                                                                        |
+| `src/api.js`                  | Every call to the server.                                                                                                                                          |
+| `src/sounds.js`               | How a sound loads and plays, the music and the volume.                                                                                                             |
+| `src/pages/`                  | One file for each page.                                                                                                                                            |
+| `src/components/`             | Small parts of many pages: a message, a page that is only a message, a button that waits for the server, the icons, `words.js` for lists and counts in a sentence. |
+| `src/components/layout/`      | The frame of every page: the header with the ride, the sound and the light switch, the page of text, and the message for a page that broke.                        |
+| `src/components/forms/`       | The form of the Suggest and the report page, the field for a long text, and the messages of every form.                                                            |
+| `src/components/delete/`      | The question before every delete, and the delete of the player's own answers.                                                                                      |
+| `src/components/play/`        | The Play page around the scene: the question, the answers, the results, the end screen and its verdict (`verdict.js`).                                             |
+| `src/components/photo/`       | The group photo of the end screen, and the picture to share.                                                                                                       |
+| `src/components/friend/`      | “Play against a friend”: the link with the answers, the comparison and its words.                                                                                  |
+| `src/components/share/`       | What a share button does after a copy: the message under it, or a field with the text.                                                                             |
+| `src/components/front/`       | The first screen of the game, for the front page and for the link of a friend.                                                                                     |
+| `src/components/scene/`       | The painted scene: [see below](#the-scene).                                                                                                                        |
+| `src/components/report/`      | The facts that go with a problem report.                                                                                                                           |
+| `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                             |
+| `src/styles/`                 | `index.css` (the colors and the font), the CSS of the toy parts, the scene and the photo, and `classes.js`: the class names that the components share.             |
+| `src/browser/`                | Small helpers around the page: the storage, the focus after a new page, texts for screen readers, day or night.                                                    |
+| `src/assets/`                 | The pictures and the sounds. Scripts make the pictures: see [the art](art.md).                                                                                     |
+| `public/`                     | The icons, and two scripts that run before the app: `theme.js` (day or night) and `early.js` (asks for the first data and pictures of the Play page).              |
+| `vite-plugins/`               | What the build adds: the drawn front page (`front-page.js`), the title of each page (`page-texts.js`), links for `early.js` (`backdrop-links.js`).                 |
 
 ### The scene
 

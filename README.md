@@ -41,6 +41,8 @@ The shares in the pictures come from demo votes, not from real players.
 You need Node.js 22.22 or newer.
 
 ```bash
+git clone https://github.com/alp-isik/pull-the-lever.git
+cd pull-the-lever
 npm install
 cp .env.example .env   # then fill in ADMIN_PASSWORD (12 characters or more) and JWT_SECRET (32 or more)
 npm run seed           # adds the starter dilemmas
