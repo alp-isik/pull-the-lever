@@ -1,5 +1,5 @@
-// The ride to the next question: after "Next dilemma" the player catches the tram and rides on with it
-// (client/src/components/scene/ride/rideOnPlan.js).
+// The player rides along: after a vote he gets on the tram that waits, and gets out at the next question
+// (client/src/components/scene/ride/boardPlan.js).
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import {
@@ -76,24 +76,20 @@ async function openGame({
 
 const getNext = () => page.getByRole("button", { name: "Next dilemma" });
 
-// Votes, and waits until the ride can start.
 async function vote(side) {
   await getAnswer(page, side).click();
   await getNext().waitFor();
-  await page.waitForFunction(() =>
-    document.querySelector('.scene-stage image[href*="/ride/hop-out"]'),
-  );
 }
 
 const countRiders = () =>
   page.locator(".scene-rider, .scene-door, .scene-rider-face, .scene-ride-lever").count();
-const waitForStart = () => page.waitForFunction(() => document.querySelector(".scene-rider"));
+const waitForStart = () => page.locator(".scene-rider").waitFor({ state: "attached" });
 const waitForEnd = () => page.waitForFunction(() => !document.querySelector(".scene-rider"));
 
 // Rides to the next question. Returns how long it takes, in ms. meanwhile: what the player does in the ride.
 async function rideOn(meanwhile = () => {}) {
   await getNext().click();
-  await waitForStart();
+  await page.locator(".scene-round-before").first().waitFor({ state: "attached" });
   const start = Date.now();
   await meanwhile();
   await waitForEnd();
@@ -113,79 +109,152 @@ const getSpeeds = () =>
     return [...new Set(moves.map(({ playbackRate }) => playbackRate))];
   });
 
+// He is never there twice, and never gone for longer than the door takes.
+function checkWay(frames, stations) {
+  assert.ok(frames.every(({ places }) => places.length <= 1));
+  assert.deepEqual(getStations(frames), stations);
+  const isGone = ({ places }) => places.length === 0;
+  frames.forEach((frame, index) => {
+    if (isGone(frame) && !isGone(frames[index - 1])) {
+      const isBackAt = frames.slice(index).find((later) => !isGone(later)).time;
+      const goneMs = isBackAt - frame.time;
+      assert.ok(goneMs < MAX_GONE_MS, `he is gone for ${goneMs} ms`);
+    }
+  });
+}
+
+// All of him is in the picture while he is on the grass.
+function checkIsInPicture(frames) {
+  const onGrass = frames.filter(({ box }) => box);
+  assert.ok(onGrass.length > 10);
+  for (const { box, view } of onGrass) {
+    assert.ok(box.left > view.left && box.right < view.right);
+    assert.ok(box.top > view.top && box.bottom < view.bottom);
+  }
+}
+
+const GET_ON = ["lever", "grass", "door", "window"];
+const GET_OUT = ["window", "door", "grass", "lever"];
+
 for (const viewport of SCREENS) {
   for (const side of ["top", "bottom"]) {
-    test(`he catches the tram, waves, and runs to the next lever, ${side}, ${viewport.width} by ${viewport.height}`, async () => {
+    test(`he gets on the tram that waits, and gets out at the next lever, ${side}, ${viewport.width} by ${viewport.height}`, async () => {
       await openGame({ viewport });
+      await recordRider(page);
       await vote(side);
+      const way = await stopRecord(page);
+      checkWay(way, GET_ON);
+      checkIsInPicture(way);
+      // The tram stands until he is in it.
+      const [{ tramX: waitX }] = way;
+      assert.ok(way.every(({ places, tramX }) => tramX === waitX || places[0] !== "grass"));
+      assert.ok(way.at(-1).tramX > waitX);
+
       await recordRider(page);
       await rideOn();
       await getAnswer(page, "top").waitFor();
-      const frames = await stopRecord(page);
-      // He is never there twice, and never gone for longer than the door takes.
-      assert.ok(frames.every(({ places }) => places.length <= 1));
-      const way = ["lever", "grass", "door", "window", "door", "grass", "lever"];
-      assert.deepEqual(getStations(frames), way);
-      const seen = frames.filter(({ places }) => places.length > 0);
-      const gaps = seen.slice(1).map(({ time }, index) => time - seen[index].time);
-      assert.ok(Math.max(...gaps) < MAX_GONE_MS, `he is gone for ${Math.max(...gaps)} ms`);
-      // From the tram to the lever all of him is in the picture.
-      const isInTram = ({ places }) => places[0] === "window";
-      const back = frames.slice(frames.findLastIndex(isInTram)).filter(({ box }) => box);
-      assert.ok(back.length > 10);
-      for (const { box, view } of back) {
-        assert.ok(box.left > view.left && box.right < view.right);
-        assert.ok(box.top > view.top && box.bottom < view.bottom);
-      }
-      // On the way to the tram the camera moves too, but his shoes never go under the lower edge, where it fades out.
-      const lowest = Math.max(
-        ...frames.filter(({ box }) => box).map(({ box, view }) => box.bottom - view.bottom),
-      );
-      assert.ok(lowest < -0.015 * frames[0].view.height, `${lowest} px from the lower edge`);
+      const wayBack = await stopRecord(page);
+      checkWay(wayBack, GET_OUT);
+      checkIsInPicture(wayBack);
       // The end of the track of the round before is out of sight.
       const buffer = page.locator('.scene-tracks-before image[href*="buffer-stop"]').first();
       const { x, width } = await buffer.boundingBox();
-      assert.ok(x + width <= frames[0].view.left, "the buffer stop shows");
+      assert.ok(x + width <= wayBack[0].view.left, "the buffer stop shows");
       assert.equal(await countRiders(), 0);
     });
   }
 }
 
-for (const side of ["top", "bottom"]) {
-  test(`on a phone he is in the picture the whole way, ${side}`, async () => {
-    await openGame({ viewport: PHONE });
-    await vote(side);
-    await recordRider(page);
-    await rideOn();
-    const onGrass = (await stopRecord(page)).filter(({ box }) => box);
-    assert.ok(onGrass.length > 20);
-    for (const { box, view } of onGrass) {
-      const middle = (box.left + box.right) / 2;
-      assert.ok(middle > view.left && middle < view.right, `${middle} in ${view.width}`);
+// How long it takes from a press on "Leave it" to the results, in ms.
+async function measureHit(options) {
+  await openGame(options);
+  await getAnswer(page, "top").hover();
+  await page.waitForTimeout(1000);
+  return page.evaluate(async () => {
+    const [button] = [...document.querySelectorAll("main button")].filter((one) =>
+      one.innerText.includes("Leave it"),
+    );
+    const start = performance.now();
+    button.click();
+    const getNext = () =>
+      [...document.querySelectorAll("main button")].find((one) =>
+        one.innerText.includes("Next dilemma"),
+      );
+    while (!getNext()?.checkVisibility({ visibilityProperty: true })) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
     }
+    return performance.now() - start;
   });
 }
 
-test("the whole ride is about 3 seconds, and the question can be read from its start", async () => {
+test("the hit comes at most 0.6 seconds later than without him", async () => {
+  const withHim = await measureHit();
+  await page.context().close();
+  await Vote.destroy({ where: {} });
+  const without = await measureHit({ lower: [FIVE_PEOPLE, YOU] });
+  assert.ok(withHim - without > 400 && withHim - without < 700, `${withHim} and ${without} ms`);
+});
+
+test("the way to the next question is short, and it can be read from its start", async () => {
   await openGame();
   await vote("top");
   const ms = await rideOn(() => page.getByRole("heading", { name: "Second?" }).waitFor());
-  assert.ok(ms > 2000 && ms < 3600, `${ms} ms`);
+  assert.ok(ms > 1500 && ms < 3000, `${ms} ms`);
+});
+
+test("a rewind plays it back: out of the tram, and backwards to the lever", async () => {
+  await openGame();
+  await vote("bottom");
+  await recordRider(page);
+  await page.getByRole("button", { name: /Rewind/ }).click();
+  await page.locator("main").getByText("Pick a track.", { exact: true }).waitFor();
+  checkWay(await stopRecord(page), GET_OUT);
+  assert.equal(await countRiders(), 0);
+  await recordRider(page);
+  await vote("top");
+  checkWay(await stopRecord(page), GET_ON);
+});
+
+test("a vote that fails while he is on his way: he is at the lever, and the next vote counts", async () => {
+  await openGame();
+  await page.route("**/votes", (route) => route.fulfill({ status: 500, json: {} }));
+  await getAnswer(page, "bottom").click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await countRiders(), 0);
+  await page.unroute("**/votes");
+  await recordRider(page);
+  await vote("top");
+  checkWay(await stopRecord(page), GET_ON);
+});
+
+test("back to the question before: he is at its lever, and gets on the tram again", async () => {
+  await openGame();
+  await vote("bottom");
+  await rideOn();
+  await page.getByRole("button", { name: "Back to dilemma 1" }).click();
+  await page.getByRole("heading", { name: "First?" }).waitFor();
+  assert.equal(await countRiders(), 0);
+  await recordRider(page);
+  await vote("top");
+  checkWay(await stopRecord(page), GET_ON);
 });
 
 test("an answer in the ride counts at once, and makes him hurry", async () => {
   await openGame();
   await vote("top");
-  await rideOn(async () => {
-    assert.deepEqual(await getSpeeds(), [1]);
-    await getAnswer(page, "bottom").click();
-    await page.getByText("Your pick").waitFor();
-    assert.deepEqual(await getSpeeds(), [2]);
-    // The tram takes it only when he is there: nothing on the tracks is hit yet.
-    assert.equal(await getNext().isVisible(), false);
-  });
+  await recordRider(page);
+  await getNext().click();
+  await page.getByRole("heading", { name: "Second?" }).waitFor();
+  assert.deepEqual(await getSpeeds(), [1]);
+  await getAnswer(page, "bottom").click();
+  await page.getByText("Your pick").waitFor();
+  assert.deepEqual(await getSpeeds(), [2]);
+  // The tram takes it only when he is there: nothing on the tracks is hit yet.
+  assert.equal(await getNext().isVisible(), false);
   await getNext().waitFor();
   assert.equal(await Vote.count(), 2);
+  // He pulls the lever before he gets on again.
+  checkWay(await stopRecord(page), [...GET_OUT, ...GET_ON.slice(1)]);
   assert.match(await getAnswer(page, "bottom").innerText(), /your pick/i);
 });
 
@@ -214,7 +283,8 @@ test("any press makes him hurry, but not the second click of a double click, and
 
 test("his first ride has all its pictures in the scene before it starts", async () => {
   await openGame();
-  await vote("top");
+  await getAnswer(page, "top").hover();
+  await page.locator(".scene-rider-waiting").waitFor({ state: "attached" });
   const getPictures = (selector) =>
     page.evaluate(
       (selector) => [
@@ -223,16 +293,16 @@ test("his first ride has all its pictures in the scene before it starts", async 
       selector,
     );
   const before = await getPictures(".scene-stage image");
-  await rideOn(async () => {
-    const used = await getPictures(
-      ".scene-ride-picture, .scene-ride-picture image, .scene-rider image",
-    );
-    assert.ok(used.length > 20);
-    assert.deepEqual(
-      used.filter((picture) => !before.includes(picture)),
-      [],
-    );
-  });
+  await getAnswer(page, "top").click();
+  await waitForStart();
+  const used = await getPictures(
+    ".scene-ride-picture, .scene-ride-picture image, .scene-rider image",
+  );
+  assert.ok(used.length > 20);
+  assert.deepEqual(
+    used.filter((picture) => !before.includes(picture)),
+    [],
+  );
 });
 
 const blockRide = () => page.route(/\/ride-[^/]+\.js/, (route) => route.abort());
@@ -249,7 +319,7 @@ for (const [when, options, side] of [
     await openGame(options);
     await getAnswer(page, side).click();
     await getNext().waitFor();
-    await page.waitForTimeout(500);
+    assert.equal(await countRiders(), 0);
     await getNext().click();
     await page.getByRole("heading", { name: "Second?" }).waitFor();
     assert.equal(await countRiders(), 0);
@@ -259,47 +329,54 @@ for (const [when, options, side] of [
   });
 }
 
-test("he rides with the passengers of the next question, at a window of his own", async () => {
+// Who shows at the windows of the tram, as the boxes of their pictures.
+const getWindowBoxes = () =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.scene-tram-view[data-view="0"] clipPath path')].map((path) =>
+      path.parentElement.parentElement.getBoundingClientRect().toJSON(),
+    ),
+  );
+
+test("he has the front window, and the passengers sit behind him and look out until the tram drives on", async () => {
+  await openGame({ lower: [PASSENGERS, FIVE_PEOPLE] });
+  await recordRider(page);
+  await vote("top");
+  checkWay(await stopRecord(page), GET_ON);
+  const lefts = (await getWindowBoxes()).map(({ left }) => Math.round(left));
+  assert.equal(new Set(lefts).size, PASSENGERS.people + 1);
+  await rideOn();
+  const isUp = await page
+    .locator(".scene-passengers-before .scene-passenger")
+    .evaluateAll((all) => all.map((one) => new DOMMatrix(getComputedStyle(one).transform).f < 1));
+  assert.deepEqual(isUp, [false, false]);
+});
+
+test("he rides to a question with passengers in the tram", async () => {
   await openGame({ lower: [FIVE_PEOPLE, PASSENGERS] });
   await vote("top");
   await recordRider(page);
   await rideOn();
-  assert.ok((await stopRecord(page)).some(({ places }) => places[0] === "window"));
+  checkWay(await stopRecord(page), GET_OUT);
   await getAnswer(page, "bottom").click();
   await getNext().waitFor();
 });
 
-test("the passengers of the round before look out until the tram leaves", async () => {
-  await openGame({ lower: [PASSENGERS, FIVE_PEOPLE] });
-  await vote("top");
-  await page.evaluate(() => {
-    window.rides = [];
-    (function look() {
-      const passengers = [
-        ...document.querySelectorAll(".scene-passengers-before .scene-passenger"),
-      ];
-      const isUp = (passenger) =>
-        new DOMMatrix(getComputedStyle(passenger).transform).f < 1 &&
-        Number(getComputedStyle(passenger.closest(".scene-passengers-before")).opacity) > 0.99;
-      if (passengers.length > 0) {
-        const { e } = new DOMMatrix(
-          getComputedStyle(document.querySelector(".scene-tram-move")).transform,
-        );
-        window.rides.push({ tramX: e, up: passengers.filter(isUp).length });
-      }
-      requestAnimationFrame(look);
-    })();
+for (const waitMs of [200, 700, 1500]) {
+  test(`a turn of the phone ${waitMs} ms after the vote: he is in the tram, and gets out at the next question`, async () => {
+    await openGame({ viewport: { width: 700, height: 900 } });
+    await getAnswer(page, "bottom").click();
+    await waitForStart();
+    await page.waitForTimeout(waitMs);
+    await page.setViewportSize({ width: 900, height: 460 });
+    await getNext().waitFor();
+    await recordRider(page);
+    await rideOn();
+    checkWay(await stopRecord(page), GET_OUT);
   });
-  await rideOn();
-  const rides = await page.evaluate(() => window.rides);
-  const standing = rides.filter(({ tramX }) => Math.abs(tramX - rides[0].tramX) < 0.5);
-  assert.ok(standing.length > 20);
-  assert.ok(standing.every(({ up }) => up === PASSENGERS.people));
-  assert.equal(rides.at(-1).up, 0);
-});
+}
 
 for (const waitMs of [300, 1100, 2100]) {
-  test(`a turn of the phone ${waitMs} ms after the start: he is at the lever, and the game goes on`, async () => {
+  test(`a turn of the phone ${waitMs} ms after "Next dilemma": he is at the lever, and the game goes on`, async () => {
     await openGame({ viewport: { width: 700, height: 900 } });
     await vote("bottom");
     await getNext().click();
@@ -307,10 +384,10 @@ for (const waitMs of [300, 1100, 2100]) {
     await page.waitForTimeout(waitMs);
     await page.setViewportSize({ width: 900, height: 460 });
     await waitForEnd();
+    assert.equal(await countRiders(), 0);
     await getAnswer(page, "bottom").click();
     await getNext().waitFor();
     assert.equal(await Vote.count(), 2);
-    assert.equal(await countRiders(), 0);
   });
 }
 

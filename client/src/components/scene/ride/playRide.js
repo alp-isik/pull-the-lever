@@ -4,7 +4,7 @@ import { isPlayedToEnd, makeClock } from "./clock.js";
 import { getAwayPlan, getBackPlan } from "./ridePlan.js";
 import { getAwaySounds, getBackSounds } from "./rideSounds.js";
 import { getRideTimes, getRuns } from "./rideTimes.js";
-import { getBackOutPoints, getRollInPoints, getWayOut } from "./tramMoves.js";
+import { getBackOutPoints, getRollInPoints, getWayOut, stopRocking } from "./tramMoves.js";
 
 // The first ones after the start belong to a double click.
 const DOUBLE_CLICK_MS = 400;
@@ -59,13 +59,4 @@ export function playRide(root, { hasRider, changePicture }) {
     stop: clock.stop,
     clear: clock.clear,
   };
-}
-
-// The waiting tram rocks at first ("tram-wait" in scene.css). It goes on softly from where it is to its place, so
-// the door is where the player hops.
-function stopRocking(tram) {
-  const body = tram.querySelector(".tram-wait");
-  const { transform } = getComputedStyle(body);
-  body.getAnimations().forEach((rocking) => rocking.finish());
-  body.animate([{ transform }, { transform: "none" }], { duration: 200, easing: "ease-out" });
 }

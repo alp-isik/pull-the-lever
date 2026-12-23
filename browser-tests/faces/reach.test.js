@@ -221,13 +221,11 @@ test("while he is away nothing reaches, and when he is back the hand does", asyn
   await page.locator(".scene-rider").waitFor({ state: "attached" });
   await getPull(page).hover();
   await page.waitForTimeout(800);
-  const shown = await page.evaluate(
-    () =>
-      [...document.querySelectorAll(".scene-round .scene-player-frame")].filter(
-        (frame) => getComputedStyle(frame).opacity > 0.5,
-      ).length,
-  );
-  assert.equal(shown, 0);
+  // The group of the painted player hides, with every frame in it.
+  const opacity = await page
+    .locator(".scene-round .scene-hands-down")
+    .evaluate((group) => Number(getComputedStyle(group).opacity));
+  assert.ok(opacity < 0.5);
   await page.locator(".scene-rider").waitFor({ state: "detached" });
   await page.waitForTimeout(WHOLE_WAY_MS);
   assert.equal(await getFrame(page), GRIP);

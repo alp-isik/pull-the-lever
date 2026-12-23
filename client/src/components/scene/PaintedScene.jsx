@@ -12,11 +12,11 @@
 //    (useFaces.js). After a press on the button in the header
 //    (layout/RideButton.jsx) the player runs to the waiting tram, rides away with it, and comes back with the tram
 //    of the next city (ride/).
-// 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
-//    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
+// 2. After the vote the player gets on the tram (ride/playAlong.js), after a pull when the lever is over, and it drives
+//    over the picked track (drive.js). What the tram touches flies off (kinds.js), and the dolls on the other track cry.
 //    "Rewind" plays all of it backwards, and the player picks again.
-// 3. "Next dilemma" mounts the scene again, one tile further. The player catches the tram and rides on with it
-//    (motion/useArrival.js). The round before stays where it ended (arrivingFrom).
+// 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on with him, and he gets out at the lever
+//    there (motion/useArrival.js). The round before stays where it ended (arrivingFrom).
 // Two labels change a round (cast.js): "You" puts the player on the lower track, and passengers sit in the tram,
 // which derails on a pull. The sounds start and stop with the motion (sceneSounds.js).
 //
@@ -36,11 +36,12 @@ import Plants from "./land/Plants.jsx";
 import Sky from "./land/Sky.jsx";
 import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
 import { getCameraRests, getCameraTransform, getDropTransform } from "./motion/camera.js";
-import { rewindDrive, startDrive } from "./motion/drive.js";
+import { getHitTimes, rewindDrive, startDrive } from "./motion/drive.js";
 import { prefersReducedMotion } from "./motion/timing.js";
 import useArrival from "./motion/useArrival.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
 import useSlowPictures, { PICTURES_TEXT } from "./pictures/useSlowPictures.js";
+import { getLoadedRide } from "./ride/loadRide.js";
 import { playDriveSounds, playRewindSound } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import { WAITING_POSE } from "./tram/tramPose.js";
@@ -50,6 +51,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 
 // pickedSide: "top", "bottom" or null before the vote. A change back to null (a failed vote)
 // puts everything back. stakes: { top: { label, people }, bottom: { label, people } }.
+// isBoarding: after the vote the player gets on the tram before it drives (ride/useBoarding.js).
 // atRiskSide: the side the player points at before the vote, or null.
 // waitingSide: the picked side while the tram can not go yet, or null. pickedSide comes when it goes.
 // isRewound: true from a press on "Rewind" until the next pick. While pickedSide is still there, the drive runs back.
@@ -61,8 +63,8 @@ import useStaging, { getStaging } from "./useStaging.js";
 // onWait: gets a short text when the pictures of the scene or of the next tram take long, or the next tram can not
 // come, and null when that is over. The parent shows it where it has room.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
-// { stakes, pickedSide, tram }, when the tram drives on from it, or null. onArrived: runs when the tram and the player
-// are there.
+// { stakes, pickedSide, tram, isRiding }, when the tram drives on from it, or null. isRiding: with the player in it.
+// onArrived: runs when the tram and the player are there.
 // steps: how many steps down the tracks have gone in this game. With it and the tile, the grass stays in its place
 // when the stage moves on to the next tile.
 // act: what the people on a track do before the vote (acts.js), or null.
@@ -81,6 +83,7 @@ export default function PaintedScene(props) {
 // isCut: the drive of this moment has played already, in the staging before.
 function Scene({
   pickedSide = null,
+  isBoarding = false,
   isRewound = false,
   onRewound = null,
   stakes,
@@ -114,7 +117,7 @@ function Scene({
     roundBefore: arrivingFrom,
     isCut,
     hasLever: canRide,
-    hasPicked: pickedSide !== null,
+    isInUse: pointedSide !== null || waitingSide !== null || pickedSide !== null,
     onArrived,
   });
   const arePicturesSlow = useSlowPictures(stageRef);
@@ -130,8 +133,12 @@ function Scene({
   }, [waitText]);
   const isRidingOn = arrival.rider !== null;
   const RiderInWaiting = arrival.nextRide?.RiderInWaiting;
-  // The player while he is away, or null.
-  const rider = arrival.rider ?? (canRide ? rideParts : null);
+  // The ride when the player gets on the tram after this vote, with his run to it, or null.
+  const boardingRide = isBoarding ? getLoadedRide() : null;
+  const boardingRun = boardingRide?.getBoarding(pickedSide) ?? null;
+  const boardingParts = boardingRide && { ...boardingRide, runs: { away: boardingRun } };
+  // The parts of the ride while the player is away, or null.
+  const rider = arrival.rider ?? boardingParts ?? (canRide ? rideParts : null);
   // Nobody is in danger while no answer counts.
   const atRiskSide = rideParts ? null : pointedSide;
   // On the track he puts his hands up in place of it.
@@ -150,10 +157,22 @@ function Scene({
   const grassPatternId = `${baseId}-track-grass`;
 
   // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
-  const startDriveNow = useEffectEvent((stage, isOver) =>
-    startDrive(stage, pickedSide, stakes, { isOver, handFrame }),
-  );
-  const playDriveNow = useEffectEvent((motion) => playDriveSounds(pickedSide, stakes, motion));
+  const startDriveNow = useEffectEvent((stage, isOver) => {
+    const animations = startDrive(stage, pickedSide, stakes, { isOver, handFrame, isBoarding });
+    if (!boardingRide) {
+      return animations;
+    }
+    const hitMs = Math.min(...getHitTimes(pickedSide, lineups[pickedSide], isBoarding));
+    const boarding = boardingRide.startBoarding(stage, boardingRun, hitMs);
+    if (isOver) {
+      boarding.forEach((animation) => animation.finish());
+    }
+    return [...animations, ...boarding];
+  });
+  const playDriveNow = useEffectEvent((motion) => {
+    const boardingSounds = boardingRide?.getBoardingSounds(boardingRun) ?? null;
+    return playDriveSounds(pickedSide, stakes, motion, boardingSounds);
+  });
   const hasRewound = useEffectEvent(() => isRewound);
   // The drive of this vote, as { animations, stopSounds }, for a rewind.
   const drive = useRef(null);
@@ -211,7 +230,7 @@ function Scene({
     atRiskSide,
     waitingSide,
     pickedSide,
-    isRiderGone: rider !== null,
+    isRiderGone: rider !== null && !pickedSide,
     lineups,
   });
 
@@ -355,7 +374,7 @@ function Scene({
                   <Tram
                     tram={tram}
                     pose={WAITING_POSE}
-                    isWaiting={!pickedSide && !isRidingOn}
+                    isWaiting={!isRidingOn && (!pickedSide || isBoarding)}
                     waitDelaySeconds={arrival.seconds}
                     passengers={hasPassengers ? lineups.bottom.items : []}
                     face={getFace("bottom")}
@@ -383,7 +402,7 @@ function Scene({
                     isOnTrack={roundBefore.lineups.bottom.place === "lever"}
                     isPicked
                     isPulled={roundBefore.isPulled}
-                    isAway={arrival.hasRidden}
+                    isAway={arrivingFrom.isRiding}
                     shadowFill={shadowFill}
                   />
                   {roundBefore.lineups.bottom.place === "lever" && roundBefore.isPulled && (
@@ -402,7 +421,13 @@ function Scene({
                   isPleading={isPleading("bottom")}
                   shadowFill={shadowFill}
                 />
-                {rider && <rider.RiderOnGrass runs={rider.runs} shadowFill={shadowFill} />}
+                {rider && (
+                  <rider.RiderOnGrass
+                    runs={rider.runs}
+                    isPulled={pickedSide === "bottom"}
+                    shadowFill={shadowFill}
+                  />
+                )}
                 {RiderInWaiting && <RiderInWaiting />}
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}

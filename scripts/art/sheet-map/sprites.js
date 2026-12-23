@@ -164,10 +164,9 @@ export const JOBS = [
     ],
     leverSize: PLAYER_LEVER_SIZE,
   },
-  // The player sprints away to the tram, back to the lever, and along the track to a tram further on. A run is two steps.
+  // The player sprints away to the tram and back to the lever. A run is two steps.
   { ...RUN_JOB, sheets: ["round35/run-away-frames"], names: [getRunNames("away")] },
   { ...RUN_JOB, sheets: ["round35/run-back-frames"], names: [getRunNames("back")] },
-  { ...RUN_JOB, sheets: ["round35/run-along-frames"], names: [getRunNames("along")] },
   {
     ...RUN_JOB,
     sheets: ["round35/stops-frames"],

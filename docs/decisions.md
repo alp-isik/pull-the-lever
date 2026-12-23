@@ -10,9 +10,11 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **After a new pick on an old question, “Next dilemma” goes to the first open one.** Why: nobody has to walk through the answered ones again.
 - **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost with no sign.
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
-- **The end of a question on a computer:** the camera follows the trolley. The player at the lever then shows whole or not at all. Why: showing everything on a narrow window makes the faces too small.
-- **The end of a question on a phone:** the picture stands still from the question to the result, with the player, the trolley and everyone it hit in it. Why: a camera that moves over a small screen makes some people feel sick. After “Leave it” the trolley drives on out of sight, or it would hide the dead behind it.
-- **The player catches the trolley to the next question, after each one.** Why: he is the one who chooses each time. It takes about 3 seconds, the question can be read from the start, and any press makes the rest go at double speed. Without him the trolley drives on alone: when “You” are on a track in one of the two questions, after a derail, and with less motion. He stands at the first lever from the start, and after the last question the group photo comes at once.
+- **The end of a question on a computer:** the camera follows the trolley. The lever then shows whole or not at all. Why: showing everything on a narrow window makes the faces too small.
+- **The end of a question on a phone:** the picture stands still from the question to the result, with the lever, the trolley and everyone it hit in it. Why: a camera that moves over a small screen makes some people feel sick. After “Leave it” the trolley drives on out of sight with him, or it would hide the dead behind it.
+- **The player gets on the trolley after the vote, before it leaves.** Why: he is the one who chooses each time, and he sees from the front window what he did. Before, he ran after a trolley that had left, got in and got out again at once, and that looked wrong. The hit comes 0.6 seconds later for it: he takes four long steps, and the trolley rolls as soon as he has landed in it.
+- **“Next dilemma” drives on with him inside,** and he hops out at the next lever when the wheels stand. The question can be read from the start, and any press makes the rest go at double speed.
+- **He stays at the lever, and the trolley drives alone:** when “You” are on a track in this question or in the next one, when the trolley derails (whoever is in it dies), and with less motion. He stands at the first lever from the start, and after the last question the group photo comes at once.
 - **Buttons decide, the picture only reacts.** Nothing in the scene takes a press. Why: when one thing in it can be pressed, people press the tracks, the people and the sun too. And on a phone, a stray tap would be a real vote.
 
 ## The questions
@@ -72,6 +74,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **He sprints with far too much power for a small round toy,** focused and a little worried, never angry. Why: all that effort for a few meters is the joke. A shoe that stands never moves, so the steps look heavy and do not slide. He gets smaller on the way, and thin for the hop through the door. Why: a door as big as the doll would need another trolley.
 - **The player on the track stays there.** Why: a “You” who can walk away and comes back to stand in front of the trolley makes the question a joke.
 - **The passengers look out until their trolley leaves, and then sit down.** Why: people who vanish from the windows of a trolley that stands look like a fault.
+- **The front window is the one of the player,** and passengers sit behind him. Why: he gets in at the front door, and nobody has to move for him.
 - **The two passengers sit in the new trolley too,** because the text of the question must stay true.
 
 ## The tracks and the lever

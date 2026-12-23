@@ -46,7 +46,7 @@ async function recordQuestion() {
         time: performance.now(),
         city: picture.href.baseVal.match(/\/tram\/([a-z]+)\//)[1],
         left: picture.getBoundingClientRect().left,
-        isChanging: find(".scene-tram").getAnimations().length > 0,
+        isChanging: document.querySelector("#ride-text") !== null,
         isVoted: [...document.querySelectorAll(".scene-round .scene-doll-knock")].some(
           (doll) => doll.getAnimations().length > 0,
         ),

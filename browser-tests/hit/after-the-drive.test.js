@@ -1,13 +1,13 @@
-// After the drive: the edge of the scene never cuts through the player, and what the tram hit stays where it lies,
+// After the drive: the edge of the scene never cuts through the lever, and what the tram hit stays where it lies,
 // also when the tram drives on.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANSWERS, FIVE_PEOPLE, OTHER_SIDE, PASSENGERS } from "../../scripts/start-game.js";
 import { LAPTOP, WIDE_LAPTOP } from "../helpers/screens.js";
 import { waitForArrival } from "../helpers/steps.js";
-import { blockVotes, openPlayPage, voteAndPause } from "./round.js";
+import { blockVotes, LEVER, openPlayPage, voteAndPause } from "./round.js";
 
-// If the window has room for the player, the tram and the buffer stop after the drive. On a phone: phone.test.js.
+// If the window has room for the lever, the tram and the buffer stop after the drive. On a phone: phone.test.js.
 const REST_SCREENS = [
   { screen: LAPTOP, hasRoom: true },
   { screen: { width: 1280, height: 860 }, hasRoom: true },
@@ -23,7 +23,7 @@ const REST_SCREENS = [
 
 for (const { screen, hasRoom } of REST_SCREENS) {
   const size = `${screen.width} x ${screen.height}`;
-  test(`after the drive, the player shows ${hasRoom ? "whole" : "not at all"} on ${size}`, async () => {
+  test(`after the drive, the lever shows ${hasRoom ? "whole" : "not at all"} on ${size}`, async () => {
     const rounds = [
       { side: "top", ...FIVE_PEOPLE },
       { side: "bottom", ...FIVE_PEOPLE },
@@ -33,22 +33,22 @@ for (const { screen, hasRoom } of REST_SCREENS) {
       const page = await openPlayPage({ ...round, screen });
       await blockVotes(page);
       await voteAndPause(page, round.side);
-      const { players, tram, width } = await page.evaluate(() => {
+      const { levers, isLeverInWindow, tram, width } = await page.evaluate((lever) => {
         const { scene } = window;
         scene.showTime(60_000);
         return {
-          players: scene.getShownBoxes(".scene-round .scene-player-frame"),
+          levers: scene.getShownBoxes(lever),
+          isLeverInWindow: scene.isInWindow(lever),
           tram: scene.getShownBoxes(".scene-round .scene-tram-picture")[0],
           width: scene.getWindowSize().width,
         };
-      });
+      }, LEVER);
       await page.context().close();
-      assert.equal(players.length, 1);
+      assert.equal(levers.length, 1);
+      assert.equal(isLeverInWindow, hasRoom);
       if (hasRoom) {
-        assert.ok(players[0].left > 0);
+        assert.ok(levers[0].left > 0);
         assert.ok(!tram || tram.right < width);
-      } else {
-        assert.ok(players[0].right < 0);
       }
     }
   });

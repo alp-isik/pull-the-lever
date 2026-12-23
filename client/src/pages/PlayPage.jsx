@@ -33,6 +33,7 @@ import {
   waitForPictures,
 } from "../components/scene/pictures/loading.js";
 import { PicturesToLoad } from "../components/scene/pictures/sprites.js";
+import useBoarding from "../components/scene/ride/useBoarding.js";
 import { changeTram, getTram, keepTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { quietButton, sceneBox, skyRoom } from "../styles/classes.js";
@@ -89,7 +90,7 @@ export default function PlayPage() {
   const [tile, setTile] = useState(0);
   // How many steps down the tracks have gone: one for each pull (geometry.js: STEP).
   const [steps, setSteps] = useState(0);
-  // The round before, as { stakes, pickedSide, tram }, when the tram drives on from it to this
+  // The round before, as { stakes, pickedSide, tram, isRiding }, when the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
   // True until the tram and the player are at this dilemma's tile. An answer counts at once, but the tram takes it only
@@ -155,7 +156,8 @@ export default function PlayPage() {
   }, []);
 
   // A problem report tells which dilemma the player saw last.
-  const shownDilemmaId = dilemmas?.[currentIndex]?.id;
+  const openDilemma = dilemmas?.[currentIndex] ?? null;
+  const shownDilemmaId = openDilemma?.id;
   useEffect(() => {
     if (shownDilemmaId !== undefined) {
       saveLastDilemma({ id: shownDilemmaId, number: currentIndex + 1 });
@@ -166,6 +168,16 @@ export default function PlayPage() {
   const canSceneMove = isReady && !isArriving;
   const hasPicked = pickedOptionId !== null;
   const isDriving = canSceneMove && hasPicked && !isRewound;
+  const pickedSide = openDilemma && getSide(openDilemma.options, pickedOptionId);
+  // The side of the drive in the scene, also while it runs back.
+  const drivenSide = canSceneMove ? pickedSide : null;
+  const nextIndex = isLoaded ? findUnansweredIndex(dilemmas, currentIndex) : 0;
+  const nextDilemma = dilemmas?.[nextIndex] ?? null;
+  const isBoarding = useBoarding({
+    pickedSide: drivenSide,
+    stakes: openDilemma && getStakes(openDilemma.options),
+    nextStakes: nextDilemma && getStakes(nextDilemma.options),
+  });
   // The tram stands still after a press on an answer.
   const isTramLate = useIsLate(hasPicked && !isReady);
   useEffect(() => {
@@ -176,7 +188,7 @@ export default function PlayPage() {
   // A timer, not the end of an animation, so a missing one can never keep the player from going on.
   const waitForHit = useEffectEvent(() => {
     const { options } = dilemmas[currentIndex];
-    return setTimeout(() => setHasHit(true), getResultsDelay(options) * 1000);
+    return setTimeout(() => setHasHit(true), getResultsDelay(options, isBoarding) * 1000);
   });
   useEffect(() => {
     if (!isDriving) {
@@ -235,7 +247,6 @@ export default function PlayPage() {
   }
 
   const dilemma = dilemmas[currentIndex];
-  const nextIndex = findUnansweredIndex(dilemmas, currentIndex);
   const isLastDilemma = nextIndex === dilemmas.length;
   const nextTile = getTileNumber(tile, 1);
   // It counts down when the results show.
@@ -447,6 +458,7 @@ export default function PlayPage() {
       stakes: getStakes(dilemma.options),
       pickedSide: getSide(dilemma.options, pickedOptionId),
       tram,
+      isRiding: isBoarding,
     };
     moveTo(dilemmas, nextIndex, null, round);
   }
@@ -456,7 +468,6 @@ export default function PlayPage() {
   const isEveryOneAnswered = countUnanswered(dilemmas) === 0;
   const isJumpLocked = isArriving || ride !== null || (hasPicked && !areResultsShown);
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
-  const pickedSide = getSide(dilemma.options, pickedOptionId);
   // Before the vote, the dolls on the track of the pointed option get scared.
   const atRiskSide =
     canDollsReact && !isArriving && !hasPicked ? getSide(dilemma.options, pointedOptionId) : null;
@@ -493,7 +504,8 @@ export default function PlayPage() {
           <PicturesToLoad value={picturesToLoad}>
             <PaintedScene
               key={`${dilemma.id}-${driveCount}`}
-              pickedSide={canSceneMove ? pickedSide : null}
+              pickedSide={drivenSide}
+              isBoarding={isBoarding}
               isRewound={isRewound}
               onRewound={openQuestion}
               waitingSide={waitingSide}

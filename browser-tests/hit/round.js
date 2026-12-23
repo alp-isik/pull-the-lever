@@ -46,6 +46,8 @@ const MAX_COVER = 15;
 const EDGE = { x: 0.02, y: 0.015 };
 const isUprightPhone = ({ width }) => width < 640;
 export const FRAME_MS = 25;
+// The lever, with the player at it or alone when he is on the tram.
+export const LEVER = ".scene-round .scene-player-frame, .scene-ride-lever image";
 
 let browser;
 let origin;

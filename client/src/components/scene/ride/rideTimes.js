@@ -3,11 +3,13 @@
 // and playRide.js plays it.
 // It has two parts, because the tram gets its new picture between them, out of sight. Each part starts at 0.
 // Plain JavaScript without React, so the tests can run it without a browser.
-import { DOLL_MIDDLE_X, PLAYER_ON_TRACK, sampleCurve } from "../geometry.js";
+import { DOLL_MIDDLE_X, PLAYER_ON_TRACK } from "../geometry.js";
 import { DOOR_FOOT, DOOR_SILL } from "./door.js";
 
 // The first part: away with the old tram.
 export const AWAY = {
+  // The painted player with the lever makes room for the one who runs.
+  start: 0,
   // The bell. He looks up at the tram, with a small start.
   look: 0,
   // He pulls back on one leg, and shoots off.
@@ -79,24 +81,19 @@ export function getLeverSpot({ x, y, scale }) {
   return { x: x + (DOLL_MIDDLE_X - PLAYER_ON_TRACK.x) * scale, y };
 }
 
-// The way from the lever to the door: a curve from one to the other, that bends toward these points ([x, y]). Without
-// them it is straight. Returns the spot at a share of it, as { x, y, scale }: 0 is the lever, 1 the door. The further
-// up in the picture, the smaller he is. A share counts in steps, and his steps get shorter as he gets smaller.
-export function makeWay(
-  lever,
-  scale,
-  door,
-  bends = [
-    [lever.x, lever.y],
-    [door.x, door.y],
-  ],
-) {
-  const curve = [[lever.x, lever.y], ...bends, [door.x, door.y]];
-  const spots = [curve[0], ...sampleCurve(curve, WAY_SAMPLES)].map(([x, y]) => ({
-    x,
-    y,
-    scale: scale + ((SCALE_AT_TRAM - scale) * (y - lever.y)) / (door.y - lever.y),
-  }));
+// The way from the lever to the door. Returns the spot at a share of it, as { x, y, scale }: 0 is the lever, 1 the door.
+// The further up in the picture, the smaller he is. A share counts in steps, and his steps get shorter as he gets
+// smaller.
+export function makeWay(lever, scale, door) {
+  const spots = Array.from({ length: WAY_SAMPLES + 1 }, (_, sample) => {
+    const part = sample / WAY_SAMPLES;
+    const mix = (from, to) => from + (to - from) * part;
+    return {
+      x: mix(lever.x, door.x),
+      y: mix(lever.y, door.y),
+      scale: mix(scale, SCALE_AT_TRAM),
+    };
+  });
   const lengths = [0];
   for (let index = 1; index < spots.length; index++) {
     const [a, b] = [spots[index - 1], spots[index]];
@@ -115,9 +112,6 @@ export function makeWay(
     return { x: mix("x"), y: mix("y"), scale: mix("scale") };
   };
 }
-
-// True when a step goes along the track more than up to it.
-const goesAlong = ({ from, to }) => to.x - from.x > from.y - to.y;
 
 // The steps of a run from one time to another, and from one share of the way to another: each with the time and the
 // spot of its jump (at, from) and of its landing (lands, to). A run gives each step also the name of its pictures (frames).
@@ -151,7 +145,7 @@ const BRAKE_PUFF = 1.5;
 // Returns { times, steps, spots, dust }: spots are his way as points in time, up to the hop into the door.
 export function makeRunAway({ way, count, times, sill }) {
   const steps = getSteps(way, count, { from: times.run, to: times.hop }, { from: 0, to: 1 }).map(
-    (step) => ({ ...step, frames: goesAlong(step) ? "along" : "away" }),
+    (step) => ({ ...step, frames: "away" }),
   );
   const spots = [
     ...getStepPoints(steps),

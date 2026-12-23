@@ -27,6 +27,37 @@ function toKeyframes(points, length) {
   return keyframes;
 }
 
+// Plays the points on one element. length: of the part of the ride, in ms. Returns the animation.
+export function animatePoints(element, points, length) {
+  return element.animate(toKeyframes(points, length), { duration: length, fill: "both" });
+}
+
+// Moves the player by a plan (ridePlan.js). leavesAt: when the painted picture of him with the lever makes room for him.
+// From then on the lever stands alone. The picture stays ready, for the moment when he is back. Returns the animations.
+export function animatePlayer(root, { pictures, moves }, length, leavesAt = 0) {
+  const animateAll = (selector, points) =>
+    [...root.querySelectorAll(selector)].map((element) => animatePoints(element, points, length));
+  const hide = (opacity) =>
+    jump([...(leavesAt > 0 ? [{ at: 0, opacity: 1 }] : []), { at: leavesAt, opacity }]);
+  return [
+    ...Object.entries(pictures).flatMap(([selector, points]) =>
+      [...root.querySelectorAll(`${selector} .scene-ride-picture`)].map((picture) =>
+        animatePoints(picture, jump(getPictureOpacity(points, picture.dataset.picture)), length),
+      ),
+    ),
+    ...Object.entries(moves).flatMap(([selector, points]) => animateAll(selector, points)),
+    ...animateAll(".scene-round .scene-hands-down", hide(HIDDEN)),
+    ...animateAll(".scene-round .scene-player > ellipse", hide(0)),
+    ...animateAll(
+      ".scene-ride-lever",
+      jump([
+        { at: 0, opacity: leavesAt > 0 ? HIDDEN : 1 },
+        { at: leavesAt, opacity: 1 },
+      ]),
+    ),
+  ];
+}
+
 // root: the stage. Returns:
 // - animate, playSounds, movePlayer: start a part of the ride. hold: takes an animation from elsewhere into the clock.
 // - startPart: what runs now stays until the function that it returns is called. The next part has its place then.
@@ -43,21 +74,7 @@ export function makeClock(root) {
   }
 
   function animate(element, points, length) {
-    hold(element.animate(toKeyframes(points, length), { duration: length, fill: "both" }));
-  }
-
-  function animateAll(selector, points, length) {
-    root.querySelectorAll(selector).forEach((element) => animate(element, points, length));
-  }
-
-  // The player with the lever is one painted picture. During the ride the lever stands alone. Only the first picture
-  // stays ready, for the end of the ride.
-  function showLeverAlone(length) {
-    root.querySelectorAll(".scene-round .scene-player-frame").forEach((frame, index) => {
-      animate(frame, [{ at: 0, opacity: index === 0 ? HIDDEN : 0 }], length);
-    });
-    animateAll(".scene-round .scene-player > ellipse", [{ at: 0, opacity: 0 }], length);
-    animateAll(".scene-ride-lever", [{ at: 0, opacity: 1 }], length);
+    hold(animatePoints(element, points, length));
   }
 
   function clear(kept = []) {
@@ -67,16 +84,7 @@ export function makeClock(root) {
   return {
     hold,
     animate,
-    // plan: see ridePlan.js.
-    movePlayer({ pictures, moves }, length) {
-      for (const [selector, points] of Object.entries(pictures)) {
-        for (const picture of root.querySelectorAll(`${selector} .scene-ride-picture`)) {
-          animate(picture, jump(getPictureOpacity(points, picture.dataset.picture)), length);
-        }
-      }
-      Object.entries(moves).forEach(([selector, points]) => animateAll(selector, points, length));
-      showLeverAlone(length);
-    },
+    movePlayer: (plan, length) => animatePlayer(root, plan, length).forEach(hold),
     // Each sound has an empty animation that ends at its moment. A timer would not follow a hurry.
     // sounds: a list of { at, play, goesOn }. goesOn: it starts or ends a sound that goes on, so it counts also when late.
     playSounds(sounds) {

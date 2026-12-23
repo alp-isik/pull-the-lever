@@ -1,31 +1,21 @@
-// The way from the round before to this question, once when the scene mounts. The player catches the tram and rides
-// along (ride/rideOnPlan.js), and any press makes him hurry. Without him the tram drives on alone (drive.js:
-// startArrival): when "You" stand on the track in one of the two questions, after a derail, with reduced motion, and when
-// the ride has not loaded yet.
+// The way from the round before to this question, once when the scene mounts. When the player got on the tram after the
+// vote (ride/useBoarding.js), he rides along and gets out here (ride/playAlong.js), and any press makes him hurry. Without
+// him the tram drives on alone (drive.js: startArrival).
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { getRoundEnd } from "../cast/lineup.js";
 import { getLoadedRide, loadRide } from "../ride/loadRide.js";
 import { playArrivalSounds } from "../sound/sceneSounds.js";
-import { getStaging } from "../useStaging.js";
-import { getArrivalSeconds, getRideRoute, startArrival } from "./drive.js";
-import { getDriveSeconds, prefersReducedMotion } from "./timing.js";
+import { getArrivalSeconds, startArrival } from "./drive.js";
+import { prefersReducedMotion } from "./timing.js";
 
-// True when the player stood next to the tracks in the round before, and the tram still drives.
-function canCatchTram(roundBefore) {
-  const { lineups, isCrashed } = getRoundEnd(roundBefore);
-  return lineups.bottom.place !== "lever" && !isCrashed && !prefersReducedMotion();
-}
-
-// The parts of the ride that the scene shows, with the runs of this one, or null.
+// The parts of the ride that the scene shows, with his way to the lever (rideOn), or null.
 function getRide(roundBefore) {
   const ride = getLoadedRide();
-  if (!ride || !canCatchTram(roundBefore)) {
+  if (!ride || !roundBefore.isRiding || prefersReducedMotion()) {
     return null;
   }
-  const { pickedSide } = roundBefore;
-  const driveMs = getDriveSeconds(getRideRoute(pickedSide)) * 1000;
-  return { ...ride, runs: ride.getRideOn(getStaging(), pickedSide, driveMs) };
+  const rideOn = ride.getRideAlong(getArrivalSeconds(roundBefore) * 1000);
+  return { ...ride, rideOn, runs: { back: rideOn.run } };
 }
 
 // Calls hurry at a press anywhere. Not at the second click of a double click, and not for a key that is held. In the
@@ -41,34 +31,27 @@ function watchPresses(hurry) {
   };
 }
 
-// stageRef: the stage of the scene. roundBefore: { stakes, pickedSide, tram }, or null when there is none. isCut: the
-// tram is there already (PaintedScene.jsx). hasLever: the player stands next to the tracks in this question.
-// hasPicked: the drive after the vote is on, so the ride to the next question can load.
+// stageRef: the stage of the scene. roundBefore: { stakes, pickedSide, tram, isRiding }, or null when there is none.
+// isCut: the tram is there already (PaintedScene.jsx). hasLever: the player stands next to the tracks in this question.
+// isInUse: the player points at an answer or has picked one, so the ride can load.
 // onArrived: runs when everybody is in place.
 // Returns:
-// - rider: the parts of ride/ride.js while the player is away, or null.
-// - hasRidden: he left the lever of the round before with the tram.
-// - nextRide: the same parts when the ride to the next question has loaded, or null.
+// - rider: the parts of ride/ride.js until the player is at the lever, or null.
+// - nextRide: the same parts when they have loaded for the ride of this question, or null.
 // - seconds: how long the tram drives on without him, 0 when it does not.
-export default function useArrival({
-  stageRef,
-  roundBefore,
-  isCut,
-  hasLever,
-  hasPicked,
-  onArrived,
-}) {
+export default function useArrival({ stageRef, roundBefore, isCut, hasLever, isInUse, onArrived }) {
   const [ride] = useState(() => (roundBefore && !isCut && hasLever ? getRide(roundBefore) : null));
   const [isRiding, setIsRiding] = useState(ride !== null);
-  const [nextRide, setNextRide] = useState(null);
+  const [nextRide, setNextRide] = useState(getLoadedRide);
   const seconds = roundBefore && !isCut && !ride ? getArrivalSeconds(roundBefore) : 0;
   const tellArrived = useEffectEvent(() => onArrived?.());
 
   const rideAlong = useEffectEvent(() => {
-    const { finished, hurry, stop, clear } = ride.playRideOn(
+    const { finished, hurry, stop, clear } = ride.playRideAlong(
       stageRef.current,
       roundBefore,
-      ride.runs,
+      ride.rideOn,
+      getArrivalSeconds(roundBefore) * 1000,
     );
     const stopWatching = watchPresses(hurry);
     finished.then((isBack) => {
@@ -108,9 +91,10 @@ export default function useArrival({
     }
   }, [roundBefore, ride]);
 
-  const canRideNext = hasPicked && hasLever && !prefersReducedMotion();
+  const canRide = hasLever && !prefersReducedMotion();
+  const mustLoadRide = canRide && isInUse;
   useEffect(() => {
-    if (!canRideNext) {
+    if (!mustLoadRide) {
       return;
     }
     let isOver = false;
@@ -122,12 +106,11 @@ export default function useArrival({
     return () => {
       isOver = true;
     };
-  }, [canRideNext]);
+  }, [mustLoadRide]);
 
   return {
     rider: isRiding ? ride : null,
-    hasRidden: ride !== null,
-    nextRide: canRideNext ? nextRide : null,
+    nextRide: canRide && !isRiding ? nextRide : null,
     seconds,
   };
 }

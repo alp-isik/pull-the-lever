@@ -1,5 +1,6 @@
 // How the player moves on the ride: what shows and what moves, as points in time. A point is a keyframe with its time
-// (at, in ms) in place of an offset. The times and the way: rideTimes.js. playRide.js plays the points.
+// (at, in ms) in place of an offset. The times and the way: rideTimes.js. playRide.js and playAlong.js
+// play the points.
 import { LEVER_GRASS, PASSENGER_SCALE, WHOLE_GRASS } from "../geometry.js";
 import { HIDDEN } from "../pictures/sprites.js";
 import { FRAMES_PER_STEP, STEP_FRAMES } from "./rideTimes.js";
@@ -18,9 +19,6 @@ const STEP_HEIGHT = 13;
 // While a shoe stands on its spot, his body goes on over it by this share of the step, and he is about this high.
 // So he does not stop at each step.
 const CARRY = 0.45;
-// Along the track his steps are leaps, so there it is less, and he leans into the run all the time, in degrees.
-const ALONG_CARRY = 0.2;
-const ALONG_LEAN = 14;
 const BODY_HEIGHT = 130;
 // He leans back while he slides to a stop, and comes upright with a small bounce.
 const LEAN_BACK = "rotate(9deg)";
@@ -38,8 +36,9 @@ const ARM_UP = "translateY(0px) rotate(0deg)";
 const ARM_DOWN = "translateY(60px) rotate(0deg)";
 const WAVE = [6, 42];
 const WAVE_MS = 110;
-// The face waits this far under the window.
+// The face waits this far under the window, and jumps this high at the hit.
 const FACE_DOWN = "translateY(58px)";
+const FACE_JUMP = "translateY(-8px)";
 // A folded half of the door is this share of its width.
 const FOLDED = 0.2;
 
@@ -82,14 +81,11 @@ function getRunFrames(steps) {
 // How his body moves over his shoes: up and down through the air, and forward over the shoe that stands. Both turn
 // around the shoes, so those stay on their spot.
 function getRunMoves(steps) {
-  return steps.flatMap(({ at, lands, end, from, to, frames }) => {
-    const isAlong = frames === "along";
-    const carried = isAlong ? ALONG_CARRY : CARRY;
-    const runLean = isAlong ? -ALONG_LEAN : 0;
+  return steps.flatMap(({ at, lands, end, from, to }) => {
     const carry = (share) => {
-      const x = ((to.x - from.x) / to.scale) * carried * share;
-      const y = ((to.y - from.y) / to.scale) * carried * share;
-      const lean = runLean - (Math.atan(x / BODY_HEIGHT) * 180) / Math.PI;
+      const x = ((to.x - from.x) / to.scale) * CARRY * share;
+      const y = ((to.y - from.y) / to.scale) * CARRY * share;
+      const lean = (-Math.atan(x / BODY_HEIGHT) * 180) / Math.PI;
       return `skewX(${lean}deg) scaleY(${1 - y / BODY_HEIGHT})`;
     };
     const lift = (height, share) => `translateY(${-height}px) ${carry(share)}`;
@@ -145,152 +141,245 @@ function getWave(from, to) {
   }));
 }
 
-// Each part: what shows when. pictures: { at, picture }, for the pictures of a group, where a null shows none.
-// moves: the points of an element. The parameter is the run: see makeRunAway and getRunBack.
-export const getAwayPlan = ({ times, steps, spots, dust }) => ({
-  pictures: {
-    ".scene-rider-body": [
-      ...(times.look === undefined ? [] : [{ at: times.look, picture: "look" }]),
-      { at: times.windUp, picture: "wind-up" },
-      ...getRunFrames(steps),
-      { at: times.hop, picture: "hop-in" },
-      { at: times.inside, picture: null },
-    ],
-    ".scene-rider-inside": [
-      { at: 0, picture: null },
-      { at: times.inside, picture: "hop-in" },
-      { at: times.doorIsShut, picture: null },
-    ],
-    ".scene-rider-face": [
-      { at: 0, picture: null },
-      { at: times.face, picture: "smile" },
-    ],
-    ".scene-rider-arm": [
-      { at: 0, picture: null },
-      { at: times.face, picture: "arm" },
-    ],
-  },
-  moves: {
-    ".scene-rider": spots.map(place),
-    ".scene-rider-shadow": [
-      ...getShadowMoves(steps),
-      { at: times.hop, opacity: 1, transform: "none" },
-      { at: times.hop + 70, opacity: 0, transform: "scale(0.6)" },
-    ],
-    ...getDustMoves("away", dust),
-    ".scene-rider-body": [
-      ...(times.look === undefined ? [] : getStartle(times.look)),
-      { at: times.windUp, transform: "none", easing: "ease-out" },
-      { at: times.run - 40, transform: WIND_UP, easing: "ease-in" },
-      { at: times.run - 1, transform: SHOOT_OFF },
-      ...getRunMoves(steps),
-      { at: times.hop, transform: SQUAT, easing: "ease-out" },
-      { at: times.hop + 110, transform: `translateY(${-HOP_HEIGHT}px) ${THIN}`, easing: "ease-in" },
-      { at: times.inside, transform: THIN },
-    ],
-    // Behind the frame of the door he gets round again.
-    ".scene-rider-inside": [
-      { at: times.inside, transform: `scale(${PASSENGER_SCALE}) ${THIN}`, easing: "ease-out" },
-      { at: times.inside + 60, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}` },
-      { at: times.doorIsShut, transform: `scale(${PASSENGER_SCALE})` },
-    ],
-    ".scene-door-leaf": [
-      { at: times.doorOpens, transform: "none", easing: "ease-out" },
-      { at: times.hop, transform: `scaleX(${FOLDED})` },
-      { at: times.inside + 20, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
-      { at: times.doorIsShut, transform: "none" },
-    ],
-    ".scene-door": jump([
-      { at: 0, opacity: HIDDEN },
-      { at: times.doorOpens, opacity: 1 },
-      { at: times.doorIsShut, opacity: HIDDEN },
-    ]),
-    ".scene-rider-face": [
-      { at: times.face, transform: FACE_DOWN, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" },
-      { at: times.face + 140, transform: "none" },
-    ],
-    ".scene-rider-arm": [
-      { at: times.wave, transform: ARM_DOWN, easing: "ease-out" },
-      { at: times.wave + 100, transform: ARM_UP, easing: "ease-in-out" },
-      ...getWave(times.wave + 200, times.end),
-    ],
-    [PLAYER_GRASS]: jump([{ at: 0, clipPath: LEVER_GRASS }]),
-  },
-});
+// A plan says what shows when. pictures: { at, picture }, for the pictures of a group, where a null shows none.
+// moves: the points of an element.
+// Returns the plans as one. Their points of the same element follow each other in time.
+export function joinPlans(...plans) {
+  const joined = { pictures: {}, moves: {} };
+  for (const plan of plans) {
+    for (const part of ["pictures", "moves"]) {
+      for (const [selector, points] of Object.entries(plan[part] ?? {})) {
+        joined[part][selector] = [...(joined[part][selector] ?? []), ...points];
+      }
+    }
+  }
+  return joined;
+}
 
-export const getBackPlan = ({ times, steps, spots, dust }) => ({
-  pictures: {
-    ".scene-rider-body": [
-      { at: 0, picture: null },
-      { at: times.hop, picture: "hop-out" },
-      ...getRunFrames(steps),
-      { at: times.brake, picture: "brake" },
-      { at: times.stands, picture: "stand" },
-    ],
-    ".scene-rider-inside": [
-      { at: 0, picture: null },
-      { at: times.doorOpens, picture: "hop-out" },
-      { at: times.hop, picture: null },
-    ],
-    ".scene-rider-face": [
-      { at: 0, picture: "laugh" },
-      { at: times.doorOpens, picture: null },
-    ],
-    ".scene-rider-arm": [
-      { at: 0, picture: "arm" },
-      { at: times.doorOpens, picture: null },
-    ],
-  },
-  moves: {
-    ".scene-rider": spots.map(({ isBrake, ...spot }) =>
-      isBrake ? { ...place(spot), easing: "ease-out" } : place(spot),
+// The same plan, this much later.
+function delayPlan({ pictures, moves }, ms) {
+  const delay = (part) =>
+    Object.fromEntries(
+      Object.entries(part).map(([selector, points]) => [
+        selector,
+        points.map((point) => ({ ...point, at: point.at + ms })),
+      ]),
+    );
+  return { pictures: delay(pictures), moves: delay(moves) };
+}
+
+// His face at the window. comesUp: when it pops up. jumps: when he gets a shock. goesDown, isGone: when he leaves the
+// window. Each of them only when it happens.
+export function getFacePlan(pictures, { comesUp, jumps, goesDown, isGone }) {
+  const move = [];
+  if (comesUp !== undefined) {
+    move.push(
+      { at: comesUp, transform: FACE_DOWN, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" },
+      { at: comesUp + 140, transform: "none" },
+    );
+  }
+  if (jumps !== undefined) {
+    move.push(
+      { at: jumps, transform: "none", easing: "ease-out" },
+      { at: jumps + 60, transform: FACE_JUMP, easing: "ease-in" },
+      { at: jumps + 160, transform: "none" },
+    );
+  }
+  if (goesDown !== undefined) {
+    move.push(
+      { at: goesDown, transform: "none", easing: "ease-in" },
+      { at: isGone, transform: FACE_DOWN },
+    );
+  }
+  return { pictures: { ".scene-rider-face": pictures }, moves: { ".scene-rider-face": move } };
+}
+
+// The run to the tram and into it, until the door is shut. The parameter is the run: see makeRunAway.
+export function getGetInPlan({ times, steps, spots, dust }) {
+  const hasLook = times.look !== undefined;
+  // Until then the painted player with the lever is there.
+  const isLater = times.start > 0;
+  return {
+    pictures: {
+      ".scene-rider-body": [
+        ...(isLater ? [{ at: 0, picture: null }] : []),
+        ...(hasLook ? [{ at: times.look, picture: "look" }] : []),
+        { at: times.windUp, picture: "wind-up" },
+        ...getRunFrames(steps),
+        { at: times.hop, picture: "hop-in" },
+        { at: times.inside, picture: null },
+      ],
+      ".scene-rider-inside": [
+        { at: 0, picture: null },
+        { at: times.inside, picture: "hop-in" },
+        { at: times.doorIsShut, picture: null },
+      ],
+    },
+    moves: {
+      ".scene-rider": spots.map(place),
+      ".scene-rider-shadow": [
+        ...jump(isLater ? [{ at: 0, opacity: 0, transform: "none" }] : []),
+        ...jump([{ at: times.start, opacity: 1, transform: "none" }]),
+        ...getShadowMoves(steps),
+        { at: times.hop, opacity: 1, transform: "none" },
+        { at: times.hop + 70, opacity: 0, transform: "scale(0.6)" },
+      ],
+      ...getDustMoves("away", dust),
+      ".scene-rider-body": [
+        ...(hasLook ? getStartle(times.look) : []),
+        { at: times.windUp, transform: "none", easing: "ease-out" },
+        { at: times.run - 40, transform: WIND_UP, easing: "ease-in" },
+        { at: times.run - 1, transform: SHOOT_OFF },
+        ...getRunMoves(steps),
+        { at: times.hop, transform: SQUAT, easing: "ease-out" },
+        {
+          at: times.hop + 110,
+          transform: `translateY(${-HOP_HEIGHT}px) ${THIN}`,
+          easing: "ease-in",
+        },
+        { at: times.inside, transform: THIN },
+      ],
+      // Behind the frame of the door he gets round again.
+      ".scene-rider-inside": [
+        { at: times.inside, transform: `scale(${PASSENGER_SCALE}) ${THIN}`, easing: "ease-out" },
+        { at: times.inside + 60, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}` },
+        { at: times.doorIsShut, transform: `scale(${PASSENGER_SCALE})` },
+      ],
+      ".scene-door-leaf": [
+        { at: times.doorOpens, transform: "none", easing: "ease-out" },
+        { at: times.hop, transform: `scaleX(${FOLDED})` },
+        { at: times.inside + 20, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
+        { at: times.doorIsShut, transform: "none" },
+      ],
+      ".scene-door": jump([
+        { at: 0, opacity: HIDDEN },
+        { at: times.doorOpens, opacity: 1 },
+        { at: times.doorIsShut, opacity: HIDDEN },
+      ]),
+      [PLAYER_GRASS]: jump([
+        ...(isLater ? [{ at: 0, clipPath: WHOLE_GRASS }] : []),
+        { at: times.start, clipPath: LEVER_GRASS },
+      ]),
+    },
+  };
+}
+
+// The way out of the tram and back to the lever, as a plan that starts at startMs. The first parameter is the run: see
+// getRunBack.
+export function getGetOutPlan({ times, steps, spots, dust }, startMs = 0) {
+  const plan = {
+    pictures: {
+      ".scene-rider-body": [
+        { at: 0, picture: null },
+        { at: times.hop, picture: "hop-out" },
+        ...getRunFrames(steps),
+        { at: times.brake, picture: "brake" },
+        { at: times.stands, picture: "stand" },
+      ],
+      ".scene-rider-inside": [
+        { at: 0, picture: null },
+        { at: times.doorOpens, picture: "hop-out" },
+        { at: times.hop, picture: null },
+      ],
+    },
+    moves: {
+      ".scene-rider": spots.map(({ isBrake, ...spot }) =>
+        isBrake ? { ...place(spot), easing: "ease-out" } : place(spot),
+      ),
+      ".scene-rider-shadow": [
+        { at: times.lands - 70, opacity: 0, transform: "scale(0.6)" },
+        { at: times.lands - 1, opacity: 1, transform: "none" },
+        ...getShadowMoves(steps),
+      ],
+      ...getDustMoves("back", dust),
+      ".scene-rider-body": [
+        { at: times.hop, transform: THIN, easing: "ease-out" },
+        { at: times.hop + 80, transform: `translateY(${-HOP_HEIGHT}px)`, easing: "ease-in" },
+        { at: times.lands - 1, transform: SQUAT },
+        ...getRunMoves(steps),
+        { at: times.brake, transform: LEAN_BACK, easing: "ease-out" },
+        { at: times.stands - 20, transform: "rotate(-3deg)", easing: "ease-in-out" },
+        ...HEAVE.map(({ after, transform }) => ({
+          at: times.stands + after,
+          transform,
+          easing: "ease-in-out",
+        })),
+      ],
+      ".scene-rider-inside": [
+        { at: times.doorOpens, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}`, easing: "ease-in" },
+        { at: times.hop, transform: `scale(${PASSENGER_SCALE}) ${THIN}` },
+      ],
+      ".scene-door-leaf": [
+        { at: times.doorOpens, transform: "none", easing: "ease-out" },
+        { at: times.hop, transform: `scaleX(${FOLDED})` },
+        { at: times.lands + 60, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
+        { at: times.lands + 220, transform: "none" },
+      ],
+      ".scene-door": jump([
+        { at: 0, opacity: HIDDEN },
+        { at: times.doorOpens, opacity: 1 },
+        { at: times.lands + 220, opacity: HIDDEN },
+      ]),
+      [PLAYER_GRASS]: jump([
+        { at: 0, clipPath: LEVER_GRASS },
+        { at: times.stands, clipPath: WHOLE_GRASS },
+      ]),
+    },
+  };
+  return delayPlan(plan, startMs);
+}
+
+// The two parts of the ride to the next city, where he waves from the window. run: see getRuns.
+export const getAwayPlan = (run) =>
+  joinPlans(
+    getGetInPlan(run),
+    getFacePlan(
+      [
+        { at: 0, picture: null },
+        { at: run.times.face, picture: "smile" },
+      ],
+      { comesUp: run.times.face },
     ),
-    ".scene-rider-shadow": [
-      { at: times.lands - 70, opacity: 0, transform: "scale(0.6)" },
-      { at: times.lands - 1, opacity: 1, transform: "none" },
-      ...getShadowMoves(steps),
-    ],
-    ...getDustMoves("back", dust),
-    ".scene-rider-body": [
-      { at: times.hop, transform: THIN, easing: "ease-out" },
-      { at: times.hop + 80, transform: `translateY(${-HOP_HEIGHT}px)`, easing: "ease-in" },
-      { at: times.lands - 1, transform: SQUAT },
-      ...getRunMoves(steps),
-      { at: times.brake, transform: LEAN_BACK, easing: "ease-out" },
-      { at: times.stands - 20, transform: "rotate(-3deg)", easing: "ease-in-out" },
-      ...HEAVE.map(({ after, transform }) => ({
-        at: times.stands + after,
-        transform,
-        easing: "ease-in-out",
-      })),
-    ],
-    ".scene-rider-inside": [
-      { at: times.doorOpens, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}`, easing: "ease-in" },
-      { at: times.hop, transform: `scale(${PASSENGER_SCALE}) ${THIN}` },
-    ],
-    ".scene-door-leaf": [
-      { at: times.doorOpens, transform: "none", easing: "ease-out" },
-      { at: times.hop, transform: `scaleX(${FOLDED})` },
-      { at: times.lands + 60, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
-      { at: times.lands + 220, transform: "none" },
-    ],
-    ".scene-door": jump([
-      { at: 0, opacity: HIDDEN },
-      { at: times.doorOpens, opacity: 1 },
-      { at: times.lands + 220, opacity: HIDDEN },
-    ]),
-    ".scene-rider-face": [
-      { at: times.faceGone, transform: "none", easing: "ease-in" },
-      { at: times.doorOpens, transform: FACE_DOWN },
-    ],
-    ".scene-rider-arm": [
-      ...getWave(0, times.faceGone - 120),
-      { at: times.faceGone - 20, transform: ARM_UP, easing: "ease-in" },
-      { at: times.faceGone + 60, transform: ARM_DOWN },
-    ],
-    [PLAYER_GRASS]: jump([
-      { at: 0, clipPath: LEVER_GRASS },
-      { at: times.stands, clipPath: WHOLE_GRASS },
-    ]),
-  },
-});
+    {
+      pictures: {
+        ".scene-rider-arm": [
+          { at: 0, picture: null },
+          { at: run.times.face, picture: "arm" },
+        ],
+      },
+      moves: {
+        ".scene-rider-arm": [
+          { at: run.times.wave, transform: ARM_DOWN, easing: "ease-out" },
+          { at: run.times.wave + 100, transform: ARM_UP, easing: "ease-in-out" },
+          ...getWave(run.times.wave + 200, run.times.end),
+        ],
+      },
+    },
+  );
+
+export const getBackPlan = (run) =>
+  joinPlans(
+    getFacePlan(
+      [
+        { at: 0, picture: "laugh" },
+        { at: run.times.doorOpens, picture: null },
+      ],
+      { goesDown: run.times.faceGone, isGone: run.times.doorOpens },
+    ),
+    {
+      pictures: {
+        ".scene-rider-arm": [
+          { at: 0, picture: "arm" },
+          { at: run.times.doorOpens, picture: null },
+        ],
+      },
+      moves: {
+        ".scene-rider-arm": [
+          ...getWave(0, run.times.faceGone - 120),
+          { at: run.times.faceGone - 20, transform: ARM_UP, easing: "ease-in" },
+          { at: run.times.faceGone + 60, transform: ARM_DOWN },
+        ],
+      },
+    },
+    getGetOutPlan(run),
+  );

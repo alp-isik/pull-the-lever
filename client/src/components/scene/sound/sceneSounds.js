@@ -3,12 +3,11 @@
 // times come from timing.js, like those of the motion. How a sound plays: sounds.js.
 import { hushMusic, playLoop, playSound, returnMusic } from "../../../sounds.js";
 import { getLineup, isDerailed } from "../cast/lineup.js";
-import { getArrivalSeconds } from "../motion/drive.js";
+import { getArrivalSeconds, getHitTimes } from "../motion/drive.js";
 import {
   DERAIL_FLIGHT_SECONDS,
   getDriveSeconds,
   getLeaveRailsSeconds,
-  getSecondsUntilHit,
   getStartDelaySeconds,
   prefersReducedMotion,
 } from "../motion/timing.js";
@@ -179,14 +178,17 @@ function getRailsMoments(from, to, fadeSeconds) {
 
 // The sounds of the drive after a vote (drive.js: startDrive). The music is away from the vote until after
 // the last hit. With reduced motion there is no drive, so only the lever and the hit sound, and the music
-// plays on. motion: one of its animations. Returns a function that stops them.
-export function playDriveSounds(side, stakes, motion) {
+// plays on. motion: one of its animations. boardingSounds: those of the player who gets on the tram first, as
+// { at, play }, or null. Returns a function that stops them.
+export function playDriveSounds(side, stakes, motion, boardingSounds = null) {
   forgetVoices();
-  const { place, items } = getLineup(side, stakes[side]);
-  const hitTimes = items.map((item) => getSecondsUntilHit(side, place, item));
-  const startsAt = getStartDelaySeconds(side);
+  const isBoarding = boardingSounds !== null;
+  const hitTimes = getHitTimes(side, getLineup(side, stakes[side]), isBoarding).map(
+    (ms) => ms / 1000,
+  );
+  const startsAt = getStartDelaySeconds(side, isBoarding);
   const hasCrash = isDerailed(stakes, side);
-  const moments = [];
+  const moments = [...(boardingSounds ?? [])];
   if (side === "bottom") {
     moments.push({
       at: prefersReducedMotion() ? 0 : LEVER_SECONDS,

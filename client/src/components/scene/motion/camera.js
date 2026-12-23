@@ -92,25 +92,6 @@ export function followDriveOn({ x, offset }, { points }) {
   return getCameraTransform(x + endLead * share - stopX * (1 - share), 1 - share);
 }
 
-// On the ride on (ride/rideOnPlan.js) the camera moves from its rest to the tram that waits for the player, and goes
-// with it to this tile. It is there when he is, so he stays in the picture of a phone all the way.
-// It stands this far right of the tram, and at the end as far as the wait of this tile is.
-const RIDE_LEAD = 110;
-
-// times: see getCatchTimes in rideOnPlan.js. getTramX: where the tram is, at a time in ms.
-// samples: how many steps it has.
-export function makeRideCamera({ inside, leaves, stands }, getTramX, samples) {
-  const endLead = getStaging().camera.wait - getTramX(stands);
-  return Array.from({ length: samples + 1 }, (_, step) => {
-    const offset = step / samples;
-    const at = offset * stands;
-    const toTram = smoothStep(getShare(at, [0, inside]));
-    const lead = RIDE_LEAD + (endLead - RIDE_LEAD) * smoothStep(getShare(at, [leaves, stands]));
-    const x = -TILE_WIDTH * (1 - toTram) + (getTramX(at) + lead) * toTram;
-    return { transform: getCameraTransform(x, 1 - toTram), offset };
-  });
-}
-
 // When the tram derails, the camera moves to the crash. time: since the tram set off, and landSeconds:
 // when it lands on the grass.
 export function followDerail(time, landSeconds) {

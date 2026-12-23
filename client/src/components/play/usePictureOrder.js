@@ -2,10 +2,24 @@
 // that can show before a hit, such as the scared faces of the dolls. All at once, the hidden ones would hold
 // up the tram and the tracks on a slow line. The ones that show only after a hit, such as the dead dolls, wait
 // until the player points at an answer, so a visit that stops there is lighter. Until the pictures are there,
-// no doll may change and the tram waits, or a doll would be gone for a moment.
+// no doll may change and the tram waits, or a doll would be gone for a moment. The ride of the player (scene/ride/) loads
+// with the last ones.
 import { useEffect, useState } from "react";
 import { waitForSprites } from "../scene/pictures/loading.js";
+import { prefersReducedMotion } from "../scene/motion/timing.js";
 import { hasMissingPictures } from "../scene/pictures/missingPictures.js";
+import { loadRide } from "../scene/ride/loadRide.js";
+
+// The tram does not wait longer for the ride: without it, the player stays at the lever.
+const RIDE_LIMIT_MS = 2500;
+
+function waitForRide() {
+  if (prefersReducedMotion()) {
+    return;
+  }
+  const limit = new Promise((resolve) => setTimeout(resolve, RIDE_LIMIT_MS));
+  return Promise.race([loadRide(), limit]);
+}
 
 // isSceneShown: the scene is on the page. isInUse: the player points at an answer or has picked one.
 // Returns:
@@ -30,7 +44,8 @@ export default function usePictureOrder(isSceneShown, isInUse) {
       return;
     }
     let isOver = false;
-    waitForSprites().then(() => {
+    const loadings = [waitForSprites(), picturesToLoad === "all" && waitForRide()];
+    Promise.all(loadings).then(() => {
       if (!isOver) {
         setLoaded(picturesToLoad);
       }

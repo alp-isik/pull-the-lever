@@ -42,7 +42,7 @@ function measureThingHit(page, side) {
       scene.showTime(60_000);
       const others = [
         ...scene.getDolls(side === "top" ? "bottom" : "top").map(({ box }) => box),
-        ...scene.getShownBoxes(".scene-round .scene-player-frame"),
+        ...scene.getShownBoxes(".scene-round .scene-player-frame, .scene-ride-lever image"),
         scene.getBox(scene.getShownTram()),
       ];
       return {

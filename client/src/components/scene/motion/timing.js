@@ -6,7 +6,9 @@ import { getDistanceToX, getTouchDistance } from "../tram/tramPose.js";
 import { getStaging } from "../useStaging.js";
 
 // When the player pulls the lever, the tram waits this long, until the lever is over.
-const SWITCH_SECONDS = 0.4;
+export const SWITCH_SECONDS = 0.4;
+// When the player rides along, it also waits until he is in it (ride/boardPlan.js).
+export const BOARD_SECONDS = 0.6;
 // A derailed tram flies this long from the rails to the grass.
 export const DERAIL_FLIGHT_SECONDS = 0.42;
 
@@ -42,12 +44,12 @@ function getDriveParts(route) {
 }
 
 // How long the tram waits before it sets off, in seconds. On the bottom side the lever is
-// pulled first, so the tram waits for it.
-export function getStartDelaySeconds(route) {
-  if (route === "bottom" && !prefersReducedMotion()) {
-    return SWITCH_SECONDS;
+// pulled first, so the tram waits for it. isBoarding: the player gets on it before (ride/useBoarding.js).
+export function getStartDelaySeconds(route, isBoarding = false) {
+  if (prefersReducedMotion()) {
+    return 0;
   }
-  return 0;
+  return (route === "bottom" ? SWITCH_SECONDS : 0) + (isBoarding ? BOARD_SECONDS : 0);
 }
 
 // How long the tram drives a route, in seconds, without the wait at the start.
@@ -95,29 +97,30 @@ export function getLeaveRailsSeconds() {
 
 // How long until the tram hits an item of a lineup (lineup.js), in seconds, from the vote. Its
 // front touches the hand or the side of a doll, or the end of a thing. A derailed tram hits
-// its passengers when it crashes on the grass.
-export function getSecondsUntilHit(side, place, item) {
+// its passengers when it crashes on the grass. isBoarding: see getStartDelaySeconds.
+export function getSecondsUntilHit(side, place, item, isBoarding = false) {
   if (prefersReducedMotion()) {
     return 0;
   }
   if (place === "tram") {
     return getStartDelaySeconds(side) + getLeaveRailsSeconds() + DERAIL_FLIGHT_SECONDS;
   }
-  return getSecondsUntilTouch(side, getItemEdge(item));
+  return getSecondsUntilTouch(side, getItemEdge(item), isBoarding);
 }
 
 // How long until the front of the tram touches an outline, in seconds, from the vote. edge: { x, y } of its points.
-export function getSecondsUntilTouch(side, edge) {
+export function getSecondsUntilTouch(side, edge, isBoarding = false) {
   const distance = getTouchDistance(getRoute(side), edge);
-  return getStartDelaySeconds(side) + getSecondsAtDistance(side, distance);
+  return getStartDelaySeconds(side, isBoarding) + getSecondsAtDistance(side, distance);
 }
 
 // How long the vote results wait before they show, in seconds: until the first hit, on the side
 // where that takes longer. stakes: { top: { label, people }, bottom: { label, people } }.
-export function getResultsDelaySeconds(stakes) {
+// isBoarding: see getStartDelaySeconds.
+export function getResultsDelaySeconds(stakes, isBoarding) {
   const delays = ["top", "bottom"].map((side) => {
     const { place, items } = getLineup(side, stakes[side]);
-    return getSecondsUntilHit(side, place, items[0]);
+    return getSecondsUntilHit(side, place, items[0], isBoarding);
   });
   return Math.max(...delays);
 }

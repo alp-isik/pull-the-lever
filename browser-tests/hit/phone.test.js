@@ -1,5 +1,5 @@
-// On a phone the picture stands still from the vote to the next question, and the player, the tram and everyone it
-// hits are in it. A turn of the phone never plays the drive again.
+// On a phone the picture stands still from the vote to the next question, and the lever, the tram with the player and
+// everyone it hits are in it. A turn of the phone never plays the drive again.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
 import { PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
-import { blockVotes, openPlayPage, voteAndPause } from "./round.js";
+import { blockVotes, LEVER, openPlayPage, voteAndPause } from "./round.js";
 
 const PHONES = [
   PHONE,
@@ -32,7 +32,7 @@ const PULLS = [
 const HIT_PARTS =
   ".scene-round .scene-dead, .scene-round .scene-thing-broken, .scene-round .scene-note";
 const VEHICLE = ".scene-round .scene-tram-picture, .scene-round .scene-wreck image";
-const PLAYER = ".scene-round .scene-player-frame";
+const RIDER = ".scene-rider-face .scene-ride-picture";
 const STEP_MS = 100;
 const END_MS = 6000;
 
@@ -74,17 +74,21 @@ const getCameraPlace = (page) =>
 for (const screen of PHONES) {
   const size = `${screen.width} x ${screen.height}`;
 
-  test(`after a pull, the player, the tram and what it hits are in the picture, ${size}`, async () => {
+  test(`after a pull, the lever, the tram and what it hits are in the picture, ${size}`, async () => {
     for (const round of PULLS) {
       const page = await openPlayPage({ side: "bottom", ...round, screen });
       await blockVotes(page);
       await voteAndPause(page, "bottom");
       const name = `"${round.label}"`;
       const hitMs = await getFirstHit(page, "bottom");
-      const [player, tram] = await getParts(page, hitMs - 10, [PLAYER, VEHICLE]);
-      assert.deepEqual(player, { count: 1, isWhole: true, isGone: false }, `${name}, player`);
+      const [lever, rider, tram] = await getParts(page, hitMs - 10, [LEVER, RIDER, VEHICLE]);
+      assert.deepEqual(lever, { count: 1, isWhole: true, isGone: false }, `${name}, lever`);
+      // He never gets on a tram that derails.
+      const isDerail = round.label.includes("passengers");
+      assert.equal(rider.count, isDerail ? 0 : 1, `${name}, player in the tram`);
+      assert.ok(rider.isWhole, `${name}, player in the tram`);
       assert.deepEqual(tram, { count: 1, isWhole: true, isGone: false }, `${name}, tram`);
-      const atTheEnd = await getParts(page, END_MS, [PLAYER, VEHICLE, HIT_PARTS]);
+      const atTheEnd = await getParts(page, END_MS, [LEVER, VEHICLE, HIT_PARTS]);
       assert.ok(
         atTheEnd.every(({ count, isWhole }) => count > 0 && isWhole),
         `${name}, at the end: ${JSON.stringify(atTheEnd)}`,
@@ -93,12 +97,12 @@ for (const screen of PHONES) {
     }
   });
 
-  test(`after "Leave it", the player and the dead are in the picture, and the tram drives on, ${size}`, async () => {
+  test(`after "Leave it", the lever and the dead are in the picture, and the tram drives on with him, ${size}`, async () => {
     const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE, screen });
     await blockVotes(page);
     await voteAndPause(page, "top");
-    const [player, dead, tram] = await getParts(page, END_MS, [PLAYER, HIT_PARTS, VEHICLE]);
-    assert.ok(player.isWhole && dead.count === 5 && dead.isWhole);
+    const [lever, dead, tram] = await getParts(page, END_MS, [LEVER, HIT_PARTS, VEHICLE]);
+    assert.ok(lever.count === 1 && lever.isWhole && dead.count === 5 && dead.isWhole);
     assert.ok(tram.isGone);
     await page.context().close();
   });

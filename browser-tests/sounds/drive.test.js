@@ -30,11 +30,14 @@ function assertOver(sound, ms) {
   assert.ok(over <= MAX_OVER_MS, `${sound.name} is heard ${over} ms after its motion`);
 }
 
+// What the player does when he gets on the tram or out of it.
+const RIDER_SOUNDS = ["step", "door", "land", "skid"];
+
 function findSounds(sounds, kind) {
   return sounds.filter((sound) => getKind(sound) === kind);
 }
 
-test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", async () => {
+test("a pull: the lever, the player gets on, the bell, the rails and a hit for each of 5 dolls", async () => {
   const page = await openLoudPage();
   const motion = await vote(page, "bottom");
   const { sounds, tramStart, tramEnd, leverEnd, hitTimes, lyingTimes } = motion;
@@ -57,8 +60,13 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   });
   assert.ok(hits.every(({ name }, index) => name !== hits[index - 1]?.name));
   assert.ok(sounds.every((sound) => getMood(sound) !== "relieved"));
+  // He runs to the tram when the lever is over, and is in it before the bell.
+  const [firstStep] = findSounds(sounds, "step");
+  assert.ok(firstStep.at > leverEnd, "he runs before the lever is over");
+  assert.equal(findSounds(sounds, "door").length, 1);
+  assert.ok(findSounds(sounds, "land")[0].at < bell.at, "the bell rings before he is in");
 
-  // The player rides along to the next turnout: his steps, the door and the rails, with no second bell.
+  // The tram drives on with him, and he gets out: the door and his steps, with no second bell.
   await forgetSounds(page);
   await getNextButton(page).click();
   await page.mouse.move(5, 5);
@@ -66,11 +74,9 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   const kinds = await getKinds(page);
   assert.deepEqual(
     kinds.filter((kind) => kind !== "step"),
-    ["click", "door", "land", "rails-loop", "door", "skid"],
+    ["click", "rails-loop", "door", "skid"],
   );
-  // He runs to the tram and back.
-  assert.ok(kinds.indexOf("step") < kinds.indexOf("land"));
-  assert.ok(kinds.lastIndexOf("step") > kinds.lastIndexOf("door"));
+  assert.ok(kinds.indexOf("step") > kinds.indexOf("door"));
 
   // At the next turnout, the voices are still with the faces.
   await checkVoicesAndFaces(page, 5);
@@ -88,7 +94,8 @@ for (const slowdown of [1, 6]) {
     await getNextButton(page).waitFor();
     // The button comes with the first hit.
     await page.waitForTimeout(1000);
-    const kinds = (await getKinds(page)).filter((kind) => kind !== MUSIC);
+    // The sounds of the player can still load then.
+    const kinds = (await getKinds(page)).filter((kind) => ![MUSIC, ...RIDER_SOUNDS].includes(kind));
     assert.deepEqual(kinds, ["lever", "bell", "rails-loop", ...Array(5).fill("hit")]);
     assert.equal(await page.evaluate(() => window.audio.state), "running");
     await closePage(page);

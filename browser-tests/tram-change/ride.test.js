@@ -142,8 +142,9 @@ for (const waitMs of [0, 8, 20, 40, 80]) {
     }, waitMs);
     await page.waitForTimeout(600);
     const hasVoted = (await page.getByText("Your pick").count()) === 1;
-    const isGone = (await countRiders()) > 0;
-    assert.notEqual(hasVoted, isGone);
+    // After a vote he is on the tram too, but the page does not say that he is off to a city.
+    const isOffToCity = (await page.locator("#ride-text").count()) > 0;
+    assert.notEqual(hasVoted, isOffToCity);
     // A vote goes with the old tram.
     assert.equal(await getSavedTram(), CITIES[hasVoted ? 0 : 1]);
     assert.deepEqual(page.errors, []);
@@ -164,7 +165,7 @@ test("the people on the tracks look after him, and nobody is in fear while he is
   await waitForMood(page, "top", "scared");
 });
 
-test("he sits behind the passengers, at a window of his own", async () => {
+test("he sits in front of the passengers, at a window of his own", async () => {
   await updateDilemma(dilemmas[0].id, "First?", toTrack(YOU), toTrack(PASSENGERS));
   await openQuestion();
   await getButton().click();
@@ -187,7 +188,7 @@ test("he sits behind the passengers, at a window of his own", async () => {
     };
   });
   assert.equal(lefts.passengers.length, 2);
-  assert.ok(lefts.passengers.every((left) => left > lefts.rider + 10));
+  assert.ok(lefts.passengers.every((left) => left < lefts.rider - 10));
 });
 
 test("an error from before the ride is gone after it, and no screen reader hears it again", async () => {

@@ -26,7 +26,6 @@ import {
   followFreshTram,
   followVote,
   getShare,
-  makeRideCamera,
   makeStepDown,
 } from "./camera.js";
 import { swapOpacity } from "./effects.js";
@@ -163,13 +162,8 @@ function makeFreshDrive() {
   return makeDrive(getDriveSeconds("fresh"), getDrivePoses("fresh"), followFreshTram);
 }
 
-// The drive on to this tile with the player in the tram. Its camera starts before it: see startRideOn.
-function makeRideDrive(route) {
-  return makeDrive(getDriveSeconds(route), getDrivePoses(route), () => "none");
-}
-
 // "top", "bottom" and "derail": the drive after a vote. "on", "onAfterPull" and "fresh": the drive on to the next
-// tile, and with the player in the tram "rideOn" and "rideOnAfterPull".
+// tile.
 function makeDrives() {
   return {
     top: makeDriveAfterVote("top"),
@@ -178,8 +172,6 @@ function makeDrives() {
     on: makeDriveOn("on"),
     onAfterPull: makeDriveOn("onAfterPull"),
     fresh: makeFreshDrive(),
-    rideOn: makeRideDrive("rideOn"),
-    rideOnAfterPull: makeRideDrive("rideOnAfterPull"),
   };
 }
 
@@ -205,14 +197,11 @@ const STEP_DOWN = makeStepDown(SAMPLES);
 
 // Plays a drive: the tram, its views and the camera. Returns the animations and their timing.
 function animateDrive(root, drive, delayMs) {
-  const { animations, timing } = animateTram(root, drive, delayMs);
-  animations.push(root.animate(drive.camera, timing));
-  return { animations, timing };
-}
-
-function animateTram(root, drive, delayMs) {
   const timing = { delay: delayMs, duration: drive.seconds * 1000, easing: "linear", fill: "both" };
-  const animations = [root.querySelector(".scene-tram-move").animate(drive.move, timing)];
+  const animations = [
+    root.querySelector(".scene-tram-move").animate(drive.move, timing),
+    root.animate(drive.camera, timing),
+  ];
   drive.views.forEach((viewKeyframes, index) => {
     const view = root.querySelector(`.scene-tram-view[data-view="${index}"]`);
     animations.push(view.animate(viewKeyframes, timing));
@@ -239,17 +228,22 @@ function animateReaction(root, side, face, hitMs) {
   return [...dolls].flatMap((doll) => animateFace(doll, face, hitMs));
 }
 
+// When the tram hits each item of a lineup, in ms from the vote. isBoarding: see startDrive.
+export function getHitTimes(side, { place, items }, isBoarding) {
+  return items.map((item) => getSecondsUntilHit(side, place, item, isBoarding) * 1000);
+}
+
 // Starts the drive after a vote on side ("top" or "bottom") and returns its animations, so the
 // caller can cancel them. root: the stage, the element the camera moves. stakes: { top, bottom }.
-// handFrame: see animateLever.
+// handFrame: see animateLever. isBoarding: the player gets on the tram first (ride/useBoarding.js).
 // With reduced motion, or when the drive is over already (isOver), every part jumps to its end at once.
-export function startDrive(root, side, stakes, { isOver, handFrame }) {
+export function startDrive(root, side, stakes, { isOver, handFrame, isBoarding }) {
   const lineup = getLineup(side, stakes[side]);
-  const hitTimes = lineup.items.map((item) => getSecondsUntilHit(side, lineup.place, item) * 1000);
+  const hitTimes = getHitTimes(side, lineup, isBoarding);
   const firstHitMs = Math.min(...hitTimes);
   const hasCrash = isDerailed(stakes, side);
   const drive = hasCrash ? getDrives().derail : getDrives()[side];
-  const { animations } = animateDrive(root, drive, getStartDelaySeconds(side) * 1000);
+  const { animations } = animateDrive(root, drive, getStartDelaySeconds(side, isBoarding) * 1000);
   if (side === "bottom") {
     animations.push(...animateLever(root, handFrame), ...animateBlades(root));
   }
@@ -299,16 +293,17 @@ function turnAround({ effect }, drivenMs) {
   });
 }
 
-// Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
+// Starts the drive on from the round before ({ stakes, pickedSide, isRiding }): the tram drives from where it
 // stopped to its wait before this tile's turnout, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
-// there fade out. The player there fades out too, and its passengers sit down. Returns the animations. With
-// reduced motion, or when the drive is over already (isOver), the scene cuts to the end at once.
+// there fade out. The player there fades out too, or rides along (isRiding) and only his lever stays. The passengers of
+// that round sit down. Returns the animations. With reduced motion, or when the drive is over already (isOver), the scene
+// cuts to the end at once.
 export function startArrival(root, roundBefore, isOver) {
   const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
   animations.push(
-    ...fadeOut(root, ".scene-round-before .scene-player"),
-    ...sitDown(root, 0),
+    ...(roundBefore.isRiding ? [] : fadeOut(root, ".scene-round-before .scene-player")),
+    ...sitDown(root),
     ...animateStepDown(root, roundBefore, timing),
   );
   if (isOver || prefersReducedMotion()) {
@@ -325,10 +320,9 @@ function fadeOut(root, selector) {
 }
 
 // The passengers of the round before sit down when the tram leaves.
-function sitDown(root, leavesMs) {
+function sitDown(root) {
   return [...root.querySelectorAll(".scene-passengers-before .scene-passenger")].map((passenger) =>
     passenger.animate([{ transform: "none" }, { transform: `translateY(${SIT_DOWN}px)` }], {
-      delay: leavesMs,
       duration: SIT_DOWN_MS,
       easing: "ease-in",
       fill: "both",
@@ -347,31 +341,6 @@ function animateStepDown(root, { pickedSide }, timing) {
   return [
     ...[...layers].map((layer) => layer.animate(STEP_DOWN.drop, timing)),
     ...[...leftBehind].map((element) => element.animate(STEP_DOWN.fade, timing)),
-  ];
-}
-
-// The route of the drive on with the player in the tram (ride/rideOnPlan.js).
-export function getRideRoute(pickedSide) {
-  return pickedSide === "bottom" ? "rideOnAfterPull" : "rideOn";
-}
-
-// The same as startArrival, when the player rides along: the tram waits for him first, and the camera is on its way
-// from the start. times: see getCatchTimes in ride/rideOnPlan.js.
-export function startRideOn(root, roundBefore, times) {
-  const route = getRideRoute(roundBefore.pickedSide);
-  const drive = getDrives()[route];
-  const [[startX]] = getStaging().routes[route].points;
-  const getTramX = (at) => startX + getDistanceAt(route, Math.max(0, at - times.leaves) / 1000);
-  const { animations, timing } = animateTram(root, drive, times.leaves);
-  const camera = root.animate(makeRideCamera(times, getTramX, SAMPLES), {
-    duration: times.stands,
-    fill: "both",
-  });
-  return [
-    ...animations,
-    camera,
-    ...sitDown(root, times.leaves),
-    ...animateStepDown(root, roundBefore, timing),
   ];
 }
 

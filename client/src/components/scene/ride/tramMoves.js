@@ -19,6 +19,15 @@ const LANDING_ROCK = [
 // room for its shadow, and for the frame in which the picture changes.
 const PAST_THE_EDGE = 30;
 
+// The waiting tram rocks at first ("tram-wait" in scene.css). It goes on softly from where it is to its place, so
+// the door is where the player hops. tram: its element.
+export function stopRocking(tram) {
+  const body = tram.querySelector(".tram-wait");
+  const { transform } = getComputedStyle(body);
+  body.getAnimations().forEach((rocking) => rocking.finish());
+  body.animate([{ transform }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+}
+
 // The waiting tram at x, moved from its place. lean: its body leans this many degrees over its wheels, which
 // stay on the rail.
 function getLeaningPose(x, lean) {
@@ -56,19 +65,30 @@ export function getBackOutPoints(wayOut, { backOut, inside }) {
   ];
 }
 
-// On the ride on, the drive moves it (drive.js: startRideOn), and here its body leans over its wheels: it rocks when
-// he lands in it, leans back as it pulls off, and forward as it brakes. times: see getCatchTimes in rideOnPlan.js.
-export function getRideOnLeans({ inside, leaves, stands }) {
-  const lean = (at, degrees) => ({
-    at,
-    transform: getLeaningPose(0, degrees),
-    easing: "ease-in-out",
-  });
-  const middle = (leaves + stands) / 2;
+// Where the drive moves the tram (drive.js), its body only leans over its wheels here.
+const lean = (at, degrees) => ({
+  at,
+  transform: getLeaningPose(0, degrees),
+  easing: "ease-in-out",
+});
+
+// It rocks when he lands in it, and leans back as it pulls off. Long before the hit it is upright again: the hit counts
+// with its painted front. times: see getBoardRun in boardPlan.js.
+export function getBoardLeans({ inside, leaves }) {
   return [
     lean(inside, 0),
     lean(leaves + 60, LANDING_ROCK[0].lean),
     lean(leaves + 200, LEAN_BACK),
+    lean(leaves + 480, 0),
+  ];
+}
+
+// On the drive to the next question: back as it pulls off, and forward as it brakes. stands: when its wheels stand.
+export function getRideOnLeans(stands) {
+  const middle = stands / 2;
+  return [
+    lean(0, 0),
+    lean(200, LEAN_BACK),
     lean(middle - 60, LEAN_BACK / 2),
     lean(middle + 180, LEAN_FORWARD),
     lean(stands, LEAN_FORWARD),

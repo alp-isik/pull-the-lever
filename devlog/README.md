@@ -2,6 +2,13 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, on board before it leaves
+
+- The player gets on the trolley before it moves: he pulls the lever or leaves it, takes four long steps and hops in while it still stands. He sees the hit from the front window, and “Next dilemma” takes him along to the next lever.
+- He no longer runs after a trolley that has left. A rewind lets him out backwards, and the passengers sit behind him.
+
+![From the lever into the trolley that waits, and his face at the hit](images/2026-12-23-on-board.webp)
+
 ## 2026-12-23, a way back
 
 - Small arrows next to the number of the dilemma open an earlier question, with your last pick marked. At the end, “Play it again” opens any of them, and the photo and the verdict follow the new pick.

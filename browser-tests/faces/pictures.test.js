@@ -258,18 +258,23 @@ test("after an early vote, the people stay in fear until the pictures of the hit
   await page.context().close();
 });
 
-test("a dilemma loads only the pictures of its own dolls and its own tram", async () => {
+test("a dilemma loads only the pictures of its own dolls, its own tram and the player on it", async () => {
   const robbers = { label: "5 bank robbers", people: 5 };
   const page = await openPlayPage({ top: robbers, bottom: robbers });
   await page.waitForLoadState("networkidle");
   const beforeHit = ["calm", "relieved", "scared", "watching"];
   const getNames = (pictures) => pictures.map((picture) => `tied/robber/${picture}`).sort();
   assert.deepEqual([...page.dollPictures].sort(), getNames(beforeHit));
+  // The player gets on the tram only after a vote.
+  const ofTheRide = /^(player\/ride|player\/lever|effects\/dust)/;
+  assert.ok(!page.pictures.some((name) => ofTheRide.test(name)));
   await loadAllPictures(page);
-  assert.deepEqual([...page.dollPictures].sort(), getNames([...beforeHit, "crying", "dead"]));
-  const things = page.pictures.filter((name) =>
-    /^(things|effects\/dust|tram\/[a-z]+\/wreck|player\/lever)/.test(name),
+  const facesInTram = ["calm", "scared", "threequarter"].map((face) => `untied/you/${face}`);
+  assert.deepEqual(
+    [...page.dollPictures].sort(),
+    [...getNames([...beforeHit, "crying", "dead"]), ...facesInTram].sort(),
   );
+  const things = page.pictures.filter((name) => /^(things|tram\/[a-z]+\/wreck)/.test(name));
   assert.deepEqual(things, []);
   const trams = page.pictures.map((name) => name.match(/^tram\/([a-z]+)\//)?.[1]);
   assert.equal(new Set(trams.filter((city) => city !== undefined)).size, 1);

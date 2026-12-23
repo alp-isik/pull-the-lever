@@ -18,11 +18,11 @@ Only the admin adds dilemmas, on [the admin page](setup.md#the-admin-page). Play
 
 The people lie tied up across the rails, look at you and try to get loose. Point at an answer (on a phone: put a finger on it), and the ones on its track look at you in fear. Point away, and they breathe out. The doll that stands for you waits at the lever, and lays its hand on it while you point at “Pull it”.
 
-After the vote the trolley drives over the picked track. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one dilemma a pull derails the trolley with its two passengers, and a trolley of another city takes over.
+After the vote you pull the lever or leave it, run to the trolley that waits, and hop in. It drives over the picked track, with your face at the front window. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one dilemma a pull derails the trolley with its two passengers, and a trolley of another city takes over.
 
-At the hit you see what share of players chose the same, and with “Next dilemma” you catch the trolley to the next one: you run over, squeeze in, wave, and hop out at the next lever. You can answer at once, and any press makes you hurry. When you stand on a track yourself, or the trolley derailed, it drives on without you.
+At the hit you see what share of players chose the same, and with “Next dilemma” the trolley takes you to the next one, where you hop out at the lever. You can answer at once, and any press makes you hurry. When you stand on a track yourself, or the trolley derails, it drives without you.
 
-A wrong press? “Rewind” runs the scene backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
+A wrong press? “Rewind” runs the scene backwards: the trolley goes back up the track, the dolls get up again, you get out backwards and the lever swings back. Then you pick again, and only the new vote counts.
 
 Changed your mind about an earlier one? The small arrow next to “Dilemma 5 of 21” opens the question before, and the other arrow goes back towards the open one. Your last pick is marked, and it stays until you pick again.
 

@@ -280,6 +280,14 @@ function addMeasuresInPage(sceneHeight) {
     return data.some((value, at) => at % 4 === 3 && value > 64);
   }
 
+  // True when paint of a picture that shows is in the window. Its box can reach further, with a clear edge.
+  function isInWindow(selector) {
+    const view = document.querySelector(".scene-window").getBoundingClientRect();
+    return [...document.querySelectorAll(selector)]
+      .filter(isShown)
+      .some((image) => hasPaintIn(image, view));
+  }
+
   // The plants in the grass that a part of the scene that shows lies on now: a picture with paint over
   // the plant, or a straight track. A tram whose wheels are nearer than the foot of a plant only passes in front
   // of it, as a real one does. A picture without its href yet counts by its box. One with a href must be
@@ -336,6 +344,7 @@ function addMeasuresInPage(sceneHeight) {
     getShownTram,
     getTouchGap,
     getShownBoxes,
+    isInWindow,
     getFirstSpot,
     getWindowSize,
     getTrackRows,

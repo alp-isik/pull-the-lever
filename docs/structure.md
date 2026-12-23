@@ -58,7 +58,7 @@ In `src/components/scene/`. The comment at the top of `PaintedScene.jsx` tells o
 | The hand on the lever before a vote                                     | `cast/useReach.js`                                                                                       |
 | The tram, its 4 views, its cities, its wreck                            | `tram/`                                                                                                  |
 | The ride of the player to the next city, after a press on its button    | `ride/`: start at `rideTimes.js`. The button: `layout/RideButton.jsx`, `tram/rideControl.js`             |
-| The ride of the player to the next question                             | `ride/rideOnPlan.js`. What starts it: `motion/useArrival.js`                                             |
+| The player who gets on the tram after a vote, and out at the next lever | `ride/boardPlan.js`. If he does: `ride/useBoarding.js`. The way out starts in `motion/useArrival.js`     |
 | The city or the hills, the sky, the tracks and their blades, the plants | `land/`                                                                                                  |
 | The motion after a vote, back, and to the next dilemma, the camera      | `motion/`: start at `drive.js`                                                                           |
 | Loading a picture, and drawing one                                      | `pictures/`                                                                                              |

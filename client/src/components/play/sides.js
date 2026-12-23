@@ -33,7 +33,8 @@ export function getSide(options, optionId) {
   return SIDES[option.position];
 }
 
-// How long the results wait for the first hit, in seconds. It depends on what stands on the tracks.
-export function getResultsDelay(options) {
-  return getResultsDelaySeconds(getStakes(options));
+// How long the results wait for the first hit, in seconds. It depends on what stands on the tracks, and on whether the
+// player gets on the tram first (isBoarding).
+export function getResultsDelay(options, isBoarding) {
+  return getResultsDelaySeconds(getStakes(options), isBoarding);
 }

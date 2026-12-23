@@ -58,12 +58,14 @@ export function getBackSounds(hasRider, run) {
   return [railsEnd, ...getRunBackSounds(run)];
 }
 
-// The sounds of the ride on (rideOnPlan.js). No bell: it rings when the player picks an answer.
-export function getRideOnSounds({ away, back, backAt }) {
+// How he gets on the tram after a vote (boardPlan.js). The drive has its own sounds.
+export const getBoardSounds = getRunAwaySounds;
+
+// The drive to the next question. rideOn: from getRideOn. stands: when the wheels stand.
+export function getRideOnSounds({ run, runAt }, stands) {
   return [
-    ...getRunAwaySounds(away),
-    getRailsStart(away.times.leaves),
-    getRailsEnd(away.times.stands),
-    ...getRunBackSounds(back).map(({ at, play }) => ({ at: at + backAt, play })),
+    getRailsStart(0),
+    getRailsEnd(stands),
+    ...getRunBackSounds(run).map(({ at, play }) => ({ at: at + runAt, play })),
   ];
 }

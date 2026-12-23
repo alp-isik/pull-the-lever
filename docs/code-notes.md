@@ -40,12 +40,15 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 
 `ride/ride.js` is a part of the app of its own: its code, pictures and sounds load when the player comes near the button.
 
-1. **The times and the way** are plain numbers in `rideTimes.js`, and what moves at each time is in `ridePlan.js`, in two parts: away with the old tram, and back with the new one. Between them no tram is in sight.
+1. **The times and the way** are plain numbers in `rideTimes.js`, and what moves at each time is in `ridePlan.js`, in two parts: away with the old tram, and back with the new one. Between them no tram is in sight. Both parts are made of smaller ones, such as `getGetInPlan`, that the ride after a vote uses too.
 2. **One clock:** in `playRide.js` every element has one animation that is as long as its part, also each sound (an empty animation that ends at its moment). So a hurry only changes the speed of all of them. A tab in the background stops them, and a sound that it missed is left out (`isLate` in `clock.js`).
-3. **Four places for one doll:** on the grass, in the door, at the window, and in the painted picture with the lever. In each frame one of them shows, or none. A hidden one is not in the picture at all: only its last frames before it shows are nearly clear, so Chrome has it ready (`getPictureOpacity` in `ridePlan.js`).
+3. **Four places for one doll:** on the grass, in the door, at the window, and in the painted picture with the lever. In each frame one of them shows, or none. The painted picture hides as a whole group (`scene-hands-down`): its frames have the opacity of the pull already. A hidden one is not in the picture at all: only its last frames before it shows are nearly clear, so Chrome has it ready (`getPictureOpacity` in `ridePlan.js`).
 4. **The door** is two halves of the tram's own picture that fold away, so each city has its own door with no new art.
 5. **The feet:** a step is a jump and a landing (`getSteps` in `rideTimes.js`). He moves on only in the air. Then the body leans on over the shoe that stands (`getRunMoves` in `ridePlan.js`), so no shoe slides.
-6. **The ride to the next question** (`rideOnPlan.js`) has the same parts, with a run along the track to the door. `motion/useArrival.js` starts it when the next scene mounts, and drives the tram on alone when there is no ride. Its pictures are in the scene before (`RiderInWaiting` in `Rider.jsx`), or Chrome shows nothing in the first frames.
+6. **The ride along** (`boardPlan.js`, played by `playAlong.js`) has the same parts, in two halves.
+   - After a vote he gets on. `useBoarding.js` decides at the start of the drive if he does, for the whole round, and the times of the drive and of the results count with it (`isBoarding` in `motion/timing.js`). His animations are a part of the drive, so a rewind turns them around with the rest.
+   - In the next scene he gets out. `motion/useArrival.js` starts it when the scene mounts, and drives the tram on alone when he did not get on. Here one clock runs all of it, so a press can hurry it.
+   - The code and the pictures load when the player points at the first answer. The tram waits for them for a short time (`play/usePictureOrder.js`). They are in the scene before he leaves (`RiderInWaiting` in `Rider.jsx`), or Chrome shows nothing in the first frames.
 
 ## The group photo
 

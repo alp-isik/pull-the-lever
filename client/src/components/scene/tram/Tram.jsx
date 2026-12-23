@@ -1,6 +1,6 @@
 // The tram: the 4 painted views on top of each other, and only the one that fits the direction
 // shows (drive.js changes them on the way). Passengers look out of its windows: plain
-// people who are not tied, cut to the shape of a window.
+// people who are not tied, cut to the shape of a window. The front window is the one of the player.
 import { useId } from "react";
 import DollPictures from "../cast/DollPictures.jsx";
 import { PASSENGER_SCALE } from "../geometry.js";
@@ -63,7 +63,7 @@ function Passengers({ passengers, firstSeat = 0, face, windows, clipId, ...group
             folder={folder}
             voice={voice}
             seat={seat}
-            window={windows[seat]}
+            window={windows[seat + 1]}
             clipId={`${clipId}-${seat}`}
           />
         );
@@ -79,7 +79,8 @@ function Passengers({ passengers, firstSeat = 0, face, windows, clipId, ...group
 // passengersBefore, faceBefore: those of the round before, who sit down when the tram drives on (drive.js). The tram
 // drives straight then, so they are only in that view. Passengers are always the same people, so the ones of this
 // round are there already.
-// rider: the parts of ride/ride.js while the player rides along, at the first window that has no passenger, or null.
+// rider: the parts of ride/ride.js while the player is on a ride, or null. The door is only in the view of a tram that
+// stands.
 export default function Tram({
   tram,
   pose,
@@ -104,7 +105,6 @@ export default function Tram({
           const windows = getViewWindows(view);
           const style = getViewStyle(pose.views[index]);
           const picture = `tram/${tram}/${view.name}`;
-          const riderWindow = windows[Math.max(passengers.length, passengersBefore.length)];
           return (
             <g key={view.name} className="scene-tram-view" data-view={index} style={style}>
               <GroundShadow
@@ -144,14 +144,14 @@ export default function Tram({
                 />
               )}
               {index === 0 && rider && (
-                <>
-                  <rider.RiderAtDoor picture={picture} layout={layout} clipId={`${clipId}-door`} />
-                  <rider.RiderAtWindow
-                    window={riderWindow}
-                    path={getWindowPath(riderWindow)}
-                    clipId={`${clipId}-rider`}
-                  />
-                </>
+                <rider.RiderAtDoor picture={picture} layout={layout} clipId={`${clipId}-door`} />
+              )}
+              {rider && (
+                <rider.RiderAtWindow
+                  window={windows[0]}
+                  path={getWindowPath(windows[0])}
+                  clipId={`${clipId}-rider-${index}`}
+                />
               )}
             </g>
           );

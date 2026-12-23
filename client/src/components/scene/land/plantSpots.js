@@ -17,7 +17,6 @@ const FLOWERS = {
 // plant: another one, the same everywhere. Nothing is mirrored, because the light comes from the left.
 // They stand only where nothing else ever comes, with 10 units to spare. Two places are only behind the tram that
 // passes: the band under the border, and the grass between the tracks from x 1750 to 1960.
-// The player runs along the tracks to the tram (stagings.js: rideWays), so there none stands in front of them.
 // browser-tests/hit/plants.test.js checks it for every kind of round.
 const SPOTS = {
   wide: [
