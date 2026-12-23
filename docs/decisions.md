@@ -42,6 +42,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **A realistic miniature of painted wood:** a toy with real weight, and everything touches the ground. A flat drawing and a 3D scene were tried, and painted pictures feel better.
 - **The page is white and black,** real white and not cream. The colors of the scene are the only ones on it. Red only means danger, but toys may be red. The car is purple, because no trolley has that color.
+- **After a flip of the theme switch the page changes at once, and the scene when its pictures are there.** Until then it keeps the old light. Why: on a weak line the land was a white field, and a day in a dark page looks better than that. Not picked: load both modes from the start, because it doubles the pictures of a visit.
 - **Day and night are one design:** what is black by day is white at night. The night pictures come from the day ones, so no hue can drift.
 - **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
 - **A form says everything in one line, with its room there from the start.** Why: a sign pushes the button down, or leaves a hole while there is no message.

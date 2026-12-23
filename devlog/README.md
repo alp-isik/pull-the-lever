@@ -2,6 +2,15 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, a weak line
+
+- When the line drops for a moment, no broken pictures stand in the scene any more. What is missing comes by itself, and the trolley waits for it at the next vote.
+- Flip day and night without a line, and the scene keeps its light until the other pictures are there. Before, the land was a white field and the switch was empty.
+- When the answer to a vote gets lost, the pick that the game asks for again counts. A new game waits until the old answers are gone.
+- A held Enter sends a form once, and a friend link that a chat cut is always refused.
+
+![Without a line, before and after: the first answer, and a flip to the night](images/2026-12-23-weak-line.webp)
+
 ## 2026-12-23, a clean-up that nobody sees
 
 - The game plays the same, and the code says fewer things twice: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
