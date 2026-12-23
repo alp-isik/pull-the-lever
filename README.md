@@ -1,7 +1,5 @@
 # Pull the Lever
 
-[![Tests](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/pull-the-lever/actions/workflows/test.yml)
-
 A browser game of trolley problems in a painted toy world, inspired by [Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/). Pick a track, and see how many players chose the same.
 
 <img src="docs/screenshots/vote.webp" alt="One vote: the player pulls the lever, the trolley takes the turnout to the side track and hits your ex's car. The stranger on the main track lives, and almost everyone agrees." width="800">
