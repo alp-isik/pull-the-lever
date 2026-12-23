@@ -87,11 +87,11 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 
 ## The tests
 
-| Folder           | What it checks                                                                                                                     | Run                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `server/test/`   | The API, one file for each part, with a database in memory.                                                                        | `npm test`                                                |
-| `client/test/`   | The parts of the client that need no browser, such as the verdict, and the sizes and colors that a file copies (`copies.test.js`). | `npm test`                                                |
-| `browser-tests/` | The built game in Chrome. A folder or file for each topic, with its own `player.js` when more than one file needs one.             | `npm run test:browser`, or [one topic](setup.md#commands) |
+| Folder           | What it checks                                                                                                                                                                               | Run                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `server/test/`   | The API, one file for each part, with a database in memory.                                                                                                                                  | `npm test`                                                |
+| `client/test/`   | The parts of the client that need no browser, such as the verdict, and the sizes and colors that a file copies (`copies.test.js`).                                                           | `npm test`                                                |
+| `browser-tests/` | The built game in Chrome. A folder or file for each topic, with its own `player.js` when more than one file needs one. The screens, the measures and the steps they share are in `helpers/`. | `npm run test:browser`, or [one topic](setup.md#commands) |
 
 ## The scripts
 

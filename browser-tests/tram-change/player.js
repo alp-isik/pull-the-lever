@@ -4,21 +4,21 @@ import { after, afterEach, before } from "node:test";
 import {
   createDilemma,
   FIVE_PEOPLE,
+  resetVoteLimit,
   startGame,
   stopGame,
   toTrack,
   updateDilemma,
-  voteLimit,
   waitForPictures,
 } from "../../scripts/start-game.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
 
-const LAPTOP = { width: 1280, height: 800 };
 export const SCREENS = [
   LAPTOP,
   { width: 1920, height: 1000 },
-  { width: 390, height: 844 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  PHONE,
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
 ];
 export const CITIES = ["istanbul", "oslo", "lisbon", "melbourne", "countryside"];
 
@@ -38,7 +38,7 @@ before(async () => {
 
 afterEach(async () => {
   await page.context().close();
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
   await updateDilemma(dilemmas[0].id, "First?", toTrack(FIVE_PEOPLE), toTrack(FIVE_PEOPLE));
 });
 

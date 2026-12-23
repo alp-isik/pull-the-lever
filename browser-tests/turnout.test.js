@@ -14,21 +14,21 @@ import { STAGINGS } from "../client/src/components/scene/stagings.js";
 import {
   createDilemma,
   FIVE_PEOPLE,
+  PASSENGERS,
   startGame,
   stopGame,
   toTrack,
   updateDilemma,
   waitForPictures,
+  YOU,
 } from "../scripts/start-game.js";
 import { addMeasures } from "./helpers/scene-measures.js";
+import { LAPTOP, PHONE } from "./helpers/screens.js";
 import { getAnswer, waitForDrive } from "./helpers/steps.js";
 
-const SCREENS = [
-  { width: 390, height: 844 },
-  { width: 1280, height: 800 },
-];
+const SCREENS = [PHONE, LAPTOP];
 // What a pull can hit: people, the player at the lever, and the passengers of a tram that derails.
-const PULLS = [FIVE_PEOPLE, { label: "You", people: 1 }, { label: "2 passengers", people: 2 }];
+const PULLS = [FIVE_PEOPLE, YOU, PASSENGERS];
 // The middle of the top of each rail is this far from the middle of the track, in scene units.
 const RAILS = [-21.5, 22];
 // A rail may lie this far off the tram's way.
@@ -58,7 +58,7 @@ after(stopGame);
 
 async function openPlayPage({
   bottom = FIVE_PEOPLE,
-  screen = SCREENS[1],
+  screen = LAPTOP,
   reducedMotion,
   path = "/play",
 } = {}) {
@@ -69,7 +69,7 @@ async function openPlayPage({
   await page.goto(`${origin}${path}`);
   await page.locator(".scene-stage").waitFor();
   await waitForPictures(page);
-  await page.evaluate(addMeasures);
+  await addMeasures(page);
   return page;
 }
 

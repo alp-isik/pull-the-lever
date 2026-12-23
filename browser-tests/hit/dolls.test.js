@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FIVE_PEOPLE } from "../../scripts/start-game.js";
+import { PHONE } from "../helpers/screens.js";
 import {
   blockVotes,
   findLandingProblems,
   findPlaceProblems,
   measureHit,
   openPlayPage,
-  PHONE,
   SCREENS,
   voteAndPause,
 } from "./round.js";

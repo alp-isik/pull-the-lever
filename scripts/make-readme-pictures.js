@@ -9,7 +9,7 @@ import path from "node:path";
 import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 import { pickFakeVoteCounts } from "../server/src/db/fake-vote-counts.js";
 import voteTargets from "../server/src/db/fake-vote-targets.json" with { type: "json" };
-import { createDilemma, startGame, stopGame, Vote, voteLimit } from "./start-game.js";
+import { createDilemma, resetVoteLimit, startGame, stopGame, Vote } from "./start-game.js";
 
 const PICTURES_FOLDER = path.resolve(import.meta.dirname, "..", "docs", "screenshots");
 // On a higher page the scene shows less to the sides, and its edge cuts the tram or the player.
@@ -90,7 +90,7 @@ async function openPage(browser, baseURL, viewport, colorScheme) {
 // Votes without the page: on every dilemma before stopKey, or on all of them without a stopKey.
 async function answerDilemmas(page, stopKey = null) {
   // All votes of this script come from one address, so they would reach the limit.
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
   const response = await page.request.get("/api/dilemmas");
   for (const { id, key, options } of await response.json()) {
     if (key === stopKey) {

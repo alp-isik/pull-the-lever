@@ -1,17 +1,9 @@
 // The front page: its button, how it shows before the app is there, its links, and the light and the dark mode.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { LAPTOP, PHONE, SMALL_PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
-import {
-  openEmptyPage,
-  card,
-  LAPTOP,
-  openPage,
-  origin,
-  page,
-  PHONE,
-  SMALL_PHONE,
-} from "./player.js";
+import { openEmptyPage, card, openPage, origin, page } from "./player.js";
 
 test("the front page knows the player's game, and its button keeps its place", async () => {
   for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
@@ -42,9 +34,7 @@ test("the front page knows the player's game, and its button keeps its place", a
     await page.goto(origin);
     await page.waitForLoadState("networkidle");
     assert.equal(await button.innerText(), "Play", "while the server is down");
-    if (viewport !== SMALL_PHONE) {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });
 
@@ -74,9 +64,7 @@ test("the front page shows before the app is there, and nothing moves when the a
     assert.deepEqual(await getPlaces(), before, `${viewport.width}px`);
     assert.ok(await play.evaluate((link) => link === document.activeElement));
     assert.deepEqual(errors, []);
-    if (viewport !== SMALL_PHONE) {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });
 

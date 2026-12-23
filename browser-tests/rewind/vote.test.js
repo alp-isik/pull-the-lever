@@ -2,18 +2,17 @@
 // for a screen reader, and the place of the button.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Vote } from "../../scripts/start-game.js";
+import { PASSENGERS, Vote } from "../../scripts/start-game.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE, WIDE_LAPTOP } from "../helpers/screens.js";
 import { getAnswer, holdRequests } from "../helpers/steps.js";
 import {
   dilemmas,
   getNext,
   getRewind,
-  LAPTOP,
   openQuestion,
   openTab,
   origin,
   page,
-  PHONE,
   rewind,
   vote,
   waitForQuestion,
@@ -130,7 +129,7 @@ test("a double press on Rewind with less motion does not pick an answer", async 
 });
 
 test("no rewind starts while the next question waits for its pictures", async () => {
-  await openQuestion({ bottom: { label: "2 passengers", people: 2 } });
+  await openQuestion({ bottom: PASSENGERS });
   const letGo = await holdRequests(page, "**/backdrops/**");
   await vote("bottom");
   await getNext().click();
@@ -221,12 +220,12 @@ test("on the last question too: the end screen uses the new vote", async () => {
 });
 
 const SCREENS = [
-  { width: 320, height: 568 },
+  SMALL_PHONE,
   { width: 360, height: 640 },
   PHONE,
-  { width: 844, height: 390 },
-  { width: 1280, height: 800 },
+  PHONE_ON_ITS_SIDE,
   LAPTOP,
+  WIDE_LAPTOP,
 ];
 
 test("Rewind is a big enough button next to the next one, and moves nothing", async () => {
@@ -259,9 +258,7 @@ test("Rewind is a big enough button next to the next one, and moves nothing", as
       await vote("top");
       await getNext().click();
     }
-    if (viewport !== SCREENS.at(-1)) {
-      await page.context().close();
-      await Vote.destroy({ where: {} });
-    }
+    await page.context().close();
+    await Vote.destroy({ where: {} });
   }
 });

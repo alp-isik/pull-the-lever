@@ -1,6 +1,7 @@
 // The sound button and the volume slider.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SMALL_PHONE, TOUCH_PHONE } from "../helpers/screens.js";
 import { getAnswer } from "../helpers/steps.js";
 import {
   closePage,
@@ -8,7 +9,6 @@ import {
   getSounds,
   MUSIC,
   openLoudPage,
-  PHONE,
   SILENCE,
   waitForMusicLevel,
   waitForSound,
@@ -232,7 +232,7 @@ test("the mouse: the slider stays open during a drag, and moves nothing in the h
 });
 
 test("a phone has its own volume keys: a tap on the button only turns the sound off and on", async () => {
-  const page = await openLoudPage({ ...PHONE, viewport: { width: 320, height: 568 } });
+  const page = await openLoudPage({ ...TOUCH_PHONE, viewport: SMALL_PHONE });
   assert.ok(await page.evaluate(() => matchMedia("(any-hover: none)").matches));
   await page.getByRole("button", { name: "Turn the sound off" }).tap();
   await waitForGain(page, 0);

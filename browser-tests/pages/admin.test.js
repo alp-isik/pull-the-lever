@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ADMIN_PASSWORD } from "../../scripts/start-game.js";
-import { card, getSeenText, LAPTOP, openPage, origin, page, PHONE, SMALL_PHONE } from "./player.js";
+import { LAPTOP, PHONE, SMALL_PHONE } from "../helpers/screens.js";
+import { card, getSeenText, openPage, origin, page } from "./player.js";
 
 async function logIn() {
   await page.getByLabel("Password", { exact: true }).fill(ADMIN_PASSWORD);
@@ -171,8 +172,6 @@ test("an error of the server does not move the button of an admin form", async (
     await card("Add to the game").click();
     await getSeenText(errorTexts[0]).waitFor();
     assert.deepEqual(await getPlace("Add to the game"), addPlace, `the dilemma form, ${name}`);
-    if (viewport !== SMALL_PHONE) {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });

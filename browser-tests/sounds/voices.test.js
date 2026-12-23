@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FIVE_PEOPLE } from "../../scripts/start-game.js";
+import { TOUCH_PHONE } from "../helpers/screens.js";
 import { getAnswer } from "../helpers/steps.js";
 import {
   checkVoicesAndFaces,
@@ -14,7 +15,6 @@ import {
   MAX_LATE_MS,
   openLoudPage,
   openPage,
-  PHONE,
   SHORT_SOUND_COUNT,
   waitForSound,
 } from "./player.js";
@@ -307,7 +307,7 @@ test("the keyboard focus on each answer, and an answer with Enter", async () => 
 });
 
 test("a finger on an answer: one voice of fear, and no relief at the tap", async () => {
-  const page = await openLoudPage(PHONE);
+  const page = await openLoudPage(TOUCH_PHONE);
   const devTools = await page.context().newCDPSession(page);
   const box = await getAnswer(page, "top").boundingBox();
   const finger = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

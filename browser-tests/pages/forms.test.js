@@ -2,18 +2,9 @@
 // moves.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { LAPTOP, PHONE, SMALL_PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
-import {
-  card,
-  getSeenText,
-  LAPTOP,
-  openPage,
-  origin,
-  page,
-  PHONE,
-  SMALL_PHONE,
-  waitForFocus,
-} from "./player.js";
+import { card, getSeenText, openPage, origin, page, waitForFocus } from "./player.js";
 
 test("a form takes no typing while it sends", async () => {
   await openPage("/suggest");
@@ -60,9 +51,7 @@ test("a text that was not sent is still there when the player comes back, until 
     await getSeenText(thanks).waitFor();
     await leaveAndComeBack();
     assert.equal(await field.inputValue(), "", `${path} after it was sent`);
-    if (path === "/suggest") {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });
 
@@ -144,9 +133,7 @@ test("the button of a form keeps its place and its width while it sends, and at 
       await send.click();
       await getSeenText("Could not reach the server.").waitFor();
       assert.deepEqual(await getPlace(), before, `${name}, after an error`);
-      if (path !== "/report" || viewport !== SMALL_PHONE || fontSize !== 32) {
-        await page.context().close();
-      }
+      await page.context().close();
     }
   }
 });
@@ -165,8 +152,6 @@ test("a message under a field does not move the button below it", async () => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(200);
     assert.deepEqual(await card(button).boundingBox(), before, path);
-    if (path !== "/admin") {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });

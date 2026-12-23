@@ -2,10 +2,7 @@
 // that file, with a fresh database in memory, and closes the page after each test.
 import { after, afterEach, before } from "node:test";
 import { createDilemma, sequelize, startGame, stopGame } from "../../scripts/start-game.js";
-
-export const PHONE = { width: 390, height: 844 };
-export const SMALL_PHONE = { width: 320, height: 568 };
-export const LAPTOP = { width: 1280, height: 800 };
+import { LAPTOP } from "../helpers/screens.js";
 
 export let browser;
 export let origin;

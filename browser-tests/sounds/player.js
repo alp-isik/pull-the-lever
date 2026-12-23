@@ -10,10 +10,10 @@ import {
   toTrack,
   updateDilemma,
 } from "../../scripts/start-game.js";
+import { LAPTOP } from "../helpers/screens.js";
 import { getAnswer, waitForDrive } from "../helpers/steps.js";
 import { watchSounds } from "./watch-sounds.js";
 
-export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 export const MUSIC = "marty-gots-a-plan-loop";
 // Every file but the music.
 export const SHORT_SOUND_COUNT = 50;
@@ -25,7 +25,7 @@ const NEXT_VOICE_MS = 15;
 export const SILENCE = 0.0001;
 const MUSIC_LEVEL = 0.005;
 
-export let browser;
+let browser;
 let origin;
 let dilemma;
 
@@ -47,7 +47,7 @@ export async function openPage({
   ...device
 } = {}) {
   await updateDilemma(dilemma.id, "First?", toTrack(top), toTrack(bottom));
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...device });
+  const context = await browser.newContext({ viewport: LAPTOP, ...device });
   await context.addInitScript(watchSounds);
   await prepare(context);
   const page = await context.newPage();

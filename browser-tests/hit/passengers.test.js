@@ -1,7 +1,7 @@
 // The question with passengers: a pull derails the tram, and a tram of another city comes after it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS } from "../../scripts/start-game.js";
+import { ANSWERS, PASSENGERS } from "../../scripts/start-game.js";
 import {
   blockVotes,
   findLandingProblems,
@@ -9,7 +9,6 @@ import {
   isInside,
   measureHit,
   openPlayPage,
-  PASSENGERS,
   SCREENS,
   TRAM,
   voteAndPause,

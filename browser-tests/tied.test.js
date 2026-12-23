@@ -6,6 +6,7 @@
 // motion nobody moves. The dead keep their rope. It uses a database in memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { getTrackY } from "../client/src/components/scene/geometry.js";
 import {
   ANSWERS,
   createDilemma,
@@ -18,12 +19,10 @@ import {
   waitForPictures,
 } from "../scripts/start-game.js";
 import { addMeasures } from "./helpers/scene-measures.js";
+import { LAPTOP, PHONE } from "./helpers/screens.js";
 import { getAnswer, waitForDrive } from "./helpers/steps.js";
 
-const SCREENS = [
-  { width: 390, height: 844 },
-  { width: 1280, height: 800 },
-];
+const SCREENS = [PHONE, LAPTOP];
 // Who is on a track, and how many of them are tied there.
 const CASTS = [
   ["1 person", 1, 1],
@@ -44,6 +43,8 @@ const SOLES_PAST_RAIL = { least: 6, most: 22 };
 // The ankles and the chest of a doll are at these shares of its length in the picture, from the soles.
 const ANKLES = 0.2;
 const CHEST = 0.5;
+// The dolls of a row lie this far apart, in scene units.
+const DOLL_GAP = 83;
 // How far a doll may be off its place in the row, in scene units.
 const MAX_OFF_PLACE = 2;
 // How far a doll turns to one side, in degrees. A calm one must move enough to see it on a phone, and not
@@ -70,7 +71,7 @@ after(stopGame);
 async function openPlayPage({
   top = FIVE_PEOPLE,
   bottom = FIVE_PEOPLE,
-  screen = SCREENS[1],
+  screen = LAPTOP,
   reducedMotion,
 } = {}) {
   await updateDilemma(firstDilemma.id, "First?", toTrack(top), toTrack(bottom));
@@ -82,7 +83,7 @@ async function openPlayPage({
   await page.goto(`${origin}/play`);
   await page.getByRole("button", { name: ANSWERS.top }).waitFor();
   await waitForPictures(page);
-  await page.evaluate(addMeasures);
+  await addMeasures(page);
   return page;
 }
 
@@ -96,24 +97,27 @@ async function voteAndPause(page, side) {
 // Where each tied doll lies, next to the middle of its track: its head, chest, ankles and soles (down
 // is over 0), how far it is from its place in the row, and if its pictures are the tied ones.
 async function measureTied(page, side) {
-  const dolls = await page.evaluate((side) => {
-    const { scene } = window;
-    const stage = scene.getBox(document.querySelector(".scene-stage"));
-    const trackY = stage.top + { top: 315, bottom: 485 }[side];
-    const tied = document.querySelectorAll(`.scene-round .scene-tied [data-side="${side}"]`);
-    return scene.getDolls(side).map((doll) => ({
-      name: doll.name,
-      count: tied.length,
-      x: doll.x,
-      middle: doll.y - trackY,
-      length: doll.length,
-    }));
-  }, side);
+  const dolls = await page.evaluate(
+    ([side, middleY]) => {
+      const { scene } = window;
+      const stage = scene.getBox(document.querySelector(".scene-stage"));
+      const trackY = stage.top + middleY;
+      const tied = document.querySelectorAll(`.scene-round .scene-tied [data-side="${side}"]`);
+      return scene.getDolls(side).map((doll) => ({
+        name: doll.name,
+        count: tied.length,
+        x: doll.x,
+        middle: doll.y - trackY,
+        length: doll.length,
+      }));
+    },
+    [side, getTrackY(side)],
+  );
   const rowMiddle = dolls.reduce((sum, { x }) => sum + x, 0) / dolls.length;
   return dolls.map(({ name, count, x, middle, length }, index) => ({
     name,
     count,
-    offPlace: x - rowMiddle - (index - (dolls.length - 1) / 2) * 83,
+    offPlace: x - rowMiddle - (index - (dolls.length - 1) / 2) * DOLL_GAP,
     head: middle - length / 2,
     chest: middle + length * (0.5 - CHEST),
     ankles: middle + length * (0.5 - ANKLES),

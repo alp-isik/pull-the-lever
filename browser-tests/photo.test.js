@@ -5,21 +5,21 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import {
   createDilemma,
+  resetVoteLimit,
   sequelize,
   startGame,
   stopGame,
   updateDilemma,
-  voteLimit,
 } from "../scripts/start-game.js";
 import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
+import { DESKTOP, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "./helpers/screens.js";
 
-const LAPTOP = { width: 1600, height: 900 };
 const SCREENS = [
-  LAPTOP,
+  DESKTOP,
   { width: 1920, height: 1080 },
   { width: 440, height: 820 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
 ];
 
 let browser;
@@ -35,9 +35,9 @@ afterEach(() => page.context().close());
 after(stopGame);
 
 // Fills the game with the starter dilemmas, and opens a page of a new player.
-async function startNewGame({ viewport = LAPTOP, ...options } = {}) {
+async function startNewGame({ viewport = DESKTOP, ...options } = {}) {
   await sequelize.sync({ force: true });
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
   for (const { text, doNothing, pullTheLever, key, credit } of starterDilemmas) {
     await createDilemma(text, doNothing, pullTheLever, { key, credit });
   }

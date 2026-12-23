@@ -5,18 +5,17 @@ import { after, afterEach, before } from "node:test";
 import {
   createDilemma,
   FIVE_PEOPLE,
+  resetVoteLimit,
   startGame,
   stopGame,
   toTrack,
   updateDilemma,
   Vote,
-  voteLimit,
   waitForPictures,
 } from "../../scripts/start-game.js";
+import { WIDE_LAPTOP } from "../helpers/screens.js";
 import { getAnswer } from "../helpers/steps.js";
 
-export const LAPTOP = { width: 1440, height: 900 };
-export const PHONE = { width: 390, height: 844 };
 export const TRAM = "oslo";
 
 let browser;
@@ -37,7 +36,7 @@ afterEach(async () => {
   assert.deepEqual(page.errors, []);
   await page.context().close();
   await Vote.destroy({ where: {} });
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
 });
 
 after(stopGame);
@@ -59,7 +58,7 @@ export async function openTab(context = page.context()) {
 export async function openQuestion({
   top = FIVE_PEOPLE,
   bottom = FIVE_PEOPLE,
-  viewport = LAPTOP,
+  viewport = WIDE_LAPTOP,
   prepare = () => {},
   ...device
 } = {}) {

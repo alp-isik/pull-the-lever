@@ -2,17 +2,9 @@
 // server that is slow, down or not ours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
-import {
-  browser,
-  card,
-  getFocusedText,
-  openPage,
-  origin,
-  page,
-  PHONE,
-  waitForFocus,
-} from "./player.js";
+import { browser, card, getFocusedText, openPage, origin, page, waitForFocus } from "./player.js";
 
 const getScroll = () => page.evaluate(() => document.querySelector("main").scrollTop);
 

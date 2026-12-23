@@ -1,16 +1,15 @@
 // The rewind in the scene: every part goes back the way it came, on one clock, and ends where it was before the vote.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FIVE_PEOPLE } from "../../scripts/start-game.js";
+import { FIVE_PEOPLE, PASSENGERS, YOU } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
-import { getAnswer, waitForDrive } from "../helpers/steps.js";
+import { PHONE, WIDE_LAPTOP } from "../helpers/screens.js";
+import { getAnswer, waitForDrive, waitForMood } from "../helpers/steps.js";
 import {
   getNext,
   getRewind,
-  LAPTOP,
   openQuestion,
   page,
-  PHONE,
   rewind,
   TRAM,
   vote,
@@ -22,14 +21,13 @@ const LONGEST_MS = 3000;
 const SETTLE_MS = 1500;
 
 const ONE_STRANGER = { label: "1 stranger", people: 1 };
-const YOU = { label: "You", people: 1 };
 // Every kind of question, and the track that the player picks.
 const QUESTIONS = {
   "a pull": { side: "bottom" },
   "a leave": { side: "top" },
   "a pull on a car": { side: "bottom", bottom: { label: "Your car", people: 1 } },
   "a leave on a bag of money": { side: "top", top: { label: "Bag of money", people: 1 } },
-  "a derail with passengers": { side: "bottom", bottom: { label: "2 passengers", people: 2 } },
+  "a derail with passengers": { side: "bottom", bottom: PASSENGERS },
   "the player on the track": { side: "bottom", top: ONE_STRANGER, bottom: YOU },
   "the player on the track, spared": { side: "top", top: ONE_STRANGER, bottom: YOU },
 };
@@ -76,7 +74,7 @@ async function rest() {
 }
 
 for (const [name, { side, ...tracks }] of Object.entries(QUESTIONS)) {
-  for (const viewport of [LAPTOP, PHONE]) {
+  for (const viewport of [WIDE_LAPTOP, PHONE]) {
     test(`${name} goes back to how it was, on ${viewport.width} x ${viewport.height}`, async () => {
       await openQuestion({ ...tracks, viewport });
       await rest();
@@ -94,7 +92,7 @@ for (const [name, { side, ...tracks }] of Object.entries(QUESTIONS)) {
 
   test(`${name} shows the same pictures backwards`, async () => {
     await openQuestion(tracks);
-    await page.evaluate(addMeasures);
+    await addMeasures(page);
     await page.evaluate(`void (window.readScene = ${readScene})`);
     await getAnswer(page, side).click();
     await waitForDrive(page);
@@ -162,7 +160,7 @@ test("after a crash the same trolley is whole again, and the game keeps it", asy
       ),
     );
   const getSavedTram = () => page.evaluate(() => localStorage.getItem("tram"));
-  await openQuestion({ bottom: { label: "2 passengers", people: 2 } });
+  await openQuestion({ bottom: PASSENGERS });
   await vote("bottom");
   assert.notEqual(await getSavedTram(), TRAM);
   await rewind();
@@ -189,7 +187,7 @@ test("after a pull and the drive on, the next question goes back only to its own
 });
 
 test("with less motion it cuts back at once", async () => {
-  await openQuestion({ reducedMotion: "reduce", bottom: { label: "2 passengers", people: 2 } });
+  await openQuestion({ reducedMotion: "reduce", bottom: PASSENGERS });
   await rest();
   const before = await page.evaluate(readScene);
   await vote("bottom");
@@ -228,9 +226,7 @@ test("the people react to the mouse again after a rewind", async () => {
   await vote("top");
   await rewind();
   await getAnswer(page, "bottom").hover();
-  await page
-    .locator('.scene-round .scene-dolls[data-side="bottom"][data-face="scared"]')
-    .waitFor({ state: "attached" });
+  await waitForMood(page, "bottom", "scared");
   // The hand is on the lever.
   await page.waitForFunction(
     () => getComputedStyle(document.querySelectorAll(".scene-player-frame")[3]).opacity === "1",

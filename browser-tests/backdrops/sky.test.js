@@ -2,6 +2,7 @@
 // changes them, and the clouds drift on from one question to the next.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 import { waitForPictures } from "../../scripts/start-game.js";
 import { getAnswer } from "../helpers/steps.js";
 import { openPage, page } from "./player.js";
@@ -28,7 +29,7 @@ const SCREENS = [
 // The toy of the sky in the window, in px, with the row of the roofs, or null when it does not show.
 function getLight(name) {
   return page.evaluate(
-    ([name, roofRow]) => {
+    ([name, roofRow, sceneHeight]) => {
       const light = document.querySelector(`.scene-${name}`);
       if (!light || getComputedStyle(light).visibility === "hidden") return null;
       const toBox = (element) => {
@@ -48,10 +49,10 @@ function getLight(name) {
         window: toBox(document.querySelector(".scene-window")),
         page: toBox(document.querySelector("main")),
         texts,
-        roofs: stage.top + (roofRow / 724) * stage.height,
+        roofs: stage.top + (roofRow / sceneHeight) * stage.height,
       };
     },
-    [name, ROOF_ROW],
+    [name, ROOF_ROW, SCENE_HEIGHT],
   );
 }
 
@@ -73,7 +74,6 @@ for (const path of ["/play", "/"]) {
       assert.ok(!texts.some((text) => areOverlapping(box, text)), `${where}: behind a text`);
       await page.context().close();
     }
-    await openPage(path, { tram: "oslo" });
   });
 }
 
@@ -124,16 +124,11 @@ test("with reduced motion the sun and the moon change at once, and the clouds st
 // how far down, as a row of the stage.
 async function getBiggestStep(row) {
   await page.addStyleTag({ content: ".scene-stage, .scene-sky-toy { visibility: hidden }" });
-  const clip = await page.evaluate((row) => {
+  const clip = await page.evaluate((share) => {
     const { top, right } = document.querySelector(".scene-window").getBoundingClientRect();
     const stage = document.querySelector(".scene-stage").getBoundingClientRect();
-    return {
-      x: right - 30,
-      y: top,
-      width: 1,
-      height: stage.top + (row / 724) * stage.height - top,
-    };
-  }, row);
+    return { x: right - 30, y: top, width: 1, height: stage.top + share * stage.height - top };
+  }, row / SCENE_HEIGHT);
   const picture = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async (picture) => {
     const image = new Image();
@@ -161,7 +156,6 @@ test("on a phone no line goes through the sky", async () => {
     assert.ok(step <= 4, `${width} x ${height}: a step of ${step}`);
     await page.context().close();
   }
-  await openPage("/play", { tram: "countryside" });
 });
 
 test("the clouds drift on from one question to the next, without a jump", async () => {
@@ -199,7 +193,7 @@ test("only the sky of the mode loads", async () => {
     const sky = names.filter((name) => name.includes("/scene/sky/"));
     assert.ok(sky.some((name) => name.includes(`/${shown}-`)));
     assert.ok(!sky.some((name) => hidden.test(name)), sky.join("\n"));
-    if (theme === "light") await page.context().close();
+    await page.context().close();
   }
 });
 
@@ -215,6 +209,6 @@ test("in the countryside the sails of the mill turn, and with reduced motion the
     await sails.waitFor();
     const running = await sails.evaluate((element) => element.getAnimations().length);
     assert.equal(running > 0, isTurning);
-    if (isTurning) await page.context().close();
+    await page.context().close();
   }
 });

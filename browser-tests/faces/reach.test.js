@@ -2,15 +2,14 @@
 // never pulls without a click.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, FIVE_PEOPLE, Vote } from "../../scripts/start-game.js";
+import { ANSWERS, FIVE_PEOPLE, Vote, YOU } from "../../scripts/start-game.js";
+import { TOUCH_PHONE } from "../helpers/screens.js";
 import { waitForDrive } from "../helpers/steps.js";
 import { openPlayPage } from "./dolls.js";
 
 const REST = 0;
 const GRIP = 3;
 const PULLED = 6;
-const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const YOU = { label: "You", people: 1 };
 // Longer than the way there or back takes, with the moment before it.
 const WHOLE_WAY_MS = 450;
 
@@ -163,7 +162,7 @@ test("after a vote that failed the lever goes back, and then the hand is free ag
 });
 
 test("a finger: he reaches at the press, and a tap pulls", async () => {
-  const page = await openPlayPage({ device: PHONE });
+  const page = await openPlayPage({ device: TOUCH_PHONE });
   const cdp = await page.context().newCDPSession(page);
   const box = await getPull(page).boundingBox();
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

@@ -5,7 +5,7 @@
 // memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createDilemma, startGame, stopGame, Vote, voteLimit } from "../scripts/start-game.js";
+import { createDilemma, resetVoteLimit, startGame, stopGame, Vote } from "../scripts/start-game.js";
 import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
 
 const PHONES = [
@@ -73,7 +73,7 @@ async function openPlayPage({ width, height, font }, skippedCount = 0) {
   }
   page.setDefaultTimeout(5000);
   // All votes of this script come from one address, so they would reach the limit.
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
   const dilemmas = await (await page.request.get(`${origin}/api/dilemmas`)).json();
   for (const dilemma of dilemmas.slice(0, skippedCount)) {
     await page.request.post(`${origin}/api/dilemmas/${dilemma.id}/votes`, {
@@ -319,7 +319,7 @@ test("on a phone on its side, the whole question is in view on every dilemma", a
   ]) {
     const page = await openPlayPage(screen);
     for (const number of [1, 2, 3]) {
-      await page.getByText(`Dilemma ${number} of 21`).waitFor();
+      await page.getByText(`Dilemma ${number} of ${starterDilemmas.length}`).waitFor();
       assert.equal(await isQuestionWhole(page), true, `${screen.width}, dilemma ${number}`);
       await page.getByRole("button", { name: /Pull it/ }).click();
       await page.getByRole("button", { name: /Next dilemma/ }).click();

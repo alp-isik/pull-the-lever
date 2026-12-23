@@ -15,14 +15,13 @@ import {
   waitForPictures,
 } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
 import { waitForDrive } from "../helpers/steps.js";
 
-export const LAPTOP = { width: 1280, height: 800 };
-export const PHONE = { width: 390, height: 844 };
 export const SCREENS = [
   PHONE,
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
   LAPTOP,
   { width: 1920, height: 1080 },
 ];
@@ -87,7 +86,7 @@ export async function openPlayPage({
   await page.goto(`${origin}/play`);
   await page.getByRole("button", { name: ANSWERS[side] }).waitFor();
   await waitForPictures(page);
-  await page.evaluate(addMeasures);
+  await addMeasures(page);
   return page;
 }
 
@@ -232,5 +231,3 @@ export function findPlaceProblems({ flights, deadDolls, windowSize, trackRows, o
 export async function blockVotes(page) {
   await page.route("**/votes", () => {});
 }
-
-export const PASSENGERS = { label: "2 passengers", people: 2 };

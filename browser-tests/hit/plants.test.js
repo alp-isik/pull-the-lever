@@ -6,13 +6,15 @@ import {
   createDilemma,
   FIVE_PEOPLE,
   OTHER_SIDE,
+  resetVoteLimit,
   toTrack,
   updateDilemma,
-  voteLimit,
   waitForPictures,
+  YOU,
 } from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
-import { FRAME_MS, LAPTOP, openPlayPage, PHONE, secondDilemma, TRAM } from "./round.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
+import { FRAME_MS, openPlayPage, secondDilemma, TRAM } from "./round.js";
 
 // The rounds that put something on every place of the grass that can get something: each kind of
 // thing on both tracks, the player on the track, and the passengers of a tram that derails.
@@ -20,8 +22,8 @@ const FIVE_PASSENGERS = { label: "5 passengers", people: 5 };
 const GRASS_ROUNDS = [
   { side: "top", ...FIVE_PEOPLE },
   { side: "bottom", ...FIVE_PEOPLE },
-  { side: "bottom", label: "You", people: 1 },
-  { side: "top", ...FIVE_PEOPLE, others: { label: "You", people: 1 } },
+  { side: "bottom", ...YOU },
+  { side: "top", ...FIVE_PEOPLE, others: YOU },
   { side: "top", label: "Your ex's car", people: 1 },
   { side: "bottom", label: "Your ex's car", people: 1 },
   { side: "top", label: "Bag of money", people: 1 },
@@ -43,7 +45,7 @@ async function driveAndFindCoveredPlants(page, button) {
       ),
   );
   // The next dilemma has a new stage.
-  await page.evaluate(addMeasures);
+  await addMeasures(page);
   await page.evaluate(() => window.scene.pause());
   // A picture draws nothing until it is decoded, such as a dead doll that starts to load at the vote.
   await page.evaluate(() =>
@@ -71,7 +73,7 @@ async function findCoveredPlants(screen) {
       await updateDilemma(id, text, toTrack(tracks.top), toTrack(tracks.bottom));
     }
     // 3 votes for each round, faster than a player.
-    await voteLimit.resetKey("127.0.0.1");
+    await resetVoteLimit();
     const page = await openPlayPage({ ...round, screen });
     const covered = await page.evaluate(() => window.scene.getCoveredPlants());
     for (let tile = 0; tile < 3; tile++) {
@@ -106,14 +108,14 @@ const WINDOWS = [
   PHONE,
   { width: 412, height: 915 },
   { width: 360, height: 640 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
 ];
 
 for (const screen of WINDOWS) {
   test(`each plant shows whole or not at all, ${screen.width} by ${screen.height}`, async () => {
     const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE, screen });
-    await page.evaluate(addMeasures);
+    await addMeasures(page);
     const { plants, size } = await page.evaluate(() => ({
       size: window.scene.getWindowSize(),
       plants: [...document.querySelectorAll(".scene-plant")].map((plant) => ({

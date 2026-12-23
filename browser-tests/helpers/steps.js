@@ -23,6 +23,19 @@ export function waitForArrival(page) {
   });
 }
 
+// What the people on the two tracks do now: ["calm", "scared"] and so on, the main track first.
+export function getMoods(page) {
+  return page
+    .locator(".scene-round .scene-dolls")
+    .evaluateAll((groups) => groups.map(({ dataset }) => dataset.face));
+}
+
+export function waitForMood(page, side, mood) {
+  return page
+    .locator(`.scene-round .scene-dolls[data-side="${side}"][data-face="${mood}"]`)
+    .waitFor({ state: "attached" });
+}
+
 // Holds back every request to an address, until the test calls the function that comes back.
 export async function holdRequests(page, address) {
   let letGo;

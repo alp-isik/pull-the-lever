@@ -1,7 +1,13 @@
 // The same on a question: it stays as it is. What an answer does during the ride: ride.test.js.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, FIVE_PEOPLE, toTrack, updateDilemma } from "../../scripts/start-game.js";
+import {
+  ANSWERS,
+  FIVE_PEOPLE,
+  PASSENGERS,
+  toTrack,
+  updateDilemma,
+} from "../../scripts/start-game.js";
 import { getAnswer, holdRequests } from "../helpers/steps.js";
 import {
   CITIES,
@@ -17,8 +23,6 @@ import {
   waitForStop,
   waitForTram,
 } from "./player.js";
-
-const PASSENGERS = { label: "2 passengers", people: 2 };
 
 const getAnyButton = () => page.locator('[title="Ride to the next city"]');
 const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your results/ });

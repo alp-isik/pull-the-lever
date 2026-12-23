@@ -2,20 +2,25 @@
 // hits are in it. A turn of the phone never plays the drive again.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, FIVE_PEOPLE, waitForPictures } from "../../scripts/start-game.js";
+import {
+  ANSWERS,
+  FIVE_PEOPLE,
+  PASSENGERS,
+  waitForPictures,
+  YOU,
+} from "../../scripts/start-game.js";
 import { addMeasures } from "../helpers/scene-measures.js";
-import { blockVotes, openPlayPage, PASSENGERS, PHONE, voteAndPause } from "./round.js";
+import { PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
+import { blockVotes, openPlayPage, voteAndPause } from "./round.js";
 
 const PHONES = [
   PHONE,
   { width: 412, height: 915 },
   { width: 375, height: 667 },
   { width: 360, height: 640 },
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
 ];
-const ON_ITS_SIDE = { width: PHONE.height, height: PHONE.width };
-const YOU = { label: "You", people: 1 };
 const PULLS = [
   { label: "1 person", people: 1 },
   FIVE_PEOPLE,
@@ -100,7 +105,7 @@ for (const screen of PHONES) {
 }
 
 test("on a phone the picture never moves in a drive", async () => {
-  for (const screen of [PHONE, ON_ITS_SIDE]) {
+  for (const screen of [PHONE, PHONE_ON_ITS_SIDE]) {
     for (const [side, round] of [
       ["top", FIVE_PEOPLE],
       ["bottom", FIVE_PEOPLE],
@@ -138,7 +143,7 @@ test("a turn of the phone in the middle of a pull shows its end, and the game go
   await page.getByRole("button", { name: ANSWERS.bottom }).click();
   await page.waitForTimeout(700);
   assert.ok((await countDrives(page)) > 0);
-  await page.setViewportSize(ON_ITS_SIDE);
+  await page.setViewportSize(PHONE_ON_ITS_SIDE);
   await page.waitForTimeout(100);
   // The same staging: the drive plays on. A wide window has another one.
   assert.ok((await countDrives(page)) > 0);
@@ -146,7 +151,7 @@ test("a turn of the phone in the middle of a pull shows its end, and the game go
   await page.waitForTimeout(100);
   assert.equal(await countDrives(page), 0);
   await waitForPictures(page);
-  await page.evaluate(addMeasures);
+  await addMeasures(page);
   assert.equal(await page.evaluate(() => window.scene.getDeadDolls("bottom").length), 5);
   await page.setViewportSize(PHONE);
   await page.getByRole("button", { name: "Next dilemma" }).click();

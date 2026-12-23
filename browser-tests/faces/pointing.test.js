@@ -4,7 +4,8 @@
 // in steps.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS } from "../../scripts/start-game.js";
+import { ANSWERS, PASSENGERS } from "../../scripts/start-game.js";
+import { TOUCH_PHONE } from "../helpers/screens.js";
 import {
   ALL_CHANGED_MS,
   assertRowChange,
@@ -12,16 +13,14 @@ import {
   getFaces,
   getFacesAt,
   openPlayPage,
-  PASSENGERS,
   recordPictures,
   voteAndFindHit,
   waitForFaces,
   waitForFrame,
 } from "./dolls.js";
 
-const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 // Its page is taller than the screen, so a finger can scroll it.
-const SMALL_PHONE = { viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true };
+const LOW_PHONE = { ...TOUCH_PHONE, viewport: { width: 320, height: 480 } };
 // The pictures of an untied doll while its hands go up, in order.
 const HANDS_UP = ["calm", "quarter", "half", "threequarter", "scared"];
 // After the mouse leaves the answers, the dolls stay in fear until their "phew": this long after the leave,
@@ -223,7 +222,7 @@ async function touchAnswer(page, side) {
 }
 
 test("a finger that goes down on an answer, and then scrolls", async () => {
-  const page = await openPlayPage({ device: SMALL_PHONE });
+  const page = await openPlayPage({ device: LOW_PHONE });
   const { finger, send } = await touchAnswer(page, "bottom");
   assert.deepEqual(await getFaces(page), { top: "calm", bottom: "scared" });
   for (let moved = 15; moved <= 90; moved += 15) {
@@ -239,7 +238,7 @@ test("a finger that goes down on an answer, and then scrolls", async () => {
 });
 
 test("a tap: the dolls stay in fear from the finger to the drive", async () => {
-  const page = await openPlayPage({ device: PHONE });
+  const page = await openPlayPage({ device: TOUCH_PHONE });
   const { send } = await touchAnswer(page, "bottom");
   await page.evaluate(() => {
     window.seenFaces = new Set();

@@ -2,9 +2,9 @@
 // the next city (client/src/components/scene/ride/).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toTrack, updateDilemma, Vote } from "../../scripts/start-game.js";
+import { PASSENGERS, toTrack, updateDilemma, Vote, YOU } from "../../scripts/start-game.js";
 import { getStations, recordRider, stopRecord } from "../helpers/rider.js";
-import { getAnswer, holdRequests } from "../helpers/steps.js";
+import { getAnswer, getMoods, holdRequests, waitForMood } from "../helpers/steps.js";
 import {
   CITIES,
   dilemmas,
@@ -25,8 +25,6 @@ const MAX_GONE_MS = 500;
 // The picture of the player changes at the lever, but he does not jump.
 const MAX_JUMP = 3;
 const AWAY_TEXT = "You are on the trolley. Pick when you are back.";
-const PASSENGERS = { label: "2 passengers", people: 2 };
-const YOU = { label: "You", people: 1 };
 
 function isAlone(count) {
   assert.equal(count, 0, "a part of the ride is still on the page");
@@ -154,24 +152,16 @@ for (const waitMs of [0, 8, 20, 40, 80]) {
 
 test("the people on the tracks look after him, and nobody is in fear while he is away", async () => {
   await openQuestion();
-  const getFaces = () =>
-    page
-      .locator(".scene-round .scene-dolls")
-      .evaluateAll((sides) => sides.map(({ dataset }) => dataset.face));
   await getButton().click();
   await waitForStart();
-  assert.deepEqual(await getFaces(), ["looking", "looking"]);
+  assert.deepEqual(await getMoods(page), ["looking", "looking"]);
   await getAnswer(page, "top").hover();
   await page.waitForTimeout(200);
-  assert.deepEqual(await getFaces(), ["looking", "looking"]);
+  assert.deepEqual(await getMoods(page), ["looking", "looking"]);
   // The mouse is still on the answer when he comes back.
   await waitForTram(CITIES[1]);
   await waitForStop();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('.scene-round .scene-dolls[data-side="top"]').dataset.face ===
-      "scared",
-  );
+  await waitForMood(page, "top", "scared");
 });
 
 test("he sits behind the passengers, at a window of his own", async () => {

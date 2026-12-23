@@ -2,14 +2,13 @@
 // tram hit a thing or derailed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, OTHER_SIDE } from "../../scripts/start-game.js";
+import { ANSWERS, OTHER_SIDE, PASSENGERS, YOU } from "../../scripts/start-game.js";
 import {
   ALL_CHANGED_MS,
   assertRowChange,
   getFacesAt,
   getPictures,
   openPlayPage,
-  PASSENGERS,
   recordPictures,
   voteAndFindHit,
   waitForFaces,
@@ -53,7 +52,7 @@ const REACTIONS = [
   [{ label: "Bag of money", people: 1 }, "scared"],
   [PASSENGERS, "scared"],
   [{ label: "Your dog", people: 1 }, "crying"],
-  [{ label: "You", people: 1 }, "crying"],
+  [YOU, "crying"],
 ];
 
 for (const [bottom, face] of REACTIONS) {

@@ -2,7 +2,9 @@
 // styles can be right while the picture stands still.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getRewind, openQuestion, page, PHONE, vote, waitForQuestion } from "./player.js";
+import { PASSENGERS } from "../../scripts/start-game.js";
+import { PHONE } from "../helpers/screens.js";
+import { getRewind, openQuestion, page, vote, waitForQuestion } from "./player.js";
 
 // The place in a phone's window where the tram lands after a derail, with no doll in it.
 const LANDING = { x: 180, y: 440, width: 120, height: 100 };
@@ -54,7 +56,7 @@ async function getLongestStill({ frames, area, windowWidth }) {
 }
 
 test("after a derail, the trolley never stands still on its way back", async () => {
-  await openQuestion({ viewport: PHONE, bottom: { label: "2 passengers", people: 2 } });
+  await openQuestion({ viewport: PHONE, bottom: PASSENGERS });
   await vote("bottom");
   const frames = await filmScreen(async () => {
     await getRewind().click();

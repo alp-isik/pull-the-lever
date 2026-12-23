@@ -8,21 +8,21 @@ import { after, before, test } from "node:test";
 import {
   createDilemma,
   OTHER_SIDE,
+  resetVoteLimit,
   startGame,
   stopGame,
-  voteLimit,
   waitForPictures,
 } from "../scripts/start-game.js";
 import starterDilemmas from "../server/src/db/dilemmas.json" with { type: "json" };
+import { DESKTOP, PHONE, SMALL_PHONE } from "./helpers/screens.js";
 import { getAnswer, holdRequests, waitForDrive } from "./helpers/steps.js";
 
-const LAPTOP = { width: 1600, height: 900 };
 const SCREENS = [
-  LAPTOP,
+  DESKTOP,
   { width: 1280, height: 720 },
   { width: 820, height: 1180 },
   { width: 440, height: 820 },
-  { width: 320, height: 568 },
+  SMALL_PHONE,
   { width: 820, height: 440 },
   { width: 667, height: 375 },
 ];
@@ -62,8 +62,8 @@ before(async () => {
 after(stopGame);
 
 // A new player on the question at index: the ones before it are answered.
-async function openQuestion(index, { screen = LAPTOP, prepare = () => {}, ...options } = {}) {
-  await voteLimit.resetKey("127.0.0.1");
+async function openQuestion(index, { screen = DESKTOP, prepare = () => {}, ...options } = {}) {
+  await resetVoteLimit();
   const context = await browser.newContext({ viewport: screen, ...options });
   for (const dilemma of dilemmas.slice(0, index)) {
     const response = await context.request.post(`${origin}/api/dilemmas/${dilemma.id}/votes`, {
@@ -375,7 +375,7 @@ test("the bubble comes after the tram, stays while the player points, and goes a
 });
 
 test("after a turn of the phone she shouts on at once", async () => {
-  const page = await openQuestion(1, { screen: { width: 390, height: 844 } });
+  const page = await openQuestion(1, { screen: PHONE });
   await waitForPictures(page);
   await getAnswer(page, "top").click();
   await page.getByRole("button", { name: /Next dilemma/ }).click();

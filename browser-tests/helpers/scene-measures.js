@@ -1,11 +1,15 @@
 // The measuring functions of the tests of the scene: where the dolls, the things and the tram are in the scene, how
 // the body in a picture lies, and what lies on the plants in the grass. They run in the page, as
 // window.scene. All sizes are scene units.
+import { SCENE_HEIGHT } from "../../client/src/components/scene/geometry.js";
 
-// Adds the measuring functions to the page. Runs in the page.
-export function addMeasures() {
+export function addMeasures(page) {
+  return page.evaluate(addMeasuresInPage, SCENE_HEIGHT);
+}
+
+function addMeasuresInPage(sceneHeight) {
   const stage = document.querySelector(".scene-stage");
-  const unit = stage.getBoundingClientRect().height / 724;
+  const unit = stage.getBoundingClientRect().height / sceneHeight;
 
   // A box on the screen in scene units, from the top left corner of the scene's window.
   function getBox(element) {

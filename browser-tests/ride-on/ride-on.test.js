@@ -5,29 +5,28 @@ import { after, afterEach, before, test } from "node:test";
 import {
   createDilemma,
   FIVE_PEOPLE,
+  PASSENGERS,
+  resetVoteLimit,
   startGame,
   stopGame,
   toTrack,
   updateDilemma,
   Vote,
-  voteLimit,
   waitForPictures,
+  YOU,
 } from "../../scripts/start-game.js";
 import { getStations, recordRider, stopRecord } from "../helpers/rider.js";
-import { getAnswer } from "../helpers/steps.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
+import { getAnswer, getMoods, waitForMood } from "../helpers/steps.js";
 
-const LAPTOP = { width: 1280, height: 800 };
-const PHONE = { width: 390, height: 844 };
 const SCREENS = [
   LAPTOP,
   { width: 1920, height: 1000 },
   { width: 1280, height: 1024 },
   PHONE,
-  { width: 320, height: 568 },
-  { width: 844, height: 390 },
+  SMALL_PHONE,
+  PHONE_ON_ITS_SIDE,
 ];
-const YOU = { label: "You", people: 1 };
-const PASSENGERS = { label: "2 passengers", people: 2 };
 // He is not to be seen only while the door shuts, before his face comes.
 const MAX_GONE_MS = 300;
 
@@ -50,7 +49,7 @@ afterEach(async () => {
   assert.deepEqual(page.errors, []);
   await page.context().close();
   await Vote.destroy({ where: {} });
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
 });
 
 after(stopGame);
@@ -227,12 +226,15 @@ test("his first ride has all its pictures in the scene before it starts", async 
   });
 });
 
+const blockRide = () => page.route(/\/ride-[^/]+\.js/, (route) => route.abort());
+
 for (const [when, options, side] of [
   ["he lay on the track himself", { lower: [YOU, FIVE_PEOPLE] }, "bottom"],
   ["he stood on the track, and the tram took the other one", { lower: [YOU, FIVE_PEOPLE] }, "top"],
   ["he is on the track in the next question", { lower: [FIVE_PEOPLE, YOU] }, "top"],
   ["the tram derailed", { lower: [PASSENGERS, FIVE_PEOPLE] }, "bottom"],
   ["there is less motion", { reducedMotion: "reduce" }, "top"],
+  ["it does not load", { prepare: blockRide }, "top"],
 ]) {
   test(`no ride when ${when}`, async () => {
     await openGame(options);
@@ -247,19 +249,6 @@ for (const [when, options, side] of [
     assert.equal(await Vote.count(), 2);
   });
 }
-
-test("when the ride does not load, the tram drives on alone", async () => {
-  await openGame({
-    prepare: () => page.route(/\/ride-[^/]+\.js/, (route) => route.abort()),
-  });
-  await getAnswer(page, "top").click();
-  await getNext().waitFor();
-  await getNext().click();
-  await page.getByRole("heading", { name: "Second?" }).waitFor();
-  assert.equal(await countRiders(), 0);
-  await getAnswer(page, "top").click();
-  await getNext().waitFor();
-});
 
 test("he rides with the passengers of the next question, at a window of his own", async () => {
   await openGame({ lower: [FIVE_PEOPLE, PASSENGERS] });
@@ -322,15 +311,8 @@ test("the people look after him, and the scared one is scared again when he is t
   await openGame();
   await vote("top");
   await rideOn(async () => {
-    const faces = await page
-      .locator(".scene-round .scene-dolls")
-      .evaluateAll((sides) => sides.map(({ dataset }) => dataset.face));
-    assert.deepEqual(faces, ["looking", "looking"]);
+    assert.deepEqual(await getMoods(page), ["looking", "looking"]);
   });
   await getAnswer(page, "top").hover();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('.scene-round .scene-dolls[data-side="top"]').dataset.face ===
-      "scared",
-  );
+  await waitForMood(page, "top", "scared");
 });

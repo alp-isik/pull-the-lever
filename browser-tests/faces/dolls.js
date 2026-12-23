@@ -12,16 +12,16 @@ import {
   updateDilemma,
   waitForPictures,
 } from "../../scripts/start-game.js";
+import { addMeasures } from "../helpers/scene-measures.js";
+import { LAPTOP } from "../helpers/screens.js";
 import { waitForDrive } from "../helpers/steps.js";
 
-const LAPTOP = { viewport: { width: 1280, height: 800 } };
-export const PASSENGERS = { label: "2 passengers", people: 2 };
 // After the first hit, all the others have changed their face after this long.
 export const ALL_CHANGED_MS = 400;
 
 let browser;
 let origin;
-export let dilemma;
+let dilemma;
 
 before(async () => {
   ({ browser, origin } = await startGame());
@@ -40,7 +40,7 @@ export async function openPlayPage(options) {
 
 // The same, but the pictures may still load. prepare changes the page before it opens.
 export async function startPlayPage({
-  device = LAPTOP,
+  device = { viewport: LAPTOP },
   top = FIVE_PEOPLE,
   bottom = FIVE_PEOPLE,
   prepare = () => {},
@@ -148,14 +148,10 @@ export async function voteAndFindHit(page, side) {
   await page.getByRole("button", { name: ANSWERS[side] }).click();
   await waitForDrive(page);
   await waitForFaces(page);
+  await addMeasures(page);
   return page.evaluate((side) => {
-    const stage = document.querySelector(".scene-stage");
-    window.drive = document
-      .getAnimations()
-      .filter((a) => !(a instanceof CSSAnimation || a instanceof CSSTransition))
-      .filter((a) => stage.contains(a.effect.target));
-    window.drive.forEach((animation) => animation.pause());
-    const hits = window.drive.filter(({ effect }) =>
+    window.scene.pause();
+    const hits = window.scene.drive.filter(({ effect }) =>
       effect.target.closest(`.scene-item[data-side="${side}"]`),
     );
     // A tied doll wriggles harder from the vote on (delay 0). What the hit starts comes later.
@@ -165,6 +161,6 @@ export async function voteAndFindHit(page, side) {
 }
 
 export async function getFacesAt(page, ms) {
-  await page.evaluate((ms) => window.drive.forEach((a) => (a.currentTime = ms)), ms);
+  await page.evaluate((ms) => window.scene.showTime(ms), ms);
   return getFaces(page);
 }

@@ -4,14 +4,14 @@ import { after, afterEach, before } from "node:test";
 import {
   createDilemma,
   FIVE_PEOPLE,
+  PASSENGERS,
   startGame,
   stopGame,
   toTrack,
   waitForPictures,
 } from "../../scripts/start-game.js";
+import { LAPTOP } from "../helpers/screens.js";
 
-const LAPTOP = { width: 1280, height: 800 };
-const PASSENGERS = { label: "2 passengers", people: 2 };
 // With this as the random number, the tram after lisbon is oslo.
 const RANDOM_OSLO = 0.4;
 

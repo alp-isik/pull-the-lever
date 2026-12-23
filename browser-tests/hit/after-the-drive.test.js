@@ -2,15 +2,16 @@
 // also when the tram drives on.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANSWERS, FIVE_PEOPLE, OTHER_SIDE } from "../../scripts/start-game.js";
+import { ANSWERS, FIVE_PEOPLE, OTHER_SIDE, PASSENGERS } from "../../scripts/start-game.js";
+import { LAPTOP, WIDE_LAPTOP } from "../helpers/screens.js";
 import { waitForArrival } from "../helpers/steps.js";
-import { blockVotes, openPlayPage, PASSENGERS, voteAndPause } from "./round.js";
+import { blockVotes, openPlayPage, voteAndPause } from "./round.js";
 
 // If the window has room for the player, the tram and the buffer stop after the drive. On a phone: phone.test.js.
 const REST_SCREENS = [
-  { screen: { width: 1280, height: 800 }, hasRoom: true },
+  { screen: LAPTOP, hasRoom: true },
   { screen: { width: 1280, height: 860 }, hasRoom: true },
-  { screen: { width: 1440, height: 900 }, hasRoom: true },
+  { screen: WIDE_LAPTOP, hasRoom: true },
   { screen: { width: 1920, height: 1080 }, hasRoom: true },
   { screen: { width: 1280, height: 1024 }, hasRoom: false },
   { screen: { width: 1280, height: 880 }, hasRoom: true },

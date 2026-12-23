@@ -11,14 +11,8 @@ import {
   Vote,
   waitForPictures,
 } from "../scripts/start-game.js";
+import { LAPTOP, TOUCH_PHONE } from "./helpers/screens.js";
 
-const LAPTOP = { viewport: { width: 1280, height: 800 }, colorScheme: "light" };
-const PHONE = {
-  viewport: { width: 390, height: 844 },
-  hasTouch: true,
-  isMobile: true,
-  colorScheme: "light",
-};
 const ONE_PERSON = { label: "1 person", people: 1 };
 // The lever is at the right side of the picture of the player with it: this share of its width and height.
 const LEVER_IN_PICTURE = [0.68, 0.7];
@@ -45,7 +39,7 @@ before(async () => {
 after(stopGame);
 
 async function openScene(path, device) {
-  const context = await browser.newContext(device);
+  const context = await browser.newContext({ colorScheme: "light", ...device });
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(origin + path);
@@ -99,8 +93,8 @@ function getState(page) {
 
 for (const path of ["/", "/play"]) {
   for (const [pointer, device] of [
-    ["the mouse", LAPTOP],
-    ["a finger", PHONE],
+    ["the mouse", { viewport: LAPTOP }],
+    ["a finger", TOUCH_PHONE],
   ]) {
     test(`${pointer} on things in the picture does nothing, ${path}`, async () => {
       const votes = await Vote.count();

@@ -2,18 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vote } from "../../scripts/start-game.js";
+import { LAPTOP, PHONE, SMALL_PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
-import {
-  card,
-  getFocusedText,
-  LAPTOP,
-  openPage,
-  origin,
-  page,
-  PHONE,
-  SMALL_PHONE,
-  waitForFocus,
-} from "./player.js";
+import { card, getFocusedText, openPage, origin, page, waitForFocus } from "./player.js";
 
 // Plays both dilemmas, and loses the cookie of the player before the end screen opens.
 async function playWithoutCookies() {
@@ -334,9 +325,7 @@ test("a double click on Play again deletes nothing, and its question moves nothi
     }
     await card("Delete and play again").waitFor();
     assert.deepEqual(await report.boundingBox(), before, `${viewport.width}px`);
-    if (viewport !== SMALL_PHONE) {
-      await page.context().close();
-    }
+    await page.context().close();
   }
 });
 

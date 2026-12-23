@@ -2,26 +2,22 @@
 // friend sends a link back.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createDilemma, sequelize, updateDilemma, voteLimit } from "../../scripts/start-game.js";
-import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import {
-  card,
-  getFocusedText,
-  LAPTOP,
-  openEmptyPage,
-  origin,
-  page,
-  PHONE,
-  SMALL_PHONE,
-  waitForFocus,
-} from "./player.js";
+  createDilemma,
+  resetVoteLimit,
+  sequelize,
+  updateDilemma,
+} from "../../scripts/start-game.js";
+import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
+import { card, getFocusedText, openEmptyPage, origin, page, waitForFocus } from "./player.js";
 
 const main = () => page.locator("main");
 
 // A new game with these starter dilemmas, by their number from 0, and no player yet.
 async function fillGame(numbers) {
   await sequelize.sync({ force: true });
-  await voteLimit.resetKey("127.0.0.1");
+  await resetVoteLimit();
   for (const { text, doNothing, pullTheLever, key } of numbers.map((n) => starterDilemmas[n])) {
     await createDilemma(text, doNothing, pullTheLever, { key });
   }
@@ -153,7 +149,9 @@ test("the player's own link says so", async () => {
   await fillGame(ALL);
   const link = await getLinkOfFriend(ALL.map((number) => number % 2));
   await page.goto(link);
-  await page.getByRole("heading", { name: "You agree on 21 of 21." }).waitFor();
+  await page
+    .getByRole("heading", { name: `You agree on ${ALL.length} of ${ALL.length}.` })
+    .waitFor();
   await main().getByText("Is this your own link?").waitFor();
   assert.equal(await page.getByRole("heading", { level: 2 }).count(), 0);
 });
@@ -343,16 +341,16 @@ test("the page of two friends fits every screen, with every fight and a big font
   await fillGame(ALL);
   const link = await getLinkOfFriend(ALL.map(() => 0));
   await page.context().close();
-  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, { width: 844, height: 390 }]) {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, PHONE_ON_ITS_SIDE]) {
     await openNewPlayer(viewport);
-    await voteLimit.resetKey("127.0.0.1");
+    await resetVoteLimit();
     await answer(ALL.map(() => 1));
     // The font size of the browser, as in its settings. Also the rem of the media queries follow it.
     const devTools = await page.context().newCDPSession(page);
     for (const standard of [16, 32]) {
       await devTools.send("Page.setFontSizes", { fontSizes: { standard } });
       for (const [address, heading] of [
-        [link, "You agree on 0 of 21."],
+        [link, `You agree on 0 of ${ALL.length}.`],
         [`${origin}/play`, "Full-time lever puller."],
       ]) {
         await page.goto("about:blank");
@@ -369,5 +367,4 @@ test("the page of two friends fits every screen, with every fight and a big font
     }
     await page.context().close();
   }
-  await openNewPlayer();
 });

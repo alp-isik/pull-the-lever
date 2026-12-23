@@ -1,6 +1,8 @@
 // The sounds of a drive: each starts with its motion, and the music leaves the hits alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PASSENGERS } from "../../scripts/start-game.js";
+import { TOUCH_PHONE } from "../helpers/screens.js";
 import { getAnswer, waitForArrival } from "../helpers/steps.js";
 import {
   assertAt,
@@ -15,7 +17,6 @@ import {
   MUSIC,
   openLoudPage,
   openPage,
-  PHONE,
   vote,
   waitForSound,
 } from "./player.js";
@@ -78,7 +79,7 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
 // The sound starts only after this tap. On a slow phone the lever is due before that.
 for (const slowdown of [1, 6]) {
   test(`the very first tap is a pull, processor ${slowdown}x slower: the lever, the bell, the rails and the hits`, async () => {
-    const page = await openPage(PHONE);
+    const page = await openPage(TOUCH_PHONE);
     await page.waitForFunction((music) => window.loaded.includes(music), MUSIC);
     const devTools = await page.context().newCDPSession(page);
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
@@ -120,7 +121,7 @@ test("a leave has no lever", async () => {
 });
 
 test("the derail: one crash, and no hits", async () => {
-  const page = await openLoudPage({ bottom: { label: "2 passengers", people: 2 } });
+  const page = await openLoudPage({ bottom: PASSENGERS });
   const { sounds, hitTimes, wreckEnd } = await vote(page, "bottom");
   const crashes = findSounds(sounds, "derail");
   assert.equal(crashes.length, 1);
@@ -153,7 +154,7 @@ test("with reduced motion there is no drive: no bell and no rails", async () => 
 // The music is there at the vote, gone at each hit, and back a few seconds after the last one.
 for (const [name, options] of [
   ["a row of hits", {}],
-  ["a derail", { bottom: { label: "2 passengers", people: 2 } }],
+  ["a derail", { bottom: PASSENGERS }],
 ]) {
   test(`the music leaves ${name} alone, and comes back after it`, async () => {
     const page = await openLoudPage(options);
