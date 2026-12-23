@@ -45,8 +45,8 @@ function getCatchTimes(count) {
 }
 
 // staging: see stagings.js. pickedSide: of the round before. driveMs: how long the tram drives to this tile.
-// Returns { times, away, back, backAt }: the two runs, and when the second one starts. times has also when the tram
-// leaves and stands, and the end of the ride.
+// Returns { away, back, backAt, end }: the two runs, when the second one starts, and the end of the ride. away.times
+// also has when the tram leaves and stands, and the end of the first run.
 export function getRideOn({ player, routes, rideWays }, pickedSide, driveMs) {
   const isPulled = pickedSide === "bottom";
   const beforeY = isPulled ? -STEP : 0;
