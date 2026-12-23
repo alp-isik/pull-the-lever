@@ -8,8 +8,8 @@ import { getStaging } from "../useStaging.js";
 import { DOOR } from "./door.js";
 import { FRAMES_PER_STEP, getLeverSpot } from "./rideTimes.js";
 
-// The look at the tram, the start of the sprint, two running steps to the tram, two along the track and two back, the slide to a stop,
-// the stand after it, and the hops.
+// The look at the tram, the start of the sprint, two running steps to the tram, two along the track and two
+// back, the slide to a stop, the stand after it, and the hops.
 const RUN_FRAMES = Array.from({ length: 2 * FRAMES_PER_STEP }, (_, index) => index + 1);
 const OUTSIDE_PICTURES = [
   "look",
@@ -33,10 +33,16 @@ const FACE_SHARE = 0.46;
 const getName = (picture) =>
   picture === "stand" ? "dolls/untied/you/calm" : `player/ride/${picture}`;
 
+const ALL_PICTURES = [
+  ...[...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName),
+  "player/lever-left",
+  "player/lever-pulled",
+  "effects/dust",
+];
+
 // Loads all of it, so the ride starts with every picture. One that fails does not hold it up.
 export function loadRidePictures() {
-  const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
-  return loadPictures([...names, "player/lever-left", "player/lever-pulled", "effects/dust"]);
+  return loadPictures(ALL_PICTURES);
 }
 
 // picture: the name of its file.
@@ -57,10 +63,9 @@ function RidePicture({ picture }) {
 export function RiderInWaiting() {
   const { player } = getStaging();
   const { x, y } = getLeverSpot(player);
-  const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
   return (
     <g transform={`translate(${x} ${y}) scale(${player.scale})`}>
-      {[...names, "player/lever-left", "player/lever-pulled", "effects/dust"].map((name) => (
+      {ALL_PICTURES.map((name) => (
         <StandingSprite key={name} name={name} style={{ opacity: HIDDEN }} />
       ))}
     </g>
