@@ -34,6 +34,8 @@ const VOICE_FADE_SECONDS = 0.12;
 const PITCH_CHANGE = 0.015;
 
 let waitingVoices = null;
+// The voices start with a frame: the first one with the new face, also on a slow computer.
+let waitingFrame = null;
 let lastFearTime = -FEAR_GAP_MS;
 let fadeOutVoices = () => {};
 // Who was heard in fear last and is not relieved yet, as { side, voices, canBeRelieved, at }, or null. at:
@@ -63,11 +65,16 @@ function playVoices(voices, mood) {
   fadeOutVoices = playTogether(voices, mood);
 }
 
+function stopWaiting() {
+  clearTimeout(waitingVoices);
+  cancelAnimationFrame(waitingFrame);
+}
+
 // The people on this side get scared. voices: see getVoices in voices.js, empty for a thing.
 // canBeRelieved: false for a person who begs or shouts until the vote (acts.js), who never says "phew".
 export function scarePeople(side, voices, canBeRelieved = true) {
   // Also on a thing the mouse is still on the answers, so the "phew" of the others waits.
-  clearTimeout(waitingVoices);
+  stopWaiting();
   // The mouse comes back from away to the people still in fear: their relief was not heard. From the
   // other answer it gives a new fright.
   const isBackInFear = side === pointedSide && scared?.side === side;
@@ -79,10 +86,12 @@ export function scarePeople(side, voices, canBeRelieved = true) {
   // it, they say the "phew".
   waitingVoices = setTimeout(
     () => {
-      const now = performance.now();
-      playVoices(voices, "scared");
-      scared = { side, voices, canBeRelieved, at: now };
-      lastFearTime = now;
+      waitingFrame = requestAnimationFrame(() => {
+        const now = performance.now();
+        playVoices(voices, "scared");
+        scared = { side, voices, canBeRelieved, at: now };
+        lastFearTime = now;
+      });
     },
     lastFearTime + FEAR_GAP_MS - performance.now(),
   );
@@ -92,7 +101,7 @@ export function scarePeople(side, voices, canBeRelieved = true) {
 // onRelief gets their side: their faces breathe out only with the sound (DollPictures.jsx). With no
 // "phew", onRelief gets null.
 export function relievePeople(onRelief) {
-  clearTimeout(waitingVoices);
+  stopWaiting();
   const waitMs = scared
     ? Math.max(SETTLE_MS, scared.at + HEARD_FEAR_MS - performance.now())
     : SETTLE_MS;
@@ -100,7 +109,7 @@ export function relievePeople(onRelief) {
     const relieved = scared?.canBeRelieved ? scared : null;
     scared = null;
     if (relieved) {
-      playVoices(relieved.voices, "relieved");
+      waitingFrame = requestAnimationFrame(() => playVoices(relieved.voices, "relieved"));
     }
     onRelief(relieved?.side ?? null);
   }, waitMs);
@@ -108,7 +117,7 @@ export function relievePeople(onRelief) {
 
 // After an answer nobody is relieved.
 export function forgetVoices() {
-  clearTimeout(waitingVoices);
+  stopWaiting();
   scared = null;
   pointedSide = null;
 }
@@ -140,10 +149,21 @@ export function stopRails(seconds) {
   fadeOutRails(seconds);
 }
 
-// moments: a list of { at, play }, at in seconds from now. Returns a function that stops them.
-function playMoments(moments) {
-  const timers = moments.map(({ at, play }) => setTimeout(play, at * 1000));
+// moments: a list of { at, play }, at in seconds from the start of motion, an animation. A slow computer draws the
+// first frame late, so they count from there. Returns a function that stops them.
+function playMoments(moments, motion) {
+  let timers = [];
+  let isStopped = false;
+  const start = () => {
+    if (!isStopped) {
+      const lateMs = prefersReducedMotion() ? 0 : performance.now() - motion.startTime;
+      timers = moments.map(({ at, play }) => setTimeout(play, at * 1000 - lateMs));
+    }
+  };
+  // It fails when the motion stops before its first frame.
+  motion.ready.then(start, () => {});
   return () => {
+    isStopped = true;
     timers.forEach(clearTimeout);
     stopRails(RAILS_FADE_SECONDS);
   };
@@ -159,8 +179,8 @@ function getRailsMoments(from, to, fadeSeconds) {
 
 // The sounds of the drive after a vote (drive.js: startDrive). The music is away from the vote until after
 // the last hit. With reduced motion there is no drive, so only the lever and the hit sound, and the music
-// plays on. Returns a function that stops them.
-export function playDriveSounds(side, stakes) {
+// plays on. motion: one of its animations. Returns a function that stops them.
+export function playDriveSounds(side, stakes, motion) {
   forgetVoices();
   const { place, items } = getLineup(side, stakes[side]);
   const hitTimes = items.map((item) => getSecondsUntilHit(side, place, item));
@@ -193,7 +213,7 @@ export function playDriveSounds(side, stakes) {
       });
     });
   }
-  const stopMoments = playMoments(moments);
+  const stopMoments = playMoments(moments, motion);
   return () => {
     stopMoments();
     returnMusic();
@@ -210,10 +230,11 @@ export function playRewindSound() {
   };
 }
 
-// The tram drives on from the round before (drive.js: startArrival).
-export function playArrivalSounds(roundBefore) {
+// The tram drives on from the round before (drive.js: startArrival). motion: one of its animations.
+export function playArrivalSounds(roundBefore, motion) {
   if (prefersReducedMotion()) {
     return () => {};
   }
-  return playMoments(getRailsMoments(0, getArrivalSeconds(roundBefore), RAILS_FADE_SECONDS));
+  const moments = getRailsMoments(0, getArrivalSeconds(roundBefore), RAILS_FADE_SECONDS);
+  return playMoments(moments, motion);
 }

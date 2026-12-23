@@ -91,7 +91,7 @@ export default function useArrival({
 
   const driveAlone = useEffectEvent(() => {
     const animations = startArrival(stageRef.current, roundBefore, isCut);
-    const stopSounds = isCut ? null : playArrivalSounds(roundBefore);
+    const stopSounds = isCut ? null : playArrivalSounds(roundBefore, animations[0]);
     // A timer, so a missing animation can never keep the player from going on.
     const timer = setTimeout(() => tellArrived(), seconds * 1000);
     return () => {

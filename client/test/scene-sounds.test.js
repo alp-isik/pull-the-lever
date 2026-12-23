@@ -35,6 +35,9 @@ let people;
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  // A fast computer: the next frame comes at once.
+  vi.stubGlobal("requestAnimationFrame", (draw) => draw());
+  vi.stubGlobal("cancelAnimationFrame", clearTimeout);
   // A fresh page: the module knows no frights from before.
   vi.resetModules();
   people = await import("../src/components/scene/sound/sceneSounds.js");
@@ -44,6 +47,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function pointAt(side, ms, voices = side === "top" ? MOM : DAD) {
@@ -199,4 +203,16 @@ test("two frights are at least 200 ms apart", () => {
   pointAt("bottom", 500);
   const [first, second] = heard.map(({ at }) => at);
   expect(second - first).toBe(200);
+});
+
+test("a slow computer, where the next frame takes up to 50 ms: the frights are still at least 200 ms apart", () => {
+  const frameWaits = [50, 1, 30, 10];
+  let frames = 0;
+  vi.stubGlobal("requestAnimationFrame", (draw) => setTimeout(draw, frameWaits[frames++ % 4]));
+  sweep(20, 40, 20);
+  const fearTimes = findVoices("scared").map(({ at }) => at);
+  expect(fearTimes.length).toBeGreaterThanOrEqual(5);
+  fearTimes.slice(1).forEach((at, index) => {
+    expect(at - fearTimes[index]).toBeGreaterThanOrEqual(200);
+  });
 });

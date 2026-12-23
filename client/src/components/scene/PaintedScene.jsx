@@ -153,7 +153,7 @@ function Scene({
   const startDriveNow = useEffectEvent((stage, isOver) =>
     startDrive(stage, pickedSide, stakes, { isOver, handFrame }),
   );
-  const playDriveNow = useEffectEvent(() => playDriveSounds(pickedSide, stakes));
+  const playDriveNow = useEffectEvent((motion) => playDriveSounds(pickedSide, stakes, motion));
   const hasRewound = useEffectEvent(() => isRewound);
   // The drive of this vote, as { animations, stopSounds }, for a rewind.
   const drive = useRef(null);
@@ -168,7 +168,7 @@ function Scene({
     }
     const stage = stageRef.current;
     const animations = startDriveNow(stage, isDriveOver.current);
-    const stopSounds = isDriveOver.current ? null : playDriveNow();
+    const stopSounds = isDriveOver.current ? null : playDriveNow(animations[0]);
     drive.current = { animations, stopSounds };
     return () => {
       animations.forEach((animation) => animation.cancel());

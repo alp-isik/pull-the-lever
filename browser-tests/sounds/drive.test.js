@@ -13,6 +13,7 @@ import {
   getKinds,
   getMood,
   getNextButton,
+  getSounds,
   MAX_LATE_MS,
   MUSIC,
   openLoudPage,
@@ -117,6 +118,24 @@ test("a leave has no lever", async () => {
   assertAt(findSounds(sounds, "bell")[0], tramStart);
   assert.equal(findSounds(sounds, "hit").length, 1);
   assertAt(findSounds(sounds, "hit")[0], hitTimes[0]);
+  await closePage(page);
+});
+
+test("the tram drives on without the player, who stands on the track: only the rails, with its first frame", async () => {
+  const page = await openLoudPage({ bottom: { label: "You", people: 1 } });
+  await vote(page, "top");
+  await forgetSounds(page);
+  await getNextButton(page).click();
+  await page.mouse.move(5, 5);
+  const start = await page.evaluate(async () => {
+    const [drive] = document.querySelector(".scene-tram-move").getAnimations();
+    await drive.ready;
+    return drive.startTime;
+  });
+  await waitForArrival(page);
+  const sounds = await getSounds(page);
+  assert.deepEqual(sounds.map(getKind), ["click", "rails-loop"]);
+  assertAt(sounds[1], start);
   await closePage(page);
 });
 
