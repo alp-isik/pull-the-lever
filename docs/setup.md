@@ -17,7 +17,7 @@ You need Node.js 22.22 or newer: React Router 8 asks for it. CI runs on 22.22 an
 Players see no link to it. Open http://localhost:5173/admin and log in with `ADMIN_PASSWORD` (there is no username). While you are logged in, an Admin link shows in the header.
 
 - **Dilemmas:** edit or delete one in its row. After an edit its votes stay, but a starter dilemma with a new track label or number of people loses its credit, the lines about its answers and its line on the end screen, and no longer counts between two friends. A delete takes its votes too.
-- **Suggestions** and **Reports:** what players sent, oldest first. Delete one when you are done with it.
+- **Suggestions** and **Reports:** what players sent, oldest first. Delete one when you're done with it.
 - **Add a dilemma:** the text, and who is on each track.
 
 ## Commands
@@ -37,29 +37,31 @@ Run these from the project root.
 | `npm run speed`           | Measures the load, the download sizes and the frames of the Play page on a slow phone. Needs Google Chrome, and a build first.                                                   |
 | `npm run readme:pictures` | Builds the game and takes every picture of the README again, with demo votes in memory. Needs Google Chrome and [ffmpeg](https://ffmpeg.org). Run it after a change to the look. |
 
+With `npm run dev`, the Play page has a small button “Skip to the end”: it answers the open dilemmas with random picks. The built game does not have it.
+
 To play on a phone in the same Wi-Fi: `npm run dev -w server`, and in a second terminal `npm run dev -w client -- --host`.
 
 ### The browser tests
 
 They play the built game in Google Chrome, with a database in memory. Run `npm run build` first, and use the computer for nothing else: they measure motion. `npm run test:browser` runs all of them, in about 15 minutes.
 
-| Command                  | What it checks                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:vote`      | A game with only the keyboard, and rare vote shares (“<1%”, “>99%”).                                                                   |
-| `npm run test:rewind`    | A rewind of each kind of question goes back to how it was, and the new vote replaces the old one.                                      |
-| `npm run test:pages`     | The pages around the game: how they open, a server that is slow or down, the end screen, two friends, the forms and the admin page.    |
-| `npm run test:cards`     | The answers: a vote never changes their size or that of the scene, and every word fits, also on small windows and with a big font.     |
-| `npm run test:hit`       | The trolley touches each doll and thing, the flight ends on its own dead doll, all of it stays in the scene, and no plant is under it. |
-| `npm run test:picture`   | A press on the picture does nothing.                                                                                                   |
-| `npm run test:tram`      | The ride to the next city, on the front page and on a question.                                                                        |
-| `npm run test:ride-on`   | The ride to the next question on every kind of screen, and when the trolley drives on alone.                                           |
-| `npm run test:backdrops` | The land and the sky change with the trolley and the mode, and two places join with no cut.                                            |
-| `npm run test:turnout`   | The switch blades turn with the lever, and the tram always has rails under it.                                                         |
-| `npm run test:tied`      | How the people lie on the tracks, and how they wriggle.                                                                                |
-| `npm run test:faces`     | The faces from calm to the hit, the hand on the lever, and the order in which the pictures load.                                       |
-| `npm run test:acts`      | The ones who beg and cry, and the mom who shouts with her speech bubble.                                                               |
-| `npm run test:photo`     | The group photo of the end screen, and the picture to share.                                                                           |
-| `npm run test:sounds`    | Which sound starts and when, the volume, and a game without its sound files. Chrome is muted.                                          |
+| Command                  | What it checks                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:vote`      | A game with only the keyboard, and rare vote shares (“<1%”, “>99%”).                                                                                                      |
+| `npm run test:rewind`    | A rewind of each kind of question goes back to how it was, and the new vote replaces the old one.                                                                         |
+| `npm run test:pages`     | The pages around the game: how they open, a server that is slow or down, the end screen, the ways back to an earlier question, two friends, the forms and the admin page. |
+| `npm run test:cards`     | The answers: a vote never changes their size or that of the scene, and every word fits, also on small windows and with a big font.                                        |
+| `npm run test:hit`       | The trolley touches each doll and thing, the flight ends on its own dead doll, all of it stays in the scene, and no plant is under it.                                    |
+| `npm run test:picture`   | A press on the picture does nothing.                                                                                                                                      |
+| `npm run test:tram`      | The ride to the next city, on the front page and on a question.                                                                                                           |
+| `npm run test:ride-on`   | The ride to the next question on every kind of screen, and when the trolley drives on alone.                                                                              |
+| `npm run test:backdrops` | The land and the sky change with the trolley and the mode, and two places join with no cut.                                                                               |
+| `npm run test:turnout`   | The switch blades turn with the lever, and the tram always has rails under it.                                                                                            |
+| `npm run test:tied`      | How the people lie on the tracks, and how they wriggle.                                                                                                                   |
+| `npm run test:faces`     | The faces from calm to the hit, the hand on the lever, and the order in which the pictures load.                                                                          |
+| `npm run test:acts`      | The ones who beg and cry, and the mom who shouts with her speech bubble.                                                                                                  |
+| `npm run test:photo`     | The group photo of the end screen, and the picture to share.                                                                                                              |
+| `npm run test:sounds`    | Which sound starts and when, the volume, and a game without its sound files. Chrome is muted.                                                                             |
 
 GitHub runs the audit of the packages, the lint, the Prettier check, the tests, the build, `test:vote` and `test:pages` on each pull request, and on each push to `main` that changes more than docs (`.github/workflows/test.yml`). Once a night, when code changed since the last good run, it plays all the browser tests, split over 10 runners, and what failed gets two more tries (`.github/workflows/browser-tests.yml`). The button “Run workflow” in the Actions tab starts them by hand.
 

@@ -24,6 +24,8 @@ At the hit you see what share of players chose the same, and with “Next dilemm
 
 A wrong press? “Rewind” runs the scene backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
 
+Changed your mind about an earlier one? The small arrow next to “Dilemma 5 of 21” opens the question before, and the other arrow goes back towards the open one. Your last pick is marked, and it stays until you pick again.
+
 ## Results
 
 The big line says what your answer did: “Your boss is gone. So is your wallet.” Below it: “Only 34% would do the same. 1262 votes.” A dilemma from the admin page has no line of its own, so there the big line says how many agree.
@@ -42,6 +44,7 @@ Everyone you hit stands in rows for a group photo, with X eyes, behind a board t
 
 Under it is your verdict: a title from your own answers, such as “Family first”, at most 5 lines, and how many of your picks were mainstream, close calls or hot takes. Without any answer it says why: the browser blocks the cookie that the answers are saved under.
 
+- **Play it again,** next to each line of “All your answers”, opens that one question. After the new pick you are back at the end, with new numbers and a new photo.
 - **Share the photo** opens the share menu of the device with a picture, the title and the link of “Play against a friend”, so who sees the photo can play too. A browser that can not share a picture saves it and copies the text.
 - **Play against a friend** sends a link. Your friend plays blind, and then sees where you differ: see below.
 - **Play again** asks first, and says when a comparison with a friend goes too. It deletes your answers from the server, and starts a new game with another trolley.
@@ -74,8 +77,8 @@ The game follows the setting of the device until you pick a mode with the wooden
 
 ## What the game saves
 
-The page “What we save” says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what is in a link to a friend, what comes with an idea or a report, and what the server's log holds. Its button deletes your answers and the cookie at any moment. Change its text (`client/src/pages/PrivacyPage.jsx`) when the code saves something else.
+The page “What the game saves” says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what is in a link to a friend, what comes with an idea or a report, and what the server's log holds. Its button deletes your answers and the cookie at any moment. Change its text (`client/src/pages/PrivacyPage.jsx`) when the code saves something else.
 
 ## Report a problem
 
-“Something broken?” on the front page and on the end screen opens a page with one text box. With the text go the page before, the last dilemma, the size of the window, the browser, and day or night mode. The page shows each of them first. It saves no name, no email and no IP address. A text that is not sent yet stays in the browser until the tab closes.
+“Report a problem” on the front page and on the end screen opens a page with one text box. With the text go the page before, the last dilemma, the size of the window, the browser, and day or night mode. The page shows each of them first. It saves no name, no email and no IP address. A text that is not sent yet stays in the browser until the tab closes.

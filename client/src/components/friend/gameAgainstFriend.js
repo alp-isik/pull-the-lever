@@ -3,11 +3,11 @@
 import { getSavedFriend } from "./savedFriend.js";
 
 // dilemmas: of the game. toGo: how many of them the player has not answered yet.
-// Returns null without a friend, or when the game has none of the friend's dilemmas any more.
+// Returns the two parts of the line, or null without a friend, or when the game has none of the friend's dilemmas any more.
 export function describeGameAgainstFriend(dilemmas, toGo) {
   const friend = getSavedFriend();
   if (!friend || !dilemmas.some(({ key }) => friend.answers.has(key))) {
     return null;
   }
-  return `Against your friend: ${toGo === 0 ? "all done" : `${toGo} to go`}`;
+  return { title: "Against your friend", toGo: toGo === 0 ? "all done" : `${toGo} to go` };
 }

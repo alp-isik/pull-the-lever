@@ -11,9 +11,11 @@ import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import preloadPhoto from "../components/photo/preloadPhoto.js";
 import AnswerCards from "../components/play/AnswerCards.jsx";
+import DilemmaLine from "../components/play/DilemmaLine.jsx";
 import { countUnanswered, findUnansweredIndex, keepPick } from "../components/play/dilemmaList.js";
 import Question from "../components/play/Question.jsx";
 import { getResultsDelay, getSide, getStakes } from "../components/play/sides.js";
+import SkipToEnd from "../components/play/SkipToEnd.jsx";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
 import usePictureOrder from "../components/play/usePictureOrder.js";
 import VoteResults from "../components/play/VoteResults.jsx";
@@ -33,11 +35,11 @@ import {
 import { PicturesToLoad } from "../components/scene/pictures/sprites.js";
 import { changeTram, getTram, keepTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
-import { sceneBox, skyRoom } from "../styles/classes.js";
+import { quietButton, sceneBox, skyRoom } from "../styles/classes.js";
 
 const REMOVED_DILEMMA_MESSAGE = {
   tone: "info",
-  text: "That dilemma was removed. Here is the next one.",
+  text: "That dilemma was removed. Here's the next one.",
 };
 
 const SAVING_TEXT = "Saving your vote…";
@@ -47,12 +49,14 @@ const RIDE_TEXT_ID = "ride-text";
 
 function describeRide({ hasRider, place }) {
   return hasRider
-    ? `Off to ${place}. Pick when you are back.`
-    : `The trolley of ${place} is on its way. Pick when it is here.`;
+    ? `Off to ${place}. Pick when you're back.`
+    : `The trolley from ${place} is on its way. Pick when it's here.`;
 }
 
 // SAVING_TEXT waits this long after the hit, so it does not flash.
 const SAVING_WAIT_MS = 500;
+// The second click of a double click on "Play it again" can land on an answer.
+const DOUBLE_CLICK_MS = 400;
 
 export default function PlayPage() {
   // The tram in the scene. The ride (ride/) changes it too. After a derail, the game has another one at once, and
@@ -101,8 +105,10 @@ export default function PlayPage() {
   const nextBackdrop = useRef(null);
   const isMovingOn = useRef(false);
   const isPageOpen = useRef(false);
-  // The ID of the dilemma whose vote failed last, or null.
-  const failedDilemmaId = useRef(null);
+  // When the player came here from the end screen.
+  const replayTime = useRef(-DOUBLE_CLICK_MS);
+  // The IDs of the dilemmas with a vote that failed.
+  const failedDilemmaIds = useRef(new Set());
   const questionRef = useRef(null);
   const nextButtonRef = useRef(null);
 
@@ -114,7 +120,7 @@ export default function PlayPage() {
       .then((list) => {
         setLoadError(null);
         setDilemmas(list);
-        setCurrentIndex(findUnansweredIndex(list, 0));
+        setCurrentIndex(findUnansweredIndex(list));
       })
       .catch((error) => setLoadError(error.message));
   }
@@ -225,16 +231,16 @@ export default function PlayPage() {
     );
   }
   if (isFinished) {
-    return <SummaryScreen onStartOver={startOver} />;
+    return <SummaryScreen onStartOver={startOver} onReplay={replay} />;
   }
 
   const dilemma = dilemmas[currentIndex];
-  const nextIndex = findUnansweredIndex(dilemmas, currentIndex + 1);
+  const nextIndex = findUnansweredIndex(dilemmas, currentIndex);
   const isLastDilemma = nextIndex === dilemmas.length;
   const nextTile = getTileNumber(tile, 1);
   // It counts down when the results show.
   const openOthers = countUnanswered(dilemmas.filter((item) => item !== dilemma));
-  const friendText = describeGameAgainstFriend(dilemmas, openOthers + (areResultsShown ? 0 : 1));
+  const friendGame = describeGameAgainstFriend(dilemmas, openOthers + (areResultsShown ? 0 : 1));
 
   // How every question starts: no pick, and no results. The end of a question is getRoundEnd (cast/lineup.js).
   function clearAnswer() {
@@ -271,6 +277,30 @@ export default function PlayPage() {
     }
   }
 
+  // Opens another question, or the end screen, with no drive on the way: from an arrow over the question, or from the end
+  // screen. An answered one is open again there, and its vote stays until a new pick, as after a rewind.
+  function jumpTo(index, list = dilemmas) {
+    if (isMovingOn.current) {
+      return;
+    }
+    // After a derail the game had another tram already. The player is not there to see it come.
+    keepTram(tram);
+    nextBackdrop.current = null;
+    moveTo(list, index, null);
+  }
+
+  // From the end screen, where no scene is open, so its pictures load first.
+  async function replay(dilemmaId) {
+    if (isMovingOn.current) {
+      return;
+    }
+    const canMoveOn = await waitForBackdrop(loadBackdrop(tram, tile));
+    if (canMoveOn) {
+      jumpTo(dilemmas.findIndex((item) => item.id === dilemmaId));
+      replayTime.current = performance.now();
+    }
+  }
+
   // Waits for the backdrop of the next scene. Returns false when the player has left the page meanwhile.
   async function waitForBackdrop(backdrop) {
     isMovingOn.current = true;
@@ -300,16 +330,20 @@ export default function PlayPage() {
       ride.hurry();
       return;
     }
+    if (performance.now() - replayTime.current < DOUBLE_CLICK_MS) {
+      return;
+    }
     startDrive(optionId);
-    // The list has a pick of this dilemma only after a rewind. The server keeps that vote until the new one comes.
+    // The list has a pick of this dilemma when the player came back to it. The server keeps that vote until the new one comes.
     // It can also have a vote that failed here, when only its answer got lost. The page asked again, so this one counts.
-    const isAskedAgain = dilemma.pickedOptionId !== null || failedDilemmaId.current === dilemma.id;
+    const isAskedAgain =
+      dilemma.pickedOptionId !== null || failedDilemmaIds.current.has(dilemma.id);
     const saveVote = isAskedAgain ? changeVote : sendVote;
     let voteResults;
     try {
       voteResults = await saveVote(dilemma.id, optionId);
     } catch (error) {
-      failedDilemmaId.current = dilemma.id;
+      failedDilemmaIds.current.add(dilemma.id);
       handleVoteError(error);
       return;
     }
@@ -373,7 +407,7 @@ export default function PlayPage() {
     // fail, so drop it and go on to the next one.
     if (error.status === 404) {
       const remaining = dilemmas.filter((item) => item.id !== dilemma.id);
-      moveTo(remaining, findUnansweredIndex(remaining, currentIndex), REMOVED_DILEMMA_MESSAGE);
+      moveTo(remaining, findUnansweredIndex(remaining), REMOVED_DILEMMA_MESSAGE);
       return;
     }
     clearAnswer();
@@ -418,6 +452,9 @@ export default function PlayPage() {
   }
 
   const isRewinding = isRewound && hasPicked;
+  const isOpenAgain = !hasPicked && dilemma.pickedOptionId !== null;
+  const isEveryOneAnswered = countUnanswered(dilemmas) === 0;
+  const isJumpLocked = isArriving || ride !== null || (hasPicked && !areResultsShown);
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
   const pickedSide = getSide(dilemma.options, pickedOptionId);
   // Before the vote, the dolls on the track of the pointed option get scared.
@@ -437,14 +474,18 @@ export default function PlayPage() {
     // their children are then laid out as if the boxes were not there.
     <section className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5">
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
-        <p className="relative z-1 text-center text-sm font-semibold text-muted tabular-nums max-sm:-order-2">
-          {/* On a small phone, and in the narrow column of a phone on its side, the line has room for one of the two. */}
-          <span className={friendText ? "max-[24rem]:sr-only short-wide:sr-only" : ""}>
-            Dilemma {currentIndex + 1} of {dilemmas.length}
-            {friendText && " · "}
-          </span>
-          {friendText}
-        </p>
+        <DilemmaLine
+          number={currentIndex + 1}
+          total={dilemmas.length}
+          friendGame={friendGame}
+          onBack={currentIndex > 0 ? () => jumpTo(currentIndex - 1) : null}
+          onForward={
+            isOpenAgain && currentIndex + 1 < dilemmas.length
+              ? () => jumpTo(currentIndex + 1)
+              : null
+          }
+          isLocked={isJumpLocked}
+        />
 
         <div className={`${sceneBox} ${skyRoom.behindQuestion} short-wide:mx-0`}>
           {/* key: a new dilemma, or a new drive, gets a new scene, so the tram starts from its
@@ -478,6 +519,7 @@ export default function PlayPage() {
         <AnswerCards
           options={dilemma.options}
           pickedOptionId={pickedOptionId}
+          lastPickId={isOpenAgain ? dilemma.pickedOptionId : null}
           results={areResultsShown || isRewinding ? results : null}
           isRewinding={isRewinding}
           canPreload={picturesToLoad !== "shown"}
@@ -499,6 +541,16 @@ export default function PlayPage() {
           {!hasPicked && !message && !ride && (
             <p className="text-muted">{waitText ?? "Pick a track."}</p>
           )}
+          {isOpenAgain && isEveryOneAnswered && !ride && (
+            <button
+              type="button"
+              className={quietButton}
+              aria-disabled={isJumpLocked}
+              onClick={isJumpLocked ? undefined : () => jumpTo(dilemmas.length)}
+            >
+              Back to your verdict
+            </button>
+          )}
           {isTramLate && <p className="text-muted">{PICTURES_TEXT}</p>}
           {isSaving && isAnswerLate && <p className="text-muted">{SAVING_TEXT}</p>}
 
@@ -514,6 +566,9 @@ export default function PlayPage() {
           )}
         </div>
       </div>
+      {import.meta.env.DEV && !isJumpLocked && (
+        <SkipToEnd dilemmas={dilemmas} onEnd={(list) => jumpTo(list.length, list)} />
+      )}
     </section>
   );
 }

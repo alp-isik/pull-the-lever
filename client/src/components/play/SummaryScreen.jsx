@@ -11,6 +11,7 @@ import {
   openingLine,
   pageTitle,
   photoBox,
+  quietButton,
   quietLinks,
 } from "../../styles/classes.js";
 import { getAnswers } from "../friend/friendLink.js";
@@ -52,18 +53,18 @@ function findHottestTakes(picks) {
 function describeUnsortedPicks({ counts, answered, minVotesForResult: minVotes }) {
   const count = counts.notEnoughData;
   if (count === answered) {
-    return `You are one of the first players, so it is too early to compare your picks. Each dilemma needs ${minVotes} votes for that. Come back later to see where they land.`;
+    return `You're one of the first players, so it's too early to compare your picks. Each dilemma needs ${minVotes} votes for that. Come back later to see where they land.`;
   }
   if (count === 1) {
-    return `1 of your picks has fewer than ${minVotes} votes, so it is not sorted yet. Come back later to see where it lands.`;
+    return `1 of your picks has fewer than ${minVotes} votes, so it isn't sorted yet. Come back later to see where it lands.`;
   }
-  return `${count} of your picks have fewer than ${minVotes} votes, so they are not sorted yet. Come back later to see where they land.`;
+  return `${count} of your picks have fewer than ${minVotes} votes, so they aren't sorted yet. Come back later to see where they land.`;
 }
 
 // friend: from getSavedFriend, or null.
 function describeBlockedCookie(friend) {
   const start =
-    "Your votes count, but the game does not know which ones are yours. Your browser blocks its cookie. Allow cookies for this site and play again to get your verdict";
+    "Your votes count, but the game can't tell which ones are yours, because your browser blocks its cookie. Allow cookies for this site and play again to get your verdict";
   return friend ? `${start}, and to see where you and your friend differ.` : `${start}.`;
 }
 
@@ -101,8 +102,9 @@ function VerdictLines({ lines }) {
 
 // The end screen: the group photo of everyone the player hit, what the player's own answers say, and how
 // often they agreed with everyone else.
-// onStartOver() starts a new game, when the server has none of the player's answers.
-export default function SummaryScreen({ onStartOver }) {
+// onStartOver() starts a new game, when the server has none of the player's answers. onReplay(dilemmaId) opens one question
+// again.
+export default function SummaryScreen({ onStartOver, onReplay }) {
   const [summary, setSummary] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const boardId = useId();
@@ -270,10 +272,20 @@ export default function SummaryScreen({ onStartOver }) {
               className="flex flex-col gap-1 py-3 sm:flex-row sm:justify-between sm:gap-6"
             >
               <span className="min-w-0 wrap-break-word text-muted">{pick.dilemmaText}</span>
-              <span className="shrink-0 font-semibold">
-                {pick.pickedText} ·{" "}
-                {formatPercent(pick.agreePercent, pick.agreeVotes, pick.totalVotes)} ·{" "}
-                {categoryLabels[pick.category]}
+              <span className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 sm:flex-col sm:items-end sm:justify-start">
+                <span className="font-semibold">
+                  {pick.pickedText} ·{" "}
+                  {formatPercent(pick.agreePercent, pick.agreeVotes, pick.totalVotes)} ·{" "}
+                  {categoryLabels[pick.category]}
+                </span>
+                <button
+                  type="button"
+                  className={`${quietButton} whitespace-nowrap`}
+                  aria-label={`Play it again: ${pick.dilemmaText}`}
+                  onClick={() => onReplay(pick.dilemmaId)}
+                >
+                  Play it again
+                </button>
               </span>
             </li>
           ))}

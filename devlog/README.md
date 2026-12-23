@@ -2,6 +2,14 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, a way back
+
+- Small arrows next to the number of the dilemma open an earlier question, with your last pick marked. At the end, “Play it again” opens any of them, and the photo and the verdict follow the new pick.
+- “Rewind” and “Next dilemma” stand in the middle as one pair, and lines part the credits on the front page.
+- Every text got a second read: shorter, less stiff, and as one person says it.
+
+![Back on an earlier question, and the two buttons in the middle](images/2026-12-23-way-back.webp)
+
 ## 2026-12-23, clearer words
 
 - A game by the link of a friend says so, with how many are left, and at the end a closed list has every difference. “Play again” says when the comparison goes too.

@@ -10,7 +10,7 @@ const steps = [
   { title: "See the split", text: "Find out how many people chose the same as you." },
   {
     title: "Get your verdict",
-    text: "At the end, see if you are mainstream or full of hot takes.",
+    text: "At the end, see if you're mainstream or full of hot takes.",
   },
 ];
 
@@ -19,13 +19,13 @@ export default function HomePage() {
   usePageTitle(null);
   const [gameText, setGameText] = useState("Play");
   // null without a friend whose link the player opened.
-  const [friendText, setFriendText] = useState(null);
+  const [friendGame, setFriendGame] = useState(null);
 
   useEffect(() => {
     getDilemmas()
       .then((dilemmas) => {
         setGameText(describeGame(dilemmas));
-        setFriendText(describeGameAgainstFriend(dilemmas, countUnanswered(dilemmas)));
+        setFriendGame(describeGameAgainstFriend(dilemmas, countUnanswered(dilemmas)));
       })
       // Without an answer it stays "Play", which goes on with the game too.
       .catch(() => {});
@@ -33,7 +33,9 @@ export default function HomePage() {
 
   return (
     <FrontScreen
-      eyebrow={friendText ?? "A game of trolley problems"}
+      eyebrow={
+        friendGame ? `${friendGame.title}: ${friendGame.toGo}` : "A game of trolley problems"
+      }
       title="Would you pull the lever?"
       steps={steps}
       gameText={gameText}

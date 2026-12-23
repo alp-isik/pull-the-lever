@@ -7,11 +7,11 @@ A browser game of trolley problems in a painted toy world, inspired by [Absurd T
 <img src="docs/screenshots/vote.webp" alt="One vote: the player pulls the lever, the trolley takes the turnout to the side track and hits your ex's car. The stranger on the main track lives, and almost everyone agrees." width="800">
 
 - **Pick a track.** Leave the lever, and the trolley goes straight on. Pull it, and the trolley takes the side track.
-- **See the split.** After each vote you see what share of players chose the same. A wrong press? Rewind the scene, and pick again.
+- **See the split.** After each vote you see what share of players chose the same. A wrong press? Rewind the scene, and pick again, or go back to an earlier one.
 - **Ride along.** Five trolleys, each in its own place: Istanbul, Oslo, Lisbon, Melbourne and the countryside. Press the small trolley at the top, and you run over, hop in and come back with the next one.
-- **Hear it.** The people get a fright when you point at their track, and they are relieved when you point away.
+- **Hear it.** People get a fright when you point at their track, and breathe out when you point away.
 - **Meet everyone you hit.** After 21 dilemmas they all stand for a group photo that you can share. Under it is your verdict: a title and a few lines about your own answers.
-- **Play against a friend.** Send a link, your friend plays blind, and then you both see where you differ. The answers are in the link itself, so nobody needs an account.
+- **Play against a friend.** Send a link. Your friend plays blind, and then you both see where you differ. The answers are in the link itself, so nobody needs an account.
 
 | A vote at night                                                                       | The end: everyone you hit, and your verdict                                                 |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

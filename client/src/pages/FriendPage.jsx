@@ -34,7 +34,7 @@ export default function FriendPage() {
 // The summary comes only after the last dilemma.
 async function loadGame() {
   const dilemmas = await getDilemmas();
-  const isFinished = findUnansweredIndex(dilemmas, 0) === dilemmas.length;
+  const isFinished = findUnansweredIndex(dilemmas) === dilemmas.length;
   return { dilemmas, summary: isFinished ? await getPlayerSummary() : null };
 }
 

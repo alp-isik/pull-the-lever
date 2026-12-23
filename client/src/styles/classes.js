@@ -11,14 +11,14 @@ export const primaryButton = `toy-main ${bigButton}`;
 
 export const secondaryButton = `toy-second ${bigButton}`;
 
-// The button to the next dilemma stays in the middle, and Rewind stands on its left. Where that has no room, both move
-// a bit to the right, and with a very big browser font Rewind stands under it.
+// Rewind and the button to the next dilemma, as one pair in the middle. With a very big browser font Rewind stands under
+// the other one.
 export const nextRow =
-  "grid w-full grid-cols-[1fr_auto_1fr] max-[19rem]:flex max-[19rem]:flex-col-reverse max-[19rem]:items-center max-[19rem]:gap-2";
+  "flex w-full justify-center gap-3 max-sm:gap-2 short-wide:gap-2 max-[19rem]:flex-col-reverse max-[19rem]:items-center";
 
 // As high as the button next to it, but quieter. On a phone the word is under the icon.
 export const rewindButton =
-  "toy-second toy-button toy-press mr-3 inline-flex items-center justify-center gap-2 justify-self-end px-5 pt-[11.5px] pb-[16.5px] font-semibold max-sm:mr-2 max-sm:flex-col max-sm:gap-0 max-sm:px-2 max-sm:pt-[5px] max-sm:pb-[10px] max-sm:text-xs max-[19rem]:mr-0 short-wide:mr-2 short-wide:flex-col short-wide:gap-0 short-wide:px-2 short-wide:pt-[5px] short-wide:pb-[10px] short-wide:text-xs";
+  "toy-second toy-button toy-press inline-flex items-center justify-center gap-2 px-5 pt-[11.5px] pb-[16.5px] font-semibold max-sm:flex-col max-sm:gap-0 max-sm:px-2 max-sm:pt-[5px] max-sm:pb-[10px] max-sm:text-xs short-wide:flex-col short-wide:gap-0 short-wide:px-2 short-wide:pt-[5px] short-wide:pb-[10px] short-wide:text-xs";
 
 // Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
 export const largePrimaryButton = `${primaryButton} px-12 text-lg max-[19rem]:px-8`;
@@ -51,13 +51,27 @@ export const iconButton = `toy-second ${smallButton} h-[37px] w-10 shrink-0`;
 // A text button with the same height as iconButton, such as the Admin link in the header.
 export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
 
-// A text link for a side action that must not stand out, such as "Something broken?". A row of them is
+// A text link for a side action that must not stand out, such as "Report a problem". A row of them is
 // quietLinks.
 export const quietLink =
   "py-1 text-sm text-muted underline decoration-1 underline-offset-4 hover:text-ink";
 
+// The same look for a button. Its touch area is 44px high, 8px more than its text on both sides.
+export const quietButton = `${quietLink} relative cursor-pointer after:absolute after:inset-x-0 after:-inset-y-2`;
+
 export const quietLinks =
   "flex flex-wrap items-baseline justify-center gap-x-4 text-center text-sm text-muted";
+
+// One of the four credits at the end of the first screen (Credits.jsx). The line between two of them is the left border
+// of the second one, so no row starts or ends with a line: two in a row on a phone, four on a wide screen, and one with a very
+// big browser font.
+export const creditPart =
+  "flex flex-col items-center justify-center px-4 min-[19rem]:even:border-l-2 min-[19rem]:even:border-line sm:px-5 sm:not-first:border-l-2 sm:not-first:border-line";
+
+// The arrows next to the number of the dilemma (DilemmaLine.jsx): as high as that line, with a touch area of 44px that
+// goes down from it, because nothing above the line can be pressed.
+export const lineArrow =
+  "relative flex h-5 w-[44px] cursor-pointer items-center justify-center rounded-md -outline-offset-2 hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:text-muted after:absolute after:inset-x-0 after:top-0 after:h-[44px]";
 
 // The title of a page. It takes the focus when the page opens (pageStart.js), and shows no mark then: only the page itself
 // gives it the focus.

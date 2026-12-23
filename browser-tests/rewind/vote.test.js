@@ -35,7 +35,7 @@ test("the new vote takes the place of the old one", async () => {
   assert.deepEqual(await getSavedVotes(), [0]);
   await vote("bottom");
   assert.deepEqual(await getSavedVotes(), [1]);
-  assert.match(await getMain(), /You are the first to answer this one/);
+  assert.match(await getMain(), /You're the first to answer this one/);
   assert.doesNotMatch(await getMain(), NOTE);
   assert.match(await getAnswer(page, "bottom").innerText(), /YOUR PICK[^]*100%/i);
   // Again and again, also with the same answer.
@@ -44,6 +44,24 @@ test("the new vote takes the place of the old one", async () => {
   assert.deepEqual(await getSavedVotes(), [1]);
   await getNext().click();
   await page.getByText("Second?").waitFor();
+});
+
+test("Rewind and the next button stand in the middle as one pair, on every screen", async () => {
+  for (const viewport of [WIDE_LAPTOP, LAPTOP, PHONE, SMALL_PHONE, PHONE_ON_ITS_SIDE]) {
+    await openQuestion({ viewport });
+    await vote("top");
+    const [rewindBox, next, leave, pull] = await Promise.all(
+      [getRewind(), getNext(), getAnswer(page, "top"), getAnswer(page, "bottom")].map((button) =>
+        button.boundingBox(),
+      ),
+    );
+    const middle = (leave.x + pull.x + pull.width) / 2;
+    const pairMiddle = (rewindBox.x + next.x + next.width) / 2;
+    assert.ok(Math.abs(pairMiddle - middle) < 1, `${viewport.width}px`);
+    assert.ok(rewindBox.x + rewindBox.width < next.x);
+    await Vote.destroy({ where: {} });
+    await page.context().close();
+  }
 });
 
 test("a player who leaves after a rewind keeps the old vote", async () => {
@@ -147,7 +165,7 @@ test("a new vote that fails leaves the old one, and the next try replaces it", a
   await getAnswer(page, "bottom").click();
   await page
     .locator("main")
-    .getByText(/Could not reach the server/)
+    .getByText(/Couldn't reach the server/)
     .waitFor();
   assert.deepEqual(await getSavedVotes(), [0]);
   await page.unroute("**/votes");

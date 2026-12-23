@@ -4,7 +4,8 @@ import OptionCard from "./OptionCard.jsx";
 import { findOptionOnSide, LEVER_ICONS, SIDE_LABELS, SIDES } from "./sides.js";
 import { findOptionResult } from "./voteTexts.js";
 
-// options: of the dilemma. pickedOptionId: null before the vote. results: null until the tram hits.
+// options: of the dilemma. pickedOptionId: null before the vote. lastPickId: the pick of an earlier time, when the
+// question is open again, or null. results: null until the tram hits.
 // isRewinding: the drive runs back, and the results go.
 // canPreload: the pictures that a card needs after the vote may load now (toy.css: toy-after-vote).
 // waitTextId: the id of the text that says why no answer counts now, or null when it does.
@@ -12,6 +13,7 @@ import { findOptionResult } from "./voteTexts.js";
 export default function AnswerCards({
   options,
   pickedOptionId,
+  lastPickId,
   results,
   isRewinding,
   canPreload,
@@ -32,6 +34,7 @@ export default function AnswerCards({
             iconSrc={getSprite(LEVER_ICONS[side]).href}
             option={option}
             isPicked={option.id === pickedOptionId}
+            isLastPick={option.id === lastPickId}
             isLocked={pickedOptionId !== null}
             waitTextId={waitTextId}
             result={findOptionResult(results, option.id)}

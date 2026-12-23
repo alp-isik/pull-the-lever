@@ -1,7 +1,7 @@
 // The front page: its button, how it shows before the app is there, its links, and the light and the dark mode.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LAPTOP, PHONE, SMALL_PHONE } from "../helpers/screens.js";
+import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
 import { openEmptyPage, card, openPage, origin, page } from "./player.js";
 
@@ -68,10 +68,28 @@ test("the front page shows before the app is there, and nothing moves when the a
   }
 });
 
+test("the lines between the credits stand only between two parts, also where the parts wrap", async () => {
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, PHONE_ON_ITS_SIDE]) {
+    await openPage("/", viewport);
+    const parts = await page.locator("main footer p").evaluateAll((all) =>
+      all.map((part) => {
+        const { left, top } = part.getBoundingClientRect();
+        return { left, top, hasLine: parseFloat(getComputedStyle(part).borderLeftWidth) > 0 };
+      }),
+    );
+    assert.equal(parts.length, 4);
+    for (const { left, top, hasLine } of parts) {
+      const isFirstInRow = !parts.some((other) => other.top === top && other.left < left);
+      assert.equal(hasLine, !isFirstInRow, `${viewport.width}px`);
+    }
+    await page.context().close();
+  }
+});
+
 test("the front page says who made it, and the links leave the scene its size", async () => {
   await openPage("/", PHONE);
   const footer = page.locator("main footer");
-  assert.match(await footer.innerText(), /Made by Alp Işık/);
+  assert.match(await footer.innerText(), /Made by\s+Alp Işık/);
   const links = await footer.getByRole("link").evaluateAll((all) => all.map(({ href }) => href));
   assert.deepEqual(links, [
     "https://github.com/alp-isik/pull-the-lever",

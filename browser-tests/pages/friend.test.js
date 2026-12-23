@@ -147,7 +147,8 @@ test("the player sees that the game is against a friend and how much is left, an
       await page.goto(`${origin}${path}`);
       await getLine().waitFor();
       await page.waitForLoadState("networkidle");
-      assert.match(await getLine().innerText(), /Against your friend: 3 to go$/i);
+      // A phone shows a shorter line next to the arrows. A screen reader gets all of it.
+      assert.match(await getLine().textContent(), /Against your friend: 3 to go$/i);
       assert.deepEqual(await getPlaces(), places[path], `${path} at ${size}`);
       const { x, width } = await getLine().boundingBox();
       assert.ok(x >= 0 && x + width <= viewport.width, size);
@@ -452,17 +453,17 @@ test("the question before a new game says when a comparison goes, and only then"
   await openNewPlayer();
   await answer([1, 0, 1]);
   await page.goto(`${origin}/play`);
-  const plain = "A new game deletes your answers from this one. You cannot get them back.";
+  const plain = "A new game deletes your answers from this one. You can't get them back.";
   assert.equal(await readQuestion(), plain);
 
   // The player asked a friend, who can still answer.
   const link = await copyLink("Play against a friend");
   assert.match(
     await readQuestion(),
-    /When a friend answers your link, you have nothing to compare/,
+    /If a friend answers your link later, there's nothing to compare/,
   );
   await page.reload();
-  assert.match(await readQuestion(), /When a friend answers your link/);
+  assert.match(await readQuestion(), /If a friend answers your link later/);
   await playAgain().click();
   await card("Delete and play again").click();
   await waitForFocus(starterDilemmas[0].text);
@@ -473,7 +474,7 @@ test("the question before a new game says when a comparison goes, and only then"
   // The answers of a friend are there.
   await page.goto(link);
   await page.getByRole("link", { name: "See your own verdict" }).click();
-  assert.match(await readQuestion(), /your answers and your friend's, so you cannot compare/);
+  assert.match(await readQuestion(), /your answers and your friend's, so you can't compare/);
 });
 
 test("a text that the player must copy by hand counts as sent", async () => {
@@ -489,8 +490,8 @@ test("a text that the player must copy by hand counts as sent", async () => {
     await answer([1, 0, 1]);
     await page.goto(`${origin}/play`);
     await card(button).click();
-    await page.getByLabel(/Could not copy/).waitFor();
-    assert.match(await readQuestion(), /When a friend answers your link/, button);
+    await page.getByLabel(/Couldn't copy/).waitFor();
+    assert.match(await readQuestion(), /If a friend answers your link later/, button);
   }
 });
 
@@ -514,12 +515,12 @@ test("a share menu that the player closed sent no link", async () => {
     await page.waitForFunction((count) => window.shares === count, index + 1);
   }
   await card("Share the photo").waitFor();
-  assert.match(await readQuestion(), /You cannot get them back/);
+  assert.match(await readQuestion(), /You can't get them back/);
   await page.evaluate(() => (window.isSent = true));
   await card("Share the photo").tap();
   await page.waitForFunction(() => window.shares === 3);
   await card("Share the photo").waitFor();
-  assert.match(await readQuestion(), /When a friend answers your link/);
+  assert.match(await readQuestion(), /If a friend answers your link later/);
 });
 
 test("the longest question before a new game moves nothing", async () => {
@@ -536,7 +537,7 @@ test("the longest question before a new game moves nothing", async () => {
       } else {
         await copyLink("Play against a friend");
       }
-      const report = page.getByRole("link", { name: "Something broken?" });
+      const report = page.getByRole("link", { name: "Report a problem" });
       await playAgain().scrollIntoViewIfNeeded();
       const before = await report.boundingBox();
       await playAgain().click();
@@ -623,7 +624,7 @@ test("a link that can not be copied is there to select", async () => {
     };
   });
   await card("Play against a friend").press("Enter");
-  assert.match(await page.getByLabel("Could not copy.").inputValue(), /\/friend#ask=/);
+  assert.match(await page.getByLabel("Couldn't copy it.").inputValue(), /\/friend#ask=/);
   assert.equal(await getFocusedText(), "Play against a friend");
 });
 
@@ -634,7 +635,7 @@ test("a server that is down can be asked again", async () => {
   await openNewPlayer();
   await page.route("**/api/dilemmas", (route) => route.abort());
   await page.goto(link);
-  await main().getByText("Could not reach the server.").waitFor();
+  await main().getByText("Couldn't reach the server.").waitFor();
   await page.unroute("**/api/dilemmas");
   await card("Try again").click();
   await waitForFocus("Would you do the same?");

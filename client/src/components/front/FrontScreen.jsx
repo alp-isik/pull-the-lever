@@ -9,25 +9,17 @@ import {
   gameButton,
   largeSecondaryButton,
   pageTitle,
-  quietLink,
-  quietLinks,
   sameSpot,
   sceneBox,
   skyRoom,
 } from "../../styles/classes.js";
-import PrivacyLink from "../PrivacyLink.jsx";
-import ReportLink from "../ReportLink.jsx";
 import EmptyScene from "../scene/EmptyScene.jsx";
 import PaintedScene from "../scene/PaintedScene.jsx";
 import { PicturesToLoad } from "../scene/pictures/sprites.js";
 import useArePicturesThere from "../scene/pictures/useArePicturesThere.js";
 import { PICTURES_TEXT } from "../scene/pictures/useSlowPictures.js";
 import { getTram } from "../scene/tram/trams.js";
-
-const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
-const INSPIRATION_URL = "https://neal.fun/absurd-trolley-problems/";
-// The full credit of the music, with its license, is in the README.
-const MUSIC_URL = `${CODE_URL}#credits`;
+import Credits from "./Credits.jsx";
 
 // The classic trolley problem: five people straight ahead, one on the side track.
 const classicStakes = {
@@ -118,27 +110,7 @@ export default function FrontScreen({ eyebrow, title, steps, gameText }) {
         ))}
       </ol>
 
-      {/* It uses a part of the empty room around it, so it fits on one line and the scene gets only a bit smaller. */}
-      <footer className={`${quietLinks} -mt-2 -mb-4 lg:-mx-8 short:mt-0 short-wide:col-span-2`}>
-        <span className="py-1">Made by Alp Işık</span>
-        <a href={CODE_URL} className={quietLink}>
-          Code on GitHub
-        </a>
-        <span className="py-1">
-          Inspired by{" "}
-          <a href={INSPIRATION_URL} className={quietLink}>
-            Absurd Trolley Problems
-          </a>
-        </span>
-        <span className="py-1">
-          Music by{" "}
-          <a href={MUSIC_URL} className={quietLink}>
-            Kevin MacLeod
-          </a>
-        </span>
-        <PrivacyLink />
-        <ReportLink from="home" />
-      </footer>
+      <Credits />
     </section>
   );
 }

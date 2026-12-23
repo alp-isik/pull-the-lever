@@ -3,6 +3,9 @@
 // time: before and after the vote, and for every dilemma.
 import { formatPercent, isOverNinetyNinePercent, isUnderOnePercent } from "./percent.js";
 
+// The round ends make the text look close to the sides, so the padding is 2px wider.
+const pill = "rounded-full px-2.5 py-0.5 whitespace-nowrap";
+
 // The rim of the card says what it is (toy.css): a part to press, the pick, or only a sign to read.
 // The padding makes room for the painted rim, the result bar and the lower edge.
 function getCardClass(isPicked, canPick) {
@@ -45,7 +48,8 @@ function ResultPercent({ result, totalVotes }) {
   );
 }
 
-// iconSrc: a picture of the lever in this answer's position.
+// iconSrc: a picture of the lever in this answer's position. isLastPick: the question is open again, and this was the
+// player's pick.
 // result: this option's votes and percent, or null before the vote. totalVotes: the votes of all
 // options. isRewinding: the percent is gone, and the bar runs empty.
 // onPointAt(optionId) runs when the mouse, a finger or the keyboard focus enters the card, and
@@ -58,6 +62,7 @@ export default function OptionCard({
   iconSrc,
   option,
   isPicked,
+  isLastPick,
   isLocked,
   waitTextId,
   result,
@@ -97,17 +102,12 @@ export default function OptionCard({
         className="size-7 shrink-0 object-contain max-[24.375rem]:hidden sm:size-12 short-wide:hidden"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {/* On the picked card the "Your pick" pill takes the place of the side label: next to it,
-          it would wrap to a second row on a phone. min-h-5 keeps room for the pill from the start. */}
+        {/* On the picked card a pill takes the place of the side label: next to it, it would wrap to a second row
+          on a phone. min-h-5 keeps room for the pill from the start. */}
         <span className="flex min-h-5 items-center text-xs font-bold tracking-widest text-muted uppercase">
-          {isPicked ? (
-            // The round ends make the text look close to the sides, so the padding is 2px wider.
-            <span className="rounded-full bg-main px-2.5 py-0.5 whitespace-nowrap text-on-main">
-              Your pick
-            </span>
-          ) : (
-            label
-          )}
+          {isPicked && <span className={`${pill} bg-main text-on-main`}>Your pick</span>}
+          {isLastPick && <span className={`${pill} bg-line`}>Last pick</span>}
+          {!isPicked && !isLastPick && label}
         </span>
 
         {/* The percent has room for "100%" and ">99%" from the start, so the card does not change at
