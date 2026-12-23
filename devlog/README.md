@@ -4,7 +4,7 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 
 ## 2026-12-23, a clean-up that nobody sees
 
-- The game plays the same, with less code: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
+- The game plays the same, and the code says fewer things twice: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
 - Sizes and colors that must be in two files have a test now, which fails when one of them changes alone. A typo in `PORT` stops the server with a clear message.
 
 ## 2026-12-23, small fixes before the first players
