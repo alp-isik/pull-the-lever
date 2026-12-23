@@ -6,8 +6,8 @@ import { sequelize, Vote } from "../src/models/index.js";
 import { changeVote, createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the
-// limits here start at zero and no other test uses them up. The test of all requests is the last one,
-// because it uses up the limit of this file.
+// limits here start at zero and no other test uses them up. The tests of all requests are the last
+// ones, because they use up the limit of this file.
 // The limits come from the Security section of docs/setup.md.
 
 let dilemma;
@@ -102,6 +102,18 @@ describe("rate limits", () => {
     }
 
     const response = await request(app).get("/api/admin/session").expect(429);
+    expect(response.body.error).toMatch(/Too many requests/);
+  });
+
+  test("requests that the server can not read count too", async () => {
+    await apiLimit.resetKey("127.0.0.1");
+    const sendBrokenJson = () =>
+      request(app).post("/api/suggestions").type("application/json").send('{"text":');
+    for (let count = 0; count < 600; count++) {
+      await sendBrokenJson().expect(400);
+    }
+
+    const response = await sendBrokenJson().expect(429);
     expect(response.body.error).toMatch(/Too many requests/);
   });
 });
