@@ -6,6 +6,14 @@ import { jump } from "./ridePlan.js";
 
 // After a press during the ride.
 const HURRY_SPEED = 2;
+// A tab in the background gets no frames, or one a second, and all moments that it missed end in its next frame. A sound
+// this long after its moment is one of those.
+const LATE_MS = 100;
+
+function isLate(moment, at) {
+  const end = moment.startTime + at / moment.playbackRate;
+  return document.timeline.currentTime - end > LATE_MS;
+}
 
 // The points as keyframes for a part of this length. The first and the last one hold to its ends.
 function toKeyframes(points, length) {
@@ -72,12 +80,14 @@ export function makeClock(root) {
       showLeverAlone(length);
     },
     // Each sound has an empty animation that ends at its moment. A timer would not follow a hurry.
+    // sounds: a list of { at, play, goesOn }. goesOn: it starts or ends a sound that goes on, so it counts also when late.
     playSounds(sounds) {
-      for (const { at, play } of sounds) {
+      for (const { at, play, goesOn = false } of sounds) {
         const moment = root.animate(null, { duration: at });
         hold(moment);
+        const playInTime = () => (goesOn || !isLate(moment, at)) && play();
         // A ride that stops never gets there.
-        moment.finished.then(play, () => {});
+        moment.finished.then(playInTime, () => {});
       }
     },
     startPart() {

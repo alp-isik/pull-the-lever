@@ -40,8 +40,6 @@ app.use(
 // At quality 5, one above the default of the package, Brotli makes the script 6% smaller for 2 ms of
 // work. The next steps save much less.
 app.use(compression({ brotli: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } } }));
-app.use(express.json({ limit: "10kb" }));
-app.use(cookieParser());
 
 // One line in the log after each start: the address that the server sees for the first player.
 // docs/setup.md says how to check TRUST_PROXY with it.
@@ -72,6 +70,9 @@ function forbidStoring(req, res, next) {
 }
 
 app.use("/api", logFirstAddress, apiLimit, refuseOtherSites, forbidStoring);
+// After the limit, so a request with a body that the server can not read counts too.
+app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
 app.use("/api/dilemmas", dilemmasRouter);
 app.use("/api/players", playersRouter);
 app.use("/api/suggestions", suggestionsRouter);

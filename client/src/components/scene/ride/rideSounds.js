@@ -32,15 +32,18 @@ const getRunBackSounds = ({ times, steps }) => [
   { at: times.brake, play: () => playSound("skid") },
 ];
 
+// These two still count when they come late (clock.js).
+const getRailsStart = (leavesAt) => ({ at: leavesAt, play: startRails, goesOn: true });
 const getRailsEnd = (standsAt) => ({
   at: standsAt - RAILS_FADE_SECONDS * 1000,
   play: stopRideSounds,
+  goesOn: true,
 });
 
 // The sounds of the first part of the ride to the next city, with the old tram, and of the second one, with the new
 // tram. hasRider: see getRideTimes. run: his run in this part.
 export function getAwaySounds(hasRider, run) {
-  const rails = { at: getRideTimes(hasRider).away.backOut, play: startRails };
+  const rails = getRailsStart(getRideTimes(hasRider).away.backOut);
   if (!hasRider) {
     return [rails];
   }
@@ -59,7 +62,7 @@ export function getBackSounds(hasRider, run) {
 export function getRideOnSounds({ away, back, backAt }) {
   return [
     ...getRunAwaySounds(away),
-    { at: away.times.leaves, play: startRails },
+    getRailsStart(away.times.leaves),
     getRailsEnd(away.times.stands),
     ...getRunBackSounds(back).map(({ at, play }) => ({ at: at + backAt, play })),
   ];

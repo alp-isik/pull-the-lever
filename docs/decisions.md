@@ -32,7 +32,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A new dilemma is saved without a transaction too.** When its options fail, it goes again. Only the seed uses a transaction, because nobody votes then.
 - **SQLite, not MySQL.** Why: one small app on one server. It saves over 1,000 votes a second, and there is no second server to run and pay for. MySQL only if more than one server must share the votes.
 - **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player. A browser that blocks cookies is a new player at each vote, so there a rewind adds a vote.
-- **“Play again” deletes the answers and the cookie.** A player who stops halfway does it with the button on “What we save”.
+- **“Play again” deletes the answers and the cookie.** A player who stops halfway does it with the button on “What we save”. The delete waits for a vote that is still on its way (`client/src/api.js`). Why: the server saved that vote after the delete.
 - **60 votes a minute and 300 an hour for each IP address.** Why: a script without a cookie is a new player on each request. A school class behind one address shares the limit: raise it if one ever hits it.
 - **20 wrong admin passwords in 15 minutes,** for each address, or for each browser that logged in before. Why: without the second part, others could lock the admin out.
 - **A logout ends the admin session on every device.** The logout time is only in memory, so after a restart an old token works until it expires. Accepted.
@@ -133,6 +133,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **The build draws only the front page.** Why: it is the first thing a visitor sees, and its texts are the same for everybody. The server allows its one inner script by a hash, so the rule against other scripts stays.
 - **Prettier `endOfLine: "auto"`, not a `.gitattributes` file,** so the check passes on Windows and Linux with no new checkout.
+- **The packages are updated by hand,** and there is no `.github/dependabot.yml`. Why: its pull requests are more work than they save here. GitHub still sends security alerts.
 - **The font comes from the app itself,** so no address of a visitor goes to Google.
 - **The npm overrides:** `tar` and `node-gyp` for sqlite3, `uuid` for Sequelize 6, which loads it with `require`. A build of sqlite3 from source runs only when the ready-made file does not download: it worked on Linux, and is untested on Windows.
 - **No license, on purpose.** People can read the code and learn from it, but not copy it into a product of their own.

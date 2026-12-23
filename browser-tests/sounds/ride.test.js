@@ -81,3 +81,27 @@ test("leaving in the middle: no step and no rails after that", async () => {
   assert.equal((await getSounds(page)).length, count);
   await closePage(page);
 });
+
+// Behind another tab a page gets only one frame a second here, so many moments of the ride end in the same frame.
+test("a ride in a tab behind another one: the sounds that it missed do not come all at once", async () => {
+  const page = await openLoudPage();
+  await getButton(page).click();
+  await waitForSound(page, "bell");
+  const otherTab = await page.context().newPage();
+  await otherTab.bringToFront();
+  await otherTab.waitForTimeout(6000);
+  await page.bringToFront();
+  await page.waitForFunction(() => !document.querySelector(".scene-rider"));
+  const sounds = await getSounds(page);
+  const isShort = (sound) => ["step", "door", "land", "skid"].includes(getKind(sound));
+  for (const { at } of sounds.filter(isShort)) {
+    const together = sounds.filter((sound) => isShort(sound) && Math.abs(sound.at - at) < 10);
+    assert.ok(together.length <= 2, `${together.map(({ name }) => name).join(", ")} at once`);
+  }
+  const rails = sounds.filter(({ name }) => name === "rails-loop");
+  assert.ok(
+    rails.every(({ end }) => end < Infinity),
+    "the rails stop",
+  );
+  await closePage(page);
+});

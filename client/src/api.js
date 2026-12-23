@@ -24,13 +24,18 @@ async function request(path, options = {}) {
     throw new Error(SERVER_DOWN_MESSAGE);
   }
 
-  if (!response.ok) {
-    // The status lets a page act on the kind of error, for example show the login form on a 401.
-    const error = new Error(data.error);
-    error.status = response.status;
-    throw error;
+  if (response.ok) {
+    return data;
   }
-  return data;
+  // Every error of our server has a text (server/src/errors.js). Without one, the host answered for it, for example
+  // while the server starts again. Then the status says nothing about the request.
+  if (typeof data?.error !== "string") {
+    throw new Error(SERVER_DOWN_MESSAGE);
+  }
+  // The status lets a page act on the kind of error, for example show the login form on a 401.
+  const error = new Error(data.error);
+  error.status = response.status;
+  throw error;
 }
 
 function sendJson(method, path, body) {
@@ -44,13 +49,24 @@ export async function getDilemmas() {
   return (await early) ?? request("/dilemmas");
 }
 
+// The votes that have no answer yet.
+const openVotes = new Set();
+
+function saveVote(method, dilemmaId, optionId) {
+  const vote = sendJson(method, `/dilemmas/${dilemmaId}/votes`, { optionId });
+  const close = () => openVotes.delete(vote);
+  openVotes.add(vote);
+  vote.then(close, close);
+  return vote;
+}
+
 export function sendVote(dilemmaId, optionId) {
-  return sendJson("POST", `/dilemmas/${dilemmaId}/votes`, { optionId });
+  return saveVote("POST", dilemmaId, optionId);
 }
 
 // After a rewind: this vote takes the place of the player's old one.
 export function changeVote(dilemmaId, optionId) {
-  return sendJson("PUT", `/dilemmas/${dilemmaId}/votes`, { optionId });
+  return saveVote("PUT", dilemmaId, optionId);
 }
 
 export function getPlayerSummary() {
@@ -58,7 +74,10 @@ export function getPlayerSummary() {
 }
 
 // Deletes every answer of this player, and the cookie with the player's ID.
-export function deletePlayer() {
+// It waits for a vote that is still on its way, or the server could save that one after the delete. A vote gives up after
+// ANSWER_LIMIT_MS, so the wait has an end.
+export async function deletePlayer() {
+  await Promise.allSettled(openVotes);
   return request("/players/me", { method: "DELETE" });
 }
 

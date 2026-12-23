@@ -7,6 +7,14 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 - The game plays the same, with less code: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
 - Sizes and colors that must be in two files have a test now, which fails when one of them changes alone. A typo in `PORT` stops the server with a clear message.
 
+## 2026-12-23, small fixes before the first players
+
+- While the server starts again, its host answers in its own form. The pages then said “Loading the tracks…” for good. Now they say that the server is away, with “Try again”.
+- “Delete my answers” waits for a vote that is still on its way. Before, that one vote could stay.
+- A held Enter key ran past the result to the next question. Now one press presses one button.
+- After a look at another tab in the middle of a ride, all the steps and doors that you missed came at once. Now they stay away.
+- `/play/` and `/PLAY` have the button for the ride too.
+
 ## 2026-12-23, catch the trolley to the next question
 
 - “Next dilemma” is a sprint now: the player runs to the trolley, squeezes in, waves from the window and hops out at the next lever. It takes about 3 seconds, and any press makes him hurry.
