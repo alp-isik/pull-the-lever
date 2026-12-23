@@ -110,9 +110,10 @@ export const rowActions =
 export const rowQuestion = "flex min-w-0 flex-wrap items-center justify-end gap-2 text-right";
 
 // The same question on the end screen, over its big buttons. On a phone the two buttons come under the
-// text, so the second tap of a double tap on "Play again" does not hit the red one.
+// text, so the second tap of a double tap on "Play again" does not hit the red one. On a wide screen a long text takes two
+// rows next to them.
 export const endQuestion =
-  "flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-4 text-center";
+  "flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-4 text-center sm:flex-nowrap sm:[&>button]:shrink-0";
 
 // The same question on a wooden sign (DeleteMyAnswers.jsx): the text on its own line, the buttons under it.
 export const signQuestion = "flex flex-wrap items-center gap-x-2 gap-y-3 [&>p]:w-full";

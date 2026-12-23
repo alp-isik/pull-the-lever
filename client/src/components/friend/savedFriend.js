@@ -1,12 +1,14 @@
-// The last link of a friend that the player opened, for the end of the game. It stays in the browser until the player
-// deletes the own answers.
+// The last link of a friend that the player opened, for the end of the game, and if the player asked a friend to play. Both
+// stay in the browser until the player deletes the own answers.
 import { forget, readSaved, save } from "../../browser/storage.js";
 import { readFriendLink } from "./friendLink.js";
 
 const STORAGE_KEY = "friend";
+const SENT_KEY = "sentLink";
 
-// It keeps the link also when the browser can save nothing.
+// They keep the two also when the browser can save nothing.
 let currentHash = null;
+let isLinkSent = false;
 
 // hash: of an address that readFriendLink can read.
 export function keepFriend(hash) {
@@ -21,7 +23,19 @@ export function getSavedFriend() {
   return link && { hash, ...link };
 }
 
+// A friend can play now, and send the answers back.
+export function rememberSentLink() {
+  isLinkSent = true;
+  save(SENT_KEY, "yes");
+}
+
+export function hasSentLink() {
+  return isLinkSent || readSaved(SENT_KEY) !== null;
+}
+
 export function forgetFriend() {
   currentHash = null;
+  isLinkSent = false;
   forget(STORAGE_KEY);
+  forget(SENT_KEY);
 }

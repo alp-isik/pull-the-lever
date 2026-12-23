@@ -7,6 +7,7 @@ import { openShareMenu } from "../../browser/share.js";
 import { largePrimaryButton } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import { makeFriendPath } from "../friend/friendLink.js";
+import { rememberSentLink } from "../friend/savedFriend.js";
 import { ShareIcon } from "../icons.jsx";
 import { drawPhotoFile } from "../photo/photoFile.js";
 import { copyAndTell } from "../share/copyAndTell.js";
@@ -70,13 +71,19 @@ export default function ShareVerdict({ verdict, photo, answers }) {
     const file = await drawPhotoFile(photo).catch(() => null);
     setIsDrawing(false);
     setResult(null);
-    if (hasPictureMenu && file && (await openShareMenu({ files: [file], text, url }))) {
-      return;
-    }
-    if (file) {
+    const menuAnswer =
+      hasPictureMenu && file ? await openShareMenu({ files: [file], text, url }) : null;
+    if (menuAnswer === null && file) {
       saveFile(file);
     }
-    setResult(await copyAndTell(textWithUrl, file ? PHOTO_AND_TEXT : ONLY_TEXT));
+    const copyResult =
+      menuAnswer === null
+        ? await copyAndTell(textWithUrl, file ? PHOTO_AND_TEXT : ONLY_TEXT)
+        : null;
+    setResult(copyResult);
+    if (hasFriendLink && (menuAnswer === "sent" || copyResult?.message)) {
+      rememberSentLink();
+    }
   }
 
   const label = (

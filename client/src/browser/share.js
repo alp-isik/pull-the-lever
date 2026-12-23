@@ -1,13 +1,13 @@
 // The two ways to send something to a friend: the share menu of the device, and the clipboard.
 
-// data: for navigator.share. Returns false when the browser does not open the menu. A menu that the player closed is
-// fine, and so is one that is still open after a double click.
+// data: for navigator.share. Returns "sent", or null when the browser does not open the menu. "closed": the player closed
+// it, or it is still open after a double click. Both are fine.
 export async function openShareMenu(data) {
   try {
     await navigator.share(data);
-    return true;
+    return "sent";
   } catch (error) {
-    return error.name === "AbortError" || error.name === "InvalidStateError";
+    return ["AbortError", "InvalidStateError"].includes(error.name) ? "closed" : null;
   }
 }
 

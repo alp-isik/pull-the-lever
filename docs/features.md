@@ -44,7 +44,7 @@ Under it is your verdict: a title from your own answers, such as “Family first
 
 - **Share the photo** opens the share menu of the device with a picture, the title and the link of “Play against a friend”, so who sees the photo can play too. A browser that can not share a picture saves it and copies the text.
 - **Play against a friend** sends only the link, without what you did: see below.
-- **Play again** asks first, deletes your answers from the server, and starts a new game with another trolley.
+- **Play again** asks first, and says when a comparison with a friend goes too. It deletes your answers from the server, and starts a new game with another trolley.
 
 ## Play against a friend
 

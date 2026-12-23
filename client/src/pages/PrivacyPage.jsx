@@ -14,7 +14,7 @@ const parts = [
   },
   {
     title: "Only in your browser",
-    text: "The sound volume, day or night mode, your trolley, the last link that a friend sent you and, until you close the tab, the last dilemma you saw and a text you have not sent yet.",
+    text: "The sound volume, day or night mode, your trolley, the last link that a friend sent you, whether you sent one yourself and, until you close the tab, the last dilemma you saw and a text you have not sent yet.",
   },
   {
     title: "A link to a friend",
@@ -30,7 +30,7 @@ const parts = [
   },
   {
     title: "How to delete your answers",
-    text: 'Press the button here, or "Play again" at the end of the game: your answers, the cookie and the link of your friend go. A link that you sent keeps its answers. If you delete only the cookie, your answers stay in the results, and nobody can tell whose they are.',
+    text: 'Press the button here, or "Play again" at the end of the game: your answers, the cookie and what your browser knows about links go. A link that you sent keeps its answers. If you delete only the cookie, your answers stay in the results, and nobody can tell whose they are.',
   },
 ];
 

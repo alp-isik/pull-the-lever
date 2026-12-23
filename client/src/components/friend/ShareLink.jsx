@@ -6,6 +6,7 @@ import { FriendsIcon } from "../icons.jsx";
 import { copyAndTell } from "../share/copyAndTell.js";
 import ShareResult from "../share/ShareResult.jsx";
 import { makeFriendPath } from "./friendLink.js";
+import { rememberSentLink } from "./savedFriend.js";
 
 const COPY_TEXTS = {
   message: "Link copied. Paste it in a chat.",
@@ -33,10 +34,12 @@ export default function ShareLink({ kind, answers, label, hint, className }) {
 
   async function handlePress() {
     setResult(null);
-    if (hasShareMenu() && (await openShareMenu({ text, url }))) {
-      return;
+    const menuAnswer = hasShareMenu() ? await openShareMenu({ text, url }) : null;
+    const copyResult = menuAnswer ? null : await copyAndTell(textWithUrl, COPY_TEXTS);
+    setResult(copyResult);
+    if (kind === "ask" && (menuAnswer === "sent" || copyResult?.message)) {
+      rememberSentLink();
     }
-    setResult(await copyAndTell(textWithUrl, COPY_TEXTS));
   }
 
   return (

@@ -8,12 +8,13 @@ import {
 } from "../../styles/classes.js";
 import DeleteQuestion from "../delete/DeleteQuestion.jsx";
 import useDeleteAnswers from "../delete/useDeleteAnswers.js";
+import { getNewGameQuestion } from "../friend/newGameQuestion.js";
 import Notice from "../Notice.jsx";
 
 // The big buttons at the bottom of the end screen. "Play again" asks first, because it deletes the
 // player's answers: one person has one vote on each dilemma, so a new game needs the old ones gone.
-// onStartOver() starts the new game after the delete.
-export default function EndButtons({ onStartOver }) {
+// answers: of the player, from getAnswers. onStartOver() starts the new game after the delete.
+export default function EndButtons({ answers, onStartOver }) {
   const { buttonRef, isAsking, isDeleting, errorMessage, ask, closeQuestion, deleteAnswers } =
     useDeleteAnswers(onStartOver);
 
@@ -34,7 +35,7 @@ export default function EndButtons({ onStartOver }) {
         </div>
         {isAsking && (
           <DeleteQuestion
-            question="A new game deletes your answers from this one. You cannot get them back."
+            question={getNewGameQuestion(answers)}
             confirmLabel="Delete and play again"
             isDeleting={isDeleting}
             onConfirm={deleteAnswers}

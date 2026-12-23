@@ -283,7 +283,7 @@ export default function SummaryScreen({ onStartOver }) {
       {/* Same as on the front page: the main action on the left, Suggest on the right, and the
           small links at the bottom. */}
       <div className="flex flex-col items-center gap-4">
-        <EndButtons onStartOver={onStartOver} />
+        <EndButtons answers={answers} onStartOver={onStartOver} />
         <div className={quietLinks}>
           <PrivacyLink />
           <ReportLink from="results" />

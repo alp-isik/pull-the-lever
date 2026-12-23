@@ -282,6 +282,100 @@ test("Play again forgets the friend", async () => {
   assert.equal(await page.getByRole("link", { name: "See where you differ" }).count(), 0);
 });
 
+const playAgain = () => page.getByRole("button", { name: "Play again", exact: true });
+
+// What the question before a new game says. It closes the question again.
+async function readQuestion() {
+  await playAgain().click();
+  const question = await main()
+    .getByText(/^A new game deletes/)
+    .innerText();
+  await card("Cancel").click();
+  return question;
+}
+
+test("the question before a new game says when a comparison goes, and only then", async () => {
+  await fillGame(THREE);
+  await openNewPlayer();
+  await answer([1, 0, 1]);
+  await page.goto(`${origin}/play`);
+  const plain = "A new game deletes your answers from this one. You cannot get them back.";
+  assert.equal(await readQuestion(), plain);
+
+  // The player asked a friend, who can still answer.
+  const link = await copyLink("Play against a friend");
+  assert.match(
+    await readQuestion(),
+    /When a friend answers your link, you have nothing to compare/,
+  );
+  await page.reload();
+  assert.match(await readQuestion(), /When a friend answers your link/);
+  await playAgain().click();
+  await card("Delete and play again").click();
+  await waitForFocus(starterDilemmas[0].text);
+  await answer([1, 1, 1]);
+  await page.reload();
+  assert.equal(await readQuestion(), plain, "in the game after it");
+
+  // The answers of a friend are there.
+  await page.goto(link);
+  await page.getByRole("link", { name: "See your own verdict" }).click();
+  assert.match(await readQuestion(), /your answers and your friend's, so you cannot compare/);
+});
+
+test("a share menu that the player closed sent no link", async () => {
+  await fillGame(THREE);
+  await openNewPlayer(PHONE, { hasTouch: true, isMobile: true });
+  await page.addInitScript(() => {
+    window.shares = 0;
+    navigator.canShare = () => true;
+    navigator.share = async () => {
+      window.shares += 1;
+      if (!window.isSent) {
+        throw new DOMException("", "AbortError");
+      }
+    };
+  });
+  await answer([1, 1, 1]);
+  await page.goto(`${origin}/play`);
+  for (const [index, button] of ["Play against a friend", "Share the photo"].entries()) {
+    await card(button).tap();
+    await page.waitForFunction((count) => window.shares === count, index + 1);
+  }
+  await card("Share the photo").waitFor();
+  assert.match(await readQuestion(), /You cannot get them back/);
+  await page.evaluate(() => (window.isSent = true));
+  await card("Share the photo").tap();
+  await page.waitForFunction(() => window.shares === 3);
+  await card("Share the photo").waitFor();
+  assert.match(await readQuestion(), /When a friend answers your link/);
+});
+
+test("the longest question before a new game moves nothing", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([0, 0, 0]);
+  await page.context().close();
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    for (const isAsked of [true, false]) {
+      await openNewPlayer(viewport);
+      await answer([1, 1, 1]);
+      await page.goto(isAsked ? link : `${origin}/play`);
+      if (isAsked) {
+        await page.getByRole("link", { name: "See your own verdict" }).click();
+      } else {
+        await copyLink("Play against a friend");
+      }
+      const report = page.getByRole("link", { name: "Something broken?" });
+      await playAgain().scrollIntoViewIfNeeded();
+      const before = await report.boundingBox();
+      await playAgain().click();
+      await card("Delete and play again").waitFor();
+      assert.deepEqual(await report.boundingBox(), before, `${viewport.width}px`);
+      await page.context().close();
+    }
+  }
+});
+
 test("without cookies there is nothing to compare, and the end screen says why", async () => {
   await fillGame([0]);
   const link = await getLinkOfFriend([0]);
