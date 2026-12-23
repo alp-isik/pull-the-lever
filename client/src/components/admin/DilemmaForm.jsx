@@ -17,6 +17,7 @@ import {
 import ActionButton from "../ActionButton.jsx";
 import FieldError from "../forms/FieldError.jsx";
 import FormMessage from "../forms/FormMessage.jsx";
+import LongTextField from "../forms/LongTextField.jsx";
 import { announceExcess, describeExcess } from "../forms/textLength.js";
 import { ChevronDownIcon } from "../icons.jsx";
 import { isSessionEnded } from "./session.js";
@@ -149,8 +150,6 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
   const [isSending, setIsSending] = useState(false);
   // An error only the server can find, for example when it is down.
   const [errorMessage, setErrorMessage] = useState(null);
-  const textFieldId = useId();
-  const textCounterId = useId();
   const textErrorId = useId();
 
   // The message is not a live region (FormMessage.jsx).
@@ -213,27 +212,16 @@ export default function DilemmaForm({ dilemma, onSaved, onCancel, onSessionEnded
   return (
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <label htmlFor={textFieldId} className="font-semibold">
-            The dilemma
-          </label>
-          <span id={textCounterId} className="text-sm text-muted tabular-nums">
-            {form.text.length}/{MAX_DILEMMA_LENGTH}
-            <span className="sr-only"> characters</span>
-          </span>
-        </div>
-        <textarea
-          id={textFieldId}
-          name="text"
+        <LongTextField
+          label="The dilemma"
+          maxLength={MAX_DILEMMA_LENGTH}
+          messageId={textErrorId}
           rows="3"
-          required
           readOnly={isSending}
           // An edit opens in the list, so the focus goes to its first field.
           autoFocus={isEdit}
           placeholder="A trolley is heading for five people. Pull the lever, and it hits…"
           aria-invalid={fieldErrors.text !== ""}
-          aria-describedby={`${textCounterId} ${textErrorId}`}
-          className={textField}
           value={form.text}
           onChange={updateField}
         />

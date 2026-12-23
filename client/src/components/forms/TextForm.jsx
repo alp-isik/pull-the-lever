@@ -2,9 +2,10 @@ import { useEffect, useId, useState } from "react";
 import { SERVER_DOWN_MESSAGE } from "../../api.js";
 import { announce } from "../../browser/announce.js";
 import { readSavedForTab, saveForTab } from "../../browser/storage.js";
-import { card, primaryButton, textField } from "../../styles/classes.js";
+import { card, primaryButton } from "../../styles/classes.js";
 import ActionButton from "../ActionButton.jsx";
 import FormMessage from "./FormMessage.jsx";
+import LongTextField from "./LongTextField.jsx";
 import { announceExcess, describeExcess } from "./textLength.js";
 
 // A form with one text box, for the pages where a player writes to the admin.
@@ -28,8 +29,6 @@ export default function TextForm({
   const [isSending, setIsSending] = useState(false);
   // What the last press on the button brought, or null: { isBlank }, { failure } or { isSent }.
   const [result, setResult] = useState(null);
-  const textFieldId = useId();
-  const textCounterId = useId();
   const messageId = useId();
 
   // The line under the box is not a live region (see announce.js). A box that is blank or
@@ -86,28 +85,17 @@ export default function TextForm({
     // noValidate: the form shows its own message under the field, not the browser's bubble.
     <form noValidate onSubmit={handleSubmit} className={`${card} flex flex-col gap-5`}>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <label htmlFor={textFieldId} className="font-semibold">
-            {label}
-          </label>
-          <span id={textCounterId} className="text-sm text-muted tabular-nums">
-            {text.length}/{maxLength}
-            <span className="sr-only"> characters</span>
-          </span>
-        </div>
-        <textarea
-          id={textFieldId}
-          name="text"
+        <LongTextField
+          label={label}
+          maxLength={maxLength}
+          messageId={messageId}
           rows="4"
-          required
           // What the player types now would not be in what is on its way.
           readOnly={isSending}
           placeholder={placeholder}
-          className={textField}
           value={text}
           onChange={handleTextChange}
           aria-invalid={fieldProblem !== ""}
-          aria-describedby={`${textCounterId} ${messageId}`}
         />
         <FormMessage id={messageId} roomFor={[SERVER_DOWN_MESSAGE, thanks]}>
           {errorMessage && <p className="text-danger-text">{errorMessage}</p>}
