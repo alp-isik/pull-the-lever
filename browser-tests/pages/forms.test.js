@@ -131,7 +131,7 @@ test("the button of a form keeps its place and its width while it sends, and at 
       await page.route(api, (route) => route.abort());
       await page.getByLabel(label).fill("My cat");
       await send.click();
-      await getSeenText("Could not reach the server.").waitFor();
+      await getSeenText("Couldn't reach the server.").waitFor();
       assert.deepEqual(await getPlace(), before, `${name}, after an error`);
       await page.context().close();
     }
@@ -140,8 +140,8 @@ test("the button of a form keeps its place and its width while it sends, and at 
 
 test("a message under a field does not move the button below it", async () => {
   for (const [path, button, message] of [
-    ["/suggest", "Send it", "Write your idea first."],
-    ["/report", "Send it", "Write what went wrong first."],
+    ["/suggest", "Send it", "First, write your idea."],
+    ["/report", "Send it", "First, write what went wrong."],
     ["/admin", "Log in", "Write the password first."],
   ]) {
     await openPage(path, PHONE);

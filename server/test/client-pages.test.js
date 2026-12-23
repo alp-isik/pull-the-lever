@@ -78,7 +78,7 @@ describe("the built client", () => {
     const response = await request(app).get("/play").expect(404);
     fs.renameSync(`${playFile}.away`, playFile);
 
-    expect(response.body.error).toBe("The server could not find this.");
+    expect(response.body.error).toBe("The server couldn't find this.");
   });
 
   test("caches the hashed files in assets for a year", async () => {

@@ -19,14 +19,14 @@ export const pageTexts = {
   },
   report: {
     title: "Report a problem",
-    description: "Tell us what is broken in the game.",
+    description: "Is something broken in the game? Say what happened.",
   },
   privacy: {
-    title: "What we save",
+    title: "What the game saves",
     description: "What the game keeps about you, where, and how to delete your answers.",
   },
-  admin: { title: "Admin", description: "For the people who run the game." },
-  notFound: { title: "Not found", description: "There is no page at this address." },
+  admin: { title: "Admin", description: "For the person who runs the game." },
+  notFound: { title: "Not found", description: "There's no page at this address." },
 };
 
 // For example "Play | Pull the Lever".

@@ -37,7 +37,7 @@ describe("a dilemma that says what each answer did", () => {
     ["under 1%", [1, 300, "hotTake"], "Less than 1% would do the same. 300 votes."],
     ["over 99%", [300, 301, "mainstream"], "More than 99% would do the same. 301 votes."],
     ["few votes", [1, 2, "notEnoughData"], "50% would do the same. 2 votes."],
-    ["the first vote", [1, 1, "notEnoughData"], "You are the first to answer this one."],
+    ["the first vote", [1, 1, "notEnoughData"], "You're the first to answer this one."],
     [
       "an earlier vote",
       [12, 100, "hotTake", true],
@@ -52,7 +52,7 @@ describe("a dilemma from the admin page", () => {
   test.each([
     [[95, 100, "mainstream"], "95% of people agree with you.", "100 votes so far."],
     [[12, 100, "hotTake"], "Only 12% of people agree with you. Hot take.", "100 votes so far."],
-    [[1, 1, "notEnoughData"], "You are the first to answer this one.", "1 vote so far."],
+    [[1, 1, "notEnoughData"], "You're the first to answer this one.", "1 vote so far."],
     [
       [50, 100, "closeCall", true],
       "50% agree with you. People are split on this one.",

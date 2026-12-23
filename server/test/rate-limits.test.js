@@ -29,7 +29,7 @@ describe("rate limits", { timeout: TIMEOUT_MS }, () => {
     }
 
     const response = await sendVote(request(app), dilemma, doNothing).expect(429);
-    expect(response.body.error).toMatch(/voted very fast/);
+    expect(response.body.error).toMatch(/voting too fast/);
     // A changed vote counts for the same limit.
     await changeVote(request(app), dilemma, doNothing).expect(429);
   });

@@ -237,7 +237,7 @@ for (const [name, openAgain] of [
     async () => {
       await page.route("**/votes", (route) => route.abort());
       await card("Leave it").click();
-      await page.locator("main").getByText("Could not reach the server.").waitFor();
+      await page.locator("main").getByText("Couldn't reach the server.").waitFor();
     },
   ],
   [

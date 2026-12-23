@@ -45,7 +45,7 @@ test("what the admin writes is still there after the session ends", async () => 
   await logIn();
   assert.equal(await page.getByLabel("The dilemma").inputValue(), "A long text");
   await card("Add to the game").click();
-  await page.getByText("Added. It is dilemma 3").first().waitFor();
+  await page.getByText("Added. It's dilemma 3").first().waitFor();
 
   await card("Log out").click();
   await page.getByLabel("Password", { exact: true }).waitFor();
@@ -128,12 +128,12 @@ test("the admin form keeps a long paste whole, says how much too long it is, and
   assert.equal(sent, 0);
   await mainTrack.fill("1 cat");
   await card("Add to the game").click();
-  await page.getByText("Added. It is dilemma 3").first().waitFor();
+  await page.getByText("Added. It's dilemma 3").first().waitFor();
   assert.equal(sent, 1);
 });
 
 test("an error of the server does not move the button of an admin form", async () => {
-  const errorTexts = ["Could not reach the server.", "Wrong password."];
+  const errorTexts = ["Couldn't reach the server.", "Wrong password."];
   for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
     const name = `${viewport.width}px`;
     await openPage("/admin", viewport);

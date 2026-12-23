@@ -6,7 +6,7 @@ import { quietLink } from "../styles/classes.js";
 export default function PrivacyLink() {
   return (
     <Link to={pagePaths.privacy} className={quietLink}>
-      What we save
+      What the game saves
     </Link>
   );
 }

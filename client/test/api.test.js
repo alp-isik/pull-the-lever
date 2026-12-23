@@ -11,7 +11,7 @@ import {
   sendVote,
 } from "../src/api.js";
 
-const SERVER_DOWN = "Could not reach the server. Check your connection and try again.";
+const SERVER_DOWN = "Couldn't reach the server. Check your connection and try again.";
 
 let server;
 

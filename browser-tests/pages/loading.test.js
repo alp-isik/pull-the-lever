@@ -21,8 +21,8 @@ const getScroll = () => page.evaluate(() => document.querySelector("main").scrol
 
 test("a link opens a page at its top, with the focus on its heading", async () => {
   await openPage("/", { width: 390, height: 500 });
-  await page.getByRole("link", { name: "Something broken?" }).click();
-  await waitForFocus("Something broken?");
+  await page.getByRole("link", { name: "Report a problem" }).click();
+  await waitForFocus("Report a problem");
   assert.equal(await getScroll(), 0);
 
   await page.getByRole("link", { name: "Pull the Lever" }).click();
@@ -39,7 +39,7 @@ test("after a Try again that works, the focus is on the heading", async () => {
   await openPage("/");
   await page.route("**/api/dilemmas", (route) => route.abort());
   await page.goto(`${origin}/play`);
-  await page.getByText("Could not reach the server.").first().waitFor();
+  await page.getByText("Couldn't reach the server.").first().waitFor();
   await page.unroute("**/api/dilemmas");
   await card("Try again").press("Enter");
   await waitForFocus("First question?");
@@ -52,7 +52,7 @@ test("an answer that is not from our server shows the error, not a white page", 
   );
   await page.goto(`${origin}/play`);
   await card("Try again").waitFor();
-  assert.match(await page.locator("main").innerText(), /Could not reach the server/);
+  assert.match(await page.locator("main").innerText(), /Couldn't reach the server/);
 });
 
 // The host answers for the server while that is down or starts again: JSON, but not ours.
@@ -64,7 +64,7 @@ test("a server that is down behind its host shows the error on every page that l
       json: { status: "error", message: "Application failed to respond" },
     }),
   );
-  const seenError = getSeenText("Could not reach the server.");
+  const seenError = getSeenText("Couldn't reach the server.");
   const friendLink = makeFriendPath("ask", new Map([["classic", 1]]));
   for (const path of ["/play", friendLink]) {
     await page.goto(`${origin}${path}`);
@@ -175,7 +175,7 @@ test("a slow vote says that it is being saved, and a vote without an answer ends
   await page.unroute("**/votes");
   await page.route("**/votes", () => {});
   await card(/Leave it/).click();
-  const error = page.locator("main").getByText("Could not reach the server.");
+  const error = page.locator("main").getByText("Couldn't reach the server.");
   await error.waitFor({ timeout: 20000 });
   assert.equal(await card(/Leave it/).getAttribute("aria-disabled"), "false");
 });
@@ -191,7 +191,7 @@ test("when the answer to a vote gets lost, the pick that the page asks for again
     await route.abort();
   });
   await card(/Leave it/).click();
-  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.locator("main").getByText("Couldn't reach the server.").waitFor();
   await page.unroute("**/votes");
   await card(/Pull it/).click();
   await card(/See your verdict/).waitFor();

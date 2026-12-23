@@ -24,7 +24,7 @@ import {
 const MAX_GONE_MS = 500;
 // The picture of the player changes at the lever, but he does not jump.
 const MAX_JUMP = 3;
-const AWAY_TEXT = "Off to Oslo. Pick when you are back.";
+const AWAY_TEXT = "Off to Oslo. Pick when you're back.";
 
 function isAlone(count) {
   assert.equal(count, 0, "a part of the ride is still on the page");
@@ -194,10 +194,10 @@ test("an error from before the ride is gone after it, and no screen reader hears
   await openQuestion();
   await page.route("**/votes", (route) => route.abort());
   await getAnswer(page, "top").click();
-  const error = page.locator("main").getByText("Could not reach the server.");
+  const error = page.locator("main").getByText("Couldn't reach the server.");
   await error.waitFor();
   const alert = page.locator("#alert-announcer");
-  await alert.getByText("Could not reach the server.").waitFor({ state: "attached" });
+  await alert.getByText("Couldn't reach the server.").waitFor({ state: "attached" });
   await getButton().click();
   await waitForStart();
   // It is no longer read out from here on.
@@ -223,7 +223,7 @@ test("the player on the track stays there: the tram changes without him", async 
   await recordRider(page);
   await getButton().click();
   await waitForStart();
-  await page.getByText("The trolley of Oslo is on its way. Pick when it is here.").waitFor();
+  await page.getByText("The trolley from Oslo is on its way. Pick when it's here.").waitFor();
   assert.equal(await getAnswer(page, "top").getAttribute("aria-disabled"), "true");
   await waitForTram(CITIES[1]);
   await waitForStop();

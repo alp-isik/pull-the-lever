@@ -15,7 +15,7 @@ What comes next. What was decided, and why: [Decisions](docs/decisions.md). Done
    - A sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 5. **Go live:**
    1. One full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
-   2. The deploy on Railway (Hobby), with the `Dockerfile`: [the settings](docs/setup.md#with-docker), and [the check of `TRUST_PROXY`](docs/setup.md#the-first-deploy). Look if the host keeps IP addresses in a log of its own. If it does, correct the page “What we save”.
+   2. The deploy on Railway (Hobby), with the `Dockerfile`: [the settings](docs/setup.md#with-docker), and [the check of `TRUST_PROXY`](docs/setup.md#the-first-deploy). Look if the host keeps IP addresses in a log of its own. If it does, correct the page “What the game saves”.
    3. The live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
 
 ## Later, with real players

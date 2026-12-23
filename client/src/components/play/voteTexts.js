@@ -19,10 +19,10 @@ export function findOptionResult(results, optionId) {
 function describeAgreement(category, pickedResult, totalVotes) {
   const agreePercent = formatPercentAtStart(pickedResult.percent, pickedResult.votes, totalVotes);
   if (totalVotes <= 1) {
-    return "You are the first to answer this one.";
+    return "You're the first to answer this one.";
   }
   if (category === "notEnoughData") {
-    return `${agreePercent} agree with you so far. Too few votes to call it yet.`;
+    return `${agreePercent} agree with you so far. It's too early to call.`;
   }
   if (category === "mainstream") {
     return `${agreePercent} of people agree with you.`;
@@ -41,7 +41,7 @@ function describeOthers({ category, totalVotes, isEarlierVote }, pickedResult) {
     return EARLIER_VOTE_NOTE;
   }
   if (totalVotes <= 1) {
-    return "You are the first to answer this one.";
+    return "You're the first to answer this one.";
   }
   const agreePercent =
     category === "hotTake"
@@ -76,7 +76,7 @@ export function describeResults(results, dilemma, dilemmas) {
 // A 4xx message from the server already says what to do, for example to wait a minute.
 export function getVoteErrorMessage(error) {
   if (!error.status) {
-    return "Could not reach the server. Check your connection, then pick a track again.";
+    return "Couldn't reach the server. Check your connection, then pick a track again.";
   }
   if (error.status < 500) {
     return error.message;

@@ -44,7 +44,7 @@ describe("a body that the server cannot read", () => {
       .expect(400);
 
     expect(response.body.error).toBe(
-      "The server could not read this request. Reload the page and try again.",
+      "The server couldn't read this request. Reload the page and try again.",
     );
   });
 
@@ -65,7 +65,7 @@ describe("a body that the server cannot read", () => {
       .expect(415);
 
     expect(response.body.error).toBe(
-      "The server could not read this request. Reload the page and try again.",
+      "The server couldn't read this request. Reload the page and try again.",
     );
   });
 
@@ -78,7 +78,7 @@ describe("a body that the server cannot read", () => {
       .expect(415);
 
     expect(response.body.error).toBe(
-      "The server could not read this request. Reload the page and try again.",
+      "The server couldn't read this request. Reload the page and try again.",
     );
   });
 });

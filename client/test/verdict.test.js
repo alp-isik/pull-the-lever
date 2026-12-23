@@ -41,7 +41,7 @@ describe("the verdict title", () => {
     ["Hands off the lever", answerAll("leave")],
     ["Full-time lever puller", answerAll("pull")],
     ["Strictly by the numbers", savesMostPeople],
-    ["Does what mom says", answerAll("pull", { "strangers-or-mom": "leave" })],
+    ["Does what Mom says", answerAll("pull", { "strangers-or-mom": "leave" })],
     ["Open to offers", answerAll("pull", { "stranger-or-money": "leave" })],
     [
       "Takes one for the team",
@@ -79,12 +79,12 @@ describe("the verdict title", () => {
       "you-on-the-track": "pull",
       "strangers-or-dog": "leave",
     });
-    expect(getVerdict(picks).title).toBe("Does what mom says");
+    expect(getVerdict(picks).title).toBe("Does what Mom says");
   });
 
   test("a player who pulled when mom shouted is not her bodyguard", () => {
     const picks = toPicks({ "strangers-or-mom": "leave", "mom-shouts": "pull" });
-    expect(getVerdict(picks).title).toBe("Does what mom says");
+    expect(getVerdict(picks).title).toBe("Does what Mom says");
     expect(getVerdict(toPicks({ "strangers-or-mom": "leave" })).title).toBe("Mom's bodyguard");
     expect(getVerdict(toPicks({ "mom-shouts": "leave" })).title).toBeNull();
   });
@@ -154,7 +154,7 @@ describe("the verdict lines", () => {
     // Mom
     [
       { "strangers-or-mom": "leave", "mom-shouts": "pull" },
-      ['You kept your mom safe, until she shouted "Pull it!". Then you did as you were told.'],
+      ['You kept your mom safe until she shouted "Pull it!". Then you did as you were told.'],
     ],
     [
       { "strangers-or-mom": "pull", "mom-shouts": "leave" },
@@ -176,12 +176,12 @@ describe("the verdict lines", () => {
     [
       { classic: "pull", "strangers-or-mom": "leave", "mom-shouts": "leave" },
       [
-        "You pull to save five people, but not when it costs you your mom. Not even when she shouts.",
+        "You'll pull to save five people, but not if it costs you your mom. Not even when she shouts.",
       ],
     ],
     [
       { classic: "pull", "strangers-or-mom": "leave" },
-      ["You pull to save five people, but not when it costs you your mom."],
+      ["You'll pull to save five people, but not if it costs you your mom."],
     ],
     [
       { classic: "leave", "strangers-or-mom": "leave" },
@@ -190,14 +190,14 @@ describe("the verdict lines", () => {
     [{ "mom-shouts": "pull" }, ['Your mom shouted "Pull it!", and you did as you were told.']],
     [{ "mom-shouts": "leave" }, ['Your mom shouted "Pull it!", and you refused.']],
     // The player on the track
-    [{ "you-on-the-track": "pull" }, ["You would give your own life for five strangers."]],
+    [{ "you-on-the-track": "pull" }, ["You'd give your own life for five strangers."]],
     [
       { "you-on-the-track": "leave" },
       ["With you on the side track, you left the lever alone. Fair enough."],
     ],
     [
       { classic: "pull", "you-on-the-track": "leave" },
-      ["One life for five is a fair trade, unless the one is you."],
+      ["One life for five is a fair trade, unless it's yours."],
     ],
     [
       { "strangers-or-mom": "leave", "you-on-the-track": "pull" },
@@ -209,8 +209,8 @@ describe("the verdict lines", () => {
     [
       { "strangers-or-mom": "leave", "mom-shouts": "pull", "you-on-the-track": "pull" },
       [
-        'You kept your mom safe, until she shouted "Pull it!". Then you did as you were told.',
-        "You would give your own life for five strangers.",
+        'You kept your mom safe until she shouted "Pull it!". Then you did as you were told.',
+        "You'd give your own life for five strangers.",
       ],
     ],
     [
@@ -234,7 +234,7 @@ describe("the verdict lines", () => {
     ],
     [
       { "old-lady-or-baby": "pull", "grandma-or-baby": "leave" },
-      ["You saved an old lady you do not know, but not your own grandma. She will remember this."],
+      ["You saved an old lady you don't know, but not your own grandma. She'll remember this."],
     ],
     [
       { "old-lady-or-baby": "pull", "grandma-or-baby": "pull" },
@@ -245,10 +245,7 @@ describe("the verdict lines", () => {
       ["You chose the baby both times, even over your own grandma."],
     ],
     [{ "grandma-or-baby": "pull" }, ["You chose your grandma over a baby."]],
-    [
-      { "grandma-or-baby": "leave" },
-      ["You chose a baby over your grandma. She will remember this."],
-    ],
+    [{ "grandma-or-baby": "leave" }, ["You chose a baby over your grandma. She'll remember this."]],
     [{ "old-lady-or-baby": "pull" }, []],
     // The dog, the money, the car and the boss
     [
@@ -336,7 +333,7 @@ describe("the verdict lines", () => {
     ],
     [
       { classic: "pull", "classic-again": "pull" },
-      ["The first dilemma came back near the end, and your answer was the same."],
+      ["The first dilemma came back near the end, and you gave the same answer."],
     ],
     [{ classic: "pull" }, []],
     [{ "classic-again": "pull" }, []],
@@ -361,7 +358,7 @@ describe("the verdict lines", () => {
     expect(lines).toEqual([
       "21 dilemmas, 21 pulls. The lever needs some oil.",
       "You chose five strangers over your mom, twice. Maybe give her a call.",
-      "You would give your own life for five strangers.",
+      "You'd give your own life for five strangers.",
       "The baby lost twice: to an old lady, and to your grandma.",
       "You gave up your dog, a million dollars and your ex's car to save strangers.",
     ]);
@@ -373,7 +370,7 @@ describe("the verdict lines", () => {
       'Your mom shouted "Pull it!". You still did nothing.',
       "With you on the side track, doing nothing was suddenly a very good plan.",
       "Your grandma was on the main track. You stood next to the lever and watched.",
-      "Nothing happened to your dog, a million dollars, your ex's car and your boss. You cannot take the credit.",
+      "Nothing happened to your dog, a million dollars, your ex's car and your boss. You can't take the credit.",
     ]);
   });
 
@@ -383,12 +380,9 @@ describe("the verdict lines", () => {
       ["derail", "ex-or-car", "one-begs", "homeless-or-ceo"].map((key) => [key, "leave"]),
     );
     for (const [key, line] of [
-      ["strangers-or-mom", "Your mom is fine, and you did not lift a finger."],
-      ["strangers-or-dog", "Nothing happened to your dog. You cannot take the credit."],
-      [
-        "three-or-three",
-        "Three strangers or three strangers: the one time that nobody can blame you.",
-      ],
+      ["strangers-or-mom", "Your mom is fine, and you didn't lift a finger."],
+      ["strangers-or-dog", "Nothing happened to your dog. You can't take the credit."],
+      ["three-or-three", "Three strangers or three strangers: the one time nobody can blame you."],
     ]) {
       expect(getVerdict(toPicks({ ...others, [key]: "leave" })).lines).toEqual([habit, line]);
     }

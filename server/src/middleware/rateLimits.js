@@ -45,7 +45,7 @@ export const reportLimit = rateLimit({
 export const voteLimit = rateLimit({
   windowMs: ONE_MINUTE,
   limit: 60,
-  message: { error: "You voted very fast. Wait a minute and try again." },
+  message: { error: "You're voting too fast. Wait a minute and try again." },
 });
 
 // And nobody votes for hours: 300 are 14 whole games from one address.

@@ -451,7 +451,7 @@ test("after a vote that fails, the mom shouts again", async () => {
   });
   await waitForPictures(page);
   await getAnswer(page, "top").click();
-  await page.getByText(/Could not reach the server/).waitFor();
+  await page.getByText(/Couldn't reach the server/).waitFor();
   await page.waitForTimeout(BUBBLE_MS);
   assert.equal(await getBubbleOpacity(page), 1);
   await page.context().close();

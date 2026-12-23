@@ -4,10 +4,10 @@ import { messageBox } from "../../styles/classes.js";
 // The rules that every question of the game follows, in short.
 const rules = [
   "A trolley needs something to hit: people, animals, things. Not an idea.",
-  "It is clear at the first read. No backstory.",
+  "It's clear on the first read. No backstory.",
   "It stings: your mom, your boss, somebody who begs.",
-  "It is a fair fight: a job against a job, not a scientist against strangers.",
-  "1 to 5 on each track. No coin flips, no maybe.",
+  "It's a fair fight: a job against a job, not a scientist against strangers.",
+  "1 to 5 on each track. No coin flips, no maybes.",
 ];
 
 const examples = [

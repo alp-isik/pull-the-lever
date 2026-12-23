@@ -20,10 +20,10 @@ afterEach(() => {
 });
 
 test("a message goes away again, so nobody finds an old error later", () => {
-  announce("Could not reach the server.", true);
+  announce("Couldn't reach the server.", true);
   announce("Thanks!");
   vi.advanceTimersByTime(READ_MS);
-  expect(regions[ALERT_REGION_ID].textContent).toBe("Could not reach the server.");
+  expect(regions[ALERT_REGION_ID].textContent).toBe("Couldn't reach the server.");
   expect(regions[STATUS_REGION_ID].textContent).toBe("Thanks!");
 
   vi.advanceTimersByTime(LONG_AFTER_MS);

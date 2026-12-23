@@ -10,11 +10,11 @@ import { hideRide } from "../scene/tram/rideControl.js";
 const TEXTS = {
   broken: {
     title: "This link took the wrong track.",
-    text: "A part of it got lost on the way. Ask your friend to send it again. Or play first: your answers stay, so you can compare them later.",
+    text: "Part of it got lost on the way. Ask your friend to send it again, or play first: your answers stay, so you can compare later.",
   },
   old: {
     title: "This link is from an older game.",
-    text: "All the dilemmas in it have changed since then, so there is nothing to compare. Play the new ones, and ask your friend to do the same.",
+    text: "All the dilemmas in it have changed since then, so there's nothing to compare. Play the new ones, and ask your friend to do the same.",
   },
 };
 

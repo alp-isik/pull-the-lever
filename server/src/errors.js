@@ -18,9 +18,9 @@ function getClientMessage(error) {
     return "This request is too big. Send less text and try again.";
   }
   if (error.status === 404) {
-    return "The server could not find this.";
+    return "The server couldn't find this.";
   }
-  return "The server could not read this request. Reload the page and try again.";
+  return "The server couldn't read this request. Reload the page and try again.";
 }
 
 // Send client errors (4xx) with their message. Hide the details of server errors (5xx).

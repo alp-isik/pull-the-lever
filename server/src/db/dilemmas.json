@@ -40,7 +40,7 @@
     "pullTheLever": {
       "trackLabel": "1 baby",
       "peopleOnTrack": 1,
-      "outcome": "The baby is gone. Grandma does not thank you."
+      "outcome": "The baby is gone. Grandma doesn't thank you."
     }
   },
   {
@@ -49,7 +49,7 @@
     "doNothing": {
       "trackLabel": "3 strangers",
       "peopleOnTrack": 3,
-      "outcome": "Three people are gone. It was not your idea."
+      "outcome": "Three people are gone. It wasn't your idea."
     },
     "pullTheLever": {
       "trackLabel": "3 strangers",
@@ -63,7 +63,7 @@
     "doNothing": {
       "trackLabel": "1 robber",
       "peopleOnTrack": 1,
-      "outcome": "The robber is gone. Your boss sees you on Monday."
+      "outcome": "The robber is gone. Your boss will see you on Monday."
     },
     "pullTheLever": {
       "trackLabel": "Your boss",
@@ -97,13 +97,13 @@
     "pullTheLever": {
       "trackLabel": "1 teenager",
       "peopleOnTrack": 1,
-      "outcome": "The teenager is gone. The prank did not go as planned."
+      "outcome": "The teenager is gone. The prank didn't go as planned."
     },
     "credit": "Based on Judith Jarvis Thomson, 1976"
   },
   {
     "key": "stranger-or-money",
-    "text": "One stranger is on the main track. On the side track lies a million dollars, and it is yours if the trolley misses it.",
+    "text": "A stranger is on the main track. A million dollars is on the side track, and it's yours if the trolley misses it.",
     "doNothing": {
       "trackLabel": "1 stranger",
       "peopleOnTrack": 1,
@@ -131,7 +131,7 @@
   },
   {
     "key": "stranger-or-car",
-    "text": "One stranger is on the main track. Your ex's brand new car is parked on the side track.",
+    "text": "A stranger is on the main track. Your ex's brand-new car is parked on the side track.",
     "doNothing": {
       "trackLabel": "1 stranger",
       "peopleOnTrack": 1,
@@ -177,12 +177,12 @@
     "doNothing": {
       "trackLabel": "Your brother",
       "peopleOnTrack": 1,
-      "outcome": "Your brother is gone. It is what he asked for."
+      "outcome": "Your brother is gone. It's what he asked for."
     },
     "pullTheLever": {
       "trackLabel": "His husband",
       "peopleOnTrack": 1,
-      "outcome": "Your brother's husband is gone. It is what he asked for."
+      "outcome": "Your brother's husband is gone. It's what he asked for."
     }
   },
   {
@@ -234,7 +234,7 @@
     "doNothing": {
       "trackLabel": "5 strangers",
       "peopleOnTrack": 5,
-      "outcome": "Five strangers are gone. Mom asks if you have eaten."
+      "outcome": "Five strangers are gone. Mom asks if you've eaten."
     },
     "pullTheLever": {
       "trackLabel": "Your mom",
@@ -267,7 +267,7 @@
     "pullTheLever": {
       "trackLabel": "2 passengers",
       "peopleOnTrack": 2,
-      "outcome": "Two passengers are gone. They had paid for a ticket."
+      "outcome": "Two passengers are gone. They even had tickets."
     },
     "credit": "Based on the Moral Machine, 2018"
   },
@@ -277,12 +277,12 @@
     "doNothing": {
       "trackLabel": "5 people",
       "peopleOnTrack": 5,
-      "outcome": "Five people are gone. You knew the question."
+      "outcome": "Five people are gone. You knew what was coming."
     },
     "pullTheLever": {
       "trackLabel": "1 person",
       "peopleOnTrack": 1,
-      "outcome": "One person is gone. It did not get easier."
+      "outcome": "One person is gone. It didn't get any easier."
     }
   },
   {

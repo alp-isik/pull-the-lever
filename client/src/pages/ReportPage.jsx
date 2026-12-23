@@ -19,15 +19,15 @@ export default function ReportPage() {
 
   return (
     <TextPage
-      title="Something broken?"
-      intro="What went wrong, and what did you do just before it?"
+      title="Report a problem"
+      intro="What went wrong, and what were you doing just before?"
     >
       <TextForm
         draftKey="reportDraft"
         label="The problem"
         placeholder="I pulled the lever, and the trolley…"
         maxLength={MAX_REPORT_LENGTH}
-        blankMessage="Write what went wrong first."
+        blankMessage="First, write what went wrong."
         thanks="Thanks! Your report is on its way."
         onSend={(text) => sendReport(text, facts)}
       >

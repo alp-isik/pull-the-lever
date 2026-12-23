@@ -26,7 +26,7 @@ export function commentAgreement({ agreed, total }, kind) {
   }
   if (agreed === total) {
     return kind === "ask"
-      ? "Is this your own link? Then of course. If not, you found your twin."
+      ? "Is this your own link? That explains it. If not, you found your twin."
       : "Not one fight. You found your twin.";
   }
   if (agreed === 0) {
@@ -101,7 +101,7 @@ const SPLIT = ["Keep arguing.", "Nobody wins this one.", "Settle it over coffee.
 // What the other players say about a fight. pick: from the summary. index: of the fight.
 export function judgeFight({ category, agreePercent, agreeVotes, totalVotes }, index) {
   if (category === "notEnoughData") {
-    return "Too few people have voted on this one to say who is right.";
+    return "Too few people have voted on this one to say who's right.";
   }
   if (category === "closeCall") {
     return `People are split on this one too. ${SPLIT[index]}`;

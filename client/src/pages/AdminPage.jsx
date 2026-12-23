@@ -270,7 +270,7 @@ export default function AdminPage() {
 
             <TabPanel tabKey="dilemmas" activeTab={activeTab}>
               {addedNumber > 0 && (
-                <Notice>Added. It is dilemma {addedNumber}, the last one in the list.</Notice>
+                <Notice>Added. It's dilemma {addedNumber}, the last one in the list.</Notice>
               )}
               <p className="text-sm text-muted">In play order. Players get them from the top.</p>
               <DilemmaList
@@ -283,7 +283,7 @@ export default function AdminPage() {
 
             <TabPanel tabKey="suggestions" activeTab={activeTab}>
               <p className="text-sm text-muted">
-                Ideas from players, oldest first. Delete one when you are done with it.
+                Ideas from players, oldest first. Delete one when you're done with it.
               </p>
               <MessageList
                 messages={suggestions}
@@ -295,12 +295,12 @@ export default function AdminPage() {
 
             <TabPanel tabKey="reports" activeTab={activeTab}>
               <p className="text-sm text-muted">
-                Problems from players, oldest first. Delete one when you are done with it.
+                Problems from players, oldest first. Delete one when you're done with it.
               </p>
               <MessageList
                 messages={reports.map((report) => toReportMessage(report, dilemmas))}
                 itemKind="report"
-                emptyNote='No reports yet. Players send them from the "Something broken?" link.'
+                emptyNote='No reports yet. Players send them from the "Report a problem" link.'
                 onDelete={(id) => deleteItem(id, deleteReport, setReports)}
               />
             </TabPanel>

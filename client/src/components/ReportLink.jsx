@@ -7,7 +7,7 @@ import { quietLink } from "../styles/classes.js";
 export default function ReportLink({ from }) {
   return (
     <Link to={pagePaths.report} state={{ from }} className={quietLink}>
-      Something broken?
+      Report a problem
     </Link>
   );
 }

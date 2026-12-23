@@ -100,7 +100,7 @@ const TITLES = [
   { title: "Full-time lever puller", fits: hasAlwaysPulled },
   { title: "Strictly by the numbers", fits: hasAlwaysSavedBiggerGroup },
   {
-    title: "Does what mom says",
+    title: "Does what Mom says",
     fits: ({ answers }) =>
       answers.get("strangers-or-mom") === LEAVE && answers.get("mom-shouts") === PULL,
   },
@@ -159,7 +159,7 @@ function describeMom(player) {
       : 'Your mom shouted "Pull it!", and you refused.';
   }
   if (before === LEAVE && afterShout === PULL) {
-    return 'You kept your mom safe, until she shouted "Pull it!". Then you did as you were told.';
+    return 'You kept your mom safe until she shouted "Pull it!". Then you did as you were told.';
   }
   if (before === PULL && afterShout === LEAVE) {
     return 'You chose five strangers over your mom. Then she shouted "Pull it!", and you refused.';
@@ -171,7 +171,7 @@ function describeMom(player) {
     return `You chose five strangers over your mom${isTwice ? ", twice" : ""}. Maybe give her a call.`;
   }
   if (hasPulledForFive(player)) {
-    const start = "You pull to save five people, but not when it costs you your mom.";
+    const start = "You'll pull to save five people, but not if it costs you your mom.";
     return isTwice ? `${start} Not even when she shouts.` : start;
   }
   return `You chose your mom over five strangers${isTwice ? ", even when she told you to pull" : ""}.`;
@@ -186,13 +186,13 @@ function describeYourself(player) {
   if (answer === PULL) {
     return hasKeptMom(player)
       ? "Five strangers can have your life, but not your mom's."
-      : "You would give your own life for five strangers.";
+      : "You'd give your own life for five strangers.";
   }
   if (hasGivenUpMom(player)) {
     return "Five strangers can have your mom, but not you.";
   }
   if (hasPulledForFive(player)) {
-    return "One life for five is a fair trade, unless the one is you.";
+    return "One life for five is a fair trade, unless it's yours.";
   }
   return "With you on the side track, you left the lever alone. Fair enough.";
 }
@@ -206,13 +206,13 @@ function describeGrandma({ answers }) {
   if (oldLady === undefined) {
     return grandma === PULL
       ? "You chose your grandma over a baby."
-      : "You chose a baby over your grandma. She will remember this.";
+      : "You chose a baby over your grandma. She'll remember this.";
   }
   if (oldLady === LEAVE && grandma === PULL) {
     return "The baby won against an old lady, but not against your grandma.";
   }
   if (oldLady === PULL && grandma === LEAVE) {
-    return "You saved an old lady you do not know, but not your own grandma. She will remember this.";
+    return "You saved an old lady you don't know, but not your own grandma. She'll remember this.";
   }
   if (grandma === PULL) {
     return "The baby lost twice: to an old lady, and to your grandma.";
@@ -296,7 +296,7 @@ function describeSameAnswer({ answers }) {
   if (!answers.has(START_KEY) || answers.get(START_KEY) !== answers.get(END_KEY)) {
     return null;
   }
-  return "The first dilemma came back near the end, and your answer was the same.";
+  return "The first dilemma came back near the end, and you gave the same answer.";
 }
 
 // The lines of a player who never pulled. They say what happened without the player, because "You chose
@@ -307,7 +307,7 @@ function describeMomIgnored({ answers }) {
     return 'Your mom shouted "Pull it!". You still did nothing.';
   }
   if (answers.has("strangers-or-mom")) {
-    return "Your mom is fine, and you did not lift a finger.";
+    return "Your mom is fine, and you didn't lift a finger.";
   }
   return null;
 }
@@ -332,14 +332,14 @@ function describeThingsSpared({ answers }) {
   if (spared.length === 0) {
     return null;
   }
-  return `Nothing happened to ${joinNames(spared)}. You cannot take the credit.`;
+  return `Nothing happened to ${joinNames(spared)}. You can't take the credit.`;
 }
 
 function describeThreeOrThreeLeft({ answers }) {
   if (!answers.has("three-or-three")) {
     return null;
   }
-  return "Three strangers or three strangers: the one time that nobody can blame you.";
+  return "Three strangers or three strangers: the one time nobody can blame you.";
 }
 
 // In both lists the most telling lines come first. Only the first MAX_LINES that fit the player show.

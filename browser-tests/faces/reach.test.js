@@ -151,7 +151,7 @@ test("after a vote that failed the lever goes back, and then the hand is free ag
   await page.waitForTimeout(WHOLE_WAY_MS);
   await recordFrames(page);
   await getPull(page).click();
-  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.locator("main").getByText("Couldn't reach the server.").waitFor();
   await page.waitForTimeout(1200);
   assert.equal(await getFrame(page), GRIP);
   assertSmallSteps((await getFrames(page)).slice(1));
@@ -176,7 +176,7 @@ test("a lever that goes back late: the hand waits for it", async () => {
   await page.waitForTimeout(WHOLE_WAY_MS);
   await recordFrames(page);
   await getPull(page).click();
-  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.locator("main").getByText("Couldn't reach the server.").waitFor();
   await page.waitForTimeout(1500);
   assertSmallSteps((await getFrames(page)).slice(1));
   assert.equal(await getFrame(page), GRIP);

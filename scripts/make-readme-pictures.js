@@ -24,7 +24,7 @@ const ANIMATION_DILEMMA = "stranger-or-car";
 const STILL_DILEMMA = "stranger-or-money";
 
 // The player of the end screen leaves the lever in these dilemmas and pulls it in all the others.
-// The verdict is then "Does what mom says".
+// The verdict is then "Does what Mom says".
 const LEFT_DILEMMAS = [
   "old-lady-or-baby",
   "three-or-three",

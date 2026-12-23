@@ -16,11 +16,11 @@ import ShareResult from "../share/ShareResult.jsx";
 // What the button says after the copy, with the photo saved and without a photo.
 const PHOTO_AND_TEXT = {
   message: "Photo saved, text copied. Paste both in a chat.",
-  failure: "Photo saved. Could not copy the text. Select it below and copy it.",
+  failure: "Photo saved. Couldn't copy the text. Select it below and copy it yourself.",
 };
 const ONLY_TEXT = {
   message: "Copied. Paste it in a chat.",
-  failure: "Could not copy. Select the text below and copy it.",
+  failure: "Couldn't copy it. Select the text below and copy it yourself.",
 };
 
 // What the big button gives, and to whom.

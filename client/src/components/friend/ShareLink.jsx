@@ -10,7 +10,7 @@ import { rememberSentLink } from "./savedFriend.js";
 
 const COPY_TEXTS = {
   message: "Link copied. Paste it in a chat.",
-  failure: "Could not copy. Select the text below and copy it.",
+  failure: "Couldn't copy it. Select the text below and copy it yourself.",
 };
 
 const TEXTS = {

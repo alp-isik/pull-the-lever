@@ -1,4 +1,4 @@
-// The end screen: playing again, the three numbers, sharing the photo, and the page “What we save”.
+// The end screen: playing again, the three numbers, sharing the photo, and the page “What the game saves”.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vote } from "../../scripts/start-game.js";
@@ -105,14 +105,14 @@ test("Play again asks first, deletes the answers and starts with another tram", 
 
   await card(/Pull it/).click();
   await card(/Next dilemma/).waitFor();
-  assert.match(await page.locator("main").innerText(), /You are the first to answer this one/);
+  assert.match(await page.locator("main").innerText(), /You're the first to answer this one/);
   assert.equal(await Vote.count(), 1);
 });
 
 test("the three numbers show only when a dilemma has 5 votes", async () => {
   await openEndScreen();
   const main = page.locator("main");
-  assert.match(await main.innerText(), /You are one of the first players/);
+  assert.match(await main.innerText(), /You're one of the first players/);
   assert.equal(await main.getByText("Mainstream", { exact: true }).count(), 0);
 
   const [{ dilemmaId, optionId }] = await Vote.findAll({ raw: true });
@@ -148,8 +148,8 @@ test("sharing opens the share menu of the device, and a closed menu is not an er
     };
   });
   // The button looks for the menu when it is drawn, so leave the end screen and come back.
-  await page.getByRole("link", { name: "What we save" }).click();
-  await waitForFocus("What we save");
+  await page.getByRole("link", { name: "What the game saves" }).click();
+  await waitForFocus("What the game saves");
   await page.goBack();
   const share = card("Share the photo");
   await share.click();
@@ -228,7 +228,7 @@ test("without a share menu for pictures, the photo is saved, and the text goes t
 
   await page.evaluate(() => (window.isBlocked = true));
   await save.click();
-  assert.equal(await page.getByLabel("Could not copy the text.").inputValue(), text);
+  assert.equal(await page.getByLabel("Couldn't copy the text.").inputValue(), text);
 
   // A picture in the photo does not load: the text goes out alone.
   await page.evaluate(() => {
@@ -243,28 +243,28 @@ test("without a share menu for pictures, the photo is saved, and the text goes t
   await page.locator("main").getByText("Copied. Paste it in a chat.").waitFor();
 });
 
-test("What we save opens from the front page and from the end screen", async () => {
+test("What the game saves opens from the front page and from the end screen", async () => {
   await openEndScreen();
-  await page.getByRole("link", { name: "What we save" }).click();
-  await waitForFocus("What we save");
+  await page.getByRole("link", { name: "What the game saves" }).click();
+  await waitForFocus("What the game saves");
   await page.goBack();
   await playAgain().waitFor();
 
   await page.getByRole("link", { name: "Pull the Lever" }).click();
-  await page.getByRole("link", { name: "What we save" }).click();
-  await waitForFocus("What we save");
+  await page.getByRole("link", { name: "What the game saves" }).click();
+  await waitForFocus("What the game saves");
 });
 
 const deleteMyAnswers = () => page.getByRole("button", { name: "Delete my answers" });
 
-test("What we save deletes the answers of a player in the middle of a game", async () => {
+test("What the game saves deletes the answers of a player in the middle of a game", async () => {
   await openPage("/");
   const [{ id, options }] = await (await page.request.get(`${origin}/api/dilemmas`)).json();
   const data = { optionId: options[0].id };
   await page.request.post(`${origin}/api/dilemmas/${id}/votes`, { data });
   await page.reload();
   await page.getByRole("link", { name: "Continue (1 of 2)" }).waitFor();
-  await page.getByRole("link", { name: "What we save" }).click();
+  await page.getByRole("link", { name: "What the game saves" }).click();
 
   await deleteMyAnswers().press("Enter");
   assert.equal(await getFocusedText(), "Cancel");
@@ -275,7 +275,7 @@ test("What we save deletes the answers of a player in the middle of a game", asy
   await page.route("**/api/players/me", (route) => route.abort());
   await page.keyboard.press("Enter");
   await card("Delete them").click();
-  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.locator("main").getByText("Couldn't reach the server.").waitFor();
   assert.equal(await Vote.count(), 1);
 
   await page.unroute("**/api/players/me");
@@ -289,7 +289,7 @@ test("What we save deletes the answers of a player in the middle of a game", asy
   await page.getByRole("link", { name: "Play", exact: true }).waitFor();
 });
 
-test("What we save: a player without answers can press the button too", async () => {
+test("What the game saves: a player without answers can press the button too", async () => {
   await openPage("/privacy", PHONE);
   await deleteMyAnswers().click();
   await card("Delete them").click();
@@ -301,7 +301,7 @@ test("a Play again that fails keeps the answers, and works at the next try", asy
   await page.route("**/api/players/me", (route) => route.abort());
   await playAgain().click();
   await card("Delete and play again").click();
-  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.locator("main").getByText("Couldn't reach the server.").waitFor();
   assert.equal(await getFocusedText(), "Delete and play again");
   assert.equal(await Vote.count(), 2);
 
@@ -314,7 +314,7 @@ test("a Play again that fails keeps the answers, and works at the next try", asy
 test("a double click on Play again deletes nothing, and its question moves nothing", async () => {
   for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
     await openEndScreen(viewport);
-    const report = page.getByRole("link", { name: "Something broken?" });
+    const report = page.getByRole("link", { name: "Report a problem" });
     await playAgain().scrollIntoViewIfNeeded();
     const before = await report.boundingBox();
     await playAgain().dblclick();

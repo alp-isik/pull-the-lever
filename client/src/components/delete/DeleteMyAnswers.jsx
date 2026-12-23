@@ -4,7 +4,7 @@ import Notice from "../Notice.jsx";
 import DeleteQuestion from "./DeleteQuestion.jsx";
 import useDeleteAnswers from "./useDeleteAnswers.js";
 
-// The button on the page "What we save" that deletes the player's answers at any moment, also in the
+// The button on the page "What the game saves" that deletes the player's answers at any moment, also in the
 // middle of a game.
 export default function DeleteMyAnswers() {
   const [isDeleted, setIsDeleted] = useState(false);
@@ -35,7 +35,7 @@ export default function DeleteMyAnswers() {
         </button>
         {isAsking && (
           <DeleteQuestion
-            question="This deletes all your answers. You cannot get them back."
+            question="This deletes all your answers. You can't get them back."
             confirmLabel="Delete them"
             isDeleting={isDeleting}
             onConfirm={deleteAnswers}

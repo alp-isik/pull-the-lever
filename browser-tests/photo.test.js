@@ -306,6 +306,6 @@ test("the picture to share is 1200 x 630, also at night, and says I", async () =
     "Also my ex's car twice and a million dollars.",
     "ME",
     "Pull the Lever",
-    "Does what mom says.",
+    "Does what Mom says.",
   ]);
 });

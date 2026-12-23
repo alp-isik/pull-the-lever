@@ -80,8 +80,7 @@ export default function Comparison({ friend, dilemmas, picks }) {
           {comment && <p className="text-lg text-pretty text-muted">{comment}</p>}
           {hasGameChanged && (
             <p className="text-sm text-pretty text-muted">
-              Some dilemmas changed between your two games. Only the ones that you both answered
-              count.
+              Some dilemmas changed between your two games. Only the ones you both answered count.
             </p>
           )}
         </div>

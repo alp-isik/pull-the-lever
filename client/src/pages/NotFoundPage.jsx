@@ -10,7 +10,7 @@ export default function NotFoundPage() {
   usePageTitle(pageTexts.notFound.title);
 
   return (
-    <MessagePage title="This track goes nowhere." text="There is no page at this address.">
+    <MessagePage title="This track goes nowhere." text="There's no page at this address.">
       <Link to={pagePaths.home} className={largePrimaryButton}>
         Back to the start
       </Link>
