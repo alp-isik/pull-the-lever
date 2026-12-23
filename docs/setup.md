@@ -37,7 +37,7 @@ Run these from the project root.
 | `npm run speed`           | Measures the load, the download sizes and the frames of the Play page on a slow phone. Needs Google Chrome, and a build first.                                                   |
 | `npm run readme:pictures` | Builds the game and takes every picture of the README again, with demo votes in memory. Needs Google Chrome and [ffmpeg](https://ffmpeg.org). Run it after a change to the look. |
 
-With `npm run dev`, the Play page has a small button “Skip to the end”: it answers the open dilemmas with random picks. The built game does not have it.
+With `npm run dev`, the Play page has a small button “Skip to the end”: it answers the open dilemmas with random picks. The address `/play?end` does the same. The built game has neither.
 
 To play on a phone in the same Wi-Fi: `npm run dev -w server`, and in a second terminal `npm run dev -w client -- --host`.
 
