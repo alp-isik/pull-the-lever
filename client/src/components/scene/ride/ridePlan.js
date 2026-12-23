@@ -2,18 +2,7 @@
 // (at, in ms) in place of an offset. The times and the way: rideTimes.js. playRide.js plays the points.
 import { PASSENGER_SCALE } from "../geometry.js";
 import { HIDDEN } from "../pictures/sprites.js";
-import {
-  AWAY,
-  BACK,
-  FRAMES_PER_STEP,
-  getAwayDust,
-  getAwaySteps,
-  getAwayWay,
-  getBackDust,
-  getBackSteps,
-  getBackWay,
-  STEP_FRAMES,
-} from "./rideTimes.js";
+import { FRAMES_PER_STEP, STEP_FRAMES } from "./rideTimes.js";
 
 // How he hops: this high, in units of his full size, and how wide and high he gets on the way. The door is
 // narrower than he is.
@@ -29,6 +18,9 @@ const STEP_HEIGHT = 13;
 // While a shoe stands on its spot, his body goes on over it by this share of the step, and he is about this high.
 // So he does not stop at each step.
 const CARRY = 0.45;
+// Along the track his steps are leaps, so there it is less, and he leans into the run all the time, in degrees.
+const ALONG_CARRY = 0.2;
+const ALONG_LEAN = 14;
 const BODY_HEIGHT = 130;
 // He leans back while he slides to a stop, and comes upright with a small bounce.
 const LEAN_BACK = "rotate(9deg)";
@@ -60,12 +52,12 @@ const place = ({ at, x, y, scale }) => ({
 });
 
 // The pictures of a run by their time. The first one is him in the air, the last of the two steps before.
-function getRunFrames(steps, name) {
+function getRunFrames(steps) {
   const count = 2 * FRAMES_PER_STEP;
-  return steps.flatMap(({ at, end }, step) =>
+  return steps.flatMap(({ at, end, frames }, step) =>
     STEP_FRAMES.map(({ from, frame }) => ({
       at: at + (end - at) * from,
-      picture: `${name}-${((step * FRAMES_PER_STEP + frame + count - 1) % count) + 1}`,
+      picture: `${frames}-${((step * FRAMES_PER_STEP + frame + count - 1) % count) + 1}`,
     })),
   );
 }
@@ -73,11 +65,14 @@ function getRunFrames(steps, name) {
 // How his body moves over his shoes: up and down through the air, and forward over the shoe that stands. Both turn
 // around the shoes, so those stay on their spot.
 function getRunMoves(steps) {
-  return steps.flatMap(({ at, lands, end, from, to }) => {
+  return steps.flatMap(({ at, lands, end, from, to, frames }) => {
+    const isAlong = frames === "along";
+    const carried = isAlong ? ALONG_CARRY : CARRY;
+    const runLean = isAlong ? -ALONG_LEAN : 0;
     const carry = (share) => {
-      const x = ((to.x - from.x) / to.scale) * CARRY * share;
-      const y = ((to.y - from.y) / to.scale) * CARRY * share;
-      const lean = (-Math.atan(x / BODY_HEIGHT) * 180) / Math.PI;
+      const x = ((to.x - from.x) / to.scale) * carried * share;
+      const y = ((to.y - from.y) / to.scale) * carried * share;
+      const lean = runLean - (Math.atan(x / BODY_HEIGHT) * 180) / Math.PI;
       return `skewX(${lean}deg) scaleY(${1 - y / BODY_HEIGHT})`;
     };
     const lift = (height, share) => `translateY(${-height}px) ${carry(share)}`;
@@ -118,6 +113,11 @@ function getDustMoves(way, puffs) {
   );
 }
 
+const getStartle = (at) => [
+  { at, transform: "none", easing: "ease-out" },
+  { at: at + 45, transform: `translateY(${-STARTLE}px)`, easing: "ease-in" },
+];
+
 // The points of the arm from one time to another: from side to side.
 function getWave(from, to) {
   const count = Math.floor((to - from) / WAVE_MS);
@@ -129,147 +129,146 @@ function getWave(from, to) {
 }
 
 // Each part: what shows when. pictures: { at, picture }, for the pictures of a group, where a null shows none.
-// moves: the points of an element. player: see rideTimes.js.
-export const getAwayPlan = (player, steps = getAwaySteps(player)) => ({
+// moves: the points of an element. The parameter is the run: see makeRunAway and getRunBack.
+export const getAwayPlan = ({ times, steps, spots, dust }) => ({
   pictures: {
     ".scene-rider-body": [
-      { at: 0, picture: "look" },
-      { at: AWAY.windUp, picture: "wind-up" },
-      ...getRunFrames(steps, "away"),
-      { at: AWAY.hop, picture: "hop-in" },
-      { at: AWAY.inside, picture: null },
+      ...(times.look === undefined ? [] : [{ at: times.look, picture: "look" }]),
+      { at: times.windUp, picture: "wind-up" },
+      ...getRunFrames(steps),
+      { at: times.hop, picture: "hop-in" },
+      { at: times.inside, picture: null },
     ],
     ".scene-rider-inside": [
       { at: 0, picture: null },
-      { at: AWAY.inside, picture: "hop-in" },
-      { at: AWAY.doorIsShut, picture: null },
+      { at: times.inside, picture: "hop-in" },
+      { at: times.doorIsShut, picture: null },
     ],
     ".scene-rider-face": [
       { at: 0, picture: null },
-      { at: AWAY.face, picture: "smile" },
+      { at: times.face, picture: "smile" },
     ],
     ".scene-rider-arm": [
       { at: 0, picture: null },
-      { at: AWAY.face, picture: "arm" },
+      { at: times.face, picture: "arm" },
     ],
   },
   moves: {
-    ".scene-rider": getAwayWay(player).map(place),
+    ".scene-rider": spots.map(place),
     ".scene-rider-shadow": [
       ...getShadowMoves(steps),
-      { at: AWAY.hop, opacity: 1, transform: "none" },
-      { at: AWAY.hop + 70, opacity: 0, transform: "scale(0.6)" },
+      { at: times.hop, opacity: 1, transform: "none" },
+      { at: times.hop + 70, opacity: 0, transform: "scale(0.6)" },
     ],
-    ...getDustMoves("away", getAwayDust(player)),
+    ...getDustMoves("away", dust),
     ".scene-rider-body": [
-      { at: 0, transform: "none", easing: "ease-out" },
-      { at: 45, transform: `translateY(${-STARTLE}px)`, easing: "ease-in" },
-      { at: AWAY.windUp, transform: "none", easing: "ease-out" },
-      { at: AWAY.run - 40, transform: WIND_UP, easing: "ease-in" },
-      { at: AWAY.run - 1, transform: SHOOT_OFF },
+      ...(times.look === undefined ? [] : getStartle(times.look)),
+      { at: times.windUp, transform: "none", easing: "ease-out" },
+      { at: times.run - 40, transform: WIND_UP, easing: "ease-in" },
+      { at: times.run - 1, transform: SHOOT_OFF },
       ...getRunMoves(steps),
-      { at: AWAY.hop, transform: SQUAT, easing: "ease-out" },
-      { at: AWAY.hop + 110, transform: `translateY(${-HOP_HEIGHT}px) ${THIN}`, easing: "ease-in" },
-      { at: AWAY.inside, transform: THIN },
+      { at: times.hop, transform: SQUAT, easing: "ease-out" },
+      { at: times.hop + 110, transform: `translateY(${-HOP_HEIGHT}px) ${THIN}`, easing: "ease-in" },
+      { at: times.inside, transform: THIN },
     ],
     // Behind the frame of the door he gets round again.
     ".scene-rider-inside": [
-      { at: AWAY.inside, transform: `scale(${PASSENGER_SCALE}) ${THIN}`, easing: "ease-out" },
-      { at: AWAY.inside + 60, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}` },
-      { at: AWAY.doorIsShut, transform: `scale(${PASSENGER_SCALE})` },
+      { at: times.inside, transform: `scale(${PASSENGER_SCALE}) ${THIN}`, easing: "ease-out" },
+      { at: times.inside + 60, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}` },
+      { at: times.doorIsShut, transform: `scale(${PASSENGER_SCALE})` },
     ],
     ".scene-door-leaf": [
-      { at: AWAY.doorOpens, transform: "none", easing: "ease-out" },
-      { at: AWAY.hop, transform: `scaleX(${FOLDED})` },
-      { at: AWAY.inside + 20, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
-      { at: AWAY.doorIsShut, transform: "none" },
+      { at: times.doorOpens, transform: "none", easing: "ease-out" },
+      { at: times.hop, transform: `scaleX(${FOLDED})` },
+      { at: times.inside + 20, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
+      { at: times.doorIsShut, transform: "none" },
     ],
     ".scene-door": jump([
       { at: 0, opacity: HIDDEN },
-      { at: AWAY.doorOpens, opacity: 1 },
-      { at: AWAY.doorIsShut, opacity: HIDDEN },
+      { at: times.doorOpens, opacity: 1 },
+      { at: times.doorIsShut, opacity: HIDDEN },
     ]),
     ".scene-rider-face": [
-      { at: AWAY.face, transform: FACE_DOWN, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" },
-      { at: AWAY.face + 140, transform: "none" },
+      { at: times.face, transform: FACE_DOWN, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" },
+      { at: times.face + 140, transform: "none" },
     ],
     ".scene-rider-arm": [
-      { at: AWAY.wave, transform: ARM_DOWN, easing: "ease-out" },
-      { at: AWAY.wave + 100, transform: ARM_UP, easing: "ease-in-out" },
-      ...getWave(AWAY.wave + 200, AWAY.end),
+      { at: times.wave, transform: ARM_DOWN, easing: "ease-out" },
+      { at: times.wave + 100, transform: ARM_UP, easing: "ease-in-out" },
+      ...getWave(times.wave + 200, times.end),
     ],
   },
 });
 
-export const getBackPlan = (player, steps = getBackSteps(player)) => ({
+export const getBackPlan = ({ times, steps, spots, dust }) => ({
   pictures: {
     ".scene-rider-body": [
       { at: 0, picture: null },
-      { at: BACK.hop, picture: "hop-out" },
-      ...getRunFrames(steps, "back"),
-      { at: BACK.brake, picture: "brake" },
-      { at: BACK.stands, picture: "stand" },
+      { at: times.hop, picture: "hop-out" },
+      ...getRunFrames(steps),
+      { at: times.brake, picture: "brake" },
+      { at: times.stands, picture: "stand" },
     ],
     ".scene-rider-inside": [
       { at: 0, picture: null },
-      { at: BACK.doorOpens, picture: "hop-out" },
-      { at: BACK.hop, picture: null },
+      { at: times.doorOpens, picture: "hop-out" },
+      { at: times.hop, picture: null },
     ],
     ".scene-rider-face": [
       { at: 0, picture: "laugh" },
-      { at: BACK.doorOpens, picture: null },
+      { at: times.doorOpens, picture: null },
     ],
     ".scene-rider-arm": [
       { at: 0, picture: "arm" },
-      { at: BACK.doorOpens, picture: null },
+      { at: times.doorOpens, picture: null },
     ],
   },
   moves: {
-    ".scene-rider": getBackWay(player).map(({ isBrake, ...spot }) =>
+    ".scene-rider": spots.map(({ isBrake, ...spot }) =>
       isBrake ? { ...place(spot), easing: "ease-out" } : place(spot),
     ),
     ".scene-rider-shadow": [
-      { at: BACK.lands - 70, opacity: 0, transform: "scale(0.6)" },
-      { at: BACK.lands - 1, opacity: 1, transform: "none" },
+      { at: times.lands - 70, opacity: 0, transform: "scale(0.6)" },
+      { at: times.lands - 1, opacity: 1, transform: "none" },
       ...getShadowMoves(steps),
     ],
-    ...getDustMoves("back", getBackDust(player)),
+    ...getDustMoves("back", dust),
     ".scene-rider-body": [
-      { at: BACK.hop, transform: THIN, easing: "ease-out" },
-      { at: BACK.hop + 80, transform: `translateY(${-HOP_HEIGHT}px)`, easing: "ease-in" },
-      { at: BACK.lands - 1, transform: SQUAT },
+      { at: times.hop, transform: THIN, easing: "ease-out" },
+      { at: times.hop + 80, transform: `translateY(${-HOP_HEIGHT}px)`, easing: "ease-in" },
+      { at: times.lands - 1, transform: SQUAT },
       ...getRunMoves(steps),
-      { at: BACK.brake, transform: LEAN_BACK, easing: "ease-out" },
-      { at: BACK.stands - 20, transform: "rotate(-3deg)", easing: "ease-in-out" },
+      { at: times.brake, transform: LEAN_BACK, easing: "ease-out" },
+      { at: times.stands - 20, transform: "rotate(-3deg)", easing: "ease-in-out" },
       ...HEAVE.map(({ after, transform }) => ({
-        at: BACK.stands + after,
+        at: times.stands + after,
         transform,
         easing: "ease-in-out",
       })),
     ],
     ".scene-rider-inside": [
-      { at: BACK.doorOpens, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}`, easing: "ease-in" },
-      { at: BACK.hop, transform: `scale(${PASSENGER_SCALE}) ${THIN}` },
+      { at: times.doorOpens, transform: `scale(${PASSENGER_SCALE}) ${SQUAT}`, easing: "ease-in" },
+      { at: times.hop, transform: `scale(${PASSENGER_SCALE}) ${THIN}` },
     ],
     ".scene-door-leaf": [
-      { at: BACK.doorOpens, transform: "none", easing: "ease-out" },
-      { at: BACK.hop, transform: `scaleX(${FOLDED})` },
-      { at: BACK.lands + 60, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
-      { at: BACK.lands + 220, transform: "none" },
+      { at: times.doorOpens, transform: "none", easing: "ease-out" },
+      { at: times.hop, transform: `scaleX(${FOLDED})` },
+      { at: times.lands + 60, transform: `scaleX(${FOLDED})`, easing: "ease-in" },
+      { at: times.lands + 220, transform: "none" },
     ],
     ".scene-door": jump([
       { at: 0, opacity: HIDDEN },
-      { at: BACK.doorOpens, opacity: 1 },
-      { at: BACK.lands + 220, opacity: HIDDEN },
+      { at: times.doorOpens, opacity: 1 },
+      { at: times.lands + 220, opacity: HIDDEN },
     ]),
     ".scene-rider-face": [
-      { at: BACK.faceGone, transform: "none", easing: "ease-in" },
-      { at: BACK.doorOpens, transform: FACE_DOWN },
+      { at: times.faceGone, transform: "none", easing: "ease-in" },
+      { at: times.doorOpens, transform: FACE_DOWN },
     ],
     ".scene-rider-arm": [
-      ...getWave(0, BACK.faceGone - 120),
-      { at: BACK.faceGone - 20, transform: ARM_UP, easing: "ease-in" },
-      { at: BACK.faceGone + 60, transform: ARM_DOWN },
+      ...getWave(0, times.faceGone - 120),
+      { at: times.faceGone - 20, transform: ARM_UP, easing: "ease-in" },
+      { at: times.faceGone + 60, transform: ARM_DOWN },
     ],
   },
 });

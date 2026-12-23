@@ -20,7 +20,7 @@ The people lie tied up across the rails, look at you and try to get loose. Point
 
 After the vote the trolley drives over the picked track. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one question a pull derails the trolley with its two passengers, and a trolley of another city takes over.
 
-At the hit you see what share of players chose the same, and “Next dilemma” drives the trolley on to the next scene. You can answer at once: the trolley drives there first.
+At the hit you see what share of players chose the same, and with “Next dilemma” you catch the trolley to the next one: you run over, squeeze in, wave, and hop out at the next lever. You can answer at once, and any press makes you hurry. When you lie on a track yourself, or the trolley derailed, it drives on without you.
 
 A wrong press? “Rewind” runs the question backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
 

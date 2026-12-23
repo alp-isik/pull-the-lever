@@ -8,6 +8,8 @@ import { flushSync } from "react-dom";
 import { announce } from "../../../browser/announce.js";
 import { prefersReducedMotion } from "../motion/timing.js";
 import { loadBackdrop, loadTram, preloadTram, waitForSprites } from "../pictures/sprites.js";
+import { loadRide } from "../ride/loadRide.js";
+import { getStaging } from "../useStaging.js";
 import { offerRide } from "./rideControl.js";
 import { getNextTram, takeNextTram } from "./trams.js";
 
@@ -18,19 +20,6 @@ const CITY_NAMES = {
   melbourne: "Melbourne",
   countryside: "the countryside",
 };
-
-// The code of the ride with its pictures and sounds, or null when it does not load.
-async function loadRide(hasRider) {
-  try {
-    const ride = await import("../ride/ride.js");
-    if (hasRider) {
-      await ride.loadRide();
-    }
-    return ride;
-  } catch {
-    return null;
-  }
-}
 
 // stageRef: the stage of the scene. tile: its panorama tile, from 0. tramBefore: the tram of the tile before
 // it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of the
@@ -90,10 +79,10 @@ export default function useTramChange({
     await rideTo(newTram, rideCode.current);
   }
 
-  async function rideTo(newTram, { playRide, ...parts }) {
+  async function rideTo(newTram, { playRide, getRuns, ...parts }) {
     // At once, so the motion finds the pictures of the player, and no answer counts any more.
     flushSync(() => {
-      setRideParts(parts);
+      setRideParts({ ...parts, runs: getRuns(getStaging().player) });
       onRide?.({ hasRider, hurry: () => ride.current?.hurry() });
     });
     preloadTram(newTram);

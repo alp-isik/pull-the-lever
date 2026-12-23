@@ -10,7 +10,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
 - **The end of a question on a computer:** the camera follows the trolley. The player at the lever then shows whole or not at all. Why: showing everything on a narrow window makes the faces too small.
 - **The end of a question on a phone:** the picture stands still from the question to the result, with the player, the trolley and everyone it hit in it. Why: a camera that moves over a small screen makes some people feel sick. After “Leave it” the trolley drives on out of sight, or it would hide the dead behind it.
-- **The slide to the next question takes about 2 seconds on a phone,** a bit over 1 on a computer, and it stays: tried, and it is not too slow. It goes only when the player catches the trolley to each question ([plan](../PLAN.md#next)).
+- **The player catches the trolley to the next question, after each one.** Why: he is the one who chooses each time. It takes about 3 seconds, the question can be read from the start, and any press makes the rest go at double speed. Without him the trolley drives on alone: when “You” are on a track in one of the two questions, after a derail, and with less motion. He stands at the first lever from the start, and after the last question the group photo comes at once.
 - **Buttons decide, the picture only reacts.** Nothing in the scene takes a press. Why: when one thing in it can be pressed, people press the tracks, the people and the sun too. And on a phone, a stray tap would be a real vote.
 
 ## The questions

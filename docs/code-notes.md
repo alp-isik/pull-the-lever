@@ -43,6 +43,7 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 3. **Four places for one doll:** on the grass, in the door, at the window, and in the painted picture with the lever. In each frame one of them shows, or none.
 4. **The door** is two halves of the tram's own picture that fold away, so each city has its own door with no new art.
 5. **The feet:** a step is a jump and a landing (`getSteps` in `rideTimes.js`). He moves on only in the air. Then the body leans on over the shoe that stands (`getRunMoves` in `ridePlan.js`), so no shoe slides.
+6. **The ride to the next question** (`rideOnPlan.js`) has the same parts, with a run along the track to the door. `motion/useArrival.js` starts it when the next scene mounts, and drives the tram on alone when there is no ride. Its pictures are in the scene before (`RiderInWaiting` in `Rider.jsx`), or Chrome shows nothing in the first frames.
 
 ## The group photo
 

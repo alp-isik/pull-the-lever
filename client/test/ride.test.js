@@ -9,12 +9,9 @@ import { getAwayPlan, getBackPlan } from "../src/components/scene/ride/ridePlan.
 import {
   AWAY,
   BACK,
-  getAwaySteps,
-  getAwayWay,
-  getBackSteps,
-  getBackWay,
   getLeverSpot,
   getRideTimes,
+  getRuns,
 } from "../src/components/scene/ride/rideTimes.js";
 import { getBackOutPoints, getRollInPoints } from "../src/components/scene/ride/tramMoves.js";
 import { STAGINGS } from "../src/components/scene/stagings.js";
@@ -59,9 +56,10 @@ describe("the times", () => {
   test.each(Object.values(STAGINGS))(
     "every point comes after the one before, $name",
     ({ player }) => {
+      const { away, back } = getRuns(player);
       for (const [plan, end] of [
-        [getAwayPlan(player), AWAY.end],
-        [getBackPlan(player), BACK.end],
+        [getAwayPlan(away), AWAY.end],
+        [getBackPlan(back), BACK.end],
       ]) {
         for (const [part, points] of Object.entries({ ...plan.pictures, ...plan.moves })) {
           expect(isInOrder(points, end), part).toBe(true);
@@ -74,8 +72,9 @@ describe("the times", () => {
 });
 
 describe.each(Object.values(STAGINGS))("the way, $name", ({ name, player }) => {
-  const away = getAwayWay(player);
-  const back = getBackWay(player);
+  const runs = getRuns(player);
+  const away = runs.away.spots;
+  const back = runs.back.spots;
   const lever = getLeverSpot(player);
 
   test("from his place at the lever to the front door, and back to the same place", () => {
@@ -90,8 +89,8 @@ describe.each(Object.values(STAGINGS))("the way, $name", ({ name, player }) => {
   });
 
   test.each([
-    ["to the tram", getAwaySteps(player), away],
-    ["back", getBackSteps(player), back],
+    ["to the tram", runs.away.steps, away],
+    ["back", runs.back.steps, back],
   ])("no shoe slides over the grass, %s", (_, steps, way) => {
     for (const { at, lands, end, from, to } of steps) {
       expect(isRising([at, lands, end])).toBe(true);
@@ -108,8 +107,8 @@ describe.each(Object.values(STAGINGS))("the way, $name", ({ name, player }) => {
 
   test("each step shows a landing, the lowest moment, a knee up and the flight, one leg after the other", () => {
     for (const [plan, name] of [
-      [getAwayPlan(player), "away"],
-      [getBackPlan(player), "back"],
+      [getAwayPlan(runs.away), "away"],
+      [getBackPlan(runs.back), "back"],
     ]) {
       const frames = plan.pictures[".scene-rider-body"]
         .map(({ picture }) => picture)

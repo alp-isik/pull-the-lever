@@ -15,8 +15,8 @@
 // 2. After the vote the tram drives over the picked track (drive.js). After a pull, the player throws the lever
 //    first. What the tram touches flies off (kinds.js), and the dolls on the other track cry.
 //    "Rewind" plays all of it backwards, and the player picks again.
-// 3. "Next dilemma" mounts the scene again, one tile further. The tram drives on from the round before, which
-//    stays where it ended (arrivingFrom).
+// 3. "Next dilemma" mounts the scene again, one tile further. The player catches the tram and rides on with it
+//    (motion/useArrival.js). The round before stays where it ended (arrivingFrom).
 // Two labels change a round (cast.js): "You" puts the player on the lower track, and passengers sit in the tram,
 // which derails on a pull. The sounds start and stop with the motion (sceneSounds.js).
 //
@@ -34,10 +34,11 @@ import Plants from "./land/Plants.jsx";
 import Sky from "./land/Sky.jsx";
 import { animateBlades, TileTracks, TrackPattern, TrackShades } from "./land/Tracks.jsx";
 import { getCameraRests, getCameraTransform, getDropTransform } from "./motion/camera.js";
-import { getArrivalSeconds, rewindDrive, startArrival, startDrive } from "./motion/drive.js";
+import { rewindDrive, startDrive } from "./motion/drive.js";
 import { prefersReducedMotion } from "./motion/timing.js";
+import useArrival from "./motion/useArrival.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
-import { playArrivalSounds, playDriveSounds, playRewindSound } from "./sound/sceneSounds.js";
+import { playDriveSounds, playRewindSound } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import { WAITING_POSE } from "./tram/tramPose.js";
 import useTramChange from "./tram/useTramChange.js";
@@ -55,7 +56,8 @@ import useStaging, { getStaging } from "./useStaging.js";
 // onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
 // (useTramChange.js). The parent takes no answer in between.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
-// { stakes, pickedSide, tram }, when the tram drives on from it, or null.
+// { stakes, pickedSide, tram }, when the tram drives on from it, or null. onArrived: runs when the tram and the player
+// are there.
 // steps: how many steps down the tracks have gone in this game. With it and the tile, the grass stays in its place
 // when the stage moves on to the next tile.
 // act: what the people on a track do before the vote (acts.js), or null.
@@ -85,6 +87,7 @@ function Scene({
   tile = 0,
   steps = 0,
   arrivingFrom = null,
+  onArrived = null,
   act = null,
   isCut,
 }) {
@@ -100,8 +103,18 @@ function Scene({
     onTramChange,
     onRide,
   });
+  const arrival = useArrival({
+    stageRef,
+    roundBefore: arrivingFrom,
+    isCut,
+    hasLever: canRide,
+    hasPicked: pickedSide !== null,
+    onArrived,
+  });
+  const isRidingOn = arrival.rider !== null;
+  const RiderInWaiting = arrival.nextRide?.RiderInWaiting;
   // The player while he is away, or null.
-  const rider = canRide ? rideParts : null;
+  const rider = arrival.rider ?? (canRide ? rideParts : null);
   // Nobody is in danger while no answer counts.
   const atRiskSide = rideParts ? null : pointedSide;
   // On the track he puts his hands up in place of it.
@@ -117,20 +130,6 @@ function Scene({
   const trackPatternId = `${baseId}-track`;
   const grassPatternId = `${baseId}-track-grass`;
 
-  // useLayoutEffect starts each motion before the browser paints, so nothing shows a frame in the
-  // wrong place. The cleanup cancels it when the scene goes away.
-  useLayoutEffect(() => {
-    if (!arrivingFrom) {
-      return;
-    }
-    const animations = startArrival(stageRef.current, arrivingFrom, isCut);
-    const stopSounds = isCut ? null : playArrivalSounds(arrivingFrom);
-    return () => {
-      animations.forEach((animation) => animation.cancel());
-      stopSounds?.();
-    };
-  }, [arrivingFrom, isCut]);
-
   // The drive reads the stakes only when it starts. After a failed vote, the lever goes back.
   const startDriveNow = useEffectEvent((stage, isOver) =>
     startDrive(stage, pickedSide, stakes, { isOver, handFrame }),
@@ -141,6 +140,8 @@ function Scene({
   const drive = useRef(null);
   // True until the player picks again, when the drive is over as the scene mounts.
   const isDriveOver = useRef(isCut && pickedSide !== null);
+  // useLayoutEffect starts the motion before the browser paints, so nothing shows a frame in the wrong place. The
+  // cleanup cancels it when the scene goes away.
   useLayoutEffect(() => {
     if (!pickedSide) {
       isDriveOver.current = false;
@@ -196,8 +197,6 @@ function Scene({
 
   const hasPassengers = lineups.bottom.place === "tram";
   const isArriving = arrivingFrom !== null;
-  // After a turn of the phone the tram is there already.
-  const arrivalSeconds = isArriving && !isCut ? getArrivalSeconds(arrivingFrom) : 0;
   const roundBefore = isArriving ? getRoundEnd(arrivingFrom) : null;
   // After a crash they lie on the grass, and the next tram is empty.
   const hadPassengers = roundBefore?.lineups.bottom.place === "tram" && !roundBefore.isCrashed;
@@ -336,8 +335,8 @@ function Scene({
                   <Tram
                     tram={tram}
                     pose={WAITING_POSE}
-                    isWaiting={!pickedSide}
-                    waitDelaySeconds={arrivalSeconds}
+                    isWaiting={!pickedSide && !isRidingOn}
+                    waitDelaySeconds={arrival.seconds}
                     passengers={hasPassengers ? lineups.bottom.items : []}
                     face={getFace("bottom")}
                     passengersBefore={hadPassengers ? roundBefore.lineups.bottom.items : []}
@@ -364,6 +363,7 @@ function Scene({
                     isOnTrack={roundBefore.lineups.bottom.place === "lever"}
                     isPicked
                     isPulled={roundBefore.isPulled}
+                    isAway={isRidingOn}
                     shadowFill={shadowFill}
                   />
                 </g>
@@ -379,7 +379,8 @@ function Scene({
                   isPleading={isPleading("bottom")}
                   shadowFill={shadowFill}
                 />
-                {rider && <rider.RiderOnGrass shadowFill={shadowFill} />}
+                {rider && <rider.RiderOnGrass runs={rider.runs} shadowFill={shadowFill} />}
+                {RiderInWaiting && <RiderInWaiting />}
                 <Player
                   isOnTrack={lineups.bottom.place === "lever"}
                   isPicked={pickedSide !== null}
@@ -389,11 +390,11 @@ function Scene({
                 />
               </g>
             </svg>
-            {act?.shout && (
+            {act?.shout && !isRidingOn && (
               <Shout
                 item={lineups[act.sides[0]].items[0]}
                 text={act.shout}
-                delaySeconds={arrivalSeconds}
+                delaySeconds={arrival.seconds}
                 isOver={pickedSide !== null}
               />
             )}

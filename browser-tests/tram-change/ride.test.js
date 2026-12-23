@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toTrack, updateDilemma, Vote } from "../../scripts/start-game.js";
+import { getStations, recordRider, stopRecord } from "../helpers/rider.js";
 import { getAnswer, holdRequests } from "../helpers/steps.js";
 import {
   CITIES,
@@ -27,44 +28,6 @@ const AWAY_TEXT = "You are on the trolley. Pick when you are back.";
 const PASSENGERS = { label: "2 passengers", people: 2 };
 const YOU = { label: "You", people: 1 };
 
-// Notes in each frame where a player can be seen, in window.frames: "lever", "grass", "door" or "window". And the
-// box of the one on the grass, and of the window of the scene.
-async function recordRider() {
-  await page.evaluate(() => {
-    const isShown = (picture) => Number(getComputedStyle(picture).opacity) > 0.5;
-    const findShown = (selector) => [...document.querySelectorAll(selector)].filter(isShown);
-    const view = document.querySelector(".scene-window").getBoundingClientRect();
-    window.frames = [];
-    window.isRecording = true;
-    (function look() {
-      const onGrass = findShown(".scene-rider .scene-ride-picture");
-      const places = [
-        ...findShown(".scene-round .scene-player-frame").map(() => "lever"),
-        ...onGrass.map(() => "grass"),
-        ...findShown(".scene-rider-inside .scene-ride-picture").map(() => "door"),
-        ...findShown(".scene-rider-face .scene-ride-picture").map(() => "window"),
-      ];
-      const box = onGrass[0]?.getBoundingClientRect().toJSON();
-      window.frames.push({ time: performance.now(), places, box, view: view.toJSON() });
-      if (window.isRecording) requestAnimationFrame(look);
-    })();
-  });
-}
-
-function stopRecord() {
-  return page.evaluate(() => {
-    window.isRecording = false;
-    return window.frames;
-  });
-}
-
-// The places in their order, each one once.
-function getStations(frames) {
-  return frames
-    .flatMap(({ places }) => places)
-    .filter((place, index, all) => place !== all[index - 1]);
-}
-
 function isAlone(count) {
   assert.equal(count, 0, "a part of the ride is still on the page");
 }
@@ -76,11 +39,11 @@ test("in every city he gets in, waves from the window, and comes back to the lev
   const lever = page.locator(".scene-round .scene-player-frame").first();
   const place = await lever.boundingBox();
   for (const city of [...CITIES.slice(1), CITIES[0]]) {
-    await recordRider();
+    await recordRider(page);
     await getButton().click();
     await waitForTram(city);
     await waitForStop();
-    const frames = await stopRecord();
+    const frames = await stopRecord(page);
     // The player is never there twice.
     assert.ok(frames.every(({ places }) => places.length <= 1));
     const away = ["lever", "grass", "door", "window"];
@@ -267,14 +230,14 @@ test("an error from before the ride is gone after it, and no screen reader hears
 test("the player on the track stays there: the tram changes without him", async () => {
   await updateDilemma(dilemmas[0].id, "First?", toTrack(PASSENGERS), toTrack(YOU));
   await openQuestion();
-  await recordRider();
+  await recordRider(page);
   await getButton().click();
   await waitForStart();
   await page.getByText("The next trolley is on its way.").waitFor();
   assert.equal(await getAnswer(page, "top").getAttribute("aria-disabled"), "true");
   await waitForTram(CITIES[1]);
   await waitForStop();
-  assert.deepEqual(getStations(await stopRecord()), ["lever"]);
+  assert.deepEqual(getStations(await stopRecord(page)), ["lever"]);
   await page.getByText("Pick a track.").waitFor();
 });
 
@@ -293,11 +256,11 @@ test("with the keyboard: a press, a hurry, and the focus stays on the trolley", 
 
 test("with less motion he never leaves the lever", async () => {
   await openQuestion({ reducedMotion: "reduce" });
-  await recordRider();
+  await recordRider(page);
   await getButton().click();
   await waitForTram(CITIES[1]);
   await page.waitForTimeout(200);
-  assert.deepEqual(getStations(await stopRecord()), ["lever"]);
+  assert.deepEqual(getStations(await stopRecord(page)), ["lever"]);
   isAlone(await countRiders());
   assert.equal(await getAnswer(page, "top").getAttribute("aria-disabled"), "false");
 });
@@ -376,11 +339,11 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
   test(`all of him is in sight on his way, ${path}, ${viewport.width} by ${viewport.height}`, async () => {
     await openFrontPage({ viewport, path });
     await getButton().waitFor();
-    await recordRider();
+    await recordRider(page);
     await getButton().click();
     await waitForTram(CITIES[1]);
     await waitForStop();
-    const onGrass = (await stopRecord()).filter(({ box }) => box);
+    const onGrass = (await stopRecord(page)).filter(({ box }) => box);
     assert.ok(onGrass.length > 20);
     for (const { box, view } of onGrass) {
       // The soft edge of the window is 4% of its width.

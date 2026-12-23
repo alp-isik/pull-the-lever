@@ -5,11 +5,6 @@ import { DERAIL } from "../geometry.js";
 import { getDistanceToX, getTouchDistance } from "../tram/tramPose.js";
 import { getStaging } from "../useStaging.js";
 
-// The tram speeds up to the top speed of its route, drives on, and brakes to stop at the end of it.
-// In scene units per second each second.
-const SPEED_UP = 1800;
-const SLOW_DOWN = 1800;
-
 // When the player pulls the lever, the tram waits this long, until the lever is over.
 const SWITCH_SECONDS = 0.4;
 // A derailed tram flies this long from the rails to the grass.
@@ -28,22 +23,21 @@ export function prefersReducedMotion() {
 
 const getRoute = (name) => getStaging().routes[name];
 
-// The parts of a drive: its top speed, how long the tram speeds up, drives at top speed and
-// brakes, and how far it gets in the first two parts. Every drive is long enough for top speed.
+// The parts of a drive: the tram speeds up to the top speed of its route, drives on, and brakes to stop at the end of
+// it. rampSeconds, rampDistance: how long it speeds up and how far it gets then. It brakes the same way. Every route
+// is long enough for its top speed.
 function getDriveParts(route) {
-  const { topSpeed, length } = getRoute(route);
-  const speedUpSeconds = topSpeed / SPEED_UP;
-  const brakeSeconds = topSpeed / SLOW_DOWN;
-  const speedUpDistance = (topSpeed * speedUpSeconds) / 2;
-  const brakeDistance = (topSpeed * brakeSeconds) / 2;
-  const cruiseDistance = length - speedUpDistance - brakeDistance;
+  const { topSpeed, power, length } = getRoute(route);
+  const rampSeconds = topSpeed / power;
+  const rampDistance = (topSpeed * rampSeconds) / 2;
+  const cruiseDistance = length - 2 * rampDistance;
   return {
     topSpeed,
-    speedUpSeconds,
-    speedUpDistance,
+    power,
+    rampSeconds,
+    rampDistance,
     cruiseSeconds: cruiseDistance / topSpeed,
     cruiseDistance,
-    brakeSeconds,
   };
 }
 
@@ -58,45 +52,40 @@ export function getStartDelaySeconds(route) {
 
 // How long the tram drives a route, in seconds, without the wait at the start.
 export function getDriveSeconds(route) {
-  const { speedUpSeconds, cruiseSeconds, brakeSeconds } = getDriveParts(route);
-  return speedUpSeconds + cruiseSeconds + brakeSeconds;
+  const { rampSeconds, cruiseSeconds } = getDriveParts(route);
+  return 2 * rampSeconds + cruiseSeconds;
 }
 
 // How far the tram has driven on a route, seconds after it set off.
 export function getDistanceAt(route, seconds) {
-  const parts = getDriveParts(route);
-  if (seconds <= parts.speedUpSeconds) {
-    return (SPEED_UP * seconds * seconds) / 2;
+  const { topSpeed, power, rampSeconds, rampDistance, cruiseSeconds, cruiseDistance } =
+    getDriveParts(route);
+  if (seconds <= rampSeconds) {
+    return (power * seconds * seconds) / 2;
   }
-  const cruiseEnd = parts.speedUpSeconds + parts.cruiseSeconds;
+  const cruiseEnd = rampSeconds + cruiseSeconds;
   if (seconds <= cruiseEnd) {
-    return parts.speedUpDistance + parts.topSpeed * (seconds - parts.speedUpSeconds);
+    return rampDistance + topSpeed * (seconds - rampSeconds);
   }
-  const braking = Math.min(seconds - cruiseEnd, parts.brakeSeconds);
-  return (
-    parts.speedUpDistance +
-    parts.cruiseDistance +
-    parts.topSpeed * braking -
-    (SLOW_DOWN * braking * braking) / 2
-  );
+  const braking = Math.min(seconds - cruiseEnd, rampSeconds);
+  return rampDistance + cruiseDistance + topSpeed * braking - (power * braking * braking) / 2;
 }
 
 // How many seconds after it set off the tram has driven distance on a route.
 function getSecondsAtDistance(route, distance) {
-  const parts = getDriveParts(route);
-  if (distance <= parts.speedUpDistance) {
-    return Math.sqrt((2 * distance) / SPEED_UP);
+  const { topSpeed, power, rampSeconds, rampDistance, cruiseSeconds, cruiseDistance } =
+    getDriveParts(route);
+  if (distance <= rampDistance) {
+    return Math.sqrt((2 * distance) / power);
   }
-  const brakeStart = parts.speedUpDistance + parts.cruiseDistance;
+  const brakeStart = rampDistance + cruiseDistance;
   if (distance <= brakeStart) {
-    return parts.speedUpSeconds + (distance - parts.speedUpDistance) / parts.topSpeed;
+    return rampSeconds + (distance - rampDistance) / topSpeed;
   }
   // While it brakes: distance = brakeStart + v·t − a·t²/2, solved for t.
-  const braked = Math.min(distance - brakeStart, (parts.topSpeed * parts.brakeSeconds) / 2);
-  const brakeTime =
-    (parts.topSpeed - Math.sqrt(parts.topSpeed * parts.topSpeed - 2 * SLOW_DOWN * braked)) /
-    SLOW_DOWN;
-  return parts.speedUpSeconds + parts.cruiseSeconds + brakeTime;
+  const braked = Math.min(distance - brakeStart, rampDistance);
+  const brakeTime = (topSpeed - Math.sqrt(topSpeed * topSpeed - 2 * power * braked)) / power;
+  return rampSeconds + cruiseSeconds + brakeTime;
 }
 
 // How long after it set off the tram leaves the rails when it derails, in seconds.
@@ -119,8 +108,7 @@ export function getSecondsUntilHit(side, place, item) {
 }
 
 // How long the vote results wait before they show, in seconds: until the first hit, on the side
-// where that takes longer. stakes: { top: { label, people }, bottom: { label, people } }. PlayPage
-// passes it to index.css for the bars, and waits for it before it shows the results.
+// where that takes longer. stakes: { top: { label, people }, bottom: { label, people } }.
 export function getResultsDelaySeconds(stakes) {
   const delays = ["top", "bottom"].map((side) => {
     const { place, items } = getLineup(side, stakes[side]);

@@ -21,6 +21,10 @@ const FRESH_SPEED = 1300;
 // - "fresh": the way of the next tram after a derailed one, from out of sight in the tile before, down its turnout
 //   and past the wreck, to the wait in this tile.
 const FRESH_START_X = 130;
+// - "rideOn" and "rideOnAfterPull": the same way as "on" and "onAfterPull", with the player in the tram (ride/). He ran
+//   to it before, so it hurries.
+const RIDE_SPEED = 1300;
+const RIDE_POWER = 2700;
 
 function getRoutes({ stopX, onSpeed = SPEED }) {
   const wait = [WAIT_X, MAIN_Y];
@@ -31,6 +35,8 @@ function getRoutes({ stopX, onSpeed = SPEED }) {
     bottom: makeRoute([wait, ...BRANCH_POINTS, [stopX.bottom, MAIN_Y + STEP]], SPEED),
     on: makeRoute(getWayOn(stopX.top), onSpeed),
     onAfterPull: makeRoute(getWayOn(stopX.bottom), SPEED),
+    rideOn: makeRoute(getWayOn(stopX.top), RIDE_SPEED, RIDE_POWER),
+    rideOnAfterPull: makeRoute(getWayOn(stopX.bottom), RIDE_SPEED, RIDE_POWER),
     fresh: makeRoute([...freshWay.map(([x, y]) => [x - TILE_WIDTH, y - STEP]), wait], FRESH_SPEED),
   };
 }
@@ -67,6 +73,18 @@ const WIDE = {
   // The player stands at the lever on the grass below the main track, left of the turnout. x, y: the middle of
   // the base. scale: how big he is next to the people on the tracks. runSteps: how many steps he takes to the tram.
   player: { x: 546, y: 579, scale: 1, runSteps: 5 },
+  // How he runs to the tram that stands after the drive (ride/rideOnPlan.js): in front of everybody who lies there,
+  // and past the end of the track that the tram did not take. The two points that the curve bends to, by the picked side.
+  rideWays: {
+    top: [
+      [950, 700],
+      [2520, 740],
+    ],
+    bottom: [
+      [1100, 720],
+      [2230, 720],
+    ],
+  },
   // The camera: the scene unit in the middle of the window. It waits where the tram, the lever and the dolls on both
   // tracks are in view, and moves on during the drive. A window that is not wide enough for the whole round stops
   // past the player (camera.js).
@@ -136,6 +154,17 @@ const PHONE = {
   name: "phone",
   // In front of the turnout, on the way from which he runs to the tram past its left end.
   player: { x: 790, y: 705, scale: 1.3, runSteps: 6 },
+  // After a pull he runs around what lies in front of the door.
+  rideWays: {
+    top: [
+      [1200, 700],
+      [2520, 770],
+    ],
+    bottom: [
+      [1150, 715],
+      [1760, 740],
+    ],
+  },
   camera: { wait: PHONE_CAMERA_X, after: PHONE_CAMERA_X, derail: PHONE_CAMERA_X },
   isStill: true,
   // After a pull it brakes in the picture, next to what it hit. On the main track it would hide the dead behind it,

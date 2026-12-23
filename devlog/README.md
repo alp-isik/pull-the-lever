@@ -2,6 +2,13 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, catch the trolley to the next question
+
+- “Next dilemma” is a sprint now: the player runs to the trolley, squeezes in, waves from the window and hops out at the next lever. It takes about 3 seconds, and any press makes him hurry.
+- The percent on the answers waits for the hit, like the words of the result.
+
+![The sprint, the wave from the window, the hop out and the next lever](images/2026-12-23-next-ride.webp)
+
 ## 2026-12-22, five new questions, and a line about what you did
 
 - The five weakest questions are gone. In their place: your ex or your ex's car, a robber or your boss, your brother or his husband, a firefighter or the kid he saved, and five dogs or one person who hates dogs.

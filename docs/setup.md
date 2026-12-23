@@ -52,6 +52,7 @@ They play the built game in Google Chrome, with a database in memory. Run `npm r
 | `npm run test:hit`       | The trolley touches each doll and thing, the flight ends on its own dead doll, all of it stays in the scene, and no plant is under it. |
 | `npm run test:picture`   | A press on the picture does nothing.                                                                                                   |
 | `npm run test:tram`      | The ride to the next city, on the front page and on a question.                                                                        |
+| `npm run test:ride-on`   | The ride to the next question on every kind of screen, and when the trolley drives on alone.                                           |
 | `npm run test:backdrops` | The land and the sky change with the trolley and the mode, and two places join with no cut.                                            |
 | `npm run test:turnout`   | The switch blades turn with the lever, and the tram always has rails under it.                                                         |
 | `npm run test:tied`      | How the people lie on the tracks, and how they wriggle.                                                                                |

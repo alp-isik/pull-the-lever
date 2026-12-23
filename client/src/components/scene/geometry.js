@@ -154,7 +154,7 @@ export function getPassengerExit() {
 }
 
 // Points along a cubic Bézier curve from its four points, without the first one.
-function sampleCurve([p0, p1, p2, p3], steps) {
+export function sampleCurve([p0, p1, p2, p3], steps) {
   const points = [];
   for (let step = 1; step <= steps; step++) {
     const t = step / steps;
@@ -170,15 +170,18 @@ function sampleCurve([p0, p1, p2, p3], steps) {
 }
 
 // A route of the tram with the distance from its start to each point, so a point can be found by distance.
-// topSpeed: how fast the tram drives there, in units per second. The routes: stagings.js.
-export function makeRoute(points, topSpeed) {
+// topSpeed: how fast the tram drives there, in units per second. power: how fast it speeds up and brakes, in units per
+// second each second. The routes: stagings.js.
+const POWER = 1800;
+
+export function makeRoute(points, topSpeed, power = POWER) {
   const distances = [0];
   for (let index = 1; index < points.length; index++) {
     const [x0, y0] = points[index - 1];
     const [x1, y1] = points[index];
     distances.push(distances[index - 1] + Math.hypot(x1 - x0, y1 - y0));
   }
-  return { points, distances, length: distances.at(-1), topSpeed };
+  return { points, distances, length: distances.at(-1), topSpeed, power };
 }
 
 // The way from the main track down to the lower one.

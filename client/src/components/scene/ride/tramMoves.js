@@ -56,6 +56,27 @@ export function getBackOutPoints(wayOut, { backOut, inside }) {
   ];
 }
 
+// On the ride on, the drive moves it (drive.js: startRideOn), and here its body leans over its wheels: it rocks when
+// he lands in it, leans back as it pulls off, and forward as it brakes. times: see getCatchTimes in rideOnPlan.js.
+export function getRideOnLeans({ inside, leaves, stands }) {
+  const lean = (at, degrees) => ({
+    at,
+    transform: getLeaningPose(0, degrees),
+    easing: "ease-in-out",
+  });
+  const middle = (leaves + stands) / 2;
+  return [
+    lean(inside, 0),
+    lean(leaves + 60, LANDING_ROCK[0].lean),
+    lean(leaves + 200, LEAN_BACK),
+    lean(middle - 60, LEAN_BACK / 2),
+    lean(middle + 180, LEAN_FORWARD),
+    lean(stands, LEAN_FORWARD),
+    lean(stands + 160, -LEAN_FORWARD / 2),
+    lean(stands + 330, 0),
+  ];
+}
+
 // The next one rolls in from there to its place. It is one element: out of sight it gets the next picture, and its
 // passengers stay in it.
 export function getRollInPoints(wayOut) {

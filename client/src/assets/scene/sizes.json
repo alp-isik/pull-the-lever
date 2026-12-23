@@ -2709,6 +2709,46 @@
       "height": 129,
       "middleX": 35.4
     },
+    "player/ride/along-1": {
+      "width": 64,
+      "height": 122,
+      "middleX": 32.4
+    },
+    "player/ride/along-2": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32.2
+    },
+    "player/ride/along-3": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32.4
+    },
+    "player/ride/along-4": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32
+    },
+    "player/ride/along-5": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32.4
+    },
+    "player/ride/along-6": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32.5
+    },
+    "player/ride/along-7": {
+      "width": 65,
+      "height": 122,
+      "middleX": 32.4
+    },
+    "player/ride/along-8": {
+      "width": 64,
+      "height": 122,
+      "middleX": 32.2
+    },
     "player/ride/wind-up": {
       "width": 78,
       "height": 126,

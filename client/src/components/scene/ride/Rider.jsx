@@ -6,15 +6,15 @@ import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
 import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
 import { getStaging } from "../useStaging.js";
 import { DOOR } from "./door.js";
-import { FRAMES_PER_STEP, getAwayDust, getBackDust } from "./rideTimes.js";
+import { FRAMES_PER_STEP, getLeverSpot } from "./rideTimes.js";
 
-// The look at the tram, the start of the sprint, two running steps to the tram and two back, the slide to a stop,
+// The look at the tram, the start of the sprint, two running steps to the tram, two along the track and two back, the slide to a stop,
 // the stand after it, and the hops.
 const RUN_FRAMES = Array.from({ length: 2 * FRAMES_PER_STEP }, (_, index) => index + 1);
 const OUTSIDE_PICTURES = [
   "look",
   "wind-up",
-  ...["away", "back"].flatMap((way) => RUN_FRAMES.map((frame) => `${way}-${frame}`)),
+  ...["away", "along", "back"].flatMap((way) => RUN_FRAMES.map((frame) => `${way}-${frame}`)),
   "brake",
   "stand",
   "hop-in",
@@ -36,7 +36,7 @@ const getName = (picture) =>
 // Loads all of it, so the ride starts with every picture. One that fails does not hold it up.
 export function loadRidePictures() {
   const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
-  return loadPictures([...names, "player/lever-left", "effects/dust"]);
+  return loadPictures([...names, "player/lever-left", "player/lever-pulled", "effects/dust"]);
 }
 
 // picture: the name of its file.
@@ -48,6 +48,22 @@ function RidePicture({ picture }) {
       style={{ opacity: HIDDEN }}
       data-picture={picture}
     />
+  );
+}
+
+// All pictures of the ride, where the player stands at the lever, before he leaves. They are too weak to see. The
+// browser prepares a picture when it is on the page for the first time, and without this he would be gone for the
+// first moment of the ride. The scene draws them behind him.
+export function RiderInWaiting() {
+  const { player } = getStaging();
+  const { x, y } = getLeverSpot(player);
+  const names = [...OUTSIDE_PICTURES, ...WINDOW_PICTURES].map(getName);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${player.scale})`}>
+      {[...names, "player/lever-left", "player/lever-pulled", "effects/dust"].map((name) => (
+        <StandingSprite key={name} name={name} style={{ opacity: HIDDEN }} />
+      ))}
+    </g>
   );
 }
 
@@ -71,12 +87,12 @@ function Dust({ way, puffs }) {
 
 // On the grass, and the lever that stays alone. They stand where the player stands with the lever, behind him
 // in the order of the scene, so he comes back from behind the lever.
-export function RiderOnGrass({ shadowFill }) {
-  const { player } = getStaging();
-  const { x, y, scale } = player;
+// runs: { away, back }, his run to the tram and the one back (rideTimes.js).
+export function RiderOnGrass({ runs, shadowFill }) {
+  const { x, y, scale } = getStaging().player;
   return (
     <>
-      <Dust way="back" puffs={getBackDust(player)} />
+      <Dust way="back" puffs={runs.back.dust} />
       <g className="scene-rider">
         <g className="scene-rider-shadow">
           <GroundShadow rx={40} ry={10} fill={shadowFill} />
@@ -88,7 +104,7 @@ export function RiderOnGrass({ shadowFill }) {
         </g>
       </g>
       {/* He throws this one at us, so it lies in front of him. */}
-      <Dust way="away" puffs={getAwayDust(player)} />
+      <Dust way="away" puffs={runs.away.dust} />
       <g
         className="scene-ride-lever"
         transform={`translate(${x} ${y}) scale(${scale})`}

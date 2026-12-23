@@ -2,7 +2,7 @@
 // rails while a tram drives.
 import { playSound } from "../../../sounds.js";
 import { RAILS_FADE_SECONDS, startRails, stopRails } from "../sound/sceneSounds.js";
-import { AWAY, BACK, getAwaySteps, getBackSteps, getRideTimes } from "./rideTimes.js";
+import { BACK, getRideTimes } from "./rideTimes.js";
 
 // The steps get softer on the way to the tram, and louder on the way back.
 const FAR_STEP = 0.55;
@@ -20,32 +20,47 @@ export function stopRideSounds() {
   stopRails(RAILS_FADE_SECONDS);
 }
 
-// The sounds of the first part, with the old tram, and of the second one, with the new tram, each as a list of
-// { at, play }, at in ms from the start of the part. playRide.js plays them on its own clock. hasRider: see
-// getRideTimes. player: see rideTimes.js.
-export function getAwaySounds(hasRider, player) {
+// What he does himself on a run (rideTimes.js), as a list of { at, play }, at in ms from the start of it.
+const getRunAwaySounds = ({ times, steps }) => [
+  ...getStepSounds(steps, 1, FAR_STEP),
+  { at: times.doorOpens, play: () => playSound("door") },
+  { at: times.inside, play: () => playSound("land") },
+];
+const getRunBackSounds = ({ times, steps }) => [
+  { at: times.doorOpens, play: () => playSound("door") },
+  ...getStepSounds(steps, FAR_STEP, 1),
+  { at: times.brake, play: () => playSound("skid") },
+];
+
+const getRailsEnd = (standsAt) => ({
+  at: standsAt - RAILS_FADE_SECONDS * 1000,
+  play: stopRideSounds,
+});
+
+// The sounds of the first part of the ride to the next city, with the old tram, and of the second one, with the new
+// tram. hasRider: see getRideTimes. run: his run in this part.
+export function getAwaySounds(hasRider, run) {
   const rails = { at: getRideTimes(hasRider).away.backOut, play: startRails };
   if (!hasRider) {
     return [rails];
   }
-  return [
-    { at: AWAY.look, play: () => playSound("bell") },
-    ...getStepSounds(getAwaySteps(player), 1, FAR_STEP),
-    { at: AWAY.doorOpens, play: () => playSound("door") },
-    { at: AWAY.inside, play: () => playSound("land") },
-    rails,
-  ];
+  return [{ at: 0, play: () => playSound("bell") }, ...getRunAwaySounds(run), rails];
 }
 
-export function getBackSounds(hasRider, player) {
-  const railsEnd = { at: BACK.hop - RAILS_FADE_SECONDS * 1000, play: stopRideSounds };
+export function getBackSounds(hasRider, run) {
+  const railsEnd = getRailsEnd(BACK.hop);
   if (!hasRider) {
     return [railsEnd];
   }
+  return [railsEnd, ...getRunBackSounds(run)];
+}
+
+// The sounds of the ride on (rideOnPlan.js). No bell: it rings when the player picks an answer.
+export function getRideOnSounds({ away, back, backAt }) {
   return [
-    railsEnd,
-    { at: BACK.doorOpens, play: () => playSound("door") },
-    ...getStepSounds(getBackSteps(player), FAR_STEP, 1),
-    { at: BACK.brake, play: () => playSound("skid") },
+    ...getRunAwaySounds(away),
+    { at: away.times.leaves, play: startRails },
+    getRailsEnd(away.times.stands),
+    ...getRunBackSounds(back).map(({ at, play }) => ({ at: at + backAt, play })),
   ];
 }

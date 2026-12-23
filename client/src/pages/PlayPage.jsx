@@ -19,7 +19,6 @@ import { saveLastDilemma } from "../components/report/lastDilemma.js";
 import { getAct } from "../components/scene/cast/acts.js";
 import { isDerailed } from "../components/scene/cast/lineup.js";
 import { getTileNumber } from "../components/scene/land/backdrops.js";
-import { getArrivalSeconds } from "../components/scene/motion/drive.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   loadBackdrop,
@@ -44,8 +43,8 @@ const RIDE_TEXT_ID = "ride-text";
 const RIDE_TEXT = "You are on the trolley. Pick when you are back.";
 const TRAM_CHANGE_TEXT = "The next trolley is on its way. Pick when it is here.";
 
-// SAVING_TEXT waits at least this long, so it does not flash when there is no drive to wait for.
-const SHORTEST_SAVING_WAIT_MS = 500;
+// SAVING_TEXT waits this long after the hit, so it does not flash.
+const SAVING_WAIT_MS = 500;
 
 export default function PlayPage() {
   // The tram in the scene. The ride (ride/) changes it too. After a derail, the game has another one at once, and
@@ -59,12 +58,12 @@ export default function PlayPage() {
   // The option under the mouse, the finger or the keyboard focus, before the vote.
   const [pointedOptionId, setPointedOptionId] = useState(null);
   const [results, setResults] = useState(null);
-  // True when the tram has hit, and the server has not answered yet.
-  const [isAnswerLate, setIsAnswerLate] = useState(false);
-  // The results show when the tram hits (see the effect below), also those on the cards. Until then the words are
+  // True from the moment the tram hits. The results show then, also those on the cards. Until then the words are
   // invisible: they take their room, so the scene does not shrink at the hit, but the Next button can not get
   // the focus, so a fast Enter does not skip the results.
-  const [areResultsShown, setAreResultsShown] = useState(false);
+  const [hasHit, setHasHit] = useState(false);
+  // True when the tram has hit a while ago, and the server has not answered yet.
+  const [isAnswerLate, setIsAnswerLate] = useState(false);
   const [loadError, setLoadError] = useState(null);
   // A short message under the answers, as { tone, text }: a failed vote ("error"), or a note
   // ("info"), for example that the admin removed a dilemma. null when there is none.
@@ -78,18 +77,15 @@ export default function PlayPage() {
   const [tile, setTile] = useState(0);
   // How many steps down the tracks have gone: one for each pull (geometry.js: STEP).
   const [steps, setSteps] = useState(0);
-  // The round before, as { stakes, pickedSide, tram }, while the tram drives on from it to this
+  // The round before, as { stakes, pickedSide, tram }, when the tram drives on from it to this
   // dilemma's tile. null after a jump, such as a removed dilemma.
   const [previousRound, setPreviousRound] = useState(null);
-  // True while the tram drives on to this dilemma's tile. An answer counts at once, but the tram
-  // takes it only when it is there, so a fast click can not skip the drive.
+  // True until the tram and the player are at this dilemma's tile. An answer counts at once, but the tram takes it only
+  // when they are there, so a fast click can not skip the drive. It makes them hurry (useArrival.js).
   const [isArriving, setIsArriving] = useState(false);
   // While the player rides away and back (RideButton.jsx): { hasRider, hurry } (useTramChange.js), or
   // null. No answer counts then, because nobody is at the lever.
   const [ride, setRide] = useState(null);
-  // When the tram is at this dilemma's tile, and when it hits after the vote, as performance.now().
-  const arrivalTime = useRef(0);
-  const hitTime = useRef(0);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
   // waits for a backdrop now, so a second click on "Next dilemma" or "Play again" does nothing.
   const nextBackdrop = useRef(null);
@@ -120,7 +116,7 @@ export default function PlayPage() {
 
   const isLoaded = dilemmas !== null;
   const isInUse = pointedOptionId !== null || pickedOptionId !== null;
-  const { picturesToLoad, canDollsReact, isReady, whenReady } = usePictureOrder(isLoaded, isInUse);
+  const { picturesToLoad, canDollsReact, isReady } = usePictureOrder(isLoaded, isInUse);
   useEffect(() => {
     if (isLoaded) {
       passFocusToHeading();
@@ -148,45 +144,49 @@ export default function PlayPage() {
     }
   }, [shownDilemmaId, currentIndex]);
 
-  // When the tram hits: show the results, give the Next button the focus, and let screen
-  // readers read the result out (see announce.js). A timer, not the end of the fade-in, so a
-  // missing animation can never keep the player from going on.
-  const showResults = useEffectEvent(() => {
-    flushSync(() => setAreResultsShown(true));
+  // The tram takes the answer when it has arrived, and every picture is there.
+  const canSceneMove = isReady && !isArriving;
+  const hasPicked = pickedOptionId !== null;
+  const isDriving = canSceneMove && hasPicked && !isRewound;
+  // A timer, not the end of an animation, so a missing one can never keep the player from going on.
+  const waitForHit = useEffectEvent(() => {
+    const { options } = dilemmas[currentIndex];
+    return setTimeout(() => setHasHit(true), getResultsDelay(options) * 1000);
+  });
+  useEffect(() => {
+    if (!isDriving) {
+      return;
+    }
+    const timer = waitForHit();
+    return () => clearTimeout(timer);
+  }, [isDriving, driveCount]);
+
+  // When the results show, the Next button gets the focus, and screen readers read the result out (see announce.js).
+  const areResultsShown = hasHit && results !== null;
+  const readResults = useEffectEvent(() => {
     nextButtonRef.current.focus();
     const texts = describeResults(results, dilemmas[currentIndex], dilemmas);
     const { sentence, details, comparison, credit } = texts;
     announce([sentence, details, comparison, credit].filter((text) => text !== null).join(" "));
   });
   useEffect(() => {
-    if (results === null) {
-      return;
+    if (areResultsShown) {
+      readResults();
     }
-    const timer = setTimeout(showResults, results.delaySeconds * 1000);
-    return () => clearTimeout(timer);
-  }, [results]);
+  }, [areResultsShown]);
 
-  const isSaving = pickedOptionId !== null && results === null;
+  const isSaving = hasPicked && results === null;
+  const mustWaitForAnswer = isSaving && hasHit;
   useEffect(() => {
-    if (!isSaving) {
+    if (!mustWaitForAnswer) {
       return;
     }
-    const waitMs = Math.max(hitTime.current - performance.now(), SHORTEST_SAVING_WAIT_MS);
     const timer = setTimeout(() => {
       setIsAnswerLate(true);
       announce(SAVING_TEXT);
-    }, waitMs);
+    }, SAVING_WAIT_MS);
     return () => clearTimeout(timer);
-  }, [isSaving]);
-
-  useEffect(() => {
-    if (!isArriving) {
-      return;
-    }
-    const arrivalSeconds = getArrivalSeconds(previousRound);
-    const timer = setTimeout(() => setIsArriving(false), arrivalSeconds * 1000);
-    return () => clearTimeout(timer);
-  }, [isArriving, previousRound]);
+  }, [mustWaitForAnswer]);
 
   if (loadError) {
     return (
@@ -218,7 +218,7 @@ export default function PlayPage() {
   function clearAnswer() {
     setPickedOptionId(null);
     setResults(null);
-    setAreResultsShown(false);
+    setHasHit(false);
   }
 
   // Show the dilemma at index in list, or the end screen when index is past the end.
@@ -238,8 +238,6 @@ export default function PlayPage() {
       setIsRewound(false);
       setMessage(newMessage);
     });
-    const arrivalMs = round === null ? 0 : getArrivalSeconds(round) * 1000;
-    arrivalTime.current = performance.now() + arrivalMs;
     showPageTop();
   }
 
@@ -273,11 +271,6 @@ export default function PlayPage() {
     moveTo(openDilemmas, 0, null);
   }
 
-  // When the tram hits if it sets off at startTime, both as performance.now().
-  function getHitTime(startTime) {
-    return startTime + getResultsDelay(dilemma.options) * 1000;
-  }
-
   // A vote, from the press on an answer to its results. The tram does not wait for the server: the results
   // come in while it drives.
   async function pickOption(optionId) {
@@ -289,9 +282,8 @@ export default function PlayPage() {
     // The list has a pick of this dilemma only after a rewind. The server keeps that vote until the new one comes.
     const saveVote = dilemma.pickedOptionId === null ? sendVote : changeVote;
     let voteResults;
-    let readyTime;
     try {
-      [voteResults, readyTime] = await Promise.all([saveVote(dilemma.id, optionId), whenReady]);
+      voteResults = await saveVote(dilemma.id, optionId);
     } catch (error) {
       handleVoteError(error);
       return;
@@ -300,9 +292,6 @@ export default function PlayPage() {
     const isEarlierVote = voteResults.pickedOptionId !== optionId;
     if (isEarlierVote) {
       restartDrive(voteResults.pickedOptionId);
-    } else {
-      // After a very early vote, the tram has waited for its pictures.
-      hitTime.current = Math.max(hitTime.current, getHitTime(readyTime));
     }
     takeResults(voteResults, isEarlierVote);
     prepareNextRound(voteResults.pickedOptionId);
@@ -310,7 +299,6 @@ export default function PlayPage() {
 
   // The tram sets off at once, or when it has arrived.
   function startDrive(optionId) {
-    hitTime.current = getHitTime(Math.max(performance.now(), arrivalTime.current));
     setPickedOptionId(optionId);
     setIsRewound(false);
     setIsAnswerLate(false);
@@ -320,17 +308,15 @@ export default function PlayPage() {
   // The tram starts again from its wait, on the track of another option, so it never jumps to the other
   // track mid-drive.
   function restartDrive(optionId) {
-    hitTime.current = getHitTime(performance.now());
     setPickedOptionId(optionId);
+    setHasHit(false);
     setDriveCount((count) => count + 1);
     setPreviousRound(null);
     setIsArriving(false);
   }
 
-  // The results show when the tram hits (showResults). A slow answer used up a part of that wait, or all of it.
   function takeResults(voteResults, isEarlierVote) {
-    const delaySeconds = Math.max(0, hitTime.current - performance.now()) / 1000;
-    setResults({ ...voteResults, isEarlierVote, delaySeconds });
+    setResults({ ...voteResults, isEarlierVote });
     // The list keeps every pick, as the server sends it after a reload.
     setDilemmas((list) => keepPick(list, dilemma.id, voteResults.pickedOptionId));
   }
@@ -364,7 +350,7 @@ export default function PlayPage() {
       moveTo(remaining, findUnansweredIndex(remaining, currentIndex), REMOVED_DILEMMA_MESSAGE);
       return;
     }
-    setPickedOptionId(null);
+    clearAnswer();
     setMessage({ tone: "error", text: getVoteErrorMessage(error) });
   }
 
@@ -376,7 +362,7 @@ export default function PlayPage() {
     // After a derail the game had another tram already. The one in the scene gets whole again.
     keepTram(tram);
     nextBackdrop.current = null;
-    setAreResultsShown(false);
+    setHasHit(false);
     setIsRewound(true);
     showPageTop();
   }
@@ -405,10 +391,7 @@ export default function PlayPage() {
     moveTo(dilemmas, nextIndex, null, round);
   }
 
-  const hasPicked = pickedOptionId !== null;
   const isRewinding = isRewound && hasPicked;
-  // The tram has arrived, and every picture is there.
-  const canSceneMove = isReady && !isArriving;
   const canChangeTram = canDollsReact && !isArriving && !hasPicked;
   const pickedSide = getSide(dilemma.options, pickedOptionId);
   // Before the vote, the dolls on the track of the pointed option get scared.
@@ -450,6 +433,7 @@ export default function PlayPage() {
               tile={tile}
               steps={steps}
               arrivingFrom={previousRound}
+              onArrived={() => setIsArriving(false)}
               act={getAct(dilemma.key)}
             />
           </PicturesToLoad>

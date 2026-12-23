@@ -30,6 +30,15 @@ function Frames({ shownFrame }) {
   ));
 }
 
+// The lever of a round that the player has left with the tram.
+function LeverLeft({ isPulled }) {
+  return (
+    <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
+      <StandingSprite name={isPulled ? "player/lever-pulled" : "player/lever-left"} />
+    </g>
+  );
+}
+
 // The lever without the player: pulled, after the hit.
 function LeverAlone({ isShown }) {
   return (
@@ -62,11 +71,31 @@ function HandsUp() {
 // isOnTrack: the lineup of the lower track has the place "lever" (lineup.js). There the player
 // trembles while the player points at "Pull it" (face), like the other dolls, and raises the
 // hands until the vote (isPicked). The vote needs a hand for the lever at once.
-// isPulled: the round is over and the lever was pulled. handFrame: the frame that shows before the pull.
-export default function Player({ isOnTrack, isPicked, isPulled, handFrame = 0, face, shadowFill }) {
+// isPulled: the round is over and the lever was pulled. isAway: it is over, and he runs to the tram (ride/).
+// handFrame: the frame that shows before the pull.
+export default function Player({
+  isOnTrack,
+  isPicked,
+  isPulled,
+  isAway = false,
+  handFrame = 0,
+  face,
+  shadowFill,
+}) {
   const { x, y, scale = 1 } = isOnTrack ? PLAYER_ON_TRACK : getStaging().player;
   const isHit = isOnTrack && isPulled;
   const canRaiseHands = isOnTrack && !isPicked;
+  if (isAway) {
+    return (
+      <g className="scene-player" transform={`translate(${x} ${y}) scale(${scale})`}>
+        <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
+          <GroundShadow rx={64} ry={12} fill={shadowFill} />
+        </g>
+        <LeverLeft isPulled={isPulled} />
+        <GrassFringe width={BASE_WIDTH} />
+      </g>
+    );
+  }
   return (
     <g className="scene-player" transform={`translate(${x} ${y}) scale(${scale})`}>
       <GroundShadow rx={86} ry={13} fill={shadowFill} />
