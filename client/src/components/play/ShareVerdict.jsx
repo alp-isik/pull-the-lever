@@ -22,6 +22,14 @@ const ONLY_TEXT = {
   failure: "Could not copy. Select the text below and copy it.",
 };
 
+// What the big button gives, and to whom.
+function describePhoto(hasPictureMenu, hasFriendLink) {
+  if (hasPictureMenu) {
+    return hasFriendLink ? "They get your photo, and a link to play." : "They get your photo.";
+  }
+  return hasFriendLink ? "You get the photo, and a link for friends." : "You get the photo.";
+}
+
 // The first line of a verdict is the most telling one. A short game can have no title and no lines.
 function describeVerdict({ title, lines }, hasFriendLink) {
   const start = title ? `My Pull the Lever verdict: ${title}.` : "I played Pull the Lever.";
@@ -78,7 +86,7 @@ export default function ShareVerdict({ verdict, photo, answers }) {
     </>
   );
   return (
-    <div className="flex flex-col">
+    <div className="mb-2 flex flex-col">
       <ActionButton
         type="button"
         isBusy={isDrawing}
@@ -90,7 +98,7 @@ export default function ShareVerdict({ verdict, photo, answers }) {
       <ShareResult
         result={result}
         text={textWithUrl}
-        hint={hasFriendLink && "Its link lets friends play against you."}
+        hint={describePhoto(hasPictureMenu, hasFriendLink)}
       />
     </div>
   );

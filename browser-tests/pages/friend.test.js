@@ -116,7 +116,7 @@ test("the photo goes out with a link too, so who sees it can play against the pl
   await page.addInitScript(() => delete Navigator.prototype.canShare);
   await answer([1, 0, 1]);
   await page.goto(`${origin}/play`);
-  await main().getByText("Its link lets friends play against you.").waitFor();
+  await main().getByText("You get the photo, and a link for friends.").waitFor();
   await Promise.all([page.waitForEvent("download"), card("Save the photo").click()]);
   await main().getByText("Photo saved, text copied.").waitFor();
   const lines = (await page.evaluate(() => window.copied)).split("\n");
@@ -129,6 +129,29 @@ test("the photo goes out with a link too, so who sees it can play against the pl
   await answer([1, 1, 1]);
   await page.goto(link);
   await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+});
+
+test("the photo and the game against a friend have their own icon, and say what the friend gets", async () => {
+  await fillGame(THREE);
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE]) {
+    await openNewPlayer(viewport);
+    await answer([1, 0, 1]);
+    await page.goto(`${origin}/play`);
+    const icons = [];
+    for (const [name, hint] of [
+      [
+        /(Save|Share) the photo/,
+        /They get your photo, and a link to play\.|You get the photo, and a link for friends\./,
+      ],
+      ["Play against a friend", "They get a link to play, not your answers."],
+    ]) {
+      icons.push(await card(name).locator("svg").innerHTML());
+      const { height } = await main().getByText(hint).boundingBox();
+      assert.ok(height < 24, `“${hint}” takes ${height}px at ${viewport.width}px`);
+    }
+    assert.notEqual(icons[0], icons[1]);
+    await page.context().close();
+  }
 });
 
 test("the page before the game tells a half-played game, and it waits for the last answer", async () => {

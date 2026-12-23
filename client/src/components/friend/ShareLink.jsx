@@ -2,7 +2,7 @@
 // a computer copies the link, to paste in a chat.
 import { useState } from "react";
 import { openShareMenu } from "../../browser/share.js";
-import { ShareIcon } from "../icons.jsx";
+import { FriendsIcon } from "../icons.jsx";
 import { copyAndTell } from "../share/copyAndTell.js";
 import ShareResult from "../share/ShareResult.jsx";
 import { makeFriendPath } from "./friendLink.js";
@@ -44,7 +44,7 @@ export default function ShareLink({ kind, answers, label, hint, className }) {
       <button type="button" onClick={handlePress} className={`${className} w-full`}>
         {/* With a big font on a small phone, the words need its room. */}
         <span className="max-[19rem]:hidden">
-          <ShareIcon />
+          <FriendsIcon />
         </span>
         {label}
       </button>
