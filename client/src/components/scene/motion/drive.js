@@ -255,7 +255,7 @@ export function startDrive(root, side, stakes, { isOver, handFrame }) {
   }
   animations.push(...animateHits(root, lineup, hitTimes));
   if (lineup.place === "lever") {
-    animations.push(...animatePlayerGone(root, firstHitMs), ...animateLeverHit(root, firstHitMs));
+    animations.push(animatePlayerGone(root, firstHitMs), ...animateLeverHit(root, firstHitMs));
   }
   if (hasCrash) {
     animations.push(

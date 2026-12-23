@@ -39,6 +39,7 @@ function readScene() {
     ".scene-drop",
     ".scene-tram-move",
     ".scene-tram-view",
+    ".scene-round .scene-player",
     ".scene-round .scene-player-frame",
     ".scene-round .scene-lever-alone",
     ".scene-round .scene-lever-move",

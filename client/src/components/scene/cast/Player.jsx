@@ -138,8 +138,9 @@ export function animateLeverBack(root) {
   );
 }
 
-// The tram hits the player on the track: his doll and the lever take the place of the painted frame.
+// The tram hits the player on the track: his doll and the lever take the place of the painted frame. The whole group
+// goes, and not its last frame: that one has the opacity of the pull already, and on a rewind Chrome showed only one of
+// two such motions of the same element, so the player was there twice.
 export function animatePlayerGone(root, hitMs) {
-  const shadow = root.querySelector(".scene-round .scene-player > ellipse");
-  return [findFrames(root).at(-1), shadow].map((part) => swapOpacity(part, 0, hitMs));
+  return swapOpacity(root.querySelector(".scene-round .scene-player"), 0, hitMs);
 }
