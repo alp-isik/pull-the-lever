@@ -198,7 +198,7 @@ test("the photo and the game against a friend have their own icon, and say what 
         /(Save|Share) the photo/,
         /They get your photo, and a link to play\.|You get the photo, and a link for friends\./,
       ],
-      ["Play against a friend", "They get a link to play, not your answers."],
+      ["Play against a friend", "They play blind, then see where you differ."],
     ]) {
       icons.push(await card(name).locator("svg").innerHTML());
       const { height } = await main().getByText(hint).boundingBox();

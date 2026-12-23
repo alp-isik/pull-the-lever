@@ -211,7 +211,7 @@ export default function SummaryScreen({ onStartOver }) {
                 kind="ask"
                 answers={answers}
                 label="Play against a friend"
-                hint="They get a link to play, not your answers."
+                hint="They play blind, then see where you differ."
                 className={largeSecondaryButton}
               />
             )}
