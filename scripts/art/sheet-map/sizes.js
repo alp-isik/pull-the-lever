@@ -8,9 +8,9 @@ export const PX_PER_UNIT = 0.9;
 export const STANDING_PX_PER_UNIT = 1.6;
 
 export const BACKDROP_QUALITY = 0.78;
-export const SPRITE_QUALITY = 0.85;
+export const SPRITE_QUALITY = 0.75;
 // For the dolls and the player: a question loads up to 10 dolls with 4 pictures each. This looks the
-// same as SPRITE_QUALITY, also on a phone screen at 3x density, and is almost a quarter smaller.
+// same as SPRITE_QUALITY, also on a phone screen at 3x density, and is smaller.
 export const DOLL_QUALITY = 0.65;
 
 // The edge of a sprite is its outline on one side: one x for each band of this many rows. With the

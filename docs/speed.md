@@ -25,12 +25,14 @@ Since then the scene got a sky, plants and borders. Measured on 2026-12-22: all 
 - **The first request leaves early.** `client/public/early.js` asks for the dilemmas and the first backdrop while the app still loads.
 - **The build draws the front page,** with its styles inside (`client/vite-plugins/front-page.js`).
 - **The pictures that show come first,** and then the hidden ones, such as the scared faces (`usePictureOrder.js`).
+- **The pictures are only as good as a person can see:** a lower WebP quality for all but the land, the grass and the dolls looks the same. That took about 60 KB from the first question (the heaviest city: 446 to 382 KB), and its pictures are there 0.3 s sooner.
 - **SQLite writes to a log** and waits for the disk less often (`setFastWrites` in `server/src/db/connection.js`), and an index counts the votes.
 - **The sound starts just after the first click,** so the click gets its frame first.
 
 ## Where the rest goes
 
 - **The load** waits for the script: 134 KB, most of it React and its router.
+- **The sounds** share the line with the pictures, and do not wait for them: the first pull needs its sounds.
 - **A vote on the server** waits for Sequelize, with 4 queries for each vote. Fewer queries are harder code, and only worth it with many players at once.
 - **The first frame of a vote** is React, the styles, and the first paint of the pictures in their new place.
 

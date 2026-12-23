@@ -73,6 +73,7 @@ export const BORDER_PILLAR = {
   box: getBox(234, 358, 383, 712),
   height: 40,
 };
-// The border is near the grass band, so it is sharper than the far land.
+// The border is near the grass band, so it is sharper than the far land. With so many pixels a
+// low quality looks the same.
 export const BORDER_PX_PER_UNIT = 2;
-export const BORDER_QUALITY = 0.9;
+export const BORDER_QUALITY = 0.6;
