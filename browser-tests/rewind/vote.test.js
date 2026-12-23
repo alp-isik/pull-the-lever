@@ -259,14 +259,13 @@ test("Rewind is a big enough button next to the next one, and moves nothing", as
       assert.ok(back.x >= 0 && back.x + back.width + 6 <= next.x, `${size}: next to it`);
       assert.ok(next.x + next.width <= viewport.width, `${size}: inside`);
       assert.equal(back.y + back.height, next.y + next.height, size);
+      // The scene, the question and the two answers, which have a picture of the lever.
       const places = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll(".scene-window, h1, main button[aria-disabled]")].map(
-            (part) => {
-              const { x, y, width, height } = part.getBoundingClientRect();
-              return [x, y, width, height];
-            },
-          ),
+          [...document.querySelectorAll(".scene-window, h1, main button:has(img)")].map((part) => {
+            const { x, y, width, height } = part.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
         );
       const atResult = await places();
       await getRewind().click();
