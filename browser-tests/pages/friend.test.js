@@ -165,6 +165,57 @@ test("the player sees that the game is against a friend and how much is left, an
   }
 });
 
+test("on a phone on its side the line about the friend stays in one row and off the sun and the moon", async () => {
+  await fillGame(ALL);
+  const link = await getLinkOfFriend(ALL.map(() => 1));
+  await page.context().close();
+  // How high the scene is, and which parts of the line that a player sees lie on the sun or the moon.
+  const measure = () =>
+    page.evaluate(() => {
+      const isShown = (part) => getComputedStyle(part).visibility === "visible";
+      const lights = [...document.querySelectorAll(".scene-sun, .scene-moon")].filter(isShown);
+      const light = lights[0].getBoundingClientRect();
+      const line = [...document.querySelectorAll("main p")].find((part) =>
+        part.textContent.startsWith("Dilemma 1 of 21"),
+      );
+      const words = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const onLight = [];
+      while (words.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(words.currentNode);
+        // The part that only screen readers get is 1 px wide.
+        const isSeen = words.currentNode.parentElement.getBoundingClientRect().width > 1;
+        const { left, right, top, bottom } = range.getBoundingClientRect();
+        const isAside = right < light.left || left > light.right;
+        if (isSeen && !isAside && bottom > light.top && top < light.bottom) {
+          onLight.push(words.currentNode.textContent);
+        }
+      }
+      const { top, height } = document.querySelector(".scene-box").getBoundingClientRect();
+      return { onLight, scene: { top, height } };
+    });
+  for (const [width, height] of [
+    [667, 375],
+    [812, 375],
+    [844, 390],
+    [932, 430],
+  ]) {
+    for (const colorScheme of ["light", "dark"]) {
+      const size = `${width}x${height}, ${colorScheme}`;
+      await openNewPlayer({ width, height }, { colorScheme });
+      await page.goto(`${origin}/play`);
+      await page.locator(".scene-stage").waitFor();
+      const alone = await measure();
+      assert.deepEqual(alone.onLight, [], `alone, ${size}`);
+      await page.goto(link);
+      await page.getByRole("link", { name: "Play", exact: true }).click();
+      await main().getByText("Against your friend: 21 to go").waitFor();
+      assert.deepEqual(await measure(), alone, size);
+      await page.context().close();
+    }
+  }
+});
+
 test("the photo goes out with a link too, so who sees it can play against the player", async () => {
   await fillGame(THREE);
   await openNewPlayer();

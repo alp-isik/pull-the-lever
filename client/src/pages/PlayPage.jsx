@@ -438,8 +438,8 @@ export default function PlayPage() {
     <section className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5">
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
         <p className="relative z-1 text-center text-sm font-semibold text-muted tabular-nums max-sm:-order-2">
-          {/* On a small phone the line has room for one of the two. */}
-          <span className={friendText ? "max-[24rem]:sr-only" : ""}>
+          {/* On a small phone, and in the narrow column of a phone on its side, the line has room for one of the two. */}
+          <span className={friendText ? "max-[24rem]:sr-only short-wide:sr-only" : ""}>
             Dilemma {currentIndex + 1} of {dilemmas.length}
             {friendText && " · "}
           </span>
