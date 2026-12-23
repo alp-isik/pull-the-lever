@@ -11,6 +11,7 @@ What comes next. What was decided, and why: [Decisions](docs/decisions.md). Done
 4. **Small things from the review:**
    - **Google Translate on the whole game,** in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
    - **The firefighter** wears yellow stripes on the track, and a plain jacket when dead and in the group photo. It needs those two pictures painted again.
+   - **The game page on a slow line:** opened directly by a link, it still shows loose pieces first. Give it the plain place of the front page (`EmptyScene.jsx`).
    - A sliver in the bar for “<1%”, client tests of the vote flow with Testing Library, and the next focus in `ConfirmDelete.jsx` from the data, not from the DOM.
 5. **Go live:**
    1. One full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
