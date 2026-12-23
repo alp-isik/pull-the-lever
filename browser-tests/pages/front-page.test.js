@@ -96,6 +96,19 @@ test("the front page says who made it, and the links leave the scene its size", 
   assert.ok(height >= 168, `the scene is ${height}px high`);
 });
 
+test("an address with a slash at its end or in capitals is the same page, with the same buttons", async () => {
+  await openPage("/");
+  const rideButton = card("Ride to the next city");
+  for (const path of ["/play/", "/PLAY", "/friend/"]) {
+    await page.goto(`${origin}${path}`);
+    await card(/Switch to (light|dark) mode/).waitFor();
+    assert.equal(await rideButton.count(), 1, path);
+  }
+  await page.goto(`${origin}/privacy/`);
+  await card(/Switch to (light|dark) mode/).waitFor();
+  assert.equal(await rideButton.count(), 0, "a page without a scene");
+});
+
 test("the mode follows the system setting until the player picks one", async () => {
   await openPage("/");
   const getTheme = () => page.evaluate(() => document.documentElement.dataset.theme);

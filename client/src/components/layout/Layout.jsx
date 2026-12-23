@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import { Link, matchPath, Outlet, useLocation } from "react-router";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { getAdminSession } from "../../api.js";
 import { ALERT_REGION_ID, STATUS_REGION_ID } from "../../browser/announce.js";
@@ -21,6 +21,9 @@ function getNameClass(hasAdminLink, hasRideButton) {
 }
 
 const SCENE_PAGES = [pagePaths.home, pagePaths.play, pagePaths.friend];
+
+// The router and the server also take an address with a slash at its end or in capitals.
+const isPage = (path, pathname) => matchPath(path, pathname) !== null;
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -60,8 +63,8 @@ export default function Layout() {
   }, [pathname]);
 
   // Players never see the link. The admin page itself needs no link to it.
-  const showAdminLink = isAdmin && pathname !== pagePaths.admin;
-  const hasScene = SCENE_PAGES.includes(pathname);
+  const showAdminLink = isAdmin && !isPage(pagePaths.admin, pathname);
+  const hasScene = SCENE_PAGES.some((path) => isPage(path, pathname));
 
   return (
     // The page is exactly one screen high, and only <main> scrolls.
