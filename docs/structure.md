@@ -97,6 +97,7 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 
 - `scripts/art/`: makes the pictures ([The art](art.md)).
 - `scripts/start-game.js`: starts the built game and Chrome, for the browser tests and the README pictures.
+- `scripts/run-browser-tests.js`: runs all browser tests, many files at the same time (`npm run test:browser`).
 - `scripts/measure-speed.js`: the speed check (`npm run speed`).
 - `scripts/make-readme-pictures.js`: takes the pictures of the README (`npm run readme:pictures`).
 

@@ -7,7 +7,14 @@ import { globSync } from "node:fs";
 
 const FILES_AT_ONCE = 6;
 // The files with these paths run alone. A test that fails only on a busy computer belongs here.
-const ALONE = ["faces/", "rewind/film.", "sounds/"];
+const ALONE = [
+  "faces/",
+  "pages/slow-pictures.",
+  "rewind/film.",
+  "sounds/",
+  "tram-change/",
+  "turnout.",
+];
 
 const files = globSync("browser-tests/**/*.test.js")
   .map((file) => file.replaceAll("\\", "/"))
