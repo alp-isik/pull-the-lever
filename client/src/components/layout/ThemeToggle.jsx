@@ -8,6 +8,9 @@ import { checkPictures } from "../scene/pictures/missingPictures.js";
 // follows the system setting, also when that changes while the page is open. It is a wooden slide: the
 // painted sun lies on the left by day, the moon on the right at night.
 
+// What the player reads and hears.
+const MODE_NAMES = { light: "day", dark: "night" };
+
 // The browser's own bars take the color of the page (public/theme.js sets it at the start).
 function matchBrowserBars() {
   const pageColor = getComputedStyle(document.documentElement).backgroundColor;
@@ -58,7 +61,7 @@ export default function ThemeToggle() {
       type="button"
       className={themeSlide}
       onClick={switchTheme}
-      aria-label={`Switch to ${nextTheme} mode`}
+      aria-label={`Switch to ${MODE_NAMES[nextTheme]} mode`}
     >
       <span className="toy-slide-wood">
         {/* key: a new element for each mode, so the roll starts again. */}

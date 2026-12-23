@@ -159,9 +159,9 @@ test("at the next vote the trolley waits for the pictures that failed before", a
   await page.getByText("Second question?").waitFor();
   await card(/Leave it/).click();
   await page.waitForTimeout(2500);
-  assert.equal(await card(/See your results/).isVisible(), false);
+  assert.equal(await card(/See your verdict/).isVisible(), false);
   letGo();
-  await card(/See your results/).waitFor();
+  await card(/See your verdict/).waitFor();
   await waitForAllPictures();
 });
 
@@ -170,11 +170,11 @@ test("the photo at the end shows whole when the line is back", async () => {
     await card(/Leave it/).click();
     await card(/Next dilemma/).click();
     await card(/Leave it/).click();
-    await card(/See your results/).waitFor();
+    await card(/See your verdict/).waitFor();
   };
   await openGame();
   await answerAll();
-  await card(/See your results/).click();
+  await card(/See your verdict/).click();
   await page.locator(".photo-land").first().waitFor();
   const whole = await takePicture(page.locator(".photo"));
   await page.context().close();
@@ -183,7 +183,7 @@ test("the photo at the end shows whole when the line is back", async () => {
   await page.route("**/*hills*/**", (route) => route.abort());
   await page.route("**/dolls/untied/**", (route) => route.abort());
   await answerAll();
-  await card(/See your results/).click();
+  await card(/See your verdict/).click();
   await page.locator(".photo-land").first().waitFor();
   assert.ok(failed.size > 1, `${failed.size} pictures failed`);
   assert.deepEqual(await getBrokenIcons(), []);

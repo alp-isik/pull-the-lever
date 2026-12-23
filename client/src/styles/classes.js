@@ -89,7 +89,7 @@ export const inQuestionRoom = `${questionRoom} max-sm:absolute max-sm:inset-x-0 
 // than the text on a wide screen.
 export const photoBox = "-mx-4 lg:mx-[calc(50%-min(50vw-1rem,48rem))]";
 
-// The light and dark mode switch in the header (ThemeToggle.jsx).
+// The day and night mode switch in the header (ThemeToggle.jsx).
 export const themeSlide = "toy-slide toy-press shrink-0";
 
 // The sound button next to it (SoundControl.jsx). It has the same height, rim and lower edge.

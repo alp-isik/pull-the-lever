@@ -13,12 +13,12 @@ const rules = [
 const examples = [
   {
     title: "Good",
-    text: "“Your dentist is on the main track. Your hairdresser is on the side track.”",
+    text: '"Your dentist is on the main track. Your hairdresser is on the side track."',
     reason: "Two jobs, and you need them both.",
   },
   {
     title: "Bad",
-    text: "“On one track, a box that may have a cat in it. On the other, ten years in prison.”",
+    text: '"On one track, a box that may have a cat in it. On the other, ten years in prison."',
     reason: "Is there a cat? And how do you hit ten years?",
   },
 ];

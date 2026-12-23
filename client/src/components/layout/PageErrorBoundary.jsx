@@ -3,7 +3,8 @@
 import { Component } from "react";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { focusHeading } from "../../browser/pageStart.js";
-import { pageTitle, primaryButton, secondaryButton } from "../../styles/classes.js";
+import { largePrimaryButton, largeSecondaryButton } from "../../styles/classes.js";
+import MessagePage from "../MessagePage.jsx";
 
 export default class PageErrorBoundary extends Component {
   state = { isBroken: false };
@@ -21,23 +22,22 @@ export default class PageErrorBoundary extends Component {
       return this.props.children;
     }
     return (
-      <section className="flex flex-col items-start gap-4 pt-6">
-        <h1 tabIndex={-1} className={pageTitle}>
-          The trolley is off the rails.
-        </h1>
-        <p className="text-muted">
-          Something on this page broke. Load it again: the game remembers your answers.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className={primaryButton} onClick={() => window.location.reload()}>
-            Load it again
-          </button>
-          {/* A plain link, not a Link: it starts the whole app again. */}
-          <a href={pagePaths.home} className={secondaryButton}>
-            Back to the start
-          </a>
-        </div>
-      </section>
+      <MessagePage
+        title="The trolley is off the rails."
+        text="Something on this page broke. Load it again: the game remembers your answers."
+      >
+        <button
+          type="button"
+          className={largePrimaryButton}
+          onClick={() => window.location.reload()}
+        >
+          Load it again
+        </button>
+        {/* A plain link, not a Link: it starts the whole app again. */}
+        <a href={pagePaths.home} className={largeSecondaryButton}>
+          Back to the start
+        </a>
+      </MessagePage>
     );
   }
 }

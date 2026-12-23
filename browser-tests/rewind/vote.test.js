@@ -86,7 +86,7 @@ test("with the keyboard, the focus goes to the question, and a screen reader hea
   await page.keyboard.press("Enter");
   await waitForQuestion();
   await page.waitForFunction(() =>
-    document.querySelector("[role=status]").textContent.includes("The question is open again."),
+    document.querySelector("[role=status]").textContent.includes("The dilemma is open again."),
   );
   assert.equal(await getFocused(), "First?");
   await page.keyboard.press("Tab");
@@ -210,7 +210,7 @@ test("on the last question too: the end screen uses the new vote", async () => {
   await getNext().click();
   await page.getByText("Second?").waitFor();
   await vote("top");
-  assert.equal(await getNext().innerText(), "See your results");
+  assert.equal(await getNext().innerText(), "See your verdict");
   await rewind();
   await vote("bottom");
   await getNext().click();

@@ -52,7 +52,7 @@ export default function Comparison({ friend, dilemmas, picks }) {
           {comment && <p className="text-lg text-pretty text-muted">{comment}</p>}
           {hasGameChanged && (
             <p className="text-sm text-pretty text-muted">
-              Some questions changed between your two games. Only the ones that you both answered
+              Some dilemmas changed between your two games. Only the ones that you both answered
               count.
             </p>
           )}
@@ -89,7 +89,7 @@ export default function Comparison({ friend, dilemmas, picks }) {
 
       <div className="flex flex-col items-center gap-4">
         <Link to={pagePaths.play} className={largeSecondaryButton}>
-          See your own results
+          See your own verdict
         </Link>
         <div className={quietLinks}>
           <PrivacyLink />

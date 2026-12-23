@@ -162,7 +162,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     const atTheEnd = await getRestSpots(page, "scene-round", left);
     assert.equal(atTheEnd.length, count);
 
-    const nextButton = page.getByRole("button", { name: /Next dilemma|See your results/ });
+    const nextButton = page.getByRole("button", { name: /Next dilemma|See your verdict/ });
     await nextButton.click();
     await waitForArrival(page);
     // The upper track of the round before fades out on the way, but its dolls keep their place.

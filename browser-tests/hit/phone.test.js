@@ -157,7 +157,7 @@ test("a turn of the phone in the middle of a pull shows its end, and the game go
   await page.getByRole("button", { name: "Next dilemma" }).click();
   await page.getByText("Second?").waitFor();
   await page.getByRole("button", { name: ANSWERS.top }).click();
-  await page.getByRole("button", { name: "See your results" }).waitFor();
+  await page.getByRole("button", { name: "See your verdict" }).waitFor();
   await page.context().close();
 });
 

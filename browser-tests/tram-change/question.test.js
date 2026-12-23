@@ -25,7 +25,7 @@ import {
 } from "./player.js";
 
 const getAnyButton = () => page.locator('[title="Ride to the next city"]');
-const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your results/ });
+const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your verdict/ });
 
 // Notes each frame of the scene in window.frames: the city of the tram, where the tram is, if it drives after
 // a vote (isVoted), the faces of the people on each track, and if the results show.

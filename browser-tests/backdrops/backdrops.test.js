@@ -328,7 +328,7 @@ test("a new game has the backdrop of its new tram", async () => {
   await getAnswer(page, "top").click();
   await page.getByRole("button", { name: "Next dilemma" }).click();
   await getAnswer(page, "top").click();
-  await page.getByRole("button", { name: "See your results" }).click();
+  await page.getByRole("button", { name: "See your verdict" }).click();
   await page.getByRole("button", { name: "Play again", exact: true }).click();
   await page.getByRole("button", { name: "Delete and play again" }).click();
   await page.getByText("First?").waitFor();

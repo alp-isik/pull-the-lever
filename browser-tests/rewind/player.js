@@ -77,7 +77,7 @@ export async function openQuestion({
 
 export const getRewind = (tab = page) => tab.getByRole("button", { name: /Rewind/ });
 export const getNext = (tab = page) =>
-  tab.getByRole("button", { name: /Next dilemma|See your results/ });
+  tab.getByRole("button", { name: /Next dilemma|See your verdict/ });
 
 // Votes and waits for the result.
 export async function vote(side, tab = page) {
@@ -85,7 +85,7 @@ export async function vote(side, tab = page) {
   await getNext(tab).waitFor();
 }
 
-// The question is open again.
+// The dilemma is open again.
 export function waitForQuestion(tab = page) {
   return tab.getByText("Pick a track.", { exact: true }).waitFor();
 }

@@ -138,7 +138,7 @@ test("a click with the hand on the grip: the pull goes on from there", async () 
   await recordFrames(page);
   await page.mouse.down();
   await page.mouse.up();
-  await page.getByRole("button", { name: "See your results" }).waitFor();
+  await page.getByRole("button", { name: "See your verdict" }).waitFor();
   assert.deepEqual(await getFrames(page), [GRIP, 4, 5, PULLED]);
   assert.equal(await Vote.count(), votes + 1);
   await page.context().close();
@@ -177,7 +177,7 @@ test("a finger: he reaches at the press, and a tap pulls", async () => {
   );
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await waitForDrive(page);
-  await page.getByRole("button", { name: "See your results" }).waitFor();
+  await page.getByRole("button", { name: "See your verdict" }).waitFor();
   assert.equal(await getFrame(page), PULLED);
   await page.context().close();
 });

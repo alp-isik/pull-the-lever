@@ -97,8 +97,8 @@ test("keyboard votes and rare vote shares", async (t) => {
   await page.reload();
   await page.getByText("Two or one, again?").waitFor();
   await leaveIt.press("Enter");
-  const seeResults = page.getByRole("button", { name: /See your results/ });
-  await seeResults.waitFor();
+  const seeVerdict = page.getByRole("button", { name: /See your verdict/ });
+  await seeVerdict.waitFor();
   assert.equal(votes, 3);
   await t.test("all votes on one option show as 100%", async () => {
     assert.match(await leaveIt.innerText(), /^100%$/m);

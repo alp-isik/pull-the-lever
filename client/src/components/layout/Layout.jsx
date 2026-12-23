@@ -70,7 +70,7 @@ export default function Layout() {
     // The page is exactly one screen high, and only <main> scrolls.
     // Then the Play page can share out the screen height and fit without scrolling.
     <div className="flex h-dvh flex-col">
-      {/* The logo on the left. On the right the button of the ride, the sound button and the light and dark mode
+      {/* The logo on the left. On the right the button of the ride, the sound button and the day and night mode
           switch, with the Admin link next to them when the admin is logged in. The front page has the Play and
           Suggest buttons. */}
       <header

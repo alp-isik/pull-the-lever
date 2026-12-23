@@ -194,7 +194,7 @@ test("when the answer to a vote gets lost, the pick that the page asks for again
   await page.locator("main").getByText("Could not reach the server.").waitFor();
   await page.unroute("**/votes");
   await card(/Pull it/).click();
-  await card(/See your results/).waitFor();
+  await card(/See your verdict/).waitFor();
   assert.match(await card(/Pull it/).innerText(), /YOUR PICK/i);
   assert.equal(await page.getByText("You answered this one before").count(), 0);
   const summary = await page.request.get(`${origin}/api/players/me/summary`);
@@ -217,8 +217,8 @@ test("a tap on a new dilemma counts at once, and the tram arrives first", async 
   // The player is still on his way with the tram: the dolls look at him, and the hit comes later.
   const dolls = page.locator('.scene-round .scene-dolls[data-side="top"]');
   assert.equal(await dolls.getAttribute("data-face"), "looking");
-  assert.equal(await card(/See your results/).isVisible(), false);
-  await card(/See your results/).waitFor();
+  assert.equal(await card(/See your verdict/).isVisible(), false);
+  await card(/See your verdict/).waitFor();
 });
 
 test("a player who leaves during a vote on a removed dilemma stays on the other page", async () => {

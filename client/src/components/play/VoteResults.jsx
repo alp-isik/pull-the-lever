@@ -44,7 +44,7 @@ export default function VoteResults({
           </span>
         </button>
         <button ref={nextButtonRef} type="button" className={primaryButton} onClick={onNext}>
-          {isLastDilemma ? "See your results" : "Next dilemma"}
+          {isLastDilemma ? "See your verdict" : "Next dilemma"}
           <ArrowRightIcon />
         </button>
       </div>

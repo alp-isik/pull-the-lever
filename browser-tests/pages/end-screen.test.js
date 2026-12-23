@@ -11,9 +11,9 @@ async function playWithoutCookies() {
   await card(/Pull it/).click();
   await card(/Next dilemma/).click();
   await card(/Pull it/).click();
-  await card(/See your results/).waitFor();
+  await card(/See your verdict/).waitFor();
   await page.context().clearCookies();
-  await card(/See your results/).press("Enter");
+  await card(/See your verdict/).press("Enter");
   await waitForFocus("No verdict this time.");
 }
 

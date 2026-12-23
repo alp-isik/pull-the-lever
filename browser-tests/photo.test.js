@@ -208,11 +208,11 @@ test("the last vote asks for the pictures, so the photo is there at once", async
   assert.deepEqual(getStanding(), []);
 
   await page.getByRole("button", { name: /Leave it/ }).click();
-  await page.getByRole("button", { name: /See your results/ }).waitFor();
+  await page.getByRole("button", { name: /See your verdict/ }).waitFor();
   await page.waitForLoadState("networkidle");
   const early = getStanding();
   assert.ok(early.some((url) => url.includes("untied/you")));
-  await page.getByRole("button", { name: /See your results/ }).click();
+  await page.getByRole("button", { name: /See your verdict/ }).click();
   await dolls().first().waitFor();
   // Nothing more to load, and each picture came once.
   assert.deepEqual(getStanding(), early);
@@ -229,7 +229,7 @@ test("day and night: the photo changes with the page", async () => {
       .evaluateAll((all) => all.map((part) => part.style.backgroundImage).join(" "));
   assert.match(await getLand(), /hills\/night-1/);
   assert.doesNotMatch(await getLand(), /day-/);
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.getByRole("button", { name: "Switch to day mode" }).click();
   // The land turns when its pictures are there.
   await page.waitForFunction(() => document.documentElement.dataset.pictures === "day");
   assert.match(await getLand(), /hills\/day-1/);

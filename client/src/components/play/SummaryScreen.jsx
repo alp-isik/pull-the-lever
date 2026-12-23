@@ -19,6 +19,7 @@ import { getSavedFriend } from "../friend/savedFriend.js";
 import ShareLink from "../friend/ShareLink.jsx";
 import { ChevronDownIcon } from "../icons.jsx";
 import LoadError from "../LoadError.jsx";
+import MessagePage from "../MessagePage.jsx";
 import Notice from "../Notice.jsx";
 import GroupPhoto from "../photo/GroupPhoto.jsx";
 import { getHits } from "../photo/hits.js";
@@ -57,6 +58,13 @@ function describeUnsortedPicks({ counts, answered, minVotesForResult: minVotes }
     return `1 of your picks has fewer than ${minVotes} votes, so it is not sorted yet. Come back later to see where it lands.`;
   }
   return `${count} of your picks have fewer than ${minVotes} votes, so they are not sorted yet. Come back later to see where they land.`;
+}
+
+// friend: from getSavedFriend, or null.
+function describeBlockedCookie(friend) {
+  const start =
+    "Your votes count, but the game does not know which ones are yours. Your browser blocks its cookie. Allow cookies for this site and play again to get your verdict";
+  return friend ? `${start}, and to see where you and your friend differ.` : `${start}.`;
 }
 
 // One of the three numbers, on the sign next to the verdict.
@@ -140,25 +148,15 @@ export default function SummaryScreen({ onStartOver }) {
   // send the cookie back.
   if (summary.answered === 0) {
     return (
-      <section className="flex flex-col items-start gap-4 pt-6">
-        <h1 tabIndex={-1} className={`${pageTitle} text-balance`}>
-          No verdict this time.
-        </h1>
-        <p className="text-pretty text-muted">
-          Your votes count, but the game does not know which ones are yours. Your browser blocks its
-          cookie. Allow cookies for this site and play again to get your verdict
-          {getSavedFriend() ? ", and to see where you and your friend differ." : "."}
-        </p>
+      <MessagePage title="No verdict this time." text={describeBlockedCookie(getSavedFriend())}>
         {/* Nothing to delete, so it does not ask first. */}
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className={largePrimaryButton} onClick={onStartOver}>
-            Play again
-          </button>
-          <Link to={pagePaths.home} className={largeSecondaryButton}>
-            Back to the start
-          </Link>
-        </div>
-      </section>
+        <button type="button" className={largePrimaryButton} onClick={onStartOver}>
+          Play again
+        </button>
+        <Link to={pagePaths.home} className={largeSecondaryButton}>
+          Back to the start
+        </Link>
+      </MessagePage>
     );
   }
 

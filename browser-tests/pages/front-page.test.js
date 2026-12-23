@@ -60,7 +60,7 @@ test("the front page shows before the app is there, and nothing moves when the a
 
     letGo();
     await page.locator(".scene-stage").waitFor();
-    await page.getByRole("button", { name: "Switch to light mode" }).waitFor();
+    await page.getByRole("button", { name: "Switch to day mode" }).waitFor();
     assert.deepEqual(await getPlaces(), before, `${viewport.width}px`);
     assert.ok(await play.evaluate((link) => link === document.activeElement));
     assert.deepEqual(errors, []);
@@ -89,11 +89,11 @@ test("an address with a slash at its end or in capitals is the same page, with t
   const rideButton = card("Ride to the next city");
   for (const path of ["/play/", "/PLAY"]) {
     await page.goto(`${origin}${path}`);
-    await card(/Switch to (light|dark) mode/).waitFor();
+    await card(/Switch to (day|night) mode/).waitFor();
     assert.equal(await rideButton.count(), 1, path);
   }
   await page.goto(`${origin}/privacy/`);
-  await card(/Switch to (light|dark) mode/).waitFor();
+  await card(/Switch to (day|night) mode/).waitFor();
   assert.equal(await rideButton.count(), 0, "a page without a scene");
 });
 
@@ -102,10 +102,10 @@ test("the mode follows the system setting until the player picks one", async () 
   const getTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
   assert.equal(await getTheme(), "light");
   await page.emulateMedia({ colorScheme: "dark" });
-  await card("Switch to light mode").waitFor();
+  await card("Switch to day mode").waitFor();
   assert.equal(await getTheme(), "dark");
 
-  await card("Switch to light mode").click();
+  await card("Switch to day mode").click();
   await page.emulateMedia({ colorScheme: "light" });
   await page.emulateMedia({ colorScheme: "dark" });
   assert.equal(await getTheme(), "light");

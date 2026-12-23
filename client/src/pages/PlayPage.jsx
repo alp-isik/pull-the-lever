@@ -38,7 +38,7 @@ const REMOVED_DILEMMA_MESSAGE = {
 };
 
 const SAVING_TEXT = "Saving your vote…";
-const REWOUND_TEXT = "The question is open again. Pick a track.";
+const REWOUND_TEXT = "The dilemma is open again. Pick a track.";
 // While the player is away with the trolley, and in a question where he stays on the track (ride/).
 const RIDE_TEXT_ID = "ride-text";
 const RIDE_TEXT = "You are on the trolley. Pick when you are back.";
@@ -98,7 +98,7 @@ export default function PlayPage() {
   const nextButtonRef = useRef(null);
 
   const isFinished = dilemmas !== null && dilemmas.length > 0 && currentIndex >= dilemmas.length;
-  usePageTitle(isFinished ? "Your results" : pageTexts.play.title);
+  usePageTitle(isFinished ? "Your verdict" : pageTexts.play.title);
 
   function loadDilemmas() {
     return getDilemmas()

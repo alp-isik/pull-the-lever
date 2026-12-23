@@ -80,9 +80,9 @@ test("a friend plays blind, both see where they differ, and the friend sends the
   for (const choice of [/Pull it/, /Pull it/, /Leave it/]) {
     seen.push(await main().innerText());
     await card(choice).click();
-    await card(/Next dilemma|See your results/).waitFor();
+    await card(/Next dilemma|See your verdict/).waitFor();
     seen.push(await main().innerText());
-    await card(/Next dilemma|See your results/).click();
+    await card(/Next dilemma|See your verdict/).click();
   }
   assert.doesNotMatch(seen.join("\n"), /friend/i, "nothing about the friend before the end");
 
@@ -168,7 +168,7 @@ test("questions that left the game do not count, and a link with none left says 
   await answer([1, 1, 0, 1]);
   await page.goto(link);
   await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
-  await main().getByText("Some questions changed between your two games.").waitFor();
+  await main().getByText("Some dilemmas changed between your two games.").waitFor();
   await main().getByText("You hit your grandma to save the baby.").waitFor();
   await page.context().close();
 
@@ -207,6 +207,21 @@ test("a broken link says so, and the player can still play", async () => {
   await waitForFocus(starterDilemmas[0].text);
 });
 
+test("a broken link looks like an address without a page: the same title and the same button", async () => {
+  await fillGame(THREE);
+  await openNewPlayer(PHONE);
+  const looks = [];
+  for (const path of ["/nowhere", "/friend#ask=hello"]) {
+    await page.goto(`${origin}${path}`);
+    const button = page.getByRole("link", { name: "Back to the start" });
+    const { height } = await button.boundingBox();
+    const fontSize = await button.evaluate((link) => getComputedStyle(link).fontSize);
+    const titleTop = (await page.getByRole("heading", { level: 1 }).boundingBox()).y;
+    looks.push({ height, fontSize, titleTop });
+  }
+  assert.deepEqual(looks[0], looks[1]);
+});
+
 test("the last of two links counts, also in the same tab, and the back button goes to the one before", async () => {
   await fillGame(THREE);
   const first = await getLinkOfFriend([0, 0, 0]);
@@ -220,7 +235,7 @@ test("the last of two links counts, also in the same tab, and the back button go
   await page.goto(second);
   await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
 
-  await page.getByRole("link", { name: "See your own results" }).click();
+  await page.getByRole("link", { name: "See your own verdict" }).click();
   await page.getByText("End of the line").waitFor();
   await main().getByText("You agree on 2 of 3.").waitFor();
   await page.goBack();
@@ -233,7 +248,7 @@ test("Play again forgets the friend", async () => {
   await fillGame(THREE);
   const link = await getLinkOfFriend([0, 0, 0]);
   await page.goto(link);
-  await page.getByRole("link", { name: "See your own results" }).click();
+  await page.getByRole("link", { name: "See your own verdict" }).click();
   await page.getByRole("link", { name: "See where you differ" }).waitFor();
   await page.getByRole("button", { name: "Play again", exact: true }).click();
   await card("Delete and play again").click();
@@ -252,9 +267,9 @@ test("without cookies there is nothing to compare, and the end screen says why",
   await page.goto(link);
   await page.getByRole("link", { name: "Play", exact: true }).click();
   await card(/Pull it/).click();
-  await card(/See your results/).waitFor();
+  await card(/See your verdict/).waitFor();
   await page.context().clearCookies();
-  await card(/See your results/).click();
+  await card(/See your verdict/).click();
   await waitForFocus("No verdict this time.");
   assert.match(await main().innerText(), /see where you and your friend differ/);
 });
@@ -274,7 +289,7 @@ test("a browser that saves nothing still compares at the end", async () => {
   await page.goto(link);
   await page.getByRole("link", { name: "Play", exact: true }).click();
   await card(/Pull it/).click();
-  await card(/See your results/).click();
+  await card(/See your verdict/).click();
   await main().getByText("You agree on 0 of 1.").waitFor();
 });
 
