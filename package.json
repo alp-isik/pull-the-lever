@@ -16,7 +16,7 @@
     "seed": "npm run seed -w server",
     "seed:votes": "npm run seed:votes -w server --",
     "test": "vitest run",
-    "test:browser": "node --test --test-concurrency=1 \"browser-tests/**/*.test.js\"",
+    "test:browser": "node scripts/run-browser-tests.js",
     "test:vote": "node --test --test-concurrency=1 \"browser-tests/vote.test.js\"",
     "test:rewind": "node --test --test-concurrency=1 \"browser-tests/rewind/*.test.js\"",
     "test:ride-on": "node --test --test-concurrency=1 \"browser-tests/ride-on/*.test.js\"",
