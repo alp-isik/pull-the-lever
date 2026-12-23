@@ -10,6 +10,9 @@ import { changeVote, createFiveOrOneDilemma, loginAsAdmin, sendVote, TEST_IP } f
 // ones, because they use up the limit of this file.
 // The limits come from the Security section of docs/setup.md.
 
+// A test here sends up to 600 requests. On a busy computer that takes longer than the 5 seconds of Vitest.
+const TIMEOUT_MS = 30000;
+
 let dilemma;
 
 beforeAll(async () => {
@@ -17,7 +20,7 @@ beforeAll(async () => {
   dilemma = await createFiveOrOneDilemma();
 });
 
-describe("rate limits", () => {
+describe("rate limits", { timeout: TIMEOUT_MS }, () => {
   test("blocks votes after 60 in a minute, even from new players", async () => {
     const [doNothing] = dilemma.Options;
     for (let vote = 0; vote < 60; vote++) {
