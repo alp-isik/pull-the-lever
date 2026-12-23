@@ -110,3 +110,20 @@ test("the mode follows the system setting until the player picks one", async () 
   await page.emulateMedia({ colorScheme: "dark" });
   assert.equal(await getTheme(), "light");
 });
+
+test("with the text of the browser at 200%, the front page never scrolls to the side", async () => {
+  for (const viewport of [PHONE, SMALL_PHONE, LAPTOP]) {
+    for (const standard of [24, 32]) {
+      await openEmptyPage({ viewport });
+      const devTools = await page.context().newCDPSession(page);
+      await devTools.send("Page.setFontSizes", { fontSizes: { standard } });
+      await page.goto(origin);
+      await page.locator(".scene-stage").waitFor();
+      const tooWide = await page
+        .locator("main")
+        .evaluate((main) => main.scrollWidth - main.clientWidth);
+      assert.equal(tooWide, 0, `${viewport.width}px, font ${standard}px`);
+      await page.context().close();
+    }
+  }
+});

@@ -75,7 +75,9 @@ describe("scene.css has the sizes of geometry.js", () => {
   });
 
   test("the window that shows a whole round", () => {
-    expect(sceneStyles).toContain(`--unit: min(100cqw / ${WHOLE_ROUND.width}, 100cqh / 700,`);
+    expect(sceneStyles).toContain(
+      `--unit: min(100cqw / ${WHOLE_ROUND.width}, var(--land-room) / 700,`,
+    );
   });
 });
 

@@ -26,8 +26,9 @@ export const largePrimaryButton = `${primaryButton} px-12 text-lg max-[19rem]:px
 export const largeSecondaryButton = `${secondaryButton} text-lg`;
 
 // The main button of the front page. Its text changes with the player's game, so it has the width of the
-// longest one, and nothing moves.
-export const gameButton = `${primaryButton} min-w-[14.5rem] text-lg`;
+// longest one, and nothing moves. With a very big browser font that is the width of the screen without the page's
+// edges.
+export const gameButton = `${primaryButton} min-w-[min(14.5rem,100vw-2rem)] text-lg`;
 
 // The big buttons of a page. In a row they are as wide as their words. On a phone they stand one under the other, and
 // all are as wide as the widest.
@@ -76,7 +77,7 @@ export const skyRoom = {
   behindTitle:
     "sm:[--sky-room:1.5rem] sm:short:[--sky-room:0.75rem] short-wide:[--sky-room:0px] max-sm:[--sky-room:var(--text-room)] max-sm:[--text-room:8.5rem] max-sm:short:[--text-room:6.5rem]",
   behindQuestion:
-    "sm:[--sky-room:2.25rem] sm:short:[--sky-room:1.75rem] max-sm:[--sky-room:var(--text-room)] max-sm:[--text-room:7.25rem]",
+    "sm:[--sky-room:2.25rem] sm:short:[--sky-room:1.75rem] sm:short:[--text-room:1.25rem] max-sm:[--sky-room:var(--text-room)] max-sm:[--text-room:7.25rem]",
 };
 
 // The place of the question on an upright phone, between the number of the dilemma and the land. After the vote the

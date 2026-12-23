@@ -74,16 +74,20 @@
 }
 
 /* --stage-top: where the top of the stage lies in the window. Rows -55 to 645 are in the middle, with
-   the sky and the whole city in them. The window never shows past the stage at the bottom. */
+   the sky and the whole city in them. The window never shows past the stage at the bottom.
+   --text-room: how much of --sky-room the text over the scene takes (skyRoom in classes.js). The land and the clouds
+   lie under it. --land-room: what the free place then has for them, and --land-height: what the window uses of it. */
 .scene-window {
-  --unit: min(100cqw / 1040, 100cqh / 700, var(--unit-limit));
-  --window-height: min(100cqh, 860 * var(--unit));
-  --stage-top: max(
-    calc(var(--window-height) - 724 * var(--unit)),
-    min(
-      calc(0.5 * var(--window-height) - 295 * var(--unit)),
-      calc(var(--window-height) - 645 * var(--unit))
-    )
+  --land-room: calc(100cqh - var(--text-room, 0px));
+  --unit: min(100cqw / 1040, var(--land-room) / 700, var(--unit-limit));
+  --land-height: min(var(--land-room), 860 * var(--unit));
+  --window-height: calc(var(--land-height) + var(--text-room, 0px));
+  --stage-top: calc(
+    var(--text-room, 0px) +
+      max(
+        var(--land-height) - 724 * var(--unit),
+        min(0.5 * var(--land-height) - 295 * var(--unit), var(--land-height) - 645 * var(--unit))
+      )
   );
   position: relative;
   overflow: hidden;
@@ -110,7 +114,7 @@
 /* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
 @container (width >= 50rem) {
   .scene-window {
-    --unit: min(100cqw / 1340, 100cqh / 700, var(--unit-limit));
+    --unit: min(100cqw / 1340, var(--land-room) / 700, var(--unit-limit));
   }
 }
 
@@ -119,7 +123,7 @@
    When only a little is missing, the scene gets smaller for it, by 3% at most. */
 @container (width >= 50rem) and (aspect-ratio >= 2.5) {
   .scene-window {
-    --unit: min(100cqw / 1790, 100cqh / 700, var(--unit-limit));
+    --unit: min(100cqw / 1790, var(--land-room) / 700, var(--unit-limit));
   }
 }
 
@@ -131,17 +135,15 @@
 }
 
 /* A phone, upright or on its side (useStaging.js has the same media): the window shows 950 units across, from the
-   front wagon of the waiting tram to the last doll, and 797 rows: the clouds, the land and the player in front. They
-   lie under the text over the scene (--text-room: how much of --sky-room it takes). Room that is left goes to the
-   sky and to the grass. On an upright phone the window is as wide as the screen, so its sides need no
-   fade. */
+   front wagon of the waiting tram to the last doll, and 797 rows: the clouds, the land and the player in front. Room
+   that is left goes to the sky and to the grass. On an upright phone the window is as wide as the screen, so its
+   sides need no fade. */
 @media (width < 40rem), (height <= 30rem) {
   .scene-box {
     max-height: none;
   }
 
   .scene-window {
-    --land-room: calc(100cqh - var(--text-room, 0px));
     --unit: min(100cqw / 950, var(--land-room) / 797, var(--unit-limit));
     --window-height: 100cqh;
     --stage-top: calc(

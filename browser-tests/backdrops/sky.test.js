@@ -9,6 +9,8 @@ import { openPage, page } from "./player.js";
 
 // The roofs of the cities reach up to this row of the stage (styles/sky.css).
 const ROOF_ROW = 2;
+// The hill behind Istanbul, the highest one.
+const HILL_ROW = -22;
 // At least this share of the sun is above them, also in the lowest window.
 const LEAST_FREE = 0.85;
 // A flip takes 1.2 seconds.
@@ -25,11 +27,21 @@ const SCREENS = [
   [360, 640],
   [844, 390],
 ];
+// Among them laptops with the page at 200%.
+const LOW_WINDOWS = [
+  [640, 400],
+  [683, 384],
+  [800, 500],
+  [844, 390],
+  [960, 540],
+  [1024, 600],
+  [1280, 640],
+];
 
-// The toy of the sky in the window, in px, with the row of the roofs, or null when it does not show.
+// The toy of the sky in the window, in px, with the rows of the roofs and of the hill, or null when it does not show.
 function getLight(name) {
   return page.evaluate(
-    ([name, roofRow, sceneHeight]) => {
+    ([name, roofRow, hillRow, sceneHeight]) => {
       const light = document.querySelector(`.scene-${name}`);
       if (!light || getComputedStyle(light).visibility === "hidden") return null;
       const toBox = (element) => {
@@ -50,11 +62,23 @@ function getLight(name) {
         page: toBox(document.querySelector("main")),
         texts,
         roofs: stage.top + (roofRow / sceneHeight) * stage.height,
+        hills: stage.top + (hillRow / sceneHeight) * stage.height,
       };
     },
-    [name, ROOF_ROW, SCENE_HEIGHT],
+    [name, ROOF_ROW, HILL_ROW, SCENE_HEIGHT],
   );
 }
+
+test("in a low window the number of the dilemma is over the hills and the roofs", async () => {
+  for (const [width, height] of LOW_WINDOWS) {
+    await openPage("/play", { tram: "istanbul", viewport: { width, height } });
+    const { texts, hills } = await getLight("sun");
+    // Its line has 5 px of room under the letters.
+    const letters = texts[0].bottom - 5;
+    assert.ok(letters <= hills, `${width} x ${height}: ${(letters - hills).toFixed()} px too low`);
+    await page.context().close();
+  }
+});
 
 const areOverlapping = (a, b) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
