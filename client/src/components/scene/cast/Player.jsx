@@ -2,8 +2,8 @@
 // pulled over. While the player points at “Pull it”, a hand lies on the grip (useReach.js). The player
 // stands on the grass at the turnout, where the grass hides the shoes and the bottom of the lever's box,
 // or for the label "You" on the lower track. There the player raises the hands while the player points at
-// "Pull it". The tram hits the player there: the doll flies off (Doll.jsx) and only the lever stays.
-import { DOLL_MIDDLE_X, LEVER_OFFSET_X, PLAYER_ON_TRACK } from "../geometry.js";
+// "Pull it". The tram hits the player there: the doll flies off (Doll.jsx), and then the lever (ThrownLever.jsx).
+import { DOLL_MIDDLE_X, LEVER_GRASS, LEVER_OFFSET_X, PLAYER_ON_TRACK } from "../geometry.js";
 import { playPictures, swapOpacity } from "../motion/effects.js";
 import GrassFringe from "../pictures/GrassFringe.jsx";
 import { GroundShadow, StandingSprite } from "../pictures/Sprite.jsx";
@@ -39,20 +39,6 @@ function LeverLeft({ isPulled }) {
   );
 }
 
-// The lever without the player: pulled, after the hit.
-function LeverAlone({ isShown }) {
-  return (
-    <g transform={`translate(${LEVER_OFFSET_X} 0)`}>
-      <StandingSprite
-        name="player/lever-pulled"
-        className="scene-lever-alone"
-        isHidden={!isShown}
-        style={{ opacity: isShown ? 1 : HIDDEN }}
-      />
-    </g>
-  );
-}
-
 // The player with the hands on their way up, next to the lever that is still left. It shows from the
 // first step of the hands (scene-people.css).
 function HandsUp() {
@@ -83,8 +69,11 @@ export default function Player({
   shadowFill,
 }) {
   const { x, y, scale = 1 } = isOnTrack ? PLAYER_ON_TRACK : getStaging().player;
-  const isHit = isOnTrack && isPulled;
   const canRaiseHands = isOnTrack && !isPicked;
+  // The tram has hit him.
+  if (isOnTrack && isPulled) {
+    return null;
+  }
   if (isAway) {
     return (
       <g className="scene-player" transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -92,28 +81,26 @@ export default function Player({
           <GroundShadow rx={64} ry={12} fill={shadowFill} />
         </g>
         <LeverLeft isPulled={isPulled} />
-        <GrassFringe width={BASE_WIDTH} />
+        <GrassFringe width={BASE_WIDTH} style={{ clipPath: LEVER_GRASS }} />
       </g>
     );
   }
   return (
     <g className="scene-player" transform={`translate(${x} ${y}) scale(${scale})`}>
       <GroundShadow rx={86} ry={13} fill={shadowFill} />
-      {!isHit && (
-        <g className={isOnTrack && isInFear(face) ? "scene-tremble" : undefined} data-face={face}>
-          {/* It takes the same steps as the doll in HandsUp. */}
-          <g
-            className={canRaiseHands ? "scene-steps" : undefined}
-            style={getStepsStyle(FOLDER, VOICE, 0)}
-          >
-            <g className="scene-hands-down">
-              <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : handFrame} />
-            </g>
-            {canRaiseHands && <HandsUp />}
+      <g className={isOnTrack && isInFear(face) ? "scene-tremble" : undefined} data-face={face}>
+        {/* It takes the same steps as the doll in HandsUp. */}
+        <g
+          className={canRaiseHands ? "scene-steps" : undefined}
+          style={getStepsStyle(FOLDER, VOICE, 0)}
+        >
+          <g className="scene-hands-down">
+            <Frames shownFrame={isPulled ? PLAYER_FRAMES.length - 1 : handFrame} />
           </g>
+          {canRaiseHands && <HandsUp />}
         </g>
-      )}
-      {isOnTrack ? <LeverAlone isShown={isHit} /> : <GrassFringe width={BASE_WIDTH} />}
+      </g>
+      {!isOnTrack && <GrassFringe width={BASE_WIDTH} className="scene-player-grass" />}
     </g>
   );
 }
@@ -148,8 +135,8 @@ export function animateLeverBack(root) {
   );
 }
 
-// The tram hits the player on the track: only the lever stays.
-export function animateLeverLeftAlone(root, hitMs) {
-  const lever = root.querySelector(".scene-round .scene-lever-alone");
-  return [swapOpacity(findFrames(root).at(-1), 0, hitMs), swapOpacity(lever, 1, hitMs)];
+// The tram hits the player on the track: his doll and the lever take the place of the painted frame.
+export function animatePlayerGone(root, hitMs) {
+  const shadow = root.querySelector(".scene-round .scene-player > ellipse");
+  return [findFrames(root).at(-1), shadow].map((part) => swapOpacity(part, 0, hitMs));
 }

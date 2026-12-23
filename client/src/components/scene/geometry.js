@@ -125,6 +125,10 @@ export const FLIGHT_HEIGHT = { top: 50, bottom: 90 };
 export const PLAYER_ON_TRACK = { x: DOLL_MIDDLE_X + 45, y: 512 };
 // The middle of the lever's base, from the middle of the base of the player with the lever.
 export const LEVER_OFFSET_X = 25;
+// The grass blades in front of the player with the lever hide his shoes and the bottom of the lever's box. While he is
+// away, only the part in front of the box is there. Both as a CSS clip-path.
+export const WHOLE_GRASS = "inset(0)";
+export const LEVER_GRASS = "inset(0 0 0 36%)";
 
 // The cut keeps a margin of about this much around each sprite.
 export const SPRITE_MARGIN = 2;

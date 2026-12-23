@@ -25,6 +25,7 @@ import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react"
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
 import Player, { animateLeverBack } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
+import ThrownLever from "./cast/ThrownLever.jsx";
 import TrackItems from "./cast/TrackItems.jsx";
 import useFaces from "./cast/useFaces.js";
 import useReach from "./cast/useReach.js";
@@ -366,6 +367,9 @@ function Scene({
                     isAway={arrival.hasRidden}
                     shadowFill={shadowFill}
                   />
+                  {roundBefore.lineups.bottom.place === "lever" && roundBefore.isPulled && (
+                    <ThrownLever isHit shadowFill={shadowFill} />
+                  )}
                 </g>
               )}
               <g className="scene-round">
@@ -388,6 +392,9 @@ function Scene({
                   face={getFace("bottom")}
                   shadowFill={shadowFill}
                 />
+                {lineups.bottom.place === "lever" && (
+                  <ThrownLever isHit={false} shadowFill={shadowFill} />
+                )}
               </g>
             </svg>
             {act?.shout && !isRidingOn && (

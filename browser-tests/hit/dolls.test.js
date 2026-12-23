@@ -107,7 +107,7 @@ test('"You" on the main track land as their own dead dolls, 1 and 5', async () =
 });
 
 // What shows of the player in the current round: the whole player, the doll that flies off, and
-// the lever without the player.
+// the lever without the player. And his shadow.
 function getPlayerParts(page) {
   return page.evaluate(() => {
     const count = (selector) => window.scene.getShownBoxes(`.scene-round ${selector}`).length;
@@ -115,6 +115,7 @@ function getPlayerParts(page) {
       players: count(".scene-player-frame"),
       dolls: count('.scene-doll-knock[data-name="you"]'),
       levers: count(".scene-lever-alone"),
+      shadows: count(".scene-player > ellipse"),
     };
   });
 }
@@ -123,17 +124,19 @@ test('"You": the player at the lever is the one the tram hits', async () => {
   for (const screen of SCREENS) {
     const page = await openPlayPage({ side: "bottom", label: "You", people: 1, screen });
     await blockVotes(page);
-    assert.deepEqual(await getPlayerParts(page), { players: 1, dolls: 0, levers: 0 });
+    const before = { players: 1, dolls: 0, levers: 0, shadows: 1 };
+    assert.deepEqual(await getPlayerParts(page), before);
     await voteAndPause(page, "bottom");
     const hitMs = await page.evaluate(() => window.scene.getFlightTimes("bottom")[0].start);
     const getPartsAt = async (ms) => {
       await page.evaluate((ms) => window.scene.showTime(ms), ms);
       return getPlayerParts(page);
     };
-    assert.deepEqual(await getPartsAt(hitMs - 10), { players: 1, dolls: 0, levers: 0 });
-    assert.deepEqual(await getPartsAt(hitMs + 10), { players: 0, dolls: 1, levers: 1 });
+    const gone = { players: 0, dolls: 0, levers: 1, shadows: 0 };
+    assert.deepEqual(await getPartsAt(hitMs - 10), before);
+    assert.deepEqual(await getPartsAt(hitMs + 10), { ...gone, dolls: 1 });
     const hit = await measureHit(page, "bottom");
-    assert.deepEqual(await getPlayerParts(page), { players: 0, dolls: 0, levers: 1 });
+    assert.deepEqual(await getPlayerParts(page), gone);
     await page.context().close();
 
     assert.deepEqual(
@@ -145,12 +148,51 @@ test('"You": the player at the lever is the one the tram hits', async () => {
   }
 });
 
+// Where the lever lies or stands without the player, and where the track is that the tram drives over.
+function getLeverPlace(page) {
+  return page.evaluate(() => {
+    const { scene } = window;
+    const [lever] = scene.getShownBoxes(".scene-lever-alone image:not(.scene-grass)");
+    return {
+      x: (lever.left + lever.right) / 2,
+      y: (lever.top + lever.bottom) / 2,
+      tramFront: scene.getBox(scene.getShownTram()).right,
+      trackBottom: scene.getTrackRows("bottom").bottom,
+      window: scene.getWindowSize(),
+    };
+  });
+}
+
+test('"You": the tram throws the lever too, off the track and into the picture', async () => {
+  for (const screen of SCREENS) {
+    const page = await openPlayPage({ side: "bottom", label: "You", people: 1, screen });
+    await blockVotes(page);
+    await voteAndPause(page, "bottom");
+    const hitMs = await page.evaluate(() => window.scene.getFlightTimes("bottom")[0].start);
+    const showTime = (ms) => page.evaluate((ms) => window.scene.showTime(ms), ms);
+    await showTime(hitMs + 10);
+    const { x: standsX, y: standsY } = await getLeverPlace(page);
+    // It leaves its spot before the front of the tram is past its middle. On the way the tram may pass behind it.
+    for (let ms = hitMs + 10; ms < hitMs + 1000; ms += 20) {
+      await showTime(ms);
+      const { x, y, tramFront } = await getLeverPlace(page);
+      const hasMoved = Math.hypot(x - standsX, y - standsY) > 2;
+      assert.ok(hasMoved || tramFront < x, `${screen.width} px: the tram drives through it`);
+    }
+    await showTime(60_000);
+    const { x, y, trackBottom, window } = await getLeverPlace(page);
+    assert.ok(y > trackBottom, `${screen.width} px: it lies on the track`);
+    assert.ok(x > 0 && x + 60 < window.width && y + 25 < window.height, `${screen.width} px`);
+    await page.context().close();
+  }
+});
+
 test('"You" lives when the tram stays on the main track', async () => {
   const you = { label: "You", people: 1 };
   const page = await openPlayPage({ side: "top", ...FIVE_PEOPLE, others: you });
   await blockVotes(page);
   await voteAndPause(page, "top");
   await page.evaluate(() => window.scene.showTime(60_000));
-  assert.deepEqual(await getPlayerParts(page), { players: 1, dolls: 0, levers: 0 });
+  assert.deepEqual(await getPlayerParts(page), { players: 1, dolls: 0, levers: 0, shadows: 1 });
   await page.context().close();
 });

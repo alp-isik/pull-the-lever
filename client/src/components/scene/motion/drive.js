@@ -11,7 +11,8 @@
 import { animateFace } from "../cast/DollPictures.jsx";
 import { KINDS } from "../cast/kinds.js";
 import { getLineup, getReaction, isDerailed } from "../cast/lineup.js";
-import { animateLever, animateLeverLeftAlone } from "../cast/Player.jsx";
+import { animateLever, animatePlayerGone } from "../cast/Player.jsx";
+import { animateLeverHit } from "../cast/ThrownLever.jsx";
 import { DERAIL } from "../geometry.js";
 import { animateBlades } from "../land/Tracks.jsx";
 import { getShownView, getTramPose, getTramTransform, getViewStyle } from "../tram/tramPose.js";
@@ -252,7 +253,7 @@ export function startDrive(root, side, stakes, { isOver, handFrame }) {
   }
   animations.push(...animateHits(root, lineup, hitTimes));
   if (lineup.place === "lever") {
-    animations.push(...animateLeverLeftAlone(root, firstHitMs));
+    animations.push(...animatePlayerGone(root, firstHitMs), ...animateLeverHit(root, firstHitMs));
   }
   if (hasCrash) {
     animations.push(

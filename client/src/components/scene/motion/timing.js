@@ -103,7 +103,12 @@ export function getSecondsUntilHit(side, place, item) {
   if (place === "tram") {
     return getStartDelaySeconds(side) + getLeaveRailsSeconds() + DERAIL_FLIGHT_SECONDS;
   }
-  const distance = getTouchDistance(getRoute(side), getItemEdge(item));
+  return getSecondsUntilTouch(side, getItemEdge(item));
+}
+
+// How long until the front of the tram touches an outline, in seconds, from the vote. edge: { x, y } of its points.
+export function getSecondsUntilTouch(side, edge) {
+  const distance = getTouchDistance(getRoute(side), edge);
   return getStartDelaySeconds(side) + getSecondsAtDistance(side, distance);
 }
 

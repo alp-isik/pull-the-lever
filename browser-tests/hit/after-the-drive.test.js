@@ -166,10 +166,7 @@ for (const { label, people, left, count } of LEFT_BEHIND) {
     await nextButton.click();
     await waitForArrival(page);
     // The upper track of the round before fades out on the way, but its dolls keep their place.
-    // The lever fades out with the player.
-    const stays = left.replace(", .scene-lever-alone", "");
-    const stayed = await getRestSpots(page, "scene-round-before", stays);
-    assertSameSpots(stayed, label === "You" ? atTheEnd.slice(0, 1) : atTheEnd);
+    assertSameSpots(await getRestSpots(page, "scene-round-before", left), atTheEnd);
     // A tram waits before the next turnout, and the player is there once.
     const nextTram = await getTramAtRest(page);
     for (const edge of ["left", "right", "top", "bottom"]) {

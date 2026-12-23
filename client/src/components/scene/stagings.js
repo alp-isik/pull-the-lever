@@ -103,10 +103,12 @@ const WIDE = {
   // A thing comes to rest in the same place as the dolls. x, y: the middle of its base. notesReach: how far the
   // loose notes of the bag fly, as a share.
   thingRest: {
-    car: { top: { x: 1500, y: 284 }, bottom: { x: 1500, y: 622 } },
-    bag: { top: { x: 1500, y: 272 }, bottom: { x: 1500, y: 622 } },
+    car: { top: { x: 1500, y: 284 }, bottom: { x: 1500, y: 608 } },
+    bag: { top: { x: 1500, y: 272 }, bottom: { x: 1500, y: 608 } },
   },
   notesReach: 1,
+  // Where the lever comes to rest when the player stands on the track with it (ThrownLever.jsx): the middle under it.
+  leverRest: { x: 1562, y: 614 },
 };
 
 // ---------- Phone ----------
@@ -190,6 +192,8 @@ const PHONE = {
     bag: { top: { x: 1215, y: 272 }, bottom: { x: 1215, y: 640 } },
   },
   notesReach: 0.62,
+  // In front of the dead player.
+  leverRest: { x: 1330, y: 694 },
 };
 
 export const STAGINGS = { wide: WIDE, phone: PHONE };
