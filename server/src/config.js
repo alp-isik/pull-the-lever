@@ -1,28 +1,29 @@
 import path from "node:path";
 
-// How many proxies sit in front of the server. 0 means none.
+// A setting that is a number, or fallback when it is empty.
 // Stop at start-up on a value such as "true", so a typo does not turn the setting off without a warning.
-function readTrustProxyHops() {
-  const value = process.env.TRUST_PROXY;
+function readWholeNumber(name, fallback) {
+  const value = process.env[name];
   if (value === undefined || value === "") {
-    return 0;
+    return fallback;
   }
 
-  const hops = Number(value);
-  if (!Number.isInteger(hops) || hops < 0) {
-    throw new Error(`TRUST_PROXY must be a whole number, for example 0 or 1. It is "${value}".`);
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 0) {
+    throw new Error(`${name} must be a whole number, for example ${fallback}. It is "${value}".`);
   }
-  return hops;
+  return number;
 }
 
-// Read every setting from the environment in one place.
+// No other file of the server reads the environment.
 const config = {
-  port: Number(process.env.PORT) || 3000,
+  port: readWholeNumber("PORT", 3000),
   databaseFile: process.env.DATABASE_FILE || "data/game.db",
   adminPassword: process.env.ADMIN_PASSWORD,
   jwtSecret: process.env.JWT_SECRET,
   isProduction: process.env.NODE_ENV === "production",
-  trustProxyHops: readTrustProxyHops(),
+  // How many proxies sit in front of the server. 0 means none.
+  trustProxyHops: readWholeNumber("TRUST_PROXY", 0),
   // The built React app. Tests set CLIENT_BUILD_FOLDER to a folder of test files.
   clientBuildFolder:
     process.env.CLIENT_BUILD_FOLDER ||

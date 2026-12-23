@@ -6,6 +6,15 @@ const strongSecret = "b".repeat(32);
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+test.each(["PORT", "TRUST_PROXY"])("a typo in %s stops the server", async (name) => {
+  vi.stubEnv(name, "true");
+  // The file reads the numbers when it loads.
+  vi.resetModules();
+
+  await expect(import("../src/config.js")).rejects.toThrow(`${name} must be a whole number`);
 });
 
 describe("checkRequiredSettings", () => {
