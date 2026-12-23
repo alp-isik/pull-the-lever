@@ -15,7 +15,7 @@ const LOGO = "/logo.webp";
 const FILE_NAME = "pull-the-lever.jpg";
 const JPEG_QUALITY = 0.92;
 // The colors of the day in index.css. At night the page has other ones.
-const COLORS = {
+export const COLORS = {
   paper: "#f6f6f6",
   ink: "#1c1c1c",
   muted: "#595959",
