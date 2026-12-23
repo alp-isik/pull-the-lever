@@ -91,6 +91,8 @@ export default function PlayPage() {
   const nextBackdrop = useRef(null);
   const isMovingOn = useRef(false);
   const isPageOpen = useRef(false);
+  // The ID of the dilemma whose vote failed last, or null.
+  const failedDilemmaId = useRef(null);
   const questionRef = useRef(null);
   const nextButtonRef = useRef(null);
 
@@ -280,11 +282,14 @@ export default function PlayPage() {
     }
     startDrive(optionId);
     // The list has a pick of this dilemma only after a rewind. The server keeps that vote until the new one comes.
-    const saveVote = dilemma.pickedOptionId === null ? sendVote : changeVote;
+    // It can also have a vote that failed here, when only its answer got lost. The page asked again, so this one counts.
+    const isAskedAgain = dilemma.pickedOptionId !== null || failedDilemmaId.current === dilemma.id;
+    const saveVote = isAskedAgain ? changeVote : sendVote;
     let voteResults;
     try {
       voteResults = await saveVote(dilemma.id, optionId);
     } catch (error) {
+      failedDilemmaId.current = dilemma.id;
       handleVoteError(error);
       return;
     }
