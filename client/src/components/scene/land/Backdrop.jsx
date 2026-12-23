@@ -20,10 +20,10 @@ function getTileStyle(backdrop, tile, place) {
   const getUrl = (picture) => `url("${getPictureUrl(picture)}")`;
   return {
     left: `${((place * TILE_WIDTH - STAGE.left) / STAGE.width) * 100}%`,
-    "--day": getUrl(getTilePicture(backdrop, tile, "light")),
-    "--night": getUrl(getTilePicture(backdrop, tile, "dark")),
-    "--border-day": getUrl(getBorderPicture(backdrop, "light")),
-    "--border-night": getUrl(getBorderPicture(backdrop, "dark")),
+    "--day": getUrl(getTilePicture(backdrop, tile, "day")),
+    "--night": getUrl(getTilePicture(backdrop, tile, "night")),
+    "--border-day": getUrl(getBorderPicture(backdrop, "day")),
+    "--border-night": getUrl(getBorderPicture(backdrop, "night")),
   };
 }
 

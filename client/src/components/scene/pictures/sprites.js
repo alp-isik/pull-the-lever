@@ -2,6 +2,7 @@
 import { createContext } from "react";
 import { preload } from "react-dom";
 import sizes from "../../../assets/scene/sizes.json";
+import { getMode } from "../../../browser/mode.js";
 import { BLADES } from "../geometry.js";
 import {
   getBackdrop,
@@ -93,10 +94,9 @@ export function loadTram(tram) {
 // the tram of the tile before, or null. When it is of another city, its water may need a quay end at the join
 // (getJoinWater), and its border a pillar (hasBorderPillar). Returns false when that fails.
 export async function loadBackdrop(tram, tile, tramBefore = null) {
-  const { theme } = document.documentElement.dataset;
+  const mode = getMode();
   const backdrop = getBackdrop(tram);
-  const pictures = [getTilePicture(backdrop, tile, theme), getBorderPicture(backdrop, theme)];
-  const mode = theme === "dark" ? "night" : "day";
+  const pictures = [getTilePicture(backdrop, tile, mode), getBorderPicture(backdrop, mode)];
   if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
     pictures.push(`water-end/${mode}`);
   }

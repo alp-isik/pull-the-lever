@@ -1,6 +1,5 @@
-// Which backdrop lies behind a tram: the panorama of its own city, or the hills of the
-// countryside. A
-// backdrop is a folder in assets/scene/backdrops/, made by scripts/art/backdrops/cut-backdrops.js.
+// Which backdrop lies behind a tram: the panorama of its own city, or the hills of the countryside. A backdrop
+// is a folder in assets/scene/backdrops/, made by scripts/art/backdrops/cut-backdrops.js.
 // Plain JavaScript without React, so the build and the tests can run it without a browser.
 import sizes from "../../../assets/scene/sizes.json" with { type: "json" };
 
@@ -42,14 +41,13 @@ export function getMovingParts(backdrop, tile) {
   return sizes.backdrops[backdrop][tile].moving;
 }
 
-// The picture of a tile, in the folder assets/scene/. theme: "light" or "dark".
-export function getTilePicture(backdrop, tile, theme) {
-  const mode = theme === "dark" ? "night" : "day";
+// The picture of a tile, in the folder assets/scene/. mode: "day" or "night".
+export function getTilePicture(backdrop, tile, mode) {
   return `backdrops/${backdrop}/${mode}-${tile + 1}`;
 }
 
 // The picture of the border between a backdrop and the grass band, in the folder assets/scene/, the same for
-// every tile. theme: "light" or "dark".
-export function getBorderPicture(backdrop, theme) {
-  return `borders/${backdrop}/${theme === "dark" ? "night" : "day"}`;
+// every tile. mode: "day" or "night".
+export function getBorderPicture(backdrop, mode) {
+  return `borders/${backdrop}/${mode}`;
 }

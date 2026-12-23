@@ -4,7 +4,7 @@
 // picture like the ground's. On the Play page they load with the pictures for after a hit, when the player first
 // points at an answer (usePictureOrder.js), so the first dilemma stays light.
 import { useContext } from "react";
-import useTheme from "../../../browser/useTheme.js";
+import { useMode } from "../../../browser/mode.js";
 import {
   BLADES,
   getBladeTurn,
@@ -19,11 +19,6 @@ import {
 import { playSteps } from "../motion/effects.js";
 import { Picture } from "../pictures/Sprite.jsx";
 import { getPictureUrl, getSprite, PicturesToLoad, PLAYER_FRAMES } from "../pictures/sprites.js";
-
-// The name of the grass picture over a track part, in this mode.
-function getGrassName(part, mode) {
-  return `grass-blades/${part}/${mode === "dark" ? "night" : "day"}`;
-}
 
 // A picture that repeats along the straight tracks, for the defs of the SVG. pieces: how many straight
 // pieces of track it is wide. room: how far it reaches above and below the track.
@@ -46,7 +41,7 @@ function PiecePattern({ id, name, href, pieces = 1, room = 0 }) {
 // The piece of straight track that repeats, and the grass along its edges, for the defs of the SVG.
 // id, grassId: the patternId and the grassPatternId of TileTracks.
 export function TrackPattern({ id, grassId }) {
-  const mode = useTheme();
+  const mode = useMode();
   const hasGrass = useContext(PicturesToLoad) === "all";
   return (
     <>
@@ -54,7 +49,7 @@ export function TrackPattern({ id, grassId }) {
       {hasGrass && (
         <PiecePattern
           id={grassId}
-          name={getGrassName("tracks/straight", mode)}
+          name={`grass-blades/tracks/straight/${mode}`}
           pieces={TRACK_GRASS_PIECES}
         />
       )}
@@ -199,7 +194,7 @@ export function TrackShades({ tiles, patternId }) {
 // the blades. On a tile before it, the turnout stays as the round ended. x, y: where the tile lies on the
 // stage. startX: where the main track starts on it. patternId, grassPatternId: the ids of TrackPattern.
 export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatternId }) {
-  const mode = useTheme();
+  const mode = useMode();
   const hasGrass = useContext(PicturesToLoad) === "all";
   const isNow = place === "now";
   const endedSide = getEndedSide(endSide);
@@ -216,7 +211,7 @@ export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatte
             name="tracks/turnout"
             x={TURNOUT.left}
             railsY={getTrackY("top")}
-            href={getSprite(getGrassName("tracks/turnout", mode)).href}
+            href={getSprite(`grass-blades/tracks/turnout/${mode}`).href}
             className="scene-grass"
           />
         </>
@@ -229,7 +224,7 @@ export function TileTracks({ x, y, endSide, place, startX, patternId, grassPatte
           name="tracks/buffer-stop"
           x={TRACK_END_X}
           railsY={getTrackY(endedSide)}
-          href={getSprite(getGrassName("tracks/buffer-stop", mode)).href}
+          href={getSprite(`grass-blades/tracks/buffer-stop/${mode}`).href}
           className="scene-grass"
         />
       )}

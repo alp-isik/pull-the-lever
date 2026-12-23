@@ -82,13 +82,12 @@ export function getPhotoPictures(hits, mode) {
 // The pictures of the parts that placeLand places. mode: "day" or "night". light, waves and blades: the grass,
 // from the top one down.
 export function getLandPictures(mode) {
-  const theme = mode === "night" ? "dark" : "light";
   return {
     light: "ground/light",
     waves: `ground/waves/${mode}`,
     blades: `ground/blades/${mode}`,
-    hills: getTilePicture("hills", LAND_TILE, theme),
-    border: getBorderPicture("hills", theme),
+    hills: getTilePicture("hills", LAND_TILE, mode),
+    border: getBorderPicture("hills", mode),
     skyLight: mode === "night" ? "sky/moon" : "sky/sun",
     trackShade: "ground/shade/straight",
     track: "tracks/straight",
@@ -199,7 +198,8 @@ function placeThings(hits, { isWide, half, side, boardHalf }) {
 // - toys: { name, x, y, width, height, isDoll, shadow } from the back to the front. name: the picture.
 //   shadow: { x, y, width, height } of the soft shadow at its feet.
 // - sky: how far down its color goes, and the place of the sun or the moon.
-// - land: the picture of the hills and its border. Its copies on both sides are mirrored, so the land runs on and no other tile loads.
+// - land: the picture of the hills and its border. Its copies on both sides are mirrored, so the land runs on
+//   and no other tile loads.
 // - ground: the top of the grass, and the size of each of its pictures.
 // - tracks: the same for the rails, with the shade under them and the grass blades along them, from the back.
 // - tag: where the name of the player lies on the player's feet, or null.

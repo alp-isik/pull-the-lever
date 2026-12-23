@@ -3,7 +3,7 @@
 // flips it, one goes down behind the land and the other one comes up (sky.css). The sky is far away, so it stays in the
 // window while the camera moves.
 import { useState } from "react";
-import useTheme from "../../../browser/useTheme.js";
+import { useMode } from "../../../browser/mode.js";
 import { FAR_LIFT } from "../geometry.js";
 import { prefersReducedMotion } from "../motion/timing.js";
 import { getPictureUrl, getSprite } from "../pictures/sprites.js";
@@ -46,16 +46,16 @@ function Cloud({ name, row, size, seconds, start }) {
 }
 
 export default function Sky() {
-  const theme = useTheme();
-  const [firstTheme] = useState(theme);
+  const mode = useMode();
+  const [firstMode] = useState(mode);
   // Only a flip of the switch moves the sun and the moon, not a new page.
   const [hasTurned, setHasTurned] = useState(false);
-  if (theme !== firstTheme && !hasTurned) {
+  if (mode !== firstMode && !hasTurned) {
     setHasTurned(true);
   }
   // The other half of the day is there only for the way out, so its pictures load after a flip.
-  const hasDay = theme === "light" || hasTurned;
-  const hasNight = theme === "dark" || hasTurned;
+  const hasDay = mode === "day" || hasTurned;
+  const hasNight = mode === "night" || hasTurned;
   return (
     <div className={`scene-sky ${hasTurned ? "has-turned" : ""}`} aria-hidden="true">
       {hasDay && <div className="scene-sky-color is-day" />}

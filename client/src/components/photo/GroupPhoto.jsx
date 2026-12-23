@@ -2,7 +2,7 @@
 // behind a wooden board that counts them (photoText.js). Where each one stands: photoLayout.js.
 // It shows when all its pictures are there, so nobody pops in one by one. The board is there at once.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import useTheme from "../../browser/useTheme.js";
+import { useMode } from "../../browser/mode.js";
 import { getPictureUrl, loadPictures } from "../scene/pictures/sprites.js";
 import { getLandPictures, getPhotoLayout, getPhotoPictures } from "./photoLayout.js";
 import PhotoMoonlight from "./PhotoMoonlight.jsx";
@@ -114,7 +114,7 @@ function Toy({ name, isDoll, x, y, width, height, shadow }) {
 // hits: from getHits. It must stay the same list while the screen is open. board: { main, more } from
 // getBoardText. boardId: the ID of the board, for the heading of the page.
 export default function GroupPhoto({ hits, board, boardId }) {
-  const mode = useTheme() === "dark" ? "night" : "day";
+  const mode = useMode();
   const { photoRef, boardRef, size } = usePhotoSize();
   const [isLoaded, setIsLoaded] = useState(false);
 

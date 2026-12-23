@@ -2,7 +2,7 @@
 // a little of it, like real grass hides feet. scripts/art/paint/grass-blades.js paints them from the grass
 // of the ground, so they look like the same grass, with a night picture like the ground's. A strip stands
 // with its base line on (0, 0).
-import useTheme from "../../../browser/useTheme.js";
+import { useMode } from "../../../browser/mode.js";
 import { Picture } from "./Sprite.jsx";
 import { getSprite } from "./sprites.js";
 
@@ -24,7 +24,7 @@ function getStripFolder(width, variant) {
 // width: how wide the blades stand, in units. variant: see getStripFolder. rest: more for the Picture,
 // such as isHidden. The night picture is already dark, so it gets no moonlight (scene.css).
 export default function GrassFringe({ width, variant = 0, className = "", ...rest }) {
-  const mode = useTheme() === "dark" ? "night" : "day";
+  const mode = useMode();
   const folder = getStripFolder(width, variant);
   const { height, baseY } = getSprite(`${folder}/day`);
   return (
