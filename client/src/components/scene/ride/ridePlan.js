@@ -1,6 +1,6 @@
 // How the player moves on the ride: what shows and what moves, as points in time. A point is a keyframe with its time
 // (at, in ms) in place of an offset. The times and the way: rideTimes.js. playRide.js plays the points.
-import { PASSENGER_SCALE } from "../geometry.js";
+import { LEVER_GRASS, PASSENGER_SCALE, WHOLE_GRASS } from "../geometry.js";
 import { HIDDEN } from "../pictures/sprites.js";
 import { FRAMES_PER_STEP, STEP_FRAMES } from "./rideTimes.js";
 
@@ -45,6 +45,23 @@ const FOLDED = 0.2;
 
 // Jumps from one point to the next.
 export const jump = (points) => points.map((point) => ({ ...point, easing: "step-end" }));
+
+// A picture gets ready to show while this many others are before it. Only these are HIDDEN and not at 0: all of them
+// lie on one spot, and together they would show as a ghost.
+const READY_PICTURES = 2;
+
+// When a picture shows. points: { at, picture } of all that lie on its spot. name: the one of this picture.
+export function getPictureOpacity(points, name) {
+  return points.map(({ at, picture }, index) => {
+    if (picture === name) {
+      return { at, opacity: 1 };
+    }
+    const next = points.slice(index + 1, index + 1 + READY_PICTURES);
+    return { at, opacity: next.some((point) => point.picture === name) ? HIDDEN : 0 };
+  });
+}
+
+const PLAYER_GRASS = ".scene-round .scene-player-grass";
 
 const place = ({ at, x, y, scale }) => ({
   at,
@@ -197,6 +214,7 @@ export const getAwayPlan = ({ times, steps, spots, dust }) => ({
       { at: times.wave + 100, transform: ARM_UP, easing: "ease-in-out" },
       ...getWave(times.wave + 200, times.end),
     ],
+    [PLAYER_GRASS]: jump([{ at: 0, clipPath: LEVER_GRASS }]),
   },
 });
 
@@ -270,5 +288,9 @@ export const getBackPlan = ({ times, steps, spots, dust }) => ({
       { at: times.faceGone - 20, transform: ARM_UP, easing: "ease-in" },
       { at: times.faceGone + 60, transform: ARM_DOWN },
     ],
+    [PLAYER_GRASS]: jump([
+      { at: 0, clipPath: LEVER_GRASS },
+      { at: times.stands, clipPath: WHOLE_GRASS },
+    ]),
   },
 });

@@ -3,14 +3,19 @@ import { describe, expect, test } from "vitest";
 import {
   getDollX,
   getSolesY,
+  LEVER_GRASS,
+  getTrackY,
   MAIN_Y,
-  SCENE_HEIGHT,
   STEP,
   TILE_WIDTH,
+  TRACK_END_X,
+  WHOLE_GRASS,
 } from "../src/components/scene/geometry.js";
 import { DOOR_FOOT, DOOR_SILL } from "../src/components/scene/ride/door.js";
 import { getRideOn, getRideOnPlan } from "../src/components/scene/ride/rideOnPlan.js";
+import { getPictureOpacity } from "../src/components/scene/ride/ridePlan.js";
 import { BACK, getLeverSpot } from "../src/components/scene/ride/rideTimes.js";
+import { getSprite } from "../src/components/scene/pictures/sprites.js";
 import { STAGINGS } from "../src/components/scene/stagings.js";
 import { WAITING_POSE } from "../src/components/scene/tram/tramPose.js";
 
@@ -19,6 +24,10 @@ const LONGEST_RIDE_MS = 3000;
 // How far he may fly with one step, next to his own height of about 143 units.
 const LONGEST_STEP = 190;
 const DRIVE_MS = 1000;
+// The lowest window ends at this row, and it fades out in its last 3% (scene.css).
+const LAST_SHARP_ROW = { wide: 645 - 0.03 * 700, phone: 735 - 0.03 * 797 };
+// The widest window shows this many units across.
+const WIDEST_WINDOW = 2000;
 
 const cases = Object.values(STAGINGS).flatMap((staging) =>
   ["top", "bottom"].map((pickedSide) => ({ name: staging.name, staging, pickedSide })),
@@ -84,7 +93,27 @@ describe.each(cases)("$name, after the $pickedSide track", ({ staging, pickedSid
       const y = to.y - beforeY;
       const inTheWay = people.filter((one) => Math.abs(one.x - x) < one.halfWidth && one.y > y);
       expect(inTheWay).toEqual([]);
-      expect(y).toBeLessThan(SCENE_HEIGHT - 5);
+      expect(y).toBeLessThanOrEqual(LAST_SHARP_ROW[staging.name]);
+    }
+  });
+
+  test("a car that lies there stays behind him, and he runs around the buffer stop", () => {
+    const { x: carX, y: carY } = staging.thingRest.car.bottom;
+    const { width, height, railsY } = getSprite("tracks/buffer-stop");
+    const buffer = {
+      left: TRACK_END_X,
+      right: TRACK_END_X + width,
+      bottom: getTrackY(pickedSide === "top" ? "bottom" : "top") - railsY + height,
+    };
+    for (const { to, frames } of steps) {
+      const x = to.x + TILE_WIDTH;
+      const y = to.y - beforeY;
+      if (pickedSide === "bottom" && frames === "along" && Math.abs(x - carX) < 110) {
+        expect(y).toBeGreaterThan(carY);
+      }
+      if (pickedSide === "top" && x > buffer.left && x < buffer.right) {
+        expect(y).toBeGreaterThan(buffer.bottom);
+      }
     }
   });
 
@@ -107,4 +136,39 @@ describe.each(cases)("$name, after the $pickedSide track", ({ staging, pickedSid
     }
     expect(back.times).toBe(BACK);
   });
+
+  test("the pictures that wait for their turn do not add up to a ghost", () => {
+    const { pictures } = getRideOnPlan(ride);
+    for (const points of Object.values(pictures)) {
+      const names = [...new Set(points.map(({ picture }) => picture))].filter(Boolean);
+      const opacities = names.map((name) => getPictureOpacity(points, name));
+      points.forEach(({ picture }, index) => {
+        const shown = opacities.map((points) => points[index].opacity);
+        const ghost = shown.filter((opacity) => opacity < 1).reduce((sum, one) => sum + one, 0);
+        expect(ghost).toBeLessThan(0.02);
+        expect(shown.filter((opacity) => opacity === 1)).toHaveLength(picture ? 1 : 0);
+        // The next one is on the page already, or the browser would show it late.
+        const next = names.indexOf(points[index + 1]?.picture);
+        if (next >= 0) {
+          expect(shown[next]).toBeGreaterThan(0);
+        }
+      });
+    }
+  });
+
+  test("the grass at his shoes is there only when he is", () => {
+    const grass = getRideOnPlan(ride).moves[".scene-round .scene-player-grass"];
+    expect(grass.filter(({ clipPath }) => clipPath === WHOLE_GRASS)).toEqual([
+      expect.objectContaining({ at: backAt + BACK.stands }),
+    ]);
+    expect(grass[0]).toMatchObject({ at: 0, clipPath: LEVER_GRASS });
+  });
+});
+
+test("the buffer stop comes and goes out of sight", () => {
+  const { width } = getSprite("tracks/buffer-stop");
+  const { wait } = STAGINGS.wide.camera;
+  expect(TRACK_END_X).toBeGreaterThan(wait + WIDEST_WINDOW / 2);
+  // In the next question it lies one tile to the left.
+  expect(TRACK_END_X + width - TILE_WIDTH).toBeLessThan(wait - WIDEST_WINDOW / 2);
 });

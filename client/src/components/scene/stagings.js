@@ -73,16 +73,17 @@ const WIDE = {
   // The player stands at the lever on the grass below the main track, left of the turnout. x, y: the middle of
   // the base. scale: how big he is next to the people on the tracks. runSteps: how many steps he takes to the tram.
   player: { x: 546, y: 579, scale: 1, runSteps: 5 },
-  // How he runs to the tram that stands after the drive (ride/rideOnPlan.js): in front of everybody who lies there,
+  // How he runs to the tram that stands after the drive (ride/rideOnPlan.js): in front of all that lies there,
   // and past the end of the track that the tram did not take. The two points that the curve bends to, by the picked side.
+  // A low window shows only the rows down to 645 and fades out from 624 on (scene.css), so his shoes stay above that.
   rideWays: {
     top: [
-      [950, 700],
-      [2520, 740],
+      [1200, 600],
+      [2550, 730],
     ],
     bottom: [
-      [1100, 720],
-      [2230, 720],
+      [900, 620],
+      [2400, 660],
     ],
   },
   // The camera: the scene unit in the middle of the window. It waits where the tram, the lever and the dolls on both

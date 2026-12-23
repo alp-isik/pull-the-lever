@@ -67,12 +67,14 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A second press goes at double speed, and does not skip.** Why: a cut would lose the player in the middle of the grass. A press in the first 0.4 seconds is a double click, and changes nothing.
 - **He sprints with far too much power for a small round toy,** focused and a little worried, never angry. Why: all that effort for a few meters is the joke. A shoe that stands never moves, so the steps look heavy and do not slide. He gets smaller on the way, and thin for the hop through the door. Why: a door as big as the doll would need another trolley.
 - **The player on the track stays there.** Why: a “You” who can walk away and comes back to stand in front of the trolley makes the question a joke.
+- **The passengers look out until their trolley leaves, and then sit down.** Why: people who vanish from the windows of a trolley that stands look like a fault.
 - **The two passengers sit in the new trolley too,** because the text of the question must stay true.
 
 ## The tracks and the lever
 
 - **The tracks are a staircase,** and the trolley never backs up at a vote. After a pull, the lower track is the main track of the next question, one step lower. Why: a side track that joins again reads as one track.
 - **A real turnout,** cut from its painting, with two switch blades that turn with the lever. They move much farther than real ones, because a real blade would move 2 px on a screen. No overhead wire: it would have to follow both tracks.
+- **You stand on the track with your lever, so the trolley throws the lever too.** Why: nothing may stand whole on the rails while the trolley drives through it.
 - **A lever like a real one:** a black arm with white stripes, a steel grip, a lamp that turns from red to green.
 - **While the player points at “Pull it”, the doll lays his hand on the grip, and he never pulls before the click.** Why: the doll is the player, so he does what the player thinks about. He waits a tenth of a second, so a mouse that passes moves nothing. To leave it is to do nothing, and the picture shows that.
 

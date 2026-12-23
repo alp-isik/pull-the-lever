@@ -2,7 +2,7 @@
 // as the part of the ride, so a hurry only changes the speed of all of them.
 import { HIDDEN } from "../pictures/sprites.js";
 import { stopRideSounds } from "./rideSounds.js";
-import { jump } from "./ridePlan.js";
+import { getPictureOpacity, jump } from "./ridePlan.js";
 
 // After a press during the ride.
 const HURRY_SPEED = 2;
@@ -50,11 +50,13 @@ export function makeClock(root) {
     root.querySelectorAll(selector).forEach((element) => animate(element, points, length));
   }
 
-  // The player with the lever is one painted picture. During the ride the lever stands alone.
+  // The player with the lever is one painted picture. During the ride the lever stands alone. Only the first picture
+  // stays ready, for the end of the ride.
   function showLeverAlone(length) {
-    const hidden = [{ at: 0, opacity: HIDDEN }];
-    animateAll(".scene-round .scene-player-frame", hidden, length);
-    animateAll(".scene-round .scene-player > ellipse", hidden, length);
+    root.querySelectorAll(".scene-round .scene-player-frame").forEach((frame, index) => {
+      animate(frame, [{ at: 0, opacity: index === 0 ? HIDDEN : 0 }], length);
+    });
+    animateAll(".scene-round .scene-player > ellipse", [{ at: 0, opacity: 0 }], length);
     animateAll(".scene-ride-lever", [{ at: 0, opacity: 1 }], length);
   }
 
@@ -69,11 +71,7 @@ export function makeClock(root) {
     movePlayer({ pictures, moves }, length) {
       for (const [selector, points] of Object.entries(pictures)) {
         for (const picture of root.querySelectorAll(`${selector} .scene-ride-picture`)) {
-          const shown = points.map(({ at, picture: name }) => ({
-            at,
-            opacity: name === picture.dataset.picture ? 1 : HIDDEN,
-          }));
-          animate(picture, jump(shown), length);
+          animate(picture, jump(getPictureOpacity(points, picture.dataset.picture)), length);
         }
       }
       Object.entries(moves).forEach(([selector, points]) => animateAll(selector, points, length));

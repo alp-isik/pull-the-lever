@@ -40,8 +40,10 @@ function Passenger({ folder, voice, seat, window, clipId }) {
         <path d={path} />
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
-        <g transform={`translate(0 ${faceY}) scale(${PASSENGER_SCALE})`}>
-          <DollPictures folder={folder} voice={voice} index={seat} />
+        <g className="scene-passenger">
+          <g transform={`translate(0 ${faceY}) scale(${PASSENGER_SCALE})`}>
+            <DollPictures folder={folder} voice={voice} index={seat} />
+          </g>
         </g>
       </g>
       <path d={path} className="scene-window-glass" />
@@ -49,20 +51,23 @@ function Passenger({ folder, voice, seat, window, clipId }) {
   );
 }
 
-// The passengers in the windows of one view, with one face.
-function Passengers({ passengers, face, windows, clipId, ...group }) {
+// The passengers in the windows of one view, with one face. firstSeat: those before it do not show.
+function Passengers({ passengers, firstSeat = 0, face, windows, clipId, ...group }) {
   return (
     <g data-face={face} {...group}>
-      {passengers.map(({ folder, voice }, seat) => (
-        <Passenger
-          key={seat}
-          folder={folder}
-          voice={voice}
-          seat={seat}
-          window={windows[seat]}
-          clipId={`${clipId}-${seat}`}
-        />
-      ))}
+      {passengers.slice(firstSeat).map(({ folder, voice }, index) => {
+        const seat = firstSeat + index;
+        return (
+          <Passenger
+            key={seat}
+            folder={folder}
+            voice={voice}
+            seat={seat}
+            window={windows[seat]}
+            clipId={`${clipId}-${seat}`}
+          />
+        );
+      })}
     </g>
   );
 }
@@ -71,8 +76,9 @@ function Passengers({ passengers, face, windows, clipId, ...group }) {
 // pose: where the tram stands when the scene shows (tramPose.js).
 // isWaiting: the tram rocks a little ("tram-wait" in scene.css), after waitDelaySeconds.
 // passengers: the dolls in the tram, as items of a lineup (lineup.js). face: the face they show.
-// passengersBefore, faceBefore: those of the round before, who fade out when the tram drives on
-// (drive.js). The tram drives straight then, so they sit only in that view.
+// passengersBefore, faceBefore: those of the round before, who sit down when the tram drives on (drive.js). The tram
+// drives straight then, so they are only in that view. Passengers are always the same people, so the ones of this
+// round are there already.
 // rider: the parts of ride/ride.js while the player rides along, at the first window that has no passenger, or null.
 export default function Tram({
   tram,
@@ -98,7 +104,7 @@ export default function Tram({
           const windows = getViewWindows(view);
           const style = getViewStyle(pose.views[index]);
           const picture = `tram/${tram}/${view.name}`;
-          const riderWindow = windows[passengers.length];
+          const riderWindow = windows[Math.max(passengers.length, passengersBefore.length)];
           return (
             <g key={view.name} className="scene-tram-view" data-view={index} style={style}>
               <GroundShadow
@@ -131,6 +137,7 @@ export default function Tram({
                 <Passengers
                   className="scene-passengers-before"
                   passengers={passengersBefore}
+                  firstSeat={passengers.length}
                   face={faceBefore}
                   windows={windows}
                   clipId={`${clipId}-before`}

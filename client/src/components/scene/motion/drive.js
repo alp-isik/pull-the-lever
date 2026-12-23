@@ -43,9 +43,11 @@ import {
 
 // A drive is sampled this many times. The browser draws straight steps between them.
 const SAMPLES = 90;
-// The player at the turnout the tram leaves, and the passengers of that round, fade out this fast:
-// they are only at their own turnout.
+// The player at the turnout the tram leaves fades out this fast: he is only at his own turnout.
 const FADE_OUT_MS = 250;
+// The passengers of that round sit down: they go this far down behind their windows, in units.
+const SIT_DOWN_MS = 220;
+const SIT_DOWN = 60;
 // A derailed tram flies this high above the straight way from the rails to the grass, and its nose
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
@@ -300,12 +302,13 @@ function turnAround({ effect }, drivenMs) {
 // Starts the drive on from the round before ({ stakes, pickedSide }): the tram drives from where it
 // stopped to its wait before this tile's turnout, and the camera follows. After a crash, a fresh
 // tram comes. After a pull the camera steps down with it, and the dolls left on the upper track
-// there fade out. The player there and its passengers fade out too. Returns the animations. With
+// there fade out. The player there fades out too, and its passengers sit down. Returns the animations. With
 // reduced motion, or when the drive is over already (isOver), the scene cuts to the end at once.
 export function startArrival(root, roundBefore, isOver) {
   const { animations, timing } = animateDrive(root, getDriveOn(roundBefore), 0);
   animations.push(
-    ...fadeOut(root, ".scene-round-before .scene-player, .scene-passengers-before"),
+    ...fadeOut(root, ".scene-round-before .scene-player"),
+    ...sitDown(root, 0),
     ...animateStepDown(root, roundBefore, timing),
   );
   if (isOver || prefersReducedMotion()) {
@@ -318,6 +321,18 @@ function fadeOut(root, selector) {
   const fade = { duration: FADE_OUT_MS, fill: "both" };
   return [...root.querySelectorAll(selector)].map((element) =>
     element.animate([{ opacity: 1 }, { opacity: 0 }], fade),
+  );
+}
+
+// The passengers of the round before sit down when the tram leaves.
+function sitDown(root, leavesMs) {
+  return [...root.querySelectorAll(".scene-passengers-before .scene-passenger")].map((passenger) =>
+    passenger.animate([{ transform: "none" }, { transform: `translateY(${SIT_DOWN}px)` }], {
+      delay: leavesMs,
+      duration: SIT_DOWN_MS,
+      easing: "ease-in",
+      fill: "both",
+    }),
   );
 }
 
@@ -355,7 +370,7 @@ export function startRideOn(root, roundBefore, times) {
   return [
     ...animations,
     camera,
-    ...fadeOut(root, ".scene-passengers-before"),
+    ...sitDown(root, times.leaves),
     ...animateStepDown(root, roundBefore, timing),
   ];
 }

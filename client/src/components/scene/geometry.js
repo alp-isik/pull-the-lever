@@ -44,8 +44,9 @@ export const GROUND_SIZES = {
 // it without a jump.
 export const TURNOUT = { left: 10 * SLEEPER_STEP, right: 21 * SLEEPER_STEP };
 // The track the tram did not take ends here, at a buffer stop. Before the vote it runs on out of
-// sight, so the buffer stop can wait until the tram has picked its track.
-export const TRACK_END_X = 33 * SLEEPER_STEP;
+// sight, so the buffer stop can wait until the tram has picked its track. In the next question it is out of sight
+// again, on the left (client/test/ride-on.test.js).
+export const TRACK_END_X = 32 * SLEEPER_STEP;
 // In a round with no tile before it, the window shows a little more than this tile: 60 units on a
 // wide, low screen. There the main track starts this much earlier.
 export const EARLY_TRACK_START_X = -2 * TRACK_PIECE_WIDTH;

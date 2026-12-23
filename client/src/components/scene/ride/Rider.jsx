@@ -1,6 +1,7 @@
 // The player on the ride (rideTimes.js): on the grass between the lever and the tram, and in the tram, at its
 // door and at a window. All of it is on the page only during the ride. playRide.js moves it and picks the
 // picture that shows: each picture starts hidden.
+import { useId } from "react";
 import { LEVER_OFFSET_X, PASSENGER_SCALE } from "../geometry.js";
 import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
 import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
@@ -51,23 +52,33 @@ function RidePicture({ picture }) {
     <StandingSprite
       name={getName(picture)}
       className="scene-ride-picture"
-      style={{ opacity: HIDDEN }}
+      style={{ opacity: 0 }}
       data-picture={picture}
     />
   );
 }
 
+// Every picture has paint here, and his body covers it: from the middle of his shoes.
+const BEHIND_HIM = { x: -12, y: -60, width: 24, height: 50 };
+
 // All pictures of the ride, where the player stands at the lever, before he leaves. They are too weak to see. The
 // browser prepares a picture when it is on the page for the first time, and without this he would be gone for the
-// first moment of the ride. The scene draws them behind him.
+// first moment of the ride. The scene draws them behind him, and only a small piece of each: together they would show
+// as a ghost around him.
 export function RiderInWaiting() {
+  const clipId = useId();
   const { player } = getStaging();
   const { x, y } = getLeverSpot(player);
   return (
     <g transform={`translate(${x} ${y}) scale(${player.scale})`}>
-      {ALL_PICTURES.map((name) => (
-        <StandingSprite key={name} name={name} style={{ opacity: HIDDEN }} />
-      ))}
+      <clipPath id={clipId}>
+        <rect {...BEHIND_HIM} />
+      </clipPath>
+      <g className="scene-rider-waiting" clipPath={`url(#${clipId})`}>
+        {ALL_PICTURES.map((name) => (
+          <StandingSprite key={name} name={name} style={{ opacity: HIDDEN }} />
+        ))}
+      </g>
     </g>
   );
 }

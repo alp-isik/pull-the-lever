@@ -52,7 +52,7 @@ const SPOTS = {
       { plant: "dandelion", x: 736, y: 686 },
       { flower: 1, x: 588, y: 676 },
       { flower: 0, x: 56, y: 636 },
-      { flower: 1, x: 1948, y: 430 },
+      { flower: 1, x: 1902, y: 430 },
     ],
   ],
   phone: [

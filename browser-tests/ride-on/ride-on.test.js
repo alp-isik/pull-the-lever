@@ -137,6 +137,15 @@ for (const viewport of SCREENS) {
         assert.ok(box.left > view.left && box.right < view.right);
         assert.ok(box.top > view.top && box.bottom < view.bottom);
       }
+      // On the way to the tram the camera moves too, but his shoes never go under the lower edge, where it fades out.
+      const lowest = Math.max(
+        ...frames.filter(({ box }) => box).map(({ box, view }) => box.bottom - view.bottom),
+      );
+      assert.ok(lowest < -0.015 * frames[0].view.height, `${lowest} px from the lower edge`);
+      // The end of the track of the round before is out of sight.
+      const buffer = page.locator('.scene-tracks-before image[href*="buffer-stop"]').first();
+      const { x, width } = await buffer.boundingBox();
+      assert.ok(x + width <= frames[0].view.left, "the buffer stop shows");
       assert.equal(await countRiders(), 0);
     });
   }
@@ -258,6 +267,35 @@ test("he rides with the passengers of the next question, at a window of his own"
   assert.ok((await stopRecord(page)).some(({ places }) => places[0] === "window"));
   await getAnswer(page, "bottom").click();
   await getNext().waitFor();
+});
+
+test("the passengers of the round before look out until the tram leaves", async () => {
+  await openGame({ lower: [PASSENGERS, FIVE_PEOPLE] });
+  await vote("top");
+  await page.evaluate(() => {
+    window.rides = [];
+    (function look() {
+      const passengers = [
+        ...document.querySelectorAll(".scene-passengers-before .scene-passenger"),
+      ];
+      const isUp = (passenger) =>
+        new DOMMatrix(getComputedStyle(passenger).transform).f < 1 &&
+        Number(getComputedStyle(passenger.closest(".scene-passengers-before")).opacity) > 0.99;
+      if (passengers.length > 0) {
+        const { e } = new DOMMatrix(
+          getComputedStyle(document.querySelector(".scene-tram-move")).transform,
+        );
+        window.rides.push({ tramX: e, up: passengers.filter(isUp).length });
+      }
+      requestAnimationFrame(look);
+    })();
+  });
+  await rideOn();
+  const rides = await page.evaluate(() => window.rides);
+  const standing = rides.filter(({ tramX }) => Math.abs(tramX - rides[0].tramX) < 0.5);
+  assert.ok(standing.length > 20);
+  assert.ok(standing.every(({ up }) => up === PASSENGERS.people));
+  assert.equal(rides.at(-1).up, 0);
 });
 
 for (const waitMs of [300, 1100, 2100]) {
