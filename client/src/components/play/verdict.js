@@ -2,6 +2,7 @@
 // answers. It finds the answers by the key of each starter dilemma (server/src/db/dilemmas.json).
 // A line needs its answers: when one is missing, the line is left out or says less.
 // Plain JavaScript without React, so the tests can run it without a browser.
+import { joinWords } from "../words.js";
 
 // The position of the picked option: 0 is "Leave it", 1 is "Pull it".
 const LEAVE = 0;
@@ -52,11 +53,7 @@ const BOSS_KEY = "robber-or-boss";
 
 // Things named "a", "b" and "c" become "a, b and c".
 function joinNames(things) {
-  const names = things.map(({ name }) => name);
-  if (names.length === 1) {
-    return names[0];
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return joinWords(things.map(({ name }) => name));
 }
 
 function hasNeverPulled({ picks }) {

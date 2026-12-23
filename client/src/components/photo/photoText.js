@@ -7,6 +7,7 @@
 // 3. When only things were hit, they are the big line, and the small one says "Nobody got hurt."
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { isThing } from "../scene/cast/cast.js";
+import { countWord, joinWords } from "../words.js";
 import { EX_CAR_KEYS, getKind, isExCar } from "./hits.js";
 
 // The board on the page speaks to the player, and the one on the shared picture is the player who speaks.
@@ -48,18 +49,6 @@ const KIND_NAMES = {
   dog: ["dog", "dogs"],
 };
 
-// "a, b and c"
-function join(parts) {
-  if (parts.length < 2) {
-    return parts.join("");
-  }
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
-}
-
-function count(number, one, many) {
-  return `${number} ${number === 1 ? one : many}`;
-}
-
 function countHits(hits, name) {
   return hits.filter((hit) => hit.name === name).length;
 }
@@ -88,7 +77,7 @@ function nameLiving(hits, self) {
   const people = hits.filter(({ name }) => !isThing(name)).length - dogs - selves;
   const parts = [];
   if (people > 0) {
-    parts.push(count(people, "person", "people"));
+    parts.push(countWord(people, "person", "people"));
   }
   if (dogs > 0) {
     // A space that keeps "a" and "dog" on one line.
@@ -119,12 +108,12 @@ export function getBoardText(picks, hits, voice) {
   const things = nameThings(hits, owner);
   if (living.length > 0) {
     return {
-      main: `${subject} hit ${join(living)}.`,
-      more: things.length > 0 ? `Also ${join(things)}.` : describeSpared(picks, owner),
+      main: `${subject} hit ${joinWords(living)}.`,
+      more: things.length > 0 ? `Also ${joinWords(things)}.` : describeSpared(picks, owner),
     };
   }
   if (things.length > 0) {
-    return { main: `${subject} hit ${join(things)}.`, more: "Nobody got hurt." };
+    return { main: `${subject} hit ${joinWords(things)}.`, more: "Nobody got hurt." };
   }
   return { main: `${subject} hit nobody.`, more: null };
 }
@@ -140,14 +129,14 @@ export function describePhoto(hits) {
   }
   const groups = [...counts]
     .sort(([, first], [, second]) => second - first)
-    .map(([kind, number]) => count(number, ...KIND_NAMES[kind]));
+    .map(([kind, number]) => countWord(number, ...KIND_NAMES[kind]));
   if (countHits(hits, "you") > 0) {
     groups.unshift("you");
   }
   const things = nameThings(hits, "your");
   if (groups.length === 0) {
-    return things.length === 0 ? "An empty track." : `A photo of ${join(things)}, broken.`;
+    return things.length === 0 ? "An empty track." : `A photo of ${joinWords(things)}, broken.`;
   }
-  const thingsText = things.length === 0 ? "" : ` Next to them, broken: ${join(things)}.`;
-  return `A group photo of everyone you hit, standing in rows with X eyes: ${join(groups)}.${thingsText}`;
+  const thingsText = things.length === 0 ? "" : ` Next to them, broken: ${joinWords(things)}.`;
+  return `A group photo of everyone you hit, standing in rows with X eyes: ${joinWords(groups)}.${thingsText}`;
 }

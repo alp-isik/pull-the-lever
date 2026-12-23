@@ -26,6 +26,7 @@ import { getBoardText } from "../photo/photoText.js";
 import PrivacyLink from "../PrivacyLink.jsx";
 import ReportLink from "../ReportLink.jsx";
 import { hideRide } from "../scene/tram/rideControl.js";
+import { countWord } from "../words.js";
 import EndButtons from "./EndButtons.jsx";
 import { formatPercent, formatSmallPercent } from "./percent.js";
 import ShareVerdict from "./ShareVerdict.jsx";
@@ -168,7 +169,7 @@ export default function SummaryScreen({ onStartOver }) {
   // Only dilemmas with at least 5 votes (minVotesForResult) count in the three numbers. Without any, such
   // as for the first players, the numbers would be 0, 0 and 0, so they do not show.
   const hasSortedPicks = summary.counts.notEnoughData < summary.answered;
-  const decisionCount = `${summary.answered} ${summary.answered === 1 ? "decision" : "decisions"}`;
+  const decisionCount = countWord(summary.answered, "decision", "decisions");
   const photo = {
     hits,
     title: verdict.title ? `${verdict.title}.` : `I made ${decisionCount}.`,

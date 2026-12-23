@@ -1,4 +1,5 @@
 // What the Play page says after a vote: the result in words, or why the vote failed.
+import { countWord } from "../words.js";
 import { formatPercentAtStart, formatSmallPercent } from "./percent.js";
 import { compareWithStart } from "./verdict.js";
 
@@ -33,10 +34,6 @@ function describeAgreement(category, pickedResult, totalVotes) {
   return `${agreePercent} agree with you. People are split on this one.`;
 }
 
-function countVotes(totalVotes) {
-  return `${totalVotes} ${totalVotes === 1 ? "vote" : "votes"}`;
-}
-
 // The small line under the line that says what the answer did: "Only 12% would do the same. 340 votes." It is one
 // row on a small phone, so with an earlier vote it has only that note: the share is on the card too.
 function describeOthers({ category, totalVotes, isEarlierVote }, pickedResult) {
@@ -50,12 +47,12 @@ function describeOthers({ category, totalVotes, isEarlierVote }, pickedResult) {
     category === "hotTake"
       ? formatSmallPercent(pickedResult.percent, pickedResult.votes)
       : formatPercentAtStart(pickedResult.percent, pickedResult.votes, totalVotes);
-  return `${agreePercent} would do the same. ${countVotes(totalVotes)}.`;
+  return `${agreePercent} would do the same. ${countWord(totalVotes, "vote", "votes")}.`;
 }
 
 // The small line under the sentence that says how many agree.
 function describeVotes({ totalVotes, isEarlierVote }) {
-  const votes = `${countVotes(totalVotes)} so far.`;
+  const votes = `${countWord(totalVotes, "vote", "votes")} so far.`;
   return isEarlierVote ? `${votes} ${EARLIER_VOTE_NOTE}` : votes;
 }
 
