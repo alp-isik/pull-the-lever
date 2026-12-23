@@ -81,7 +81,8 @@ export default function ShareVerdict({ verdict, photo, answers }) {
         ? await copyAndTell(textWithUrl, file ? PHOTO_AND_TEXT : ONLY_TEXT)
         : null;
     setResult(copyResult);
-    if (hasFriendLink && (menuAnswer === "sent" || copyResult?.message)) {
+    // Without a copy the text is there to copy by hand.
+    if (hasFriendLink && menuAnswer !== "closed") {
       rememberSentLink();
     }
   }

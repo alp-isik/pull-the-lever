@@ -37,7 +37,8 @@ export default function ShareLink({ kind, answers, label, hint, className }) {
     const menuAnswer = hasShareMenu() ? await openShareMenu({ text, url }) : null;
     const copyResult = menuAnswer ? null : await copyAndTell(textWithUrl, COPY_TEXTS);
     setResult(copyResult);
-    if (kind === "ask" && (menuAnswer === "sent" || copyResult?.message)) {
+    // Without a copy the text is there to copy by hand.
+    if (kind === "ask" && menuAnswer !== "closed") {
       rememberSentLink();
     }
   }

@@ -414,6 +414,24 @@ test("the question before a new game says when a comparison goes, and only then"
   assert.match(await readQuestion(), /your answers and your friend's, so you cannot compare/);
 });
 
+test("a text that the player must copy by hand counts as sent", async () => {
+  await fillGame(THREE);
+  for (const button of ["Play against a friend", "Save the photo"]) {
+    await openNewPlayer();
+    await page.addInitScript(() => {
+      delete Navigator.prototype.canShare;
+      navigator.clipboard.writeText = async () => {
+        throw new DOMException("", "NotAllowedError");
+      };
+    });
+    await answer([1, 0, 1]);
+    await page.goto(`${origin}/play`);
+    await card(button).click();
+    await page.getByLabel(/Could not copy/).waitFor();
+    assert.match(await readQuestion(), /When a friend answers your link/, button);
+  }
+});
+
 test("a share menu that the player closed sent no link", async () => {
   await fillGame(THREE);
   await openNewPlayer(PHONE, { hasTouch: true, isMobile: true });

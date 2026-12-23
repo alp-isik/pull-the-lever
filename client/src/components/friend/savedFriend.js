@@ -23,7 +23,8 @@ export function getSavedFriend() {
   return link && { hash, ...link };
 }
 
-// A friend can play now, and send the answers back.
+// A friend can play now, and send the answers back. Nobody knows if the player pasted the link, so a copy counts, and so
+// does the text that the page showed to copy by hand.
 export function rememberSentLink() {
   isLinkSent = true;
   save(SENT_KEY, "yes");
