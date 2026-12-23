@@ -1,11 +1,8 @@
-# Runs every browser test once a night when code changed since the last good run: the whole built game in Chrome, about
-# 15 minutes of tests, split over runners. A push runs only the votes and the pages (test.yml), so it stays fast. The
-# Actions tab has a button to run it by hand.
+# Every browser test: the whole built game in Chrome, split over runners.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
 name: Browser tests
 
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
 
 # A newer run stops the one before.
@@ -14,34 +11,11 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
-  # A short job that asks: did anything change since the last run that passed?
-  changed:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.look.outputs.run }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      # Without a good run before, git diff fails, and the tests run too.
-      - id: look
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          passed=$(gh run list --workflow "$GITHUB_WORKFLOW" --branch main --status success --limit 1 --json headSha --jq '.[0].headSha')
-          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! git diff --quiet "$passed" HEAD -- . ':!*.md' ':!docs' ':!devlog'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
-
   # Each runner plays a part of the test files.
   browser:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
     runs-on: ubuntu-latest
     # A stuck browser fails soon instead of running for hours.
     timeout-minutes: 20

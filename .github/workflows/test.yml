@@ -1,21 +1,14 @@
-# Runs the security audit, the lint, the Prettier check, the tests and the client build on every
-# pull request and every push to main, so a broken change shows up on GitHub at once. The tests use their own
+# The security audit, the lint, the Prettier check, the tests and the client build. The tests use their own
 # settings and a database in memory (vitest.config.js), so no secrets are needed.
 # It runs on the oldest Node.js the app supports (engines in package.json) and on the newest.
-# A second job plays the game in Chrome. A push that changes only docs does not run them. The Actions tab has a button to run it by hand.
+# A second job plays the game in Chrome.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
 name: Test
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "devlog/**"
-  pull_request:
   workflow_dispatch:
 
-# A newer push stops the run of the one before.
+# A newer run stops the one before.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
