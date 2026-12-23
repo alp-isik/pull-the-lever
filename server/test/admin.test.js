@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import app from "../src/app.js";
 import { getSigningKey } from "../src/middleware/admin.js";
 import { Vote } from "../src/models/index.js";
-import { loginAsAdmin, newPlayer, sendVote, startNewGame } from "./helpers.js";
+import { loginAsAdmin, newDilemma, newPlayer, sendVote, startNewGame } from "./helpers.js";
 
 let firstDilemma;
 let secondDilemma;
@@ -13,13 +13,6 @@ let secondDilemma;
 beforeEach(async () => {
   ({ firstDilemma, secondDilemma } = await startNewGame());
 });
-
-// A valid body for POST /api/admin/dilemmas.
-const newDilemma = {
-  text: "A trolley is heading toward three people. Pull the lever and it hits two.",
-  doNothing: { trackLabel: " 3 people ", peopleOnTrack: 3 },
-  pullTheLever: { trackLabel: "2 people", peopleOnTrack: 2 },
-};
 
 // An admin cookie with a token signed like the server's own tokens.
 function adminCookie(payload, options) {
@@ -198,9 +191,7 @@ describe("admin", () => {
 
   test("deleting a dilemma removes it and its votes", async () => {
     const [doNothing] = firstDilemma.Options;
-    await newPlayer(app)
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: doNothing.id });
+    await sendVote(newPlayer(app), firstDilemma, doNothing).expect(200);
 
     const admin = await loginAsAdmin(app);
     await admin.delete(`/api/admin/dilemmas/${firstDilemma.id}`).expect(204);

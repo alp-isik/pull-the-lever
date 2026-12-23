@@ -3,7 +3,7 @@ import request from "supertest";
 import { UniqueConstraintError } from "sequelize";
 import app from "../src/app.js";
 import { Option, sequelize, Vote } from "../src/models/index.js";
-import { createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
+import { createFiveOrOneDilemma, loginAsAdmin, sendVote } from "./helpers.js";
 
 // Every request here comes from one IP address. Keep the votes in this file under the vote limit
 // of 60 a minute, or the last ones get 429.
@@ -18,17 +18,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function sendVote(optionId) {
-  // request(app) sends no cookie, so each vote comes from a new player.
-  return request(app).post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId });
-}
-
 describe("a vote on a dilemma that the admin deletes", () => {
   test("gets 404, also when the delete happens during the vote", async () => {
     const [doNothing] = dilemma.Options;
     const admin = await loginAsAdmin(app);
 
-    const votes = Array.from({ length: 20 }, () => sendVote(doNothing.id));
+    // request(app) sends no cookie, so each vote comes from a new player.
+    const votes = Array.from({ length: 20 }, () => sendVote(request(app), dilemma, doNothing));
     const deletion = admin.delete(`/api/admin/dilemmas/${dilemma.id}`);
     const [deleteResponse, ...voteResponses] = await Promise.all([deletion, ...votes]);
 
@@ -47,7 +43,7 @@ describe("a vote on a dilemma that the admin deletes", () => {
     await admin.delete(`/api/admin/dilemmas/${dilemma.id}`).expect(204);
     vi.spyOn(Option, "findOne").mockResolvedValueOnce(doNothing);
 
-    const response = await sendVote(doNothing.id);
+    const response = await sendVote(request(app), dilemma, doNothing);
 
     expect(response.status).toBe(404);
     expect(await Vote.count()).toBe(0);
@@ -60,7 +56,7 @@ describe("a vote on a dilemma that the admin deletes", () => {
     vi.spyOn(Option, "findOne").mockResolvedValueOnce(doNothing);
     vi.spyOn(Vote, "create").mockRejectedValueOnce(new UniqueConstraintError({}));
 
-    const response = await sendVote(doNothing.id);
+    const response = await sendVote(request(app), dilemma, doNothing);
 
     expect(response.status).toBe(404);
   });
@@ -70,7 +66,7 @@ describe("a vote on a dilemma that the admin deletes", () => {
     const admin = await loginAsAdmin(app);
     await admin.delete(`/api/admin/dilemmas/${dilemma.id}`).expect(204);
 
-    const response = await sendVote(doNothing.id).expect(404);
+    const response = await sendVote(request(app), dilemma, doNothing).expect(404);
 
     expect(response.body.error).toBe("This dilemma is no longer in the game.");
   });

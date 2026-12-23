@@ -3,20 +3,13 @@ import { beforeEach, describe, expect, test } from "vitest";
 import app from "../src/app.js";
 import { Dilemma, Option } from "../src/models/index.js";
 import { createDilemma } from "../src/services/dilemmas.js";
-import { loginAsAdmin, newPlayer, sendVote, startNewGame } from "./helpers.js";
+import { loginAsAdmin, newDilemma, newPlayer, sendVote, startNewGame } from "./helpers.js";
 
 let firstDilemma;
 
 beforeEach(async () => {
   ({ firstDilemma } = await startNewGame());
 });
-
-// A valid body for POST /api/admin/dilemmas.
-const newDilemma = {
-  text: "A trolley is heading toward three people. Pull the lever and it hits two.",
-  doNothing: { trackLabel: " 3 people ", peopleOnTrack: 3 },
-  pullTheLever: { trackLabel: "2 people", peopleOnTrack: 2 },
-};
 
 describe("GET /api/dilemmas", () => {
   test("returns every dilemma with its tracks", async () => {

@@ -16,7 +16,7 @@ describe("GET /api/players/me/summary", () => {
   test("lists the player's picks", async () => {
     const player = newPlayer(app);
     const [doNothing] = firstDilemma.Options;
-    await player.post(`/api/dilemmas/${firstDilemma.id}/votes`).send({ optionId: doNothing.id });
+    await sendVote(player, firstDilemma, doNothing).expect(200);
 
     const response = await player.get("/api/players/me/summary").expect(200);
 

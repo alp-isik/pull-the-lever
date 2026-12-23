@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { Vote } from "../src/models/index.js";
-import { classifyPick } from "../src/services/results.js";
+import { classifyPick } from "../src/services/votes.js";
 import { newPlayer, sendVote, startNewGame } from "./helpers.js";
 
 let firstDilemma;
@@ -16,10 +16,7 @@ beforeEach(async () => {
 describe("POST /api/dilemmas/:id/votes", () => {
   test("saves the vote and returns the results", async () => {
     const [doNothing] = firstDilemma.Options;
-    const response = await newPlayer(app)
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: doNothing.id })
-      .expect(200);
+    const response = await sendVote(newPlayer(app), firstDilemma, doNothing).expect(200);
 
     expect(response.body.pickedOptionId).toBe(doNothing.id);
     expect(response.body.totalVotes).toBe(1);
@@ -31,12 +28,9 @@ describe("POST /api/dilemmas/:id/votes", () => {
   test("keeps the first vote when the player votes again", async () => {
     const player = newPlayer(app);
     const [doNothing, pullTheLever] = firstDilemma.Options;
-    await player.post(`/api/dilemmas/${firstDilemma.id}/votes`).send({ optionId: doNothing.id });
+    await sendVote(player, firstDilemma, doNothing).expect(200);
 
-    const response = await player
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: pullTheLever.id })
-      .expect(200);
+    const response = await sendVote(player, firstDilemma, pullTheLever).expect(200);
 
     expect(response.body.pickedOptionId).toBe(doNothing.id);
     expect(response.body.totalVotes).toBe(1);
@@ -44,12 +38,8 @@ describe("POST /api/dilemmas/:id/votes", () => {
 
   test("counts votes from different players", async () => {
     const [doNothing, pullTheLever] = firstDilemma.Options;
-    await newPlayer(app)
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: doNothing.id });
-    const response = await newPlayer(app)
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: pullTheLever.id });
+    await sendVote(newPlayer(app), firstDilemma, doNothing).expect(200);
+    const response = await sendVote(newPlayer(app), firstDilemma, pullTheLever).expect(200);
 
     expect(response.body.totalVotes).toBe(2);
     expect(response.body.options.map((option) => option.percent)).toEqual([50, 50]);
@@ -57,10 +47,7 @@ describe("POST /api/dilemmas/:id/votes", () => {
 
   test("rejects an option from another dilemma", async () => {
     const [otherOption] = secondDilemma.Options;
-    const response = await newPlayer(app)
-      .post(`/api/dilemmas/${firstDilemma.id}/votes`)
-      .send({ optionId: otherOption.id })
-      .expect(400);
+    const response = await sendVote(newPlayer(app), firstDilemma, otherOption).expect(400);
 
     expect(response.body.error).toBe("This option is not part of this dilemma.");
   });

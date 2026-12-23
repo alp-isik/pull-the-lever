@@ -8,6 +8,13 @@ import { createDilemma } from "../src/services/dilemmas.js";
 // Every request of a test comes from this address, the key of the rate limits.
 export const TEST_IP = "127.0.0.1";
 
+// A valid body for POST /api/admin/dilemmas.
+export const newDilemma = {
+  text: "A trolley is heading toward three people. Pull the lever and it hits two.",
+  doNothing: { trackLabel: " 3 people ", peopleOnTrack: 3 },
+  pullTheLever: { trackLabel: "2 people", peopleOnTrack: 2 },
+};
+
 // Empty tables, no requests counted toward the rate limits, and two dilemmas in the game.
 export async function startNewGame() {
   await sequelize.sync({ force: true });

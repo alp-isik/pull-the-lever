@@ -3,7 +3,7 @@ import request from "supertest";
 import app from "../src/app.js";
 import { apiLimit, voteLimit } from "../src/middleware/rateLimits.js";
 import { sequelize, Vote } from "../src/models/index.js";
-import { changeVote, createFiveOrOneDilemma, loginAsAdmin } from "./helpers.js";
+import { changeVote, createFiveOrOneDilemma, loginAsAdmin, sendVote, TEST_IP } from "./helpers.js";
 
 // The rate limits have their own test file. Vitest gives each file its own copy of the app, so the
 // limits here start at zero and no other test uses them up. The test of all requests is the last one,
@@ -17,19 +17,15 @@ beforeAll(async () => {
   dilemma = await createFiveOrOneDilemma();
 });
 
-// request(app) sends no cookie, so each vote comes from a new player.
-function sendVote(option) {
-  return request(app).post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId: option.id });
-}
-
 describe("rate limits", () => {
   test("blocks votes after 60 in a minute, even from new players", async () => {
     const [doNothing] = dilemma.Options;
     for (let vote = 0; vote < 60; vote++) {
-      await sendVote(doNothing).expect(200);
+      // request(app) sends no cookie, so each vote comes from a new player.
+      await sendVote(request(app), dilemma, doNothing).expect(200);
     }
 
-    const response = await sendVote(doNothing).expect(429);
+    const response = await sendVote(request(app), dilemma, doNothing).expect(429);
     expect(response.body.error).toMatch(/voted very fast/);
     // A changed vote counts for the same limit.
     await changeVote(request(app), dilemma, doNothing).expect(429);
@@ -40,12 +36,12 @@ describe("rate limits", () => {
     let saved = await Vote.count();
     for (; saved < 300; saved++) {
       // As if a minute went by between the votes.
-      await voteLimit.resetKey("127.0.0.1");
-      await sendVote(doNothing).expect(200);
+      await voteLimit.resetKey(TEST_IP);
+      await sendVote(request(app), dilemma, doNothing).expect(200);
     }
 
-    await voteLimit.resetKey("127.0.0.1");
-    const response = await sendVote(doNothing).expect(429);
+    await voteLimit.resetKey(TEST_IP);
+    const response = await sendVote(request(app), dilemma, doNothing).expect(429);
     expect(response.body.error).toMatch(/Too many votes/);
   });
 
@@ -96,7 +92,7 @@ describe("rate limits", () => {
   });
 
   test("blocks an address after 600 requests in a minute", async () => {
-    await apiLimit.resetKey("127.0.0.1");
+    await apiLimit.resetKey(TEST_IP);
     for (let count = 0; count < 600; count++) {
       await request(app).get("/api/admin/session").expect(200);
     }

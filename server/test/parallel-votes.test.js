@@ -13,7 +13,7 @@ process.env.DATABASE_FILE = path.join(databaseFolder, "game.db");
 // Import the app after the setting above, because the database connection reads it at import.
 const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
-const { changeVote, createFiveOrOneDilemma } = await import("./helpers.js");
+const { changeVote, createFiveOrOneDilemma, sendVote } = await import("./helpers.js");
 
 // Every request here comes from one IP address. Keep the votes in this file (now 52) under the
 // vote limit of 60 a minute, or the last ones get 429.
@@ -36,36 +36,30 @@ afterAll(async () => {
   fs.rmSync(databaseFolder, { recursive: true, force: true });
 });
 
-function sendVote(player, optionId) {
-  return player.post(`/api/dilemmas/${dilemma.id}/votes`).send({ optionId });
-}
-
 describe("votes at the same moment", () => {
   test("saves the vote of every new player", async () => {
     const [doNothing] = dilemma.Options;
     // request(server) sends no cookie, so each request is a new player.
     const players = Array.from({ length: 30 }, () => request(server));
 
-    const responses = await Promise.all(players.map((player) => sendVote(player, doNothing.id)));
+    const responses = await Promise.all(
+      players.map((player) => sendVote(player, dilemma, doNothing)),
+    );
 
     expect(responses.map((response) => response.status)).toEqual(Array(30).fill(200));
     expect(await Vote.count({ where: { dilemmaId: dilemma.id } })).toBe(30);
   });
 
   test("keeps one vote when one player sends many", async () => {
-    const [doNothing, pullTheLever] = dilemma.Options;
     const player = request.agent(server);
     // A player who voted before, so every vote below comes with the same cookie.
-    const firstVote = await player
-      .post(`/api/dilemmas/${otherDilemma.id}/votes`)
-      .send({ optionId: otherDilemma.Options[0].id })
-      .expect(200);
+    const firstVote = await sendVote(player, otherDilemma, otherDilemma.Options[0]).expect(200);
     const playerId = firstVote.headers["set-cookie"][0].split(";")[0].split("=")[1];
 
-    const optionIds = Array.from({ length: 10 }, (_, index) =>
-      index % 2 === 0 ? doNothing.id : pullTheLever.id,
+    const votes = Array.from({ length: 10 }, (_, index) =>
+      sendVote(player, dilemma, dilemma.Options[index % 2]),
     );
-    const responses = await Promise.all(optionIds.map((optionId) => sendVote(player, optionId)));
+    const responses = await Promise.all(votes);
 
     expect(responses.map((response) => response.status)).toEqual(Array(10).fill(200));
     const savedVotes = await Vote.findAll({ where: { playerId, dilemmaId: dilemma.id } });
@@ -78,7 +72,7 @@ describe("votes at the same moment", () => {
 
   test("keeps one vote when one player changes it many times", async () => {
     const player = request.agent(server);
-    await sendVote(player, dilemma.Options[0].id).expect(200);
+    await sendVote(player, dilemma, dilemma.Options[0]).expect(200);
     const votesBefore = await Vote.count();
 
     const changes = Array.from({ length: 10 }, (_, index) =>
