@@ -5,15 +5,7 @@ import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getCast } from "../src/components/scene/cast/cast.js";
 import { getVoices } from "../src/components/scene/sound/voices.js";
-
-// A browser's storage with these values in it.
-function stubStorage(values = {}) {
-  const items = new Map(Object.entries(values));
-  vi.stubGlobal("localStorage", {
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => items.set(key, value),
-  });
-}
+import { stubStorage } from "./helpers.js";
 
 // The module as a page has it after a load: it knows nothing of the page before.
 async function loadPage() {

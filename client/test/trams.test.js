@@ -2,15 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
 import { TRAMS } from "../src/components/scene/tram/trams.js";
-
-// A browser's storage with these values in it.
-function stubStorage(values = {}) {
-  const items = new Map(Object.entries(values));
-  vi.stubGlobal("localStorage", {
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => items.set(key, value),
-  });
-}
+import { stubStorage } from "./helpers.js";
 
 // The module as a page has it after a load: it knows nothing of the page before.
 async function loadPage() {
