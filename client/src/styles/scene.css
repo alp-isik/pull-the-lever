@@ -408,6 +408,23 @@
   opacity: 0.5;
 }
 
+/* The scene without its pictures (EmptyScene.jsx): under the sky lies one color, the middle one of the grass. */
+.scene-empty-ground {
+  position: absolute;
+  inset: calc(var(--stage-top) + 130 * var(--unit)) 0 0;
+  background-color: rgb(116 156 60);
+}
+
+:root[data-pictures="night"] .scene-empty-ground {
+  background-color: rgb(40 62 20);
+}
+
+/* The painted scene behind it, which is out of sight until it is whole. Not fully: the browser skips a part with
+   opacity 0 when it paints, and then its pictures would come one after the other in the first frames. */
+.scene-unseen {
+  opacity: 0.004;
+}
+
 .scene-shadow-color {
   stop-color: rgb(0 0 0 / 0.38);
 }

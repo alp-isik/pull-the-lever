@@ -167,6 +167,28 @@ main {
   }
 }
 
+/* Two texts in the same place while something loads: after 2 seconds (LATE_MS in useIsLate.js) the second one takes
+   over. The time runs in the browser from the first look of the page, so it works before the app is there. */
+.gone-when-late {
+  animation: gone-when-late 0s 2s forwards;
+}
+
+@keyframes gone-when-late {
+  to {
+    visibility: hidden;
+  }
+}
+
+.there-when-late {
+  animation: there-when-late 0s 2s backwards;
+}
+
+@keyframes there-when-late {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* ThemeToggle.jsx sets this class for one moment while it switches the mode.
    Then every color flips at once, and nothing fades from the old colors. */
 .no-transitions,

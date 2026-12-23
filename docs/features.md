@@ -60,7 +60,7 @@ Each new game gets a trolley in the colors of the trams of Istanbul, Oslo, Lisbo
 
 The small trolley in the header changes the trolley and the city. Press it on the front page or before you answer, and you ride to the next city: a line of text says which one. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the dilemma where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
 
-On a slow line, the same line of text says what you wait for: “Loading the pictures…”, “The next trolley is late…”, or “No trolley now. Try again.”
+On a slow line, the same line of text says what you wait for: “Loading the pictures…”, “The next trolley is late…”, or “No trolley now. Try again.” The front page shows its scene all at once, and only the colors of the sky and the grass until then. The Play button works all the time.
 
 ## The sound
 

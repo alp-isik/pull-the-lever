@@ -187,7 +187,8 @@ export function hasMissingPictures() {
 // The pictures in this part of the page that should show now, as { address, picture }. picture: a copy, which tells
 // when the browser has it.
 export function findShownPictures(root) {
-  const inPage = [...root.querySelectorAll("[data-missing]:not([data-hidden])")].map(getAddress);
+  const images = [...root.querySelectorAll(PICTURES)];
+  const inPage = images.filter((image) => !("hidden" in image.dataset)).map(getAddress);
   const inStyles = getPaintedParts(root).flatMap(({ addresses }) => addresses);
   return [...new Set([...inPage, ...inStyles])].map((address) => {
     const picture = new Image();

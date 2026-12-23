@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LAPTOP, PHONE, PHONE_ON_ITS_SIDE, SMALL_PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
-import { card, openPage, origin, page } from "./player.js";
+import { card, openEmptyPage, openPage, origin, page } from "./player.js";
 
 const PICTURES_TEXT = "Loading the pictures…";
 const LATE_TEXT = "The next trolley is late…";
@@ -61,6 +61,84 @@ for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, PHONE_ON_ITS_SIDE]) {
     });
   }
 }
+
+// The biggest difference between two screenshots, in one color of one point: 0 to 255.
+function compareShots(shots) {
+  const texts = shots.map((shot) => shot.toString("base64"));
+  return page.evaluate(async ([one, other]) => {
+    const [first, second] = await Promise.all(
+      [one, other].map(async (text) => {
+        const bytes = Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+        const picture = await createImageBitmap(new Blob([bytes]));
+        const context = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
+        context.drawImage(picture, 0, 0);
+        return context.getImageData(0, 0, picture.width, picture.height).data;
+      }),
+    );
+    return first.reduce((most, value, at) => Math.max(most, Math.abs(value - second[at])), 0);
+  }, texts);
+}
+
+for (const [viewport, light] of [
+  [LAPTOP, "light"],
+  [PHONE, "dark"],
+]) {
+  test(`the front page on a slow line, ${light} at ${viewport.width} px: a plain place, and then the whole scene`, async () => {
+    await openEmptyPage({ viewport, colorScheme: light });
+    const letGoApp = await holdRequests(page, /\/assets\/index-.+\.js/);
+    const letGoPeople = await holdRequests(page, /\/dolls\//);
+    const letGoGround = await holdRequests(page, /\/(tracks|ground|backdrops)\//);
+    await page.goto(origin, { waitUntil: "commit" });
+    await getLine(FRONT_LINE).waitFor();
+    // The land and the tracks, without the title that lies over the sky on a phone.
+    const scene = await page.locator("main .scene-window").boundingBox();
+    const clip = { ...scene, y: scene.y + scene.height / 2, height: scene.height / 2 };
+    const getShot = () => page.screenshot({ clip });
+    // Before the app is there.
+    await getLine(PICTURES_TEXT).waitFor();
+    const plain = await getShot();
+    assert.equal(await getLine(FRONT_LINE).isVisible(), false);
+
+    letGoApp();
+    await page.locator("main .scene-stage").waitFor({ state: "attached" });
+    await page.waitForTimeout(500);
+    assert.ok((await compareShots([plain, await getShot()])) <= 2, "the app shows a piece");
+    letGoPeople();
+    await page.waitForTimeout(500);
+    assert.ok((await compareShots([plain, await getShot()])) <= 2, "the people show alone");
+    assert.equal(await getLine(PICTURES_TEXT).isVisible(), true);
+
+    letGoGround();
+    await getLine(FRONT_LINE).waitFor();
+    assert.equal(await getLine(PICTURES_TEXT).count(), 0);
+    assert.ok((await compareShots([plain, await getShot()])) > 50, "the scene is there");
+  });
+}
+
+test("the big button of the front page works while the pictures load", async () => {
+  await openGame("/", { held: /\/(tracks|backdrops)\// });
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await page.getByText("First question?").waitFor();
+});
+
+test("the way back to the front page shows the scene at once, without the plain place", async () => {
+  await openGame("/");
+  await rideButton().waitFor();
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await rideButton().waitFor();
+  await page.evaluate(() => {
+    window.plainFrames = 0;
+    const look = () => {
+      window.plainFrames += document.querySelectorAll(".scene-empty-ground").length;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goBack();
+  await getLine(FRONT_LINE).waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.plainFrames), 0);
+});
 
 test("only the backdrop is late: the line says so too", async () => {
   const letGo = await openGame("/play", { held: "**/backdrops/**" });

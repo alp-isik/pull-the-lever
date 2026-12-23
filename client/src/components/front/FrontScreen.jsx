@@ -1,6 +1,6 @@
 // The first screen of the game: the title over the painted scene, the big button, the three steps and the links. The
 // front page shows it, and so does the link of a friend, in other words.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import useIsAppRunning from "../../browser/useIsAppRunning.js";
@@ -11,12 +11,17 @@ import {
   pageTitle,
   quietLink,
   quietLinks,
+  sameSpot,
   sceneBox,
   skyRoom,
 } from "../../styles/classes.js";
 import PrivacyLink from "../PrivacyLink.jsx";
 import ReportLink from "../ReportLink.jsx";
+import EmptyScene from "../scene/EmptyScene.jsx";
 import PaintedScene from "../scene/PaintedScene.jsx";
+import { PicturesToLoad } from "../scene/pictures/sprites.js";
+import useArePicturesThere from "../scene/pictures/useArePicturesThere.js";
+import { PICTURES_TEXT } from "../scene/pictures/useSlowPictures.js";
 import { getTram } from "../scene/tram/trams.js";
 
 const CODE_URL = "https://github.com/alp-isik/pull-the-lever";
@@ -30,22 +35,37 @@ const classicStakes = {
   bottom: { label: "", people: 1 },
 };
 
-// eyebrow: the small line over the title. During a ride it says where the trolley goes, and when pictures take long, it
-// says that. steps: three, each as { title, text }. gameText: of the big button.
+// The small line over the title while the pictures load. After 2 seconds it says so (index.css), also before the app
+// is there.
+function WaitingLine({ text }) {
+  return (
+    <span className={sameSpot}>
+      <span className="gone-when-late">{text}</span>
+      <span className="there-when-late">{PICTURES_TEXT}</span>
+    </span>
+  );
+}
+
+// eyebrow: the small line over the title. During a ride it says where the trolley goes. steps: three, each as
+// { title, text }. gameText: of the big button.
 export default function FrontScreen({ eyebrow, title, steps, gameText }) {
   const isAppRunning = useIsAppRunning();
+  // Until then the scene is out of sight, no ride starts, and the pictures that nobody sees yet wait.
+  const sceneRef = useRef(null);
+  const isSceneWhole = useArePicturesThere(sceneRef, isAppRunning);
   // The tram of the game that the big button starts or goes on with. A ride changes it.
   const [tram, setTram] = useState(getTram);
   // From useTramChange.js, or null.
   const [ride, setRide] = useState(null);
-  // Why the scene is not whole yet, or null.
+  // Why the next tram does not come yet, or null.
   const [waitText, setWaitText] = useState(null);
 
+  const line = ride ? `Off to ${ride.place}` : (waitText ?? eyebrow);
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center max-sm:gap-4 max-sm:pt-2 sm:pt-8 short:gap-3 short:pt-0 short-wide:grid short-wide:grid-cols-[minmax(0,1fr)_52%] short-wide:gap-x-5">
       <div className="relative z-1 flex flex-col items-center gap-4 short:gap-1 short-wide:col-start-2 short-wide:self-end">
         <p className="text-sm font-bold tracking-widest text-muted uppercase">
-          {ride ? `Off to ${ride.place}` : (waitText ?? eyebrow)}
+          {isSceneWhole ? line : <WaitingLine text={eyebrow} />}
         </p>
         <h1
           tabIndex={-1}
@@ -61,14 +81,19 @@ export default function FrontScreen({ eyebrow, title, steps, gameText }) {
       <div
         className={`${sceneBox} ${skyRoom.behindTitle} self-stretch max-sm:min-h-[min(84vw,60dvh)] short-wide:row-span-2 short-wide:row-start-1 short-wide:mx-0 short-wide:min-h-[calc(100dvh-5rem)]`}
       >
+        {!isSceneWhole && <EmptyScene />}
         {isAppRunning && (
-          <PaintedScene
-            stakes={classicStakes}
-            tram={tram}
-            onTramChange={setTram}
-            onRide={setRide}
-            onWait={setWaitText}
-          />
+          <div ref={sceneRef} className={isSceneWhole ? "" : "scene-unseen"}>
+            <PicturesToLoad value={isSceneWhole ? "all" : "shown"}>
+              <PaintedScene
+                stakes={classicStakes}
+                tram={tram}
+                onTramChange={isSceneWhole ? setTram : null}
+                onRide={setRide}
+                onWait={isSceneWhole ? setWaitText : null}
+              />
+            </PicturesToLoad>
+          </div>
         )}
       </div>
 

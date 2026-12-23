@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { SIGN_COLORS } from "../../scripts/art/palette.js";
+import { LATE_MS } from "../src/browser/useIsLate.js";
 import { COLORS } from "../src/components/photo/photoFile.js";
 import {
   BORDER_ROWS,
@@ -79,6 +80,12 @@ describe("scene.css has the sizes of geometry.js", () => {
       `--unit: min(100cqw / ${WHOLE_ROUND.width}, var(--land-room) / 700,`,
     );
   });
+});
+
+test("index.css says that something is late when the app does", () => {
+  for (const name of ["gone-when-late", "there-when-late"]) {
+    expect(getRule(pageStyles, `.${name}`)).toContain(`animation: ${name} 0s ${LATE_MS / 1000}s`);
+  }
 });
 
 // The value of a color in index.css. name: such as "on-main".
