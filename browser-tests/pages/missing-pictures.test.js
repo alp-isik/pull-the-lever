@@ -98,7 +98,7 @@ function stopPictures() {
 // How much a color may differ: too little for an eye, and the soft edges of a scene are not painted twice the same.
 const SAME_COLOR = 8;
 
-// The biggest difference between two pictures of the page, from 0 to 255.
+// The biggest difference between two pictures, from 0 to 255.
 function compare(pictures) {
   return page.evaluate(
     async (files) => {
@@ -118,18 +118,19 @@ function compare(pictures) {
 }
 
 // Some paint comes a moment after its picture.
-async function waitForSameLook(picture) {
+async function waitForSameLook(picture, part) {
   let difference = Infinity;
   for (let tries = 0; tries < 10 && difference > SAME_COLOR; tries += 1) {
-    difference = await compare([picture, await takePicture()]);
+    difference = await compare([picture, await takePicture(part)]);
   }
   assert.ok(difference <= SAME_COLOR, `a color differs by ${difference}`);
 }
 
-async function takePicture() {
+// part: a locator, or the whole page.
+async function takePicture(part = page) {
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);
-  return page.screenshot();
+  return part.screenshot();
 }
 
 test("pictures that fail at the first answer show no broken icon, and come by themselves", async () => {
@@ -175,7 +176,7 @@ test("the photo at the end shows whole when the line is back", async () => {
   await answerAll();
   await card(/See your results/).click();
   await page.locator(".photo-land").first().waitFor();
-  const whole = await takePicture();
+  const whole = await takePicture(page.locator(".photo"));
   await page.context().close();
 
   await openGame();
@@ -189,7 +190,7 @@ test("the photo at the end shows whole when the line is back", async () => {
   await page.unroute("**/*hills*/**");
   await page.unroute("**/dolls/untied/**");
   await waitForAllPictures();
-  await waitForSameLook(whole);
+  await waitForSameLook(whole, page.locator(".photo"));
 });
 
 for (const [colorScheme, pageColor, light, newLight] of [
