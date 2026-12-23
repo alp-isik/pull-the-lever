@@ -2,6 +2,11 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, a clean-up that nobody sees
+
+- The game plays the same, with less code: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
+- Sizes and colors that must be in two files have a test now, which fails when one of them changes alone. A typo in `PORT` stops the server with a clear message.
+
 ## 2026-12-23, catch the trolley to the next question
 
 - “Next dilemma” is a sprint now: the player runs to the trolley, squeezes in, waves from the window and hops out at the next lever. It takes about 3 seconds, and any press makes him hurry.
