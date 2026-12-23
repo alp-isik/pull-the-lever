@@ -98,9 +98,9 @@ function handleChanges(changes) {
   }
 }
 
-// Every part of the page with a picture in its styles, as { part, addresses }.
-function getPaintedParts() {
-  return [...document.body.querySelectorAll("*")].flatMap((part) => {
+// Every part of the page, or of root, with a picture in its styles, as { part, addresses }.
+function getPaintedParts(root = document.body) {
+  return [...root.querySelectorAll("*")].flatMap((part) => {
     const { backgroundImage, borderImageSource } = getComputedStyle(part);
     const urls = [...`${backgroundImage} ${borderImageSource}`.matchAll(CSS_URL)];
     const addresses = urls.map(([, url]) => url).filter((url) => !url.startsWith("data:"));
@@ -182,6 +182,22 @@ function planCheck() {
 
 export function hasMissingPictures() {
   return failed.size > 0;
+}
+
+// The pictures in this part of the page that should show now, as { address, picture }. picture: a copy, which tells
+// when the browser has it.
+export function findShownPictures(root) {
+  const inPage = [...root.querySelectorAll("[data-missing]:not([data-hidden])")].map(getAddress);
+  const inStyles = getPaintedParts(root).flatMap(({ addresses }) => addresses);
+  return [...new Set([...inPage, ...inStyles])].map((address) => {
+    const picture = new Image();
+    picture.src = address;
+    return { address, picture };
+  });
+}
+
+export function isThere({ address, picture }) {
+  return loaded.has(address) || (picture.complete && picture.naturalWidth > 0);
 }
 
 // Loads a picture, so it shows at once when the page uses it. Returns false when that fails.

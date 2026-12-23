@@ -7,6 +7,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { announce } from "../../../browser/announce.js";
+import { LATE_MS } from "../../../browser/useIsLate.js";
 import { prefersReducedMotion } from "../motion/timing.js";
 import { loadBackdrop, loadTram, preloadTram, waitForSprites } from "../pictures/loading.js";
 import { loadRide } from "../ride/loadRide.js";
@@ -22,12 +23,19 @@ const CITY_NAMES = {
   countryside: "the countryside",
 };
 
+// What the page says when a press gets no ride yet. FAILED_TEXT goes away by itself.
+const LATE_TEXT = "The next trolley is late…";
+const FAILED_TEXT = "No trolley now. Try again.";
+const FAILED_STAY_MS = 5000;
+
 // stageRef: the stage of the scene. tile: its panorama tile, from 0. tramBefore: the tram of the tile before
 // it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of
 // the new city, or null while the tram can not change. onRide: gets { hasRider, place, hurry } when the ride starts,
 // and null when the player is back. place: the city in words, such as "Oslo".
-// Returns the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever
-// and the pictures for the next drive are there. null before and after that.
+// Returns:
+// - rideParts: the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever
+//   and the pictures for the next drive are there. null before and after that.
+// - waitText: why a press gets no ride yet, or null.
 export default function useTramChange({
   stageRef,
   tile,
@@ -44,9 +52,18 @@ export default function useTramChange({
   // The ride that plays now (playRide.js), or null.
   const ride = useRef(null);
   const [rideParts, setRideParts] = useState(null);
+  const [waitText, setWaitText] = useState(null);
 
   // The scene can go away in the middle of the ride.
   useEffect(() => () => ride.current?.stop(), []);
+
+  useEffect(() => {
+    if (waitText !== FAILED_TEXT) {
+      return;
+    }
+    const timer = setTimeout(() => setWaitText(null), FAILED_STAY_MS);
+    return () => clearTimeout(timer);
+  }, [waitText]);
 
   async function loadRideCode() {
     rideCode.current = await loadRide(hasRider);
@@ -65,7 +82,11 @@ export default function useTramChange({
   }
 
   async function changeTram() {
+    setWaitText(null);
+    const lateTimer = setTimeout(() => setWaitText(LATE_TEXT), LATE_MS);
     const hasLoaded = await loadNextTram();
+    clearTimeout(lateTimer);
+    setWaitText(hasLoaded ? null : FAILED_TEXT);
     // Without its pictures nothing would drive in, so the old tram stays. The button is off when the player
     // has picked an answer in the meantime, or has left: then the old tram stays too.
     if (!hasLoaded || !isOffered.current) {
@@ -139,5 +160,6 @@ export default function useTramChange({
     };
   }, [canChange]);
 
-  return rideParts;
+  // After an answer nobody waits for the next tram.
+  return { rideParts, waitText: canChange ? waitText : null };
 }

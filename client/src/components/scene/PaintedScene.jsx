@@ -21,7 +21,8 @@
 // which derails on a pull. The sounds start and stop with the motion (sceneSounds.js).
 //
 // On a phone the player stands nearer to us, and the picture stands still until the next dilemma (stagings.js).
-import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { announce } from "../../browser/announce.js";
 import { getLineups, getRoundEnd } from "./cast/lineup.js";
 import Player, { animateLeverBack } from "./cast/Player.jsx";
 import Shout from "./cast/Shout.jsx";
@@ -39,6 +40,7 @@ import { rewindDrive, startDrive } from "./motion/drive.js";
 import { prefersReducedMotion } from "./motion/timing.js";
 import useArrival from "./motion/useArrival.js";
 import { MOONLIGHT_MATRIX } from "./pictures/moonlight.js";
+import useSlowPictures, { PICTURES_TEXT } from "./pictures/useSlowPictures.js";
 import { playDriveSounds, playRewindSound } from "./sound/sceneSounds.js";
 import Tram from "./tram/Tram.jsx";
 import { WAITING_POSE } from "./tram/tramPose.js";
@@ -56,6 +58,8 @@ import useStaging, { getStaging } from "./useStaging.js";
 // onTramChange: gets the new city after a ride. null while the tram can not change now.
 // onRide: gets { hasRider, place, hurry } when the player leaves for a ride in the tram, and null when he is back
 // (useTramChange.js). The parent takes no answer in between.
+// onWait: gets a short text when the pictures of the scene or of the next tram take long, or the next tram can not
+// come, and null when that is over. The parent shows it where it has room.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null. onArrived: runs when the tram and the player
 // are there.
@@ -83,6 +87,7 @@ function Scene({
   tram,
   onTramChange = null,
   onRide = null,
+  onWait = null,
   atRiskSide: pointedSide = null,
   waitingSide = null,
   tile = 0,
@@ -96,7 +101,7 @@ function Scene({
   const lineups = getLineups(stakes);
   // On the lower track the player is a part of the question, so he stays, and the tram changes without him.
   const canRide = lineups.bottom.place !== "lever";
-  const rideParts = useTramChange({
+  const { rideParts, waitText: rideWaitText } = useTramChange({
     stageRef,
     tile,
     tramBefore: arrivingFrom?.tram ?? null,
@@ -112,6 +117,17 @@ function Scene({
     hasPicked: pickedSide !== null,
     onArrived,
   });
+  const arePicturesSlow = useSlowPictures(stageRef);
+  const waitText = rideWaitText ?? (arePicturesSlow ? PICTURES_TEXT : null);
+  const tellWait = useEffectEvent((text) => onWait?.(text));
+  useEffect(() => {
+    if (!waitText) {
+      return;
+    }
+    announce(waitText);
+    tellWait(waitText);
+    return () => tellWait(null);
+  }, [waitText]);
   const isRidingOn = arrival.rider !== null;
   const RiderInWaiting = arrival.nextRide?.RiderInWaiting;
   // The player while he is away, or null.

@@ -4,6 +4,7 @@ import { SPRITE_MARGIN } from "../geometry.js";
 import { getSprite, PicturesToLoad } from "./sprites.js";
 
 // One picture. isHidden: nobody sees it yet, so on the Play page it loads after the pictures that show.
+// data-hidden tells that to missingPictures.js.
 // isAfterHit: it shows only after a hit, so it loads last (usePictureOrder.js). rest: more attributes.
 export function Picture({ name, isHidden = false, isAfterHit = false, className = "", ...rest }) {
   const picturesToLoad = useContext(PicturesToLoad);
@@ -14,6 +15,7 @@ export function Picture({ name, isHidden = false, isAfterHit = false, className 
     <image
       className={`scene-sprite ${className}`}
       href={mayLoad ? href : undefined}
+      data-hidden={isHidden ? "" : undefined}
       width={width}
       height={height}
       {...rest}

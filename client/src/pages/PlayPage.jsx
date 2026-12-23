@@ -4,6 +4,7 @@ import { pageTexts } from "../../../shared/pageTexts.js";
 import { changeVote, getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
 import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
+import useIsLate from "../browser/useIsLate.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import { describeGameAgainstFriend } from "../components/friend/gameAgainstFriend.js";
 import LoadError from "../components/LoadError.jsx";
@@ -22,6 +23,7 @@ import { getAct } from "../components/scene/cast/acts.js";
 import { isDerailed } from "../components/scene/cast/lineup.js";
 import { getTileNumber } from "../components/scene/land/backdrops.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
+import { PICTURES_TEXT } from "../components/scene/pictures/useSlowPictures.js";
 import {
   loadBackdrop,
   preloadScene,
@@ -92,6 +94,8 @@ export default function PlayPage() {
   // While the player rides away and back (RideButton.jsx): { hasRider, place, hurry } (useTramChange.js), or
   // null. No answer counts then, because nobody is at the lever.
   const [ride, setRide] = useState(null);
+  // Why the scene is not whole yet, or null.
+  const [waitText, setWaitText] = useState(null);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
   // waits for a backdrop now, so a second click on "Next dilemma" or "Play again" does nothing.
   const nextBackdrop = useRef(null);
@@ -156,6 +160,13 @@ export default function PlayPage() {
   const canSceneMove = isReady && !isArriving;
   const hasPicked = pickedOptionId !== null;
   const isDriving = canSceneMove && hasPicked && !isRewound;
+  // The tram stands still after a press on an answer.
+  const isTramLate = useIsLate(hasPicked && !isReady);
+  useEffect(() => {
+    if (isTramLate) {
+      announce(PICTURES_TEXT);
+    }
+  }, [isTramLate]);
   // A timer, not the end of an animation, so a missing one can never keep the player from going on.
   const waitForHit = useEffectEvent(() => {
     const { options } = dilemmas[currentIndex];
@@ -449,6 +460,7 @@ export default function PlayPage() {
               tram={tram}
               onTramChange={canChangeTram ? setTram : null}
               onRide={changeRide}
+              onWait={setWaitText}
               atRiskSide={atRiskSide}
               tile={tile}
               steps={steps}
@@ -484,7 +496,10 @@ export default function PlayPage() {
               {describeRide(ride)}
             </p>
           )}
-          {!hasPicked && !message && !ride && <p className="text-muted">Pick a track.</p>}
+          {!hasPicked && !message && !ride && (
+            <p className="text-muted">{waitText ?? "Pick a track."}</p>
+          )}
+          {isTramLate && <p className="text-muted">{PICTURES_TEXT}</p>}
           {isSaving && isAnswerLate && <p className="text-muted">{SAVING_TEXT}</p>}
 
           {results && (
