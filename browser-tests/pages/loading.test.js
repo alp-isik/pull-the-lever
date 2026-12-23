@@ -164,9 +164,9 @@ test("a tap on a new dilemma counts at once, and the tram arrives first", async 
   await card(/Leave it/).click();
   await page.getByText("Your pick", { exact: true }).waitFor({ timeout: 200 });
   assert.equal((await voteAnswer).status(), 200);
-  // The drive here takes 1.9 seconds, and the hit comes after it.
+  // The player is still on his way with the tram: the dolls look at him, and the hit comes later.
   const dolls = page.locator('.scene-round .scene-dolls[data-side="top"]');
-  assert.equal(await dolls.getAttribute("data-face"), "calm");
+  assert.equal(await dolls.getAttribute("data-face"), "looking");
   assert.equal(await card(/See your results/).isVisible(), false);
   await card(/See your results/).waitFor();
 });

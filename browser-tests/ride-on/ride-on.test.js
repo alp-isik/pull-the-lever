@@ -101,16 +101,17 @@ async function rideOn(meanwhile = () => {}) {
   return Date.now() - start;
 }
 
+// How fast he moves now. A new speed counts only when the animation is ready, in one of the next frames.
 const getSpeeds = () =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
     const stage = document.querySelector(".scene-stage");
-    const speeds = document
+    const moves = document
       .getAnimations()
       .filter(
         ({ effect }) => stage.contains(effect.target) && effect.target.closest(".scene-rider"),
-      )
-      .map(({ playbackRate }) => playbackRate);
-    return [...new Set(speeds)];
+      );
+    await Promise.all(moves.map(({ ready }) => ready));
+    return [...new Set(moves.map(({ playbackRate }) => playbackRate))];
   });
 
 for (const viewport of SCREENS) {
