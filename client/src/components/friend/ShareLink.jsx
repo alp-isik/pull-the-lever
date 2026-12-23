@@ -1,14 +1,16 @@
 // The button that sends a friend a link with the player's own answers (friendLink.js). A phone opens its share menu, and
 // a computer copies the link, to paste in a chat.
 import { useState } from "react";
-import { announce } from "../../browser/announce.js";
-import { copyText, openShareMenu } from "../../browser/share.js";
+import { openShareMenu } from "../../browser/share.js";
 import { ShareIcon } from "../icons.jsx";
-import ShareResult from "../play/ShareResult.jsx";
+import { copyAndTell } from "../share/copyAndTell.js";
+import ShareResult from "../share/ShareResult.jsx";
 import { makeFriendPath } from "./friendLink.js";
 
-const COPIED = "Link copied. Paste it in a chat.";
-const NOT_COPIED = "Could not copy. Select the text below and copy it.";
+const COPY_TEXTS = {
+  message: "Link copied. Paste it in a chat.",
+  failure: "Could not copy. Select the text below and copy it.",
+};
 
 const TEXTS = {
   ask: "I already chose who gets hit by the trolley. Would you do the same? Play blind, then see where we differ.",
@@ -34,13 +36,7 @@ export default function ShareLink({ kind, answers, label, hint, className }) {
     if (hasShareMenu() && (await openShareMenu({ text, url }))) {
       return;
     }
-    if (await copyText(textWithUrl)) {
-      setResult({ message: COPIED });
-      announce(COPIED);
-      return;
-    }
-    setResult({ failure: NOT_COPIED });
-    announce(NOT_COPIED, true);
+    setResult(await copyAndTell(textWithUrl, COPY_TEXTS));
   }
 
   return (
