@@ -13,6 +13,16 @@ export function waitForDrive(page) {
   );
 }
 
+// Waits until the tram stands at the next question, and the player who rode along is at the lever. The answers work
+// before that.
+export function waitForArrival(page) {
+  return page.waitForFunction(() => {
+    const drive = document.querySelector(".scene-tram-move").getAnimations();
+    const isStanding = drive.every(({ playState }) => playState === "finished");
+    return isStanding && !document.querySelector(".scene-rider");
+  });
+}
+
 // Holds back every request to an address, until the test calls the function that comes back.
 export async function holdRequests(page, address) {
   let letGo;

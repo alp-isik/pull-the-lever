@@ -16,7 +16,8 @@ const FLOWERS = {
 // phone, and its window shows more grass in front. x, y: where the plant stands. flower: which one of the place, or
 // plant: another one, the same everywhere. Nothing is mirrored, because the light comes from the left.
 // They stand only where nothing else ever comes, with 10 units to spare. Two places are only behind the tram that
-// passes: the band under the border, and the grass between the tracks from x 1750 on.
+// passes: the band under the border, and the grass between the tracks from x 1750 to 1960.
+// The player runs along the tracks to the tram (stagings.js: rideWays), so there none stands in front of them.
 // browser-tests/hit/plants.test.js checks it for every kind of round.
 const SPOTS = {
   wide: [
@@ -26,10 +27,10 @@ const SPOTS = {
       { flower: 0, x: 318, y: 468 },
       { flower: 0, x: 346, y: 492 },
       { flower: 2, x: 168, y: 566 },
-      { flower: 1, x: 702, y: 524 },
-      { flower: 0, x: 776, y: 668 },
-      { flower: 2, x: 1012, y: 690 },
-      { flower: 1, x: 1936, y: 433 },
+      { flower: 1, x: 62, y: 662 },
+      { flower: 0, x: 612, y: 684 },
+      { flower: 2, x: 730, y: 686 },
+      { flower: 1, x: 1900, y: 430 },
     ],
     [
       { flower: 2, x: 92, y: 232 },
@@ -37,10 +38,10 @@ const SPOTS = {
       { flower: 1, x: 236, y: 486 },
       { plant: "stone", x: 344, y: 640 },
       { flower: 0, x: 128, y: 640 },
-      { flower: 2, x: 742, y: 566 },
-      { flower: 2, x: 768, y: 590 },
-      { flower: 1, x: 1558, y: 690 },
-      { flower: 0, x: 1890, y: 432 },
+      { flower: 2, x: 690, y: 676 },
+      { flower: 2, x: 722, y: 686 },
+      { flower: 1, x: 44, y: 526 },
+      { flower: 0, x: 1890, y: 430 },
     ],
     [
       { flower: 0, x: 188, y: 226 },
@@ -48,10 +49,10 @@ const SPOTS = {
       { plant: "toadstool", x: 268, y: 552 },
       { flower: 2, x: 142, y: 478 },
       { flower: 0, x: 366, y: 682 },
-      { plant: "dandelion", x: 716, y: 502 },
-      { flower: 1, x: 812, y: 640 },
-      { flower: 0, x: 1348, y: 690 },
-      { flower: 1, x: 1984, y: 433 },
+      { plant: "dandelion", x: 736, y: 686 },
+      { flower: 1, x: 588, y: 676 },
+      { flower: 0, x: 56, y: 636 },
+      { flower: 1, x: 1948, y: 430 },
     ],
   ],
   phone: [
@@ -71,7 +72,7 @@ const SPOTS = {
       { plant: "stone", x: 1086, y: 880 },
     ],
     [
-      { flower: 2, x: 612, y: 232 },
+      { flower: 2, x: 704, y: 232 },
       { plant: "dandelion", x: 544, y: 640 },
       { flower: 0, x: 912, y: 822 },
       { plant: "toadstool", x: 614, y: 884 },

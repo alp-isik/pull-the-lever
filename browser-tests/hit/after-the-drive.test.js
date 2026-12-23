@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANSWERS, FIVE_PEOPLE, OTHER_SIDE } from "../../scripts/start-game.js";
+import { waitForArrival } from "../helpers/steps.js";
 import { blockVotes, openPlayPage, PASSENGERS, voteAndPause } from "./round.js";
 
 // If the window has room for the player, the tram and the buffer stop after the drive. On a phone: phone.test.js.
@@ -85,16 +86,6 @@ function getDeadSpots(page, side, round) {
       }));
     },
     [side, OTHER_SIDE[side], round],
-  );
-}
-
-// The answers work before the tram is there, so this waits for the end of the tram's way in.
-function waitForArrival(page) {
-  return page.waitForFunction(() =>
-    document
-      .querySelector(".scene-tram-move")
-      .getAnimations()
-      .every(({ playState }) => playState === "finished"),
   );
 }
 

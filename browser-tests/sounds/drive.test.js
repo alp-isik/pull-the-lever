@@ -1,7 +1,7 @@
 // The sounds of a drive: each starts with its motion, and the music leaves the hits alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getAnswer } from "../helpers/steps.js";
+import { getAnswer, waitForArrival } from "../helpers/steps.js";
 import {
   assertAt,
   checkVoicesAndFaces,
@@ -56,20 +56,21 @@ test("a pull: the lever, the bell, the rails and a hit for each of 5 dolls", asy
   assert.ok(hits.every(({ name }, index) => name !== hits[index - 1]?.name));
   assert.ok(sounds.every((sound) => getMood(sound) !== "relieved"));
 
-  // The tram drives on: the rails again, with no second bell.
+  // The player rides along to the next turnout: his steps, the door and the rails, with no second bell.
   await forgetSounds(page);
   await getNextButton(page).click();
-  await page.waitForTimeout(600);
-  assert.deepEqual(await getKinds(page), ["click", "rails-loop"]);
+  await page.mouse.move(5, 5);
+  await waitForArrival(page);
+  const kinds = await getKinds(page);
+  assert.deepEqual(
+    kinds.filter((kind) => kind !== "step"),
+    ["click", "door", "land", "rails-loop", "door", "skid"],
+  );
+  // He runs to the tram and back.
+  assert.ok(kinds.indexOf("step") < kinds.indexOf("land"));
+  assert.ok(kinds.lastIndexOf("step") > kinds.lastIndexOf("door"));
 
   // At the next turnout, the voices are still with the faces.
-  await page.mouse.move(5, 5);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .filter(({ effect }) => effect.target.matches(".scene-tram-move"))
-      .every(({ playState }) => playState === "finished"),
-  );
   await checkVoicesAndFaces(page, 5);
   await closePage(page);
 });
