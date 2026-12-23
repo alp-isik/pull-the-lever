@@ -1,7 +1,7 @@
 // Set the color mode before the page draws, so it does not flash the wrong colors.
 // The player's saved choice wins. Without one, follow the system setting.
 // This is a file, because the server's Content Security Policy blocks a script inside a page. Only the
-// front page has it inside, and the server allows this one by its hash (server/src/app.js).
+// front page has it inside, and the server allows this one by its hash (server/src/clientFiles.js).
 // ThemeToggle.jsx saves the choice under the same "theme" key.
 
 function readSavedTheme() {

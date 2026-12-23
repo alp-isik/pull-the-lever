@@ -1,5 +1,6 @@
-// A press on the button of the ride, Enter or Space: the waiting tram backs out to the left until it is out of sight, and the tram of the
-// next city rolls in from there to the same place. The player who rides along: ride.test.js.
+// A press on the button of the ride, Enter or Space: the waiting tram backs out to the left until it is out of
+// sight, and the tram of the next city rolls in from there to the same place. The player who rides along:
+// ride.test.js.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TRAMS } from "../../client/src/components/scene/tram/trams.js";

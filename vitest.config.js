@@ -7,7 +7,7 @@ export default defineConfig({
     env: {
       DATABASE_FILE: ":memory:",
       ADMIN_PASSWORD: "test-admin-password",
-      // As long as the start-up check in src/config.js asks for: 32 characters.
+      // As long as the start-up check in server/src/config.js asks for: 32 characters.
       JWT_SECRET: "test-jwt-secret-of-32-characters",
     },
   },

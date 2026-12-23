@@ -6,7 +6,8 @@
 // Runs in the browser. url: the track sheet. groundUrl: the turnout painted without rails. band: the
 // main track from the stock rail down to the straight blade, copied from a place further right on the
 // same track, so the sleepers line up. bed: under the straight blade the ground shows. stockHead:
-// the top of the rail that the straight blade hid. blades: the outline of each blade. heelX, jointWidth: the end of each blade, and how wide its dark joint is.
+// the top of the rail that the straight blade hid. blades: the outline of each blade. heelX, jointWidth: the
+// end of each blade, and how wide its dark joint is.
 // All in sheet pixels. Returns the turnout without its blades, and a picture
 // of each blade alone, all as big as the sheet.
 export async function paintTurnout({

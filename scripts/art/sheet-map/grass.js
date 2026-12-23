@@ -85,7 +85,7 @@ export const GROUND = {
   },
 };
 
-// The soft shade on the grass around the gravel of the tracks (ground.js): how far it reaches in units, how
+// The soft shade on the grass around the gravel of the tracks (paint/track-shades.js): how far it reaches in units, how
 // solid it is, its color (darker than the grass at night, as it is the same picture by day and by night), over
 // how many units it ends at the edge of its picture, and the pixels in a unit.
 export const TRACK_SHADE = {
@@ -98,10 +98,10 @@ export const TRACK_SHADE = {
 };
 
 // The grass blades in front of the bottom edge of what lies on the grass (grass-blades.js), in units.
-// height: the longest blade above the base line. width: from the thinnest blade to the widest. lean: how
-// far a blade can lean, in degrees. shade, rootFade: see paintBlade in sheet-tools.js. density: blades for each unit along the base line. alphaSteps:
-// how many steps of see-through. quality: of the WebP; each blade is a few pixels, so a low one looks
-// the same.
+// height: the longest blade above the base line. width: from the thinnest blade to the widest. lean: how far a
+// blade can lean, in degrees. shade, rootFade: see paintBlade in sheet-tools.js. density: blades for each unit
+// along the base line. alphaSteps: how many steps of see-through. quality: of the WebP; each blade is a few
+// pixels, so a low one looks the same.
 // A strip (GRASS_STRIPS): the roots lie from 1 unit to rootBand in front of the base line, so the blades
 // are whole where they cross it and hide the bottom edge. margin: the room at each end for a blade that
 // leans out. endShare: the share at each end where the blades get fewer and shorter.

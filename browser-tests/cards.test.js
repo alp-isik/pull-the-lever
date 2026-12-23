@@ -1,8 +1,8 @@
-// Check the Play page of the built game in Chrome: on phones, a vote never changes the size of the
-// answer cards. On every screen, the scene keeps its size at a vote, with and without a credit, and the line
-// about each answer fits in its room. On
-// every window, also a small one or with a big browser font, every word of the answers fits. Here and
-// on the front page there is no hole under the scene. It uses a fresh database in memory.
+// Check the Play page of the built game in Chrome: on phones, a vote never changes the size of the answer
+// cards. On every screen, the scene keeps its size at a vote, with and without a credit, and the line about
+// each answer fits in its room. On every window, also a small one or with a big browser font, every word of the
+// answers fits. Here and on the front page there is no hole under the scene. It uses a fresh database in
+// memory.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createDilemma, startGame, stopGame, Vote, voteLimit } from "../scripts/start-game.js";

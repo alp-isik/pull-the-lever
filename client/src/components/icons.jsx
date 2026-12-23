@@ -1,9 +1,8 @@
 // The line icons of the app: a 24 by 24 grid, a round line of 2, no fill, drawn in the text color.
 // One icon per meaning: the pencil edits, the trash can deletes, the open eye shows the password and
-// the crossed eye hides it, the arrow goes on, the two triangles
-// run back, the chevron opens, the arrow out of the box shares, the speaker shows
-// that the sound is on, and the one with a cross that it is off, and the trolley rides. The sun and the moon are painted
-// (ThemeToggle.jsx).
+// the crossed eye hides it, the arrow goes on, the two triangles run back, the chevron opens, the arrow out of
+// the box shares, the speaker shows that the sound is on, and the one with a cross that it is off, and the
+// trolley rides. The sun and the moon are painted (ThemeToggle.jsx).
 // Each icon is 20px. A button with only an icon needs its word as aria-label and title.
 
 function LineIcon({ children }) {

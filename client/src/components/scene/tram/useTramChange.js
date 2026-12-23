@@ -1,7 +1,8 @@
-// The change of the waiting tram after a press on the button in the header (RideButton.jsx): the player runs to it, gets in and waves, and
-// the tram backs out to the left with him. The tram of the next city rolls in from there, and he gets out and runs
-// back to the lever (ride/). While no tram is in sight, the backdrop starts to change too (Backdrop.jsx). It is
-// the tram of the game from then on (trams.js). With reduced motion it changes at once, and the player never leaves.
+// The change of the waiting tram after a press on the button in the header (RideButton.jsx): the player runs to
+// it, gets in and waves, and the tram backs out to the left with him. The tram of the next city rolls in from
+// there, and he gets out and runs back to the lever (ride/). While no tram is in sight, the backdrop starts to
+// change too (Backdrop.jsx). It is the tram of the game from then on (trams.js). With reduced motion it changes
+// at once, and the player never leaves.
 // A press during the ride makes the rest of it go at double speed.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -22,10 +23,11 @@ const CITY_NAMES = {
 };
 
 // stageRef: the stage of the scene. tile: its panorama tile, from 0. tramBefore: the tram of the tile before
-// it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of the
-// new city, or null while the tram can not change. onRide: gets { hasRider, hurry } when the ride starts, and null when the player is back.
-// Returns the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever and the
-// pictures for the next drive are there. null before and after that.
+// it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of
+// the new city, or null while the tram can not change. onRide: gets { hasRider, hurry } when the ride starts,
+// and null when the player is back.
+// Returns the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever
+// and the pictures for the next drive are there. null before and after that.
 export default function useTramChange({
   stageRef,
   tile,

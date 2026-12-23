@@ -74,8 +74,6 @@ export const TOY_FACTS = {
   "melbourne-1/6": { noFlip: true },
 };
 
-// The trees that grow in each city: round trees everywhere, spruces in Oslo, cypresses in Istanbul and
-// Lisbon. Melbourne has its own gum trees (melbourne-2/6) too.
 // The trees at the ends of the rows of each city, at their size in a near row, used in turn.
 export const EDGE_TREES = {
   oslo: [
@@ -101,6 +99,8 @@ export const EDGE_TREES = {
   ],
 };
 
+// The trees that grow in each city: round trees everywhere, spruces in Oslo, cypresses in Istanbul and
+// Lisbon. Melbourne has its own gum trees (melbourne-2/6) too.
 export const CITY_PLANTS = {
   oslo: ["nature/1", "nature/2", "nature/3", "nature/4"],
   istanbul: ["nature/1", "nature/2", "nature/6"],

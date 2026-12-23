@@ -70,6 +70,7 @@ function getLookingBoxes(toy) {
     : { left: toy.right - width, right: toy.right };
   return [{ ...box, ...place, top: toy.base - height }];
 }
+
 // Paints the fields and the paths of a tile, and returns the address of each picture that placeToys needs.
 async function getUrls(page, { fields, paths, ground, water, toys }, index) {
   const crops = [...new Set(fields.map(({ crop }) => crop))];

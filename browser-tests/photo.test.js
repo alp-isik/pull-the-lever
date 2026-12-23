@@ -1,5 +1,6 @@
-// Check in Chrome the group photo at the top of the end screen: everyone the player hit stands on it, the
-// board counts them, nobody is cut off or under the board, and nobody pops in alone. Also when its pictures load, and the picture to share. It uses a fresh database in memory.
+// Check in Chrome the group photo at the top of the end screen: everyone the player hit stands on it, the board
+// counts them, nobody is cut off or under the board, and nobody pops in alone. Also when its pictures load, and
+// the picture to share. It uses a fresh database in memory.
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import {

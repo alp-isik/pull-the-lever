@@ -1,5 +1,5 @@
-// Runs in the browser. Builds a city, or the countryside, on a land tile: fades the land out at the horizon, and draws each toy
-// on both versions of it, from far to near. urls: the picture of each toy by its name.
+// Runs in the browser. Builds a city, or the countryside, on a land tile: fades the land out at the horizon,
+// and draws each toy on both versions of it, from far to near. urls: the picture of each toy by its name.
 export async function placeToys(
   tile,
   { toys, urls, horizon, landPaints, whitePaints, windowPaints, nightLand, haze, shadow, helpers },

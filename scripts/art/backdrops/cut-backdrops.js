@@ -1,7 +1,7 @@
-// Makes the backdrops of the scene, 3 tiles each: builds each city (cities.js) and the countryside (country.js) out
-// of single painted toys on an empty land. Also the quay end that closes the water
-// where a tile of a city with water meets one without, after a derail, and the border between each
-// backdrop and the grass band (cut-borders.js). cut-sprites.js runs it.
+// Makes the backdrops of the scene, 3 tiles each: builds each city (cities.js) and the countryside (country.js)
+// out of single painted toys on an empty land. Also the quay end that closes the water where a tile of a city
+// with water meets one without, after a derail, and the border between each backdrop and the grass band
+// (cut-borders.js). cut-sprites.js runs it.
 // The pixel work runs in the browser.
 import { HORIZON, TILE_WIDTH } from "../../../client/src/components/scene/geometry.js";
 import {
@@ -41,7 +41,8 @@ const TOY_OPTIONS = {
   helpers,
 };
 
-// Runs in the browser. Shrinks each tile to PX_PER_UNIT, puts the air before it, and returns it as WebP, by day and by night.
+// Runs in the browser. Shrinks each tile to PX_PER_UNIT, puts the air before it, and returns it as WebP, by day
+// and by night.
 async function saveTiles(tiles, { pxPerUnit, quality, air, helpers }) {
   const { drawInAir, resize, toWebp } = new Function(`return (${helpers})()`)();
   const results = [];

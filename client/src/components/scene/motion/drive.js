@@ -48,12 +48,12 @@ const FADE_OUT_MS = 250;
 // A derailed tram flies this high above the straight way from the rails to the grass, and its nose
 // goes down by this many degrees.
 const DERAIL_HOP = 55;
+const DERAIL_TURN = 12;
 // A rewind is a bit faster than the drive, and it never takes longer than this.
 const REWIND_SPEED = 1.3;
 const LONGEST_REWIND_MS = 2600;
 // What an animation shows after its end, it shows before its start when it runs back.
 const REVERSED_FILLS = { forwards: "backwards", backwards: "forwards", both: "both" };
-const DERAIL_TURN = 12;
 
 // The poses of a whole drive on a route, each with its time as a share of the drive (offset). There is
 // one more pose where the tram changes to its next painted view, so the picture changes at the

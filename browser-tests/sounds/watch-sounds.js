@@ -3,9 +3,9 @@
 
 // Runs in the page before its own scripts.
 // window.started gets each sound that starts, as { name, at, end, speed, loudness }, at and end in
-// milliseconds, and window.loaded the name of each file that is ready. window.getLevel() is how loud the
-// page is right now, window.musicGain the gain of the music alone, window.audio is its AudioContext, and window.master the gain that everything goes
-// through.
+// milliseconds, and window.loaded the name of each file that is ready. window.getLevel() is how loud the page
+// is right now, window.musicGain the gain of the music alone, window.audio is its AudioContext, and
+// window.master the gain that everything goes through.
 export function watchSounds() {
   window.started = [];
   window.loaded = [];

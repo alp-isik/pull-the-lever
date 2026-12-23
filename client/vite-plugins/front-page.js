@@ -1,7 +1,7 @@
 // After the build, writes front-page.html next to index.html: the same page, with the front page drawn in
 // it already, and with the styles and theme.js inside. So a browser shows it after one answer of the
 // server, before the app is there, and then the app takes it over (main.jsx). The server sends it for
-// "/" (server/src/app.js).
+// "/" (server/src/clientFiles.js).
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";

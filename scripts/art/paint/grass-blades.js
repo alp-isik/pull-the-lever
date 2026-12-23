@@ -132,10 +132,10 @@ export async function paintGrassBlades({
     return { name, ...pictures, size: { ...size, baseY: Math.round(baseY * pxPerUnit * 10) / 10 } };
   }
 
-  // Blades along the edges of the gravel of a track part. At the near edge, the blades grow in the grass
-  // in front of it and hide its bottom. At the far edge, a few short ones grow in the gravel itself, never
-  // on a sleeper or a rail. At a side with grass below it, short ones grow next to it. At the near edge and the sides, some
-  // short ones also creep into the gravel. All of them grow in clumps.
+  // Blades along the edges of the gravel of a track part. At the near edge, the blades grow in the grass in
+  // front of it and hide its bottom. At the far edge, a few short ones grow in the gravel itself, never on a
+  // sleeper or a rail. At a side with grass below it, short ones grow next to it. At the near edge and the
+  // sides, some short ones also creep into the gravel. All of them grow in clumps.
   async function paintTrackEdges({ name, url, repeats = 1, onlyNear = false, seed }) {
     const random = makeRandom(seed);
     const track = await load(url);

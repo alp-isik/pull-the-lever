@@ -1,9 +1,9 @@
-// Runs in the browser. Paints what lies flat on the land of the countryside: the fields and the paths of trodden sand,
-// on an empty picture of one tile. It returns the picture as a data URL, and place-toys.js puts it under the toys.
-// fields, paths: from country-layout.js. haze: the color of what is
-// far away. lines: the rows where the front hills (ridge) and the hills behind
-// (skyline) start, for each column. The line of a field: the row it lies along. samples: a painted square of each crop from straight above, with its rows
-// from top to bottom. sand: a painted picture of sand.
+// Runs in the browser. Paints what lies flat on the land of the countryside: the fields and the paths of
+// trodden sand, on an empty picture of one tile. It returns the picture as a data URL, and place-toys.js puts
+// it under the toys. fields, paths: from country-layout.js. haze: the color of what is far away. lines: the
+// rows where the front hills (ridge) and the hills behind (skyline) start, for each column. The line of a
+// field: the row it lies along. samples: a painted square of each crop from straight above, with its rows from
+// top to bottom. sand: a painted picture of sand.
 export async function paintFields({
   size,
   lines,
