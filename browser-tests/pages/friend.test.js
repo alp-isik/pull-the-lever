@@ -114,6 +114,27 @@ test("a friend plays blind, both see where they differ, and the friend sends the
   await firstPlayer.context().close();
 });
 
+test("the photo goes out with a link too, so who sees it can play against the player", async () => {
+  await fillGame(THREE);
+  await openNewPlayer();
+  await page.addInitScript(() => delete Navigator.prototype.canShare);
+  await answer([1, 0, 1]);
+  await page.goto(`${origin}/play`);
+  await main().getByText("Its link lets friends play against you.").waitFor();
+  await Promise.all([page.waitForEvent("download"), card("Save the photo").click()]);
+  await main().getByText("Photo saved, text copied.").waitFor();
+  const lines = (await page.evaluate(() => window.copied)).split("\n");
+  assert.equal(lines.at(-2), "Play against me: would you do the same?");
+  const link = lines.at(-1);
+  assert.equal(link, await copyLink("Play against a friend"));
+  await page.context().close();
+
+  await openNewPlayer();
+  await answer([1, 1, 1]);
+  await page.goto(link);
+  await page.getByRole("heading", { name: "You agree on 2 of 3." }).waitFor();
+});
+
 test("the page before the game tells a half-played game, and it waits for the last answer", async () => {
   await fillGame(THREE);
   const link = await getLinkOfFriend([0, 0, 0]);

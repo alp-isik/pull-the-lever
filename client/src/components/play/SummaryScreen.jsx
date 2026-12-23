@@ -205,7 +205,7 @@ export default function SummaryScreen({ onStartOver }) {
             {verdict.lines.length > 0 && <VerdictLines lines={verdict.lines} />}
           </div>
           <div className="max-md:contents md:flex md:flex-col">
-            <ShareVerdict verdict={verdict} photo={photo} />
+            <ShareVerdict verdict={verdict} photo={photo} answers={answers} />
             {/* A link can only tell the starter dilemmas apart. */}
             {answers.size > 0 && (
               <ShareLink
