@@ -33,5 +33,7 @@ function findStartTheme() {
 
 const root = document.documentElement;
 root.dataset.theme = findStartTheme();
+// The mode of the pictures (src/browser/mode.js).
+root.dataset.pictures = root.dataset.theme === "dark" ? "night" : "day";
 // The page color of this mode, from the styles in index.html.
 document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).backgroundColor;

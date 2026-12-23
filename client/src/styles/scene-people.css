@@ -93,7 +93,7 @@
   filter: drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
 }
 
-:root[data-theme="dark"] .scene-tied .scene-sprite {
+:root[data-pictures="night"] .scene-tied .scene-sprite {
   filter: var(--scene-moonlight) drop-shadow(2.5px 4px 2.5px rgb(0 0 0 / 0.65));
 }
 

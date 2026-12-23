@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { flushSync } from "react-dom";
 import { announce } from "../../../browser/announce.js";
 import { prefersReducedMotion } from "../motion/timing.js";
-import { loadBackdrop, loadTram, preloadTram, waitForSprites } from "../pictures/sprites.js";
+import { loadBackdrop, loadTram, preloadTram, waitForSprites } from "../pictures/loading.js";
 import { loadRide } from "../ride/loadRide.js";
 import { getStaging } from "../useStaging.js";
 import { offerRide } from "./rideControl.js";

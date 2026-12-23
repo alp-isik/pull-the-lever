@@ -145,20 +145,27 @@
   --sink: 3px;
 }
 
+/* --other: the knob after a flip. It loads before that, at no size, so the slide is never empty. */
 .toy-slide-knob {
+  --toy: url("../assets/toy/sun.webp");
+  --other: url("../assets/toy/moon.webp");
   position: absolute;
   top: 2px;
   left: 3px;
   width: 26px;
   height: 26px;
-  background: url("../assets/toy/sun.webp") 0 0 / 100% 100%;
+  background-image: var(--toy), var(--other);
+  background-size:
+    100% 100%,
+    0 0;
   filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / 0.45));
 }
 
 :root[data-theme="dark"] .toy-slide-knob {
+  --toy: url("../assets/toy/moon.webp");
+  --other: url("../assets/toy/sun.webp");
   right: 3px;
   left: auto;
-  background-image: url("../assets/toy/moon.webp");
 }
 
 /* After a click, the new picture rolls in from the side where the old one was. */

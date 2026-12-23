@@ -229,6 +229,8 @@ test("day and night: the photo changes with the page", async () => {
   assert.match(await getLand(), /hills\/night-1/);
   assert.doesNotMatch(await getLand(), /day-/);
   await page.getByRole("button", { name: "Switch to light mode" }).click();
+  // The land turns when its pictures are there.
+  await page.waitForFunction(() => document.documentElement.dataset.pictures === "day");
   assert.match(await getLand(), /hills\/day-1/);
   assert.doesNotMatch(await getLand(), /night-/);
 });

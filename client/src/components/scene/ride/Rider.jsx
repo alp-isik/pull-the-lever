@@ -3,7 +3,8 @@
 // picture that shows: each picture starts hidden.
 import { LEVER_OFFSET_X, PASSENGER_SCALE } from "../geometry.js";
 import { GroundShadow, Picture, StandingSprite } from "../pictures/Sprite.jsx";
-import { getSprite, HIDDEN, loadPictures } from "../pictures/sprites.js";
+import { loadPictures } from "../pictures/loading.js";
+import { getSprite, HIDDEN } from "../pictures/sprites.js";
 import { getStaging } from "../useStaging.js";
 import { DOOR } from "./door.js";
 import { FRAMES_PER_STEP, getLeverSpot } from "./rideTimes.js";

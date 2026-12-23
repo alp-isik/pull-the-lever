@@ -45,7 +45,7 @@
 }
 
 /* --painting loads only when a part uses it, so a page gets only the pictures of its own parts in
-   the current mode. */
+   the current mode. In a custom property a picture that failed can load again (missingPictures.js). */
 .toy-answer,
 .toy-picked {
   --face: var(--color-face);
@@ -143,13 +143,13 @@
    flat for a moment at the click. They load with the hidden pictures of the scene
    (usePictureOrder.js). */
 .toy-after-vote {
-  background:
-    url("../assets/toy/picked-day.webp") 0 0 / 0 0 no-repeat,
-    url("../assets/toy/sign-day.webp") 0 0 / 0 0 no-repeat;
+  --later: url("../assets/toy/picked-day.webp"), url("../assets/toy/sign-day.webp");
+  background-image: var(--later);
+  background-size: 0 0;
 }
 
 :root[data-theme="dark"] .toy-after-vote {
-  background-image: url("../assets/toy/picked-night.webp"), url("../assets/toy/sign-night.webp");
+  --later: url("../assets/toy/picked-night.webp"), url("../assets/toy/sign-night.webp");
 }
 
 /* ---------- Small parts ---------- */

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { readSaved, save } from "../../browser/storage.js";
 import { themeSlide } from "../../styles/classes.js";
+import { checkPictures } from "../scene/pictures/missingPictures.js";
 
 // public/theme.js sets the start mode on <html data-theme="..."> before the page draws.
 // This button switches it and saves the choice under the same "theme" key. Until then, the mode
@@ -29,6 +30,8 @@ export default function ThemeToggle() {
     });
     root.dataset.theme = newTheme;
     matchBrowserBars();
+    // The pictures of the scene follow when they are there.
+    checkPictures();
     setTheme(newTheme);
     setIsSwitched(true);
   }

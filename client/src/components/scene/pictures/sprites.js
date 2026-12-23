@@ -1,16 +1,7 @@
-// The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units.
+// The painted images of the scene (made by scripts/art/cut-sprites.js), with their size in scene units. loading.js loads
+// them.
 import { createContext } from "react";
-import { preload } from "react-dom";
 import sizes from "../../../assets/scene/sizes.json";
-import { getMode } from "../../../browser/mode.js";
-import { BLADES } from "../geometry.js";
-import {
-  getBackdrop,
-  getBorderPicture,
-  getJoinWater,
-  getTilePicture,
-  hasBorderPillar,
-} from "../land/backdrops.js";
 
 // Vite gives each file a URL with a hash of its content, so browsers can keep it for a long time.
 const urls = import.meta.glob("../../../assets/scene/**/*.webp", {
@@ -25,6 +16,16 @@ export const PX_PER_UNIT = sizes.pxPerUnit;
 // name: the folder and the file in assets/scene/, such as "backdrops/oslo/day-1".
 export function getPictureUrl(name) {
   return urls[`../../../assets/scene/${name}.webp`];
+}
+
+const files = new Map(Object.entries(urls).map(([file, url]) => [url, file]));
+
+// The picture of the same thing in another mode, "day" or "night", or undefined when it is the same picture in both.
+// address: the whole address of a picture.
+export function getTwinUrl(address, mode) {
+  const file = files.get(new URL(address).pathname);
+  const twin = file?.replace(/\b(day|night)\b/, mode);
+  return twin === file ? undefined : urls[twin];
 }
 
 // A part that is hidden, but not fully: the browser skips a part with opacity 0 when it paints,
@@ -48,93 +49,6 @@ export const PLAYER_FRAMES = [
   "player/pull-3",
   "player/pull-4",
 ];
-
-function preloadSprites(names) {
-  for (const name of names) {
-    preload(getSprite(name).href, { as: "image" });
-  }
-}
-
-// Starts to load the images that show in every dilemma while the Play page waits for its data: the
-// waiting tram (a city of trams.js), the tracks, the player at the lever, and the levers on the
-// answer cards. The backdrop loads with the scene, and its first tile in public/early.js.
-export function preloadScene(tram) {
-  preloadSprites([
-    `tram/${tram}/view-0`,
-    "tracks/straight",
-    "tracks/turnout",
-    ...BLADES.map(({ name }) => name),
-    PLAYER_FRAMES[0],
-    "lever/leave",
-    "lever/pull",
-  ]);
-}
-
-// Loads every view of the tram that takes over after a derail, so it is ready when it drives in.
-export function preloadTram(tram) {
-  preloadSprites(TRAM_VIEW_NAMES.map((view) => `tram/${tram}/${view}`));
-}
-
-// Loads a picture, so it shows at once when the scene uses it. Returns false when that fails.
-function loadPicture(url) {
-  const picture = new Image();
-  picture.src = url;
-  return picture.decode().then(
-    () => true,
-    () => false,
-  );
-}
-
-// Loads the view of a tram that shows while it waits. Returns false when that fails.
-export function loadTram(tram) {
-  return loadPicture(getSprite(`tram/${tram}/${TRAM_VIEW_NAMES[0]}`).href);
-}
-
-// Loads what lies behind a tram, in the current mode: the land and its border. tile: from 0. tramBefore:
-// the tram of the tile before, or null. When it is of another city, its water may need a quay end at the join
-// (getJoinWater), and its border a pillar (hasBorderPillar). Returns false when that fails.
-export async function loadBackdrop(tram, tile, tramBefore = null) {
-  const mode = getMode();
-  const backdrop = getBackdrop(tram);
-  const pictures = [getTilePicture(backdrop, tile, mode), getBorderPicture(backdrop, mode)];
-  if (tramBefore && getJoinWater(tramBefore, tram, tile)) {
-    pictures.push(`water-end/${mode}`);
-  }
-  if (tramBefore && hasBorderPillar(tramBefore, backdrop)) {
-    pictures.push(`borders/pillar/${mode}`);
-  }
-  const loaded = await Promise.all(pictures.map((name) => loadPicture(getPictureUrl(name))));
-  return loaded.every(Boolean);
-}
-
-// On a very slow line, the game does not wait longer than this for pictures.
-const PICTURES_LIMIT_MS = 10000;
-
-// Waits for pictures, but not longer than that.
-export function waitForPictures(loadings) {
-  const limit = new Promise((resolve) => setTimeout(resolve, PICTURES_LIMIT_MS));
-  return Promise.race([Promise.all(loadings), limit]);
-}
-
-// Waits until all these pictures have loaded, or for the limit. names: see getPictureUrl.
-export function loadPictures(names) {
-  return waitForPictures(names.map((name) => loadPicture(getPictureUrl(name))));
-}
-
-// Asks for pictures that show later, after the ones that show now.
-export function preloadPictures(names) {
-  for (const name of names) {
-    preload(getPictureUrl(name), { as: "image", fetchPriority: "low" });
-  }
-}
-
-// Waits until every sprite that the scene on the page asks for now has loaded. One that fails or does
-// not answer in time counts too: the game goes on without it.
-export function waitForSprites() {
-  const images = [...document.querySelectorAll(".scene-stage image[href]")];
-  const hrefs = new Set(images.map((image) => image.href.baseVal));
-  return waitForPictures([...hrefs].map(loadPicture));
-}
 
 // How far two points of an edge are from each other, up and down.
 export const EDGE_STEP = sizes.edgeBand / PX_PER_UNIT;

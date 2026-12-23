@@ -32,7 +32,7 @@
   background-image: linear-gradient(to bottom, transparent, var(--sky-day) 50%);
 }
 
-:root[data-theme="dark"] .photo-sky {
+:root[data-pictures="night"] .photo-sky {
   background-image: linear-gradient(to bottom, transparent, var(--sky-night) 50%);
 }
 
@@ -58,7 +58,7 @@
 }
 
 /* The same night as in the scene (moonlight.js). */
-:root[data-theme="dark"] .photo-moonlit {
+:root[data-pictures="night"] .photo-moonlit {
   filter: url("#photo-moonlight");
 }
 

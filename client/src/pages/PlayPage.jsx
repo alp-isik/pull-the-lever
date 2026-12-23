@@ -22,11 +22,11 @@ import { getTileNumber } from "../components/scene/land/backdrops.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   loadBackdrop,
-  PicturesToLoad,
   preloadScene,
   preloadTram,
   waitForPictures,
-} from "../components/scene/pictures/sprites.js";
+} from "../components/scene/pictures/loading.js";
+import { PicturesToLoad } from "../components/scene/pictures/sprites.js";
 import { changeTram, getTram, keepTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { sceneBox, skyRoom } from "../styles/classes.js";
@@ -118,7 +118,7 @@ export default function PlayPage() {
 
   const isLoaded = dilemmas !== null;
   const isInUse = pointedOptionId !== null || pickedOptionId !== null;
-  const { picturesToLoad, canDollsReact, isReady } = usePictureOrder(isLoaded, isInUse);
+  const { picturesToLoad, canDollsReact, isReady, askAgain } = usePictureOrder(isLoaded, isInUse);
   useEffect(() => {
     if (isLoaded) {
       passFocusToHeading();
@@ -302,8 +302,9 @@ export default function PlayPage() {
     prepareNextRound(voteResults.pickedOptionId);
   }
 
-  // The tram sets off at once, or when it has arrived.
+  // The tram sets off at once, or when it has arrived and the pictures that failed had one more try.
   function startDrive(optionId) {
+    askAgain();
     setPickedOptionId(optionId);
     setIsRewound(false);
     setIsAnswerLate(false);
