@@ -5,10 +5,12 @@ import App from "./App.jsx";
 // size axes: big headings get the tighter letter shapes made for big text.
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./styles/index.css";
+import { ignoreHeldEnter } from "./browser/ignoreHeldEnter.js";
 import { sinkOnEnter } from "./browser/sinkOnEnter.js";
 import { startSounds } from "./sounds.js";
 
 sinkOnEnter();
+ignoreHeldEnter();
 startSounds();
 
 const root = document.getElementById("root");
