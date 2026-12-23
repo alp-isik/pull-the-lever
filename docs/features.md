@@ -6,7 +6,7 @@ Back to the [README](../README.md). What a player sees and can do. Why it is so:
 
 ## The dilemmas
 
-The starter set has 21 dilemmas. It starts with the classic, five people or one person, and then makes it personal: your grandma, your dog, your boss, your mom. Near the end the first one comes back, and the game tells you if you changed your mind. In the last one, you lie on the track yourself. After the vote, some show who thought of them first.
+The starter set has 21 dilemmas. It starts with the classic, five people or one person, and then makes it personal: your grandma, your dog, your boss, your mom. Near the end the first one comes back, and the game tells you if you changed your mind. In the last one, you stand on the track yourself. After the vote, some show who thought of them first.
 
 Every dilemma has the same two answers. **Leave it**, and the trolley goes straight on. **Pull it**, and it takes the bend onto the side track. Each track has 1 to 5 painted peg dolls and a short label, such as “5 strangers” or “Your child”. A label with a known role gets its own doll, and a label can also be a thing: a car, or a bag of money.
 
@@ -20,7 +20,7 @@ The people lie tied up across the rails, look at you and try to get loose. Point
 
 After the vote the trolley drives over the picked track. The dolls it hits fly off and lie dead on the grass, each one as itself: a robber stays a robber. The others start to cry. In one question a pull derails the trolley with its two passengers, and a trolley of another city takes over.
 
-At the hit you see what share of players chose the same, and with “Next dilemma” you catch the trolley to the next one: you run over, squeeze in, wave, and hop out at the next lever. You can answer at once, and any press makes you hurry. When you lie on a track yourself, or the trolley derailed, it drives on without you.
+At the hit you see what share of players chose the same, and with “Next dilemma” you catch the trolley to the next one: you run over, squeeze in, wave, and hop out at the next lever. You can answer at once, and any press makes you hurry. When you stand on a track yourself, or the trolley derailed, it drives on without you.
 
 A wrong press? “Rewind” runs the question backwards: the trolley goes back up the track, the dolls get up again and the lever swings back. Then you pick again, and only the new vote counts.
 
@@ -58,7 +58,7 @@ A friend who played before sees the page at once. A link that lost a letter says
 
 Each new game gets a trolley in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne, or the dark blue one of the countryside. It drives through its own place.
 
-Press the small trolley in the header, on the front page or before you answer, and you ride to the next city. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the question where you lie on the track, the trolley changes without you. With less motion set on your device, it changes at once.
+Press the small trolley in the header, on the front page or before you answer, and you ride to the next city. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the question where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
 
 ## The sound
 

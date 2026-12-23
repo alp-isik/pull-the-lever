@@ -76,7 +76,7 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 
 - The end screen starts with a group photo of everyone you hit, behind a board that counts them, and you can share it as a picture.
 - No new paintings were needed: a script turns each dead doll upright and covers its blood with a mirror of its clean side.
-- The last question is the one where you lie on the track yourself. Before, you could die in it and then stand at the lever again.
+- The last question is the one where you stand on the track yourself. Before, you could die in it and then stand at the lever again.
 
 ![The end screen by day and by night, and the picture to share](images/2026-12-21-group-photo.webp)
 

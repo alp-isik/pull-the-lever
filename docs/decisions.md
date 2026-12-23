@@ -66,7 +66,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **No answer counts during the ride,** because nobody stands at the lever. The cards say so. While the next trolley still loads, an answer wins, and nothing changes.
 - **A second press goes at double speed, and does not skip.** Why: a cut would lose the player in the middle of the grass. A press in the first 0.4 seconds is a double click, and changes nothing.
 - **He sprints with far too much power for a small round toy,** focused and a little worried, never angry. Why: all that effort for a few meters is the joke. A shoe that stands never moves, so the steps look heavy and do not slide. He gets smaller on the way, and thin for the hop through the door. Why: a door as big as the doll would need another trolley.
-- **The player on the track stays there.** Why: a “You” who can walk away and comes back to lie in front of the trolley makes the question a joke.
+- **The player on the track stays there.** Why: a “You” who can walk away and comes back to stand in front of the trolley makes the question a joke.
 - **The two passengers sit in the new trolley too,** because the text of the question must stay true.
 
 ## The tracks and the lever

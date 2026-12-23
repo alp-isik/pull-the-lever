@@ -1,6 +1,6 @@
 // The way from the round before to this question, once when the scene mounts. The player catches the tram and rides
 // along (ride/rideOnPlan.js), and any press makes him hurry. Without him the tram drives on alone (drive.js:
-// startArrival): when "You" lie on the track in one of the two questions, after a derail, with reduced motion, and when
+// startArrival): when "You" stand on the track in one of the two questions, after a derail, with reduced motion, and when
 // the ride has not loaded yet.
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
