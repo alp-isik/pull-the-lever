@@ -1,8 +1,8 @@
 // What the pages get from client/src/api.js when an answer goes wrong.
 import { once } from "node:events";
 import http from "node:http";
-import { afterEach, expect, test, vi } from "vitest";
-import { deleteDilemma, getDilemmas } from "../src/api.js";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { changeVote, deleteDilemma, deletePlayer, getDilemmas, sendVote } from "../src/api.js";
 
 const SERVER_DOWN = "Could not reach the server. Check your connection and try again.";
 
@@ -20,6 +20,7 @@ async function startServer(handle) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   server.close();
 });
 
@@ -79,4 +80,76 @@ test("an early request that failed: the app asks again", async () => {
   await startServer((req, res) => res.end('["from the server"]'));
   globalThis.earlyDilemmas = Promise.resolve(null);
   expect(await getDilemmas()).toEqual(["from the server"]);
+});
+
+// A vote that the server saves after the delete would stay there.
+describe("a delete of the player's answers", () => {
+  // The requests that the server got so far, and the answers that wait: call one to send it.
+  let requests;
+  let answers;
+
+  async function startSlowServer() {
+    requests = [];
+    answers = [];
+    await startServer((req, res) => {
+      requests.push(req.method);
+      if (req.method === "DELETE") {
+        res.writeHead(204).end();
+        return;
+      }
+      answers.push((status = 200) => res.writeHead(status).end('{"error":"Not saved."}'));
+    });
+  }
+  const waitForRequests = (count) => vi.waitFor(() => expect(requests).toHaveLength(count));
+  // Longer than a request to this PC takes.
+  const waitABit = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  test.each([
+    ["a first vote", sendVote],
+    ["a changed vote", changeVote],
+  ])("waits for %s that is on its way", async (_, send) => {
+    await startSlowServer();
+    const vote = send(1, 2);
+    await waitForRequests(1);
+    const deleted = deletePlayer();
+    await waitABit();
+    expect(requests).toHaveLength(1);
+    answers[0]();
+    await Promise.all([vote, deleted]);
+    expect(requests.at(-1)).toBe("DELETE");
+  });
+
+  test("waits for the vote that the player sends again after one that failed", async () => {
+    await startSlowServer();
+    const failed = sendVote(1, 2).catch(() => {});
+    await waitForRequests(1);
+    answers[0](500);
+    await failed;
+    const vote = sendVote(1, 2);
+    await waitForRequests(2);
+    const deleted = deletePlayer();
+    await waitABit();
+    expect(requests).toEqual(["POST", "POST"]);
+    answers[1]();
+    await Promise.all([vote, deleted]);
+    expect(requests).toEqual(["POST", "POST", "DELETE"]);
+  });
+
+  test("goes out also when the vote never gets an answer", async () => {
+    // A vote gives up after 0.2 seconds here, and not after 15.
+    const { timeout } = AbortSignal;
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => timeout.call(AbortSignal, 200));
+    await startSlowServer();
+    const vote = sendVote(1, 2).catch((error) => error.message);
+    await waitForRequests(1);
+    await deletePlayer();
+    expect(await vote).toBe(SERVER_DOWN);
+    expect(requests).toEqual(["POST", "DELETE"]);
+  });
+
+  test("goes out at once when no vote is on its way", async () => {
+    await startSlowServer();
+    await deletePlayer();
+    expect(requests).toEqual(["DELETE"]);
+  });
 });
