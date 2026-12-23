@@ -179,6 +179,42 @@ test("the player's own link says so", async () => {
   assert.equal(await page.getByRole("heading", { level: 2 }).count(), 0);
 });
 
+test("all differences are in a closed list, also by keyboard, when there are more than 3", async () => {
+  await fillGame([0, 1, 2, 3, 4]);
+  const link = await getLinkOfFriend([1, 1, 1, 1, 1]);
+  await page.context().close();
+  const lists = [
+    [[1, 1, 0, 0, 0], null],
+    [[1, 0, 0, 0, 0], "All 4 differences"],
+  ];
+  for (const [answers, title] of lists) {
+    await openNewPlayer();
+    await answer(answers);
+    await page.goto(link);
+    await page.getByRole("heading", { level: 2 }).waitFor();
+    if (title === null) {
+      assert.equal(
+        await main()
+          .getByText(/^All \d/)
+          .count(),
+        0,
+      );
+      await page.context().close();
+      continue;
+    }
+    const lines = main().locator("details li");
+    assert.equal(await lines.first().isVisible(), false);
+    await main().getByText(title).focus();
+    await page.keyboard.press("Enter");
+    await lines.first().waitFor();
+    assert.equal(await lines.count(), 4);
+    assert.match(
+      await lines.nth(0).innerText(),
+      /You hit the robber\. Your friend hit their boss\./,
+    );
+  }
+});
+
 test("questions that left the game do not count, and a link with none left says it is old", async () => {
   await fillGame([0, 1, 2, 3]);
   const link = await getLinkOfFriend([1, 1, 1, 1]);
@@ -488,6 +524,7 @@ test("the page of two friends fits every screen, with every fight and a big font
         await page.goto("about:blank");
         await page.goto(address);
         await page.getByRole("heading", { name: heading }).waitFor();
+        await page.locator("details summary").click();
         const tooWide = await page.evaluate(() => {
           const { right: edge } = document.querySelector("main").getBoundingClientRect();
           return [...document.querySelectorAll("main :not(.photo, .photo *)")]

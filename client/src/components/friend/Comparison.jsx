@@ -4,11 +4,14 @@ import { Link } from "react-router";
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { passFocusToHeading } from "../../browser/pageStart.js";
 import {
+  card,
   largePrimaryButton,
   largeSecondaryButton,
+  openingLine,
   pageTitle,
   quietLinks,
 } from "../../styles/classes.js";
+import { ChevronDownIcon } from "../icons.jsx";
 import PhotoMoonlight from "../photo/PhotoMoonlight.jsx";
 import PrivacyLink from "../PrivacyLink.jsx";
 import ReportLink from "../ReportLink.jsx";
@@ -16,14 +19,39 @@ import { hideRide } from "../scene/tram/rideControl.js";
 import { compareAnswers, findFights } from "./compare.js";
 import Fight from "./Fight.jsx";
 import { getAnswers } from "./friendLink.js";
-import { commentAgreement, describeAgreement } from "./friendTexts.js";
+import { commentAgreement, describeAgreement, describeBothHits } from "./friendTexts.js";
 import ShareLink from "./ShareLink.jsx";
 
-function getFightsTitle(shown, count) {
-  if (count > shown) {
-    return `Your ${shown} biggest fights`;
+// How many of them show with their pictures.
+const MOST_FIGHTS = 3;
+
+function getFightsTitle(count) {
+  if (count > MOST_FIGHTS) {
+    return `Your ${MOST_FIGHTS} biggest fights`;
   }
   return count === 1 ? "Your only fight" : `Your ${count} fights`;
+}
+
+// Every difference in one line, closed at first, so the page stays short.
+function AllDifferences({ fights }) {
+  return (
+    <details className={`group ${card}`}>
+      <summary className={openingLine}>
+        All {fights.length} differences
+        <ChevronDownIcon />
+      </summary>
+      <ul className="mt-4 divide-y-2 divide-line">
+        {fights.map(({ dilemma, pick }) => (
+          <li key={dilemma.id} className="flex flex-col gap-1 py-3 last:pb-0">
+            <span className="wrap-break-word text-muted">{dilemma.text}</span>
+            <span className="font-semibold text-pretty wrap-break-word">
+              {describeBothHits(dilemma.options, pick.pickedPosition)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }
 
 // friend: from readFriendLink. dilemmas: the list with the player's picks. picks: from the summary.
@@ -31,7 +59,7 @@ export default function Comparison({ friend, dilemmas, picks }) {
   const answers = getAnswers(picks);
   const agreement = compareAnswers(answers, friend.answers);
   const comment = commentAgreement(agreement, friend.kind);
-  const { fights, count } = findFights(dilemmas, picks, friend.answers);
+  const fights = findFights(dilemmas, picks, friend.answers);
   const hasGameChanged = agreement.total < Math.max(answers.size, friend.answers.size);
 
   // There is no trolley here to ride with.
@@ -78,12 +106,13 @@ export default function Comparison({ friend, dilemmas, picks }) {
 
       {fights.length > 0 && (
         <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-bold">{getFightsTitle(fights.length, count)}</h2>
+          <h2 className="text-2xl font-bold">{getFightsTitle(fights.length)}</h2>
           <ol className="flex flex-col gap-4">
-            {fights.map((fight, index) => (
+            {fights.slice(0, MOST_FIGHTS).map((fight, index) => (
               <Fight key={fight.dilemma.id} fight={fight} index={index} />
             ))}
           </ol>
+          {fights.length > MOST_FIGHTS && <AllDifferences fights={fights} />}
         </div>
       )}
 

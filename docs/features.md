@@ -50,7 +50,7 @@ Under it is your verdict: a title from your own answers, such as “Family first
 
 1. **You send a link** from the end screen. A phone opens its share menu, and a computer copies the link.
 2. **Your friend opens it:** “A friend wants to know: would you do the same?” The friend plays blind. Until the last answer, nothing tells what you picked.
-3. **Both see the same page:** “You agree on 13 of 21”, and your 3 biggest fights, each with whom you hit, whom your friend hit, and who has the other players behind them. For the friend, the end screen leads to it. “Send your answers” sends a link back, and then you see it from your side.
+3. **Both see the same page:** “You agree on 13 of 21”, and your 3 biggest fights, each with whom you hit, whom your friend hit, and who has the other players behind them. With more than 3, a closed list has every difference in one line. For the friend, the end screen leads to it. “Send your answers” sends a link back, and then you see it from your side.
 
 A friend who played before sees the page at once. A link that lost a letter says so, and so does one from a game with only other dilemmas. When a few dilemmas changed, only the ones that you both answered count.
 

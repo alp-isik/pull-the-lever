@@ -61,18 +61,32 @@ function toFriendWords(name) {
   return name.replace(/^yourself$/, "themselves").replace(/^your\b/, "their");
 }
 
+// position: of the answer that somebody picked.
+const nameTracks = (options, position) =>
+  [position, 1 - position].map((track) =>
+    nameTrack(options.find((option) => option.position === track).trackLabel),
+  );
+
+const nameOther = (name, otherName) =>
+  name === otherName ? name.replace(/^the /, "the other ") : name;
+
 // options: of the dilemma. position: of the answer that somebody picked.
 // Returns such as "You hit the 5 strangers to save your mom."
 export function describeSide(options, position, isFriend) {
-  const [hit, saved] = [position, 1 - position].map((track) =>
-    nameTrack(options.find((option) => option.position === track).trackLabel),
-  );
-  const savedName = hit === saved ? saved.replace(/^the /, "the other ") : saved;
+  const [hit, saved] = nameTracks(options, position);
+  const savedName = nameOther(saved, hit);
   const hitName = nameOwner(hit, saved);
   if (isFriend) {
     return `Your friend hit ${toFriendWords(hitName)} to save ${toFriendWords(savedName)}.`;
   }
   return `You hit ${hitName} to save ${savedName}.`;
+}
+
+// The same difference in short: whom each of the two hit. position: of the player's answer.
+export function describeBothHits(options, position) {
+  const [mine, theirs] = nameTracks(options, position);
+  const theirName = toFriendWords(nameOwner(nameOther(theirs, mine), mine));
+  return `You hit ${nameOwner(mine, theirs)}. Your friend hit ${theirName}.`;
 }
 
 // One line for each of the fights, so no two say the same.

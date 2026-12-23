@@ -1,7 +1,5 @@
 // Compares the answers of two players. Plain JavaScript without React, so the tests can run it without a browser.
 
-const MOST_FIGHTS = 3;
-
 // Both: a Map of the key of a dilemma to the position of the picked option (getAnswers in friendLink.js).
 // Only the dilemmas that both answered count: the game can have changed between the two.
 export function compareAnswers(mine, theirs) {
@@ -25,7 +23,7 @@ function getDistanceFromSplit({ category, agreePercent }) {
 // 3. The later ones, which are harder.
 // A fight about the same two tracks as one before it goes to the end.
 // dilemmas: the list with the picks of the player. picks: from the summary, with how the others voted.
-// Returns { fights, count }: at most MOST_FIGHTS of them, each as { dilemma, pick }, and how many there are.
+// Returns each as { dilemma, pick }.
 export function findFights(dilemmas, picks, theirAnswers) {
   const fights = dilemmas.flatMap((dilemma, index) => {
     const pick = picks.find(({ dilemmaId }) => dilemmaId === dilemma.id);
@@ -50,5 +48,5 @@ export function findFights(dilemmas, picks, theirAnswers) {
     (seenTracks.has(tracks) ? repeats : others).push({ dilemma, pick });
     seenTracks.add(tracks);
   }
-  return { fights: [...others, ...repeats].slice(0, MOST_FIGHTS), count: fights.length };
+  return [...others, ...repeats];
 }

@@ -6,6 +6,7 @@ import { getAnswers, makeFriendPath, readFriendLink } from "../src/components/fr
 import {
   commentAgreement,
   describeAgreement,
+  describeBothHits,
   describeSide,
   judgeFight,
 } from "../src/components/friend/friendTexts.js";
@@ -171,10 +172,8 @@ describe("two games", () => {
     }));
     return [dilemmas, picks];
   }
-  const findKeys = (rows, theirs) => {
-    const { fights, count } = findFights(...makeGame(rows), new Map(theirs));
-    return { keys: fights.map(({ dilemma }) => dilemma.key), count };
-  };
+  const findKeys = (rows, theirs) =>
+    findFights(...makeGame(rows), new Map(theirs)).map(({ dilemma }) => dilemma.key);
 
   test("the biggest fights: your own people first, then where one of the two is the most alone", () => {
     const rows = [
@@ -193,7 +192,7 @@ describe("two games", () => {
       ["d", LEAVE],
       ["agreed", PULL],
     ];
-    expect(findKeys(rows, theirs)).toEqual({ keys: ["c", "b", "a"], count: 4 });
+    expect(findKeys(rows, theirs)).toEqual(["c", "b", "a", "d"]);
   });
 
   test("the same two tracks twice are one fight, as long as there is another one", () => {
@@ -204,15 +203,12 @@ describe("two games", () => {
       ["b", "3 people", "1 person", LEAVE, null],
     ];
     const theirs = rows.map(([key]) => [key, PULL]);
-    expect(findKeys(rows, theirs).keys).toEqual(["mom", "a", "b"]);
-    expect(findKeys(rows.slice(0, 2), theirs).keys).toEqual(["mom", "mom again"]);
+    expect(findKeys(rows, theirs)).toEqual(["mom", "a", "b", "mom again"]);
+    expect(findKeys(rows.slice(0, 2), theirs)).toEqual(["mom", "mom again"]);
   });
 
   test("two who agree on everything have no fights", () => {
-    expect(findKeys([["a", "5 people", "1 person", PULL, 90]], [["a", PULL]])).toEqual({
-      keys: [],
-      count: 0,
-    });
+    expect(findKeys([["a", "5 people", "1 person", PULL, 90]], [["a", PULL]])).toEqual([]);
   });
 });
 
@@ -276,6 +272,32 @@ describe("the words", () => {
       "You hit the dog hater to save the 5 dogs.",
       "Your friend hit the 5 dogs to save the dog hater.",
     ]);
+  });
+
+  test("the short line of a difference says whom each of the two hit", () => {
+    const describeShort = (top, bottom, position = PULL) =>
+      describeBothHits(
+        [
+          { position: 0, trackLabel: top },
+          { position: 1, trackLabel: bottom },
+        ],
+        position,
+      );
+    expect(describeShort("5 strangers", "Your mom")).toBe(
+      "You hit your mom. Your friend hit the 5 strangers.",
+    );
+    expect(describeShort("5 strangers", "You", LEAVE)).toBe(
+      "You hit the 5 strangers. Your friend hit themselves.",
+    );
+    expect(describeShort("3 strangers", "3 strangers")).toBe(
+      "You hit the 3 strangers. Your friend hit the other 3 strangers.",
+    );
+    expect(describeShort("Your brother", "His husband")).toBe(
+      "You hit your brother's husband. Your friend hit their brother.",
+    );
+    expect(describeShort("Your brother", "His husband", LEAVE)).toBe(
+      "You hit your brother. Your friend hit their brother's husband.",
+    );
   });
 
   test("the other players take a side, and both friends read the same", () => {
