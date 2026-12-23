@@ -149,3 +149,58 @@ for (const viewport of [LAPTOP, SMALL_PHONE]) {
     });
   }
 }
+
+const getTram = () => page.evaluate(() => localStorage.getItem("tram"));
+const rideButton = () => page.getByRole("button", { name: RIDE, disabled: false });
+
+for (const [name, openAgain] of [
+  [
+    "a vote that failed",
+    async () => {
+      await page.route("**/votes", (route) => route.abort());
+      await card("Leave it").click();
+      await page.locator("main").getByText("Could not reach the server.").waitFor();
+    },
+  ],
+  [
+    "a rewind",
+    async () => {
+      await card("Leave it").click();
+      await card("Rewind").click();
+    },
+  ],
+]) {
+  test(`an answer while the next trolley loads, and then ${name}: the trolley stays until the next press`, async () => {
+    await openGame("/play");
+    await rideButton().waitFor();
+    const letGo = await holdRequests(page, "**/tram/oslo/**");
+    await rideButton().click();
+    await getLine(LATE_TEXT).waitFor();
+    await openAgain();
+    await rideButton().waitFor();
+    const lateTexts = await getLine(LATE_TEXT).count();
+    letGo();
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator("main").getByText("Off to Oslo").count(), 0);
+    assert.equal(await getTram(), "istanbul");
+    assert.equal(lateTexts, 0, "nobody waits for it any more");
+
+    await rideButton().click();
+    await page.locator("main").getByText("Off to Oslo").waitFor();
+    assert.equal(await getTram(), "oslo");
+  });
+}
+
+test("a new press after a rewind counts, also while the trolley of the old one still loads", async () => {
+  await openGame("/play");
+  await rideButton().waitFor();
+  const letGo = await holdRequests(page, "**/tram/oslo/**");
+  await rideButton().click();
+  await card("Leave it").click();
+  await card("Rewind").click();
+  await rideButton().waitFor();
+  await rideButton().click();
+  await getLine(LATE_TEXT).waitFor();
+  letGo();
+  await page.locator("main").getByText("Off to Oslo").waitFor();
+});

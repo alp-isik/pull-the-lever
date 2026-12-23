@@ -45,8 +45,10 @@ export default function useTramChange({
   onRide,
 }) {
   const isBusy = useRef(false);
-  // The button works now.
-  const isOffered = useRef(false);
+  // True from a press on the button until the next tram has loaded. An answer ends it, so what still loads then
+  // never starts a ride later.
+  const isWaiting = useRef(false);
+  const lateTimer = useRef(null);
   // The loaded part of the app with the ride (ride/ride.js), or null.
   const rideCode = useRef(null);
   // The ride that plays now (playRide.js), or null.
@@ -81,15 +83,28 @@ export default function useTramChange({
     return loaded.every(Boolean);
   }
 
-  async function changeTram() {
+  function startWaiting() {
+    isWaiting.current = true;
     setWaitText(null);
-    const lateTimer = setTimeout(() => setWaitText(LATE_TEXT), LATE_MS);
+    lateTimer.current = setTimeout(() => setWaitText(LATE_TEXT), LATE_MS);
+  }
+
+  function stopWaiting() {
+    isWaiting.current = false;
+    clearTimeout(lateTimer.current);
+    setWaitText(null);
+  }
+
+  async function changeTram() {
     const hasLoaded = await loadNextTram();
-    clearTimeout(lateTimer);
-    setWaitText(hasLoaded ? null : FAILED_TEXT);
-    // Without its pictures nothing would drive in, so the old tram stays. The button is off when the player
-    // has picked an answer in the meantime, or has left: then the old tram stays too.
-    if (!hasLoaded || !isOffered.current) {
+    // The player has picked an answer in the meantime, or has left.
+    if (!isWaiting.current) {
+      return;
+    }
+    stopWaiting();
+    // Without its pictures nothing would drive in, so the old tram stays.
+    if (!hasLoaded) {
+      setWaitText(FAILED_TEXT);
       return;
     }
     const newTram = takeNextTram();
@@ -98,7 +113,7 @@ export default function useTramChange({
       onTramChange(newTram);
       return;
     }
-    // With no wait since the check of isOffered: an answer in between would start a drive too.
+    // With no wait since the check of isWaiting: an answer in between would start a drive too.
     await rideTo(newTram, rideCode.current);
   }
 
@@ -135,8 +150,15 @@ export default function useTramChange({
   }
 
   async function pressTram() {
+    if (ride.current) {
+      ride.current.hurry();
+      return;
+    }
+    if (!isWaiting.current) {
+      startWaiting();
+    }
+    // The tram of an earlier press still loads. This press waits for it now.
     if (isBusy.current) {
-      ride.current?.hurry();
       return;
     }
     isBusy.current = true;
@@ -148,18 +170,17 @@ export default function useTramChange({
   const canChange = onTramChange !== null;
   const pressNow = useEffectEvent(pressTram);
   const loadNow = useEffectEvent(loadNextTram);
+  const stopWaitingNow = useEffectEvent(stopWaiting);
   useLayoutEffect(() => {
     if (!canChange) {
       return;
     }
-    isOffered.current = true;
     const takeBack = offerRide({ press: () => pressNow(), load: () => loadNow() });
     return () => {
-      isOffered.current = false;
       takeBack();
+      stopWaitingNow();
     };
   }, [canChange]);
 
-  // After an answer nobody waits for the next tram.
-  return { rideParts, waitText: canChange ? waitText : null };
+  return { rideParts, waitText };
 }
