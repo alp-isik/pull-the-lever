@@ -2,7 +2,14 @@
 import { once } from "node:events";
 import http from "node:http";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { changeVote, deleteDilemma, deletePlayer, getDilemmas, sendVote } from "../src/api.js";
+import {
+  changeVote,
+  deleteDilemma,
+  deletePlayer,
+  getDilemmas,
+  getPlayerSummary,
+  sendVote,
+} from "../src/api.js";
 
 const SERVER_DOWN = "Could not reach the server. Check your connection and try again.";
 
@@ -145,6 +152,36 @@ describe("a delete of the player's answers", () => {
     await deletePlayer();
     expect(await vote).toBe(SERVER_DOWN);
     expect(requests).toEqual(["POST", "DELETE"]);
+  });
+
+  // What the page does with the player's answers, by the request that it sends.
+  test.each([
+    ["a new vote", "POST", () => sendVote(1, 2)],
+    ["the list of dilemmas", "GET", getDilemmas],
+    ["the summary", "GET", getPlayerSummary],
+  ])("%s waits for a delete that still runs", async (_, method, send) => {
+    let answerDelete;
+    requests = [];
+    await startServer((req, res) => {
+      requests.push(req.method);
+      if (req.method === "DELETE") {
+        answerDelete = (status) => res.writeHead(status).end();
+        return;
+      }
+      res.end("{}");
+    });
+    // Also after a delete that fails.
+    for (const status of [204, 500]) {
+      requests.length = 0;
+      const deleted = deletePlayer().catch(() => {});
+      await waitForRequests(1);
+      const sent = send();
+      await waitABit();
+      expect(requests).toEqual(["DELETE"]);
+      answerDelete(status);
+      await Promise.all([deleted, sent]);
+      expect(requests).toEqual(["DELETE", method]);
+    }
   });
 
   test("goes out at once when no vote is on its way", async () => {
