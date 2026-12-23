@@ -24,6 +24,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The lines about the answers come from `dilemmas.json` and not from the database.** Why: a better line then needs no new database.
 - **You on the track is the last question,** after the first one came back. Why: it is the strongest one, and a player who dies in it would else stand at the lever again in the next.
 - **Two questions with one plain stranger never follow each other.** Why: the same doll on the same spot looks like the same question. The ex comes right after the car of the ex, with another face than the stranger before.
+- **Nobody has the doll of somebody else** in the starter questions. Why: when your ex is also one of five strangers, or your mom the mom of a family, the picture says something wrong. So the ex, the brother, his husband, the dog hater and the mom of the family borrow the doll of a selfie taker, a teacher or an influencer. The old lady is your grandma, because the question after hers says so. Two dolls still have two parts, because there is no other one: the kid the firefighter saved is also the kid of the family, and your dog is also one of the five dogs.
 - **The Moral Machine** (MIT, Nature, 2018) has pairs that fit the game, here in our own words. No text is close to Absurd Trolley Problems. Not used: men or women, and body weight.
 
 ## Votes and players
@@ -107,6 +108,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The verdict comes from the player's own answers,** by rules in one file without React (`verdict.js`).
 - **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, and it is funny and not gross. Up to 58 bodies in blood would be gross, and living faces would look saved.
 - **Yourself and the dog count apart,** because they are not “people” like the others. The board says who was spared only when no thing was hit. The car of the ex is on two tracks but is one car: the photo shows one wreck, and the board says “twice”.
+- **Everybody is as tall as on the track, and the small ones stand in front.** Why: a child in the second row is only hair. The whole trolley and the whole car show, so the group gets a little smaller next to them.
 - **It is always in the hills, with the countryside trolley.** Why: the end of the line lies out of town, and a city behind up to 58 dolls looks crowded.
 - **The shared picture is drawn in the browser, always by day.** Why: the server needs no image tools, and a day picture shows well in a light and a dark chat.
 

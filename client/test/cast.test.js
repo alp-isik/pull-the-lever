@@ -3,12 +3,12 @@
 import { describe, expect, test } from "vitest";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
 import sizes from "../src/assets/scene/sizes.json" with { type: "json" };
-import { getCast, getPlace } from "../src/components/scene/cast/cast.js";
+import { getCast, getPlace, getRoles } from "../src/components/scene/cast/cast.js";
 
 // What stands on the two tracks of each starter dilemma, in play order.
 const STARTER_CASTS = {
   classic: [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["doll-6"]],
-  "old-lady-or-baby": [["old"], ["baby"]],
+  "old-lady-or-baby": [["grandma"], ["baby"]],
   "grandma-or-baby": [["grandma"], ["baby"]],
   "three-or-three": [
     ["doll-1", "doll-2", "doll-3"],
@@ -20,14 +20,14 @@ const STARTER_CASTS = {
   "stranger-or-money": [["doll-1"], ["bag"]],
   "firefighter-or-kid": [["firefighter"], ["child"]],
   "stranger-or-car": [["doll-1"], ["car"]],
-  "ex-or-car": [["doll-4"], ["car"]],
+  "ex-or-car": [["influencer-1"], ["car"]],
   "family-or-strangers": [
-    ["mother", "child", "dad"],
+    ["selfie", "child", "dad"],
     ["doll-6", "doll-5", "doll-4", "doll-3", "doll-2"],
   ],
-  "brother-or-husband": [["doll-1"], ["doll-5"]],
+  "brother-or-husband": [["teacher"], ["influencer-2"]],
   "strangers-or-dog": [["doll-1", "doll-2"], ["dog"]],
-  "dogs-or-hater": [["dog", "dog", "dog", "dog", "dog"], ["doll-6"]],
+  "dogs-or-hater": [["dog", "dog", "dog", "dog", "dog"], ["influencer-3"]],
   "one-begs": [["doll-1", "doll-2", "doll-3", "doll-4"], ["beggar"]],
   "strangers-or-mom": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["mother"]],
   "mom-shouts": [["doll-1", "doll-2", "doll-3", "doll-4", "doll-5"], ["mother"]],
@@ -65,10 +65,10 @@ describe("the dolls on a track", () => {
     ["1 nurse", 1, ["nurse"]],
     ["Your dad", 1, ["dad"]],
     ["Your grandmother", 1, ["grandma"]],
-    ["2 old women", 2, ["old", "old"]],
+    ["2 old women", 2, ["grandma", "old"]],
     ["2 dogs", 2, ["dog", "dog"]],
     ["5 helpers", 5, ["teacher", "nurse", "firefighter", "teacher", "nurse"]],
-    ["A family", 2, ["mother", "child"]],
+    ["A family", 2, ["selfie", "child"]],
     ["2 moms", 2, ["mother", "mother"]],
     ["2 fathers", 2, ["dad", "dad"]],
     ["2 enemies", 2, ["villain", "villain"]],
@@ -180,5 +180,58 @@ describe("the dolls on a track", () => {
     expect([top, bottom]).toEqual(STARTER_CASTS[dilemma.key]);
     expect(top).toHaveLength(doNothing.peopleOnTrack);
     expect(bottom).toHaveLength(pullTheLever.peopleOnTrack);
+  });
+});
+
+describe("who the dolls are", () => {
+  test.each([
+    ["top", "3 strangers", ["doll", "doll", "doll"]],
+    ["bottom", "2 passengers", ["doll", "doll"]],
+    ["bottom", "You", ["you"]],
+    ["top", "2 old ladies", ["old", "old"]],
+    ["top", "3 influencers", ["influencer", "influencer", "influencer"]],
+    ["top", "Family of 3", ["mother", "child", "dad"]],
+    ["top", "Your ex", ["ex"]],
+    ["top", "Your brother", ["brother"]],
+    ["top", "His husband", ["husband"]],
+    ["top", "Your brother's car", ["car"]],
+  ])("%s: %s", (side, label, roles) => {
+    expect(getRoles(side, label, roles.length)).toEqual(roles);
+  });
+
+  // Who somebody is over all the questions: the old lady is the grandma of the question after hers, and everybody with
+  // no name is a stranger. "Your dog" is another dog than the five dogs, and so on.
+  function getPerson(role, label) {
+    const isFamily = /^family/i.test(label);
+    if (role === "old" || role === "grandma") {
+      return "your grandma";
+    }
+    return isFamily
+      ? `the ${role} of the family`
+      : `${/^your /i.test(label) ? "your " : ""}${role}`;
+  }
+
+  test("in the starter questions, nobody has the doll of somebody else", () => {
+    const people = new Map();
+    for (const { doNothing, pullTheLever } of starterDilemmas) {
+      for (const [side, { trackLabel, peopleOnTrack }] of [
+        ["top", doNothing],
+        ["bottom", pullTheLever],
+      ]) {
+        const names = getCast(side, trackLabel, peopleOnTrack);
+        const roles = getRoles(side, trackLabel, peopleOnTrack);
+        names.forEach((name, index) => {
+          const known = people.get(name) ?? new Set();
+          people.set(name, known.add(getPerson(roles[index], trackLabel)));
+        });
+      }
+    }
+    // The car and the money are no people.
+    const doubles = [...people].filter(([name, { size }]) => size > 1 && name !== "car");
+    expect(doubles.map(([name, who]) => [name, ...who])).toEqual([
+      // No other doll of a child or a dog is painted.
+      ["child", "child", "the child of the family"],
+      ["dog", "your dog", "dog"],
+    ]);
   });
 });

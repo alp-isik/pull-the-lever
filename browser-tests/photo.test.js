@@ -111,10 +111,11 @@ test("everyone the player hit is on the photo, and the board counts them", async
 
   assert.deepEqual(await getBoard(), MIXED_BOARD);
   assert.deepEqual(await countToys(), {
-    // The first person and the dog hater are doll-6, the husband doll-5, the 5 strangers of the family question
-    // doll-6 to doll-2, and the others on the main track doll-1 to doll-3 or doll-5.
-    ...{ "tied/doll-1": 4, "tied/doll-2": 5, "tied/doll-3": 5, "tied/doll-4": 3, "tied/doll-5": 4 },
-    ...{ "tied/doll-6": 3, "tied/old": 1, "tied/baby": 1, "tied/ceo": 1, "tied/teenager": 1 },
+    // The first person is doll-6, the 5 strangers of the family question are doll-6 to doll-2, and the others on the
+    // main track doll-1 to doll-3 or doll-5. The husband and the dog hater have a doll of their own.
+    ...{ "tied/doll-1": 4, "tied/doll-2": 5, "tied/doll-3": 5, "tied/doll-4": 3, "tied/doll-5": 3 },
+    ...{ "tied/influencer-2": 1, "tied/influencer-3": 1 },
+    ...{ "tied/doll-6": 2, "tied/grandma": 1, "tied/baby": 1, "tied/ceo": 1, "tied/teenager": 1 },
     ...{ "tied/firefighter": 1, "tied/dog": 1, "tied/boss": 1, "tied/beggar": 1 },
     ...{ "tied/mother": 1, "untied/you": 1 },
     ...{ "things/car-wreck": 1, "things/bag-burst": 1, "player/lever-pulled": 1 },
@@ -168,7 +169,7 @@ test("a screen reader hears who is there, and the board with the heading", async
   const label = await photo().getByRole("img").getAttribute("aria-label");
   assert.match(
     label,
-    /^A group photo of everyone you hit, standing in rows with X eyes: you, 36 strangers/,
+    /^A group photo of everyone you hit, standing in rows with X eyes: you, your grandma, your ex, your brother, 34 strangers/,
   );
   const described = await page.evaluate(() => {
     const id = document.querySelector("h1").getAttribute("aria-describedby");

@@ -8,7 +8,7 @@
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { isThing } from "../scene/cast/cast.js";
 import { countWord, joinWords } from "../words.js";
-import { EX_CAR_KEYS, getKind, isExCar } from "./hits.js";
+import { EX_CAR_KEYS, isExCar } from "./hits.js";
 
 // The board on the page speaks to the player, and the one on the shared picture is the player who speaks.
 const VOICES = {
@@ -20,8 +20,8 @@ const VOICES = {
 // admin form, is just "a car" or "a bag of money".
 const STARTER_MONEY = "stranger-or-money";
 
-// What each kind of doll is called in the description.
-const KIND_NAMES = {
+// What each role (cast.js) is called in the description.
+const ROLE_NAMES = {
   doll: ["stranger", "strangers"],
   old: ["old lady", "old ladies"],
   baby: ["baby", "babies"],
@@ -47,6 +47,10 @@ const KIND_NAMES = {
   selfie: ["selfie taker", "selfie takers"],
   villain: ["villain", "villains"],
   dog: ["dog", "dogs"],
+  ex: ["ex", "exes"],
+  brother: ["brother", "brothers"],
+  husband: ["husband", "husbands"],
+  hater: ["person who hates dogs", "people who hate dogs"],
 };
 
 function countHits(hits, name) {
@@ -118,18 +122,27 @@ export function getBoardText(picks, hits, voice) {
   return { main: `${subject} hit nobody.`, more: null };
 }
 
-// What a screen reader says for the photo: who stands there, the biggest groups first, and the things.
-export function describePhoto(hits) {
+const TIMES = { 1: "", 2: " twice" };
+
+// How often each name is in the list, the most common one first: [name, number].
+function countNames(names) {
   const counts = new Map();
-  for (const hit of hits) {
-    if (!isThing(hit.name) && hit.name !== "you") {
-      const kind = getKind(hit);
-      counts.set(kind, (counts.get(kind) ?? 0) + 1);
-    }
+  for (const name of names) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  const groups = [...counts]
-    .sort(([, first], [, second]) => second - first)
-    .map(([kind, number]) => countWord(number, ...KIND_NAMES[kind]));
+  return [...counts].sort(([, first], [, second]) => second - first);
+}
+
+// What a screen reader says for the photo: who stands there, first the people of the player and then the biggest groups,
+// and the things.
+export function describePhoto(hits) {
+  const others = hits.filter(({ name }) => !isThing(name) && name !== "you");
+  const own = others.filter(({ ownName }) => ownName).map(({ ownName }) => ownName);
+  const strangers = others.filter(({ ownName }) => !ownName).map(({ role }) => role);
+  const groups = [
+    ...countNames(own).map(([name, number]) => `${name}${TIMES[number] ?? ` ${number} times`}`),
+    ...countNames(strangers).map(([role, number]) => countWord(number, ...ROLE_NAMES[role])),
+  ];
   if (countHits(hits, "you") > 0) {
     groups.unshift("you");
   }

@@ -18,6 +18,10 @@ function pickCustom(trackLabel, peopleOnTrack, pickedPosition = 0) {
   return { key: null, pickedPosition, trackLabel, peopleOnTrack };
 }
 
+// How many dolls the trolley leaves when it takes the track with the most people each time.
+const getMostPeople = ({ doNothing, pullTheLever }) =>
+  pullTheLever.peopleOnTrack > doNothing.peopleOnTrack ? "pull" : "leave";
+
 const getNames = (picks) => getHits(picks).map(({ name }) => name);
 const getBoard = (picks, voice = "you") => getBoardText(picks, getHits(picks), voice);
 
@@ -181,6 +185,20 @@ describe("the places on the photo", () => {
     "a mixed game": MIXED_GAME,
     "every lever left": playGame([]),
     "every lever pulled": playGame(starterDilemmas.map(({ key }) => key)),
+    "the most people": starterDilemmas.map((dilemma) =>
+      pickStarter(dilemma.key, getMostPeople(dilemma)),
+    ),
+    "the fewest people": starterDilemmas.map((dilemma) =>
+      pickStarter(dilemma.key, getMostPeople(dilemma) === "pull" ? "leave" : "pull"),
+    ),
+    "20 people, a car and money": [
+      ...Array.from({ length: 4 }, () => pickCustom("5 people", 5)),
+      ...["stranger-or-money", "stranger-or-car"].map((key) => pickStarter(key, "pull")),
+    ],
+    "5 dogs": [pickStarter("dogs-or-hater", "leave")],
+    "the passengers and the player": ["derail", "you-on-the-track", "stranger-or-car"].map((key) =>
+      pickStarter(key, "pull"),
+    ),
     "one person": [pickCustom("1 person", 1)],
     "one car": [pickStarter("stranger-or-car", "pull")],
   };
@@ -216,8 +234,66 @@ describe("the places on the photo", () => {
     expect(hidden).toEqual([]);
   });
 
+  const isTram = ({ name }) => name.startsWith("tram/");
+  const isThing = ({ name }) => name.startsWith("things/");
+  const getBottom = ({ y, height }) => y + height;
+
+  test.each(Object.keys(GAMES))("%s: next to the group, tram and car are whole", (name) => {
+    for (const size of SIZES.filter(({ width }) => width >= 700)) {
+      const { toys } = getPhotoLayout({ hits: getHits(GAMES[name]), ...size });
+      const tram = toys.find(isTram);
+      expect(tram.x).toBeGreaterThanOrEqual(size.width * 0.04);
+      const wreck = toys.find((toy) => toy.name === "things/car-wreck");
+      const dolls = toys.filter(({ isDoll }) => isDoll);
+      if (wreck && dolls.length > 0) {
+        expect(wreck.x).toBeGreaterThan(Math.max(...dolls.map(({ x, width }) => x + width)));
+        expect(wreck.x + wreck.width).toBeLessThanOrEqual(size.width * 0.96);
+      }
+    }
+  });
+
+  test.each(Object.keys(GAMES))("%s: on a phone, the things lie clear of the feet", (name) => {
+    for (const size of SIZES.filter(({ width }) => width < 700)) {
+      const { toys, tag } = getPhotoLayout({ hits: getHits(GAMES[name]), ...size });
+      const feet = Math.max(0, tag?.y ?? 0, ...toys.filter(({ isDoll }) => isDoll).map(getBottom));
+      const things = toys.filter(isThing);
+      expect(things.filter(({ y }) => feet > 0 && y < feet)).toEqual([]);
+      const [first, second] = things.toSorted((a, b) => a.x - b.x);
+      if (second && feet > 0) {
+        expect(first.x + first.width).toBeLessThanOrEqual(second.x + 1);
+      }
+    }
+  });
+
+  test("the passengers and the player are as tall as the same people with ropes", () => {
+    const getHeights = (isTied) => {
+      const hits = getHits([
+        pickStarter("derail", "pull"),
+        pickStarter("you-on-the-track", "pull"),
+      ]);
+      const { toys } = getPhotoLayout({
+        hits: hits.map((hit) => ({ ...hit, isTied })),
+        ...SIZES[0],
+      });
+      const dolls = toys.filter(({ isDoll }) => isDoll);
+      return dolls.map(({ height }) => Math.round(height * 100)).sort();
+    };
+    expect(getHeights(false)).toEqual(getHeights(true));
+  });
+
+  test.each(Object.keys(GAMES))("%s: a dog, a baby or a child stands in the front row", (name) => {
+    for (const size of SIZES) {
+      const { toys } = getPhotoLayout({ hits: getHits(GAMES[name]), ...size });
+      const dolls = toys.filter(({ isDoll }) => isDoll);
+      const front = Math.max(...dolls.map(getBottom));
+      const small = dolls.filter((doll) => /\/(dog|baby|child)\//.test(doll.name));
+      expect(small.filter((doll) => getBottom(doll) < front - 1)).toEqual([]);
+    }
+  });
+
   test("a doll never stands right next to the same doll", () => {
-    for (const picks of [MIXED_GAME, playGame([])]) {
+    const games = ["a mixed game", "every lever left", "every lever pulled", "the most people"];
+    for (const picks of games.map((name) => GAMES[name])) {
       for (const size of SIZES) {
         const dolls = getPhotoLayout({ hits: getHits(picks), ...size }).toys.filter(
           ({ isDoll }) => isDoll,
@@ -252,6 +328,17 @@ describe("the places on the photo", () => {
 });
 
 describe("the description for screen readers", () => {
+  test("names the people of the player before the biggest groups, and never as strangers", () => {
+    const keys = ["ex-or-car", "brother-or-husband", "strangers-or-dog", "grandma-or-baby"];
+    const own = keys.map((key) => pickStarter(key, key === "strangers-or-dog" ? "pull" : "leave"));
+    const others = [pickStarter("brother-or-husband", "pull"), pickStarter("classic", "leave")];
+    const mom = ["strangers-or-mom", "mom-shouts"].map((key) => pickStarter(key, "pull"));
+    expect(describePhoto(getHits([...own, ...others, ...mom]))).toBe(
+      "A group photo of everyone you hit, standing in rows with X eyes: your mom twice, your ex, " +
+        "your brother, your dog, your grandma, your brother's husband and 5 strangers.",
+    );
+  });
+
   test("says who stands there, the biggest groups first", () => {
     const picks = [
       pickStarter("old-lady-or-baby", "leave"),
@@ -277,7 +364,8 @@ describe("the description for screen readers", () => {
       ...["Man who tied them", "Selfie taker", "Influencer", "1 worker", "A baby", "A kid"],
       ...["Teenager", "Prisoner", "Robber", "Doctor", "Scientist", "Helpers", "Homeless man"],
       ...["CEO", "Your boss", "Pregnant woman", "Grandma", "Old lady", "Family of 5", "Mom"],
-      ...["Dad", "1 who begs", "You", "2 dogs", "5 people"],
+      ...["Dad", "1 who begs", "You", "2 dogs", "5 people", "The ex", "A brother", "His husband"],
+      "1 dog hater",
     ];
     const hits = getHits(labels.map((label) => pickCustom(label, 5)));
     expect(describePhoto(hits)).not.toMatch(/undefined|NaN/);

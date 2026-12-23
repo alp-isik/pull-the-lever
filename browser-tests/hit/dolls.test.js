@@ -40,7 +40,11 @@ const ROLES = [
   ["Your dog", "dog"],
   ["1 who begs", "beggar"],
   ["5 helpers", "teacher", "nurse", "firefighter", "teacher", "nurse"],
-  ["Family of 5", "mother", "child", "dad", "child", "child"],
+  ["Your ex", "influencer-1"],
+  ["Your brother", "teacher"],
+  ["His husband", "influencer-2"],
+  ["1 dog hater", "influencer-3"],
+  ["Family of 5", "selfie", "child", "dad", "child", "child"],
 ];
 
 for (const screen of SCREENS) {
@@ -93,7 +97,7 @@ for (const [label, ...dolls] of ROLES) {
 }
 
 test("a family of 3 is a mother, a child and a father", async () => {
-  await checkRoles({ side: "top", label: "Family of 3", roles: ["mother", "child", "dad"] });
+  await checkRoles({ side: "top", label: "Family of 3", roles: ["selfie", "child", "dad"] });
 });
 
 // On the lower track "You" is the player at the lever: see the tests of the player below.

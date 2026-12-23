@@ -15,13 +15,13 @@ import {
 } from "../scene/geometry.js";
 import { getBorderPicture, getTilePicture } from "../scene/land/backdrops.js";
 import { getDollFolder, getSprite } from "../scene/pictures/sprites.js";
-import { getKind, isExCar } from "./hits.js";
+import { isExCar } from "./hits.js";
 
 // From this width on, the tram and the lever stand next to the group. On a phone the group fills the
 // photo, and the broken things lie in front of it.
 const WIDE = 700;
-// How much of the width the group may take.
-const GROUP_SHARE = { wide: 0.62, narrow: 0.92 };
+// How much of the width of a phone the group may take.
+const GROUP_SHARE = 0.92;
 const DOLL_GAP = 60;
 const ROW_STEP = 58;
 const MOST_ROWS = 8;
@@ -45,21 +45,39 @@ const FADE = 0.045;
 // The free room under the board, and between the board and the feet of the group, in px.
 export const BOARD_BOTTOM = 12;
 const BOARD_GAP = 14;
-const BOARD_GAP_WITH_THINGS = 50;
+// The room that the wreck of the car needs next to the group. On a wide photo the tram has the same room on the other
+// side, and what is too much of it stands behind the group.
+const SIDE_ROOM = 270;
+// On a phone they lie in front of the group. They need this much of the grass, so they are clear of its feet and of
+// the name of the player.
+const FRONT_ROOM = { car: 150, bag: 100 };
 
 const TRAM = "tram/countryside/view-0";
 const PLAYER = "player/rest";
 const LEVER_ALONE = "player/lever-pulled";
 const THINGS = { car: "things/car-wreck", bag: "things/bag-burst" };
 
-// These stand in front, from the middle out: the player, whom the player knows, and the small ones.
-const FRONT_KINDS = [
-  ...["you", "mother", "dog", "baby", "grandma", "boss", "teenager", "child", "old", "beggar"],
+// All of these stand in front, or the row before them would hide them.
+const SMALL_ROLES = ["dog", "child", "baby"];
+// One of each of these stands with them, as long as there is room: whom the player knows, and who looks special.
+const FRONT_ROLES = [
+  ...["mother", "ex", "brother", "husband", "grandma", "boss", "old", "teenager", "beggar"],
   ...["ceo", "homeless", "dad"],
 ];
 
 function getStandingPicture({ name, isTied }) {
   return `${getDollFolder(name, isTied)}/standing`;
+}
+
+// The pictures without ropes are painted a little bigger. In the photo everybody is as tall as with them.
+function getDollScale({ name, isTied }) {
+  if (isTied) {
+    return 1;
+  }
+  const [tied, untied] = [true, false].map((isTied) =>
+    getSprite(getStandingPicture({ name, isTied })),
+  );
+  return tied.height / untied.height;
 }
 
 // The picture of somebody or something after the hit. hit: from getHits.
@@ -95,12 +113,13 @@ export function getLandPictures(mode) {
   };
 }
 
-// How many rows show the dolls the biggest, and how many px one unit gets then.
-function fitRows(count, room) {
+// How many rows show the dolls the biggest, and how many px one unit gets then. side, front: the free room that the
+// group needs on both sides and before its feet, in units.
+function fitRows(count, room, { side = 0, front = 0 }) {
   let best = { unit: 0 };
   for (let rowCount = 1; rowCount <= MOST_ROWS; rowCount++) {
-    const across = (Math.ceil(count / rowCount) + 0.75) * DOLL_GAP;
-    const up = getDepth(rowCount) + BORDER + LAND_ROWS;
+    const across = (Math.ceil(count / rowCount) + 0.75) * DOLL_GAP + 2 * side;
+    const up = getDepth(rowCount) + BORDER + LAND_ROWS + front;
     const unit = Math.min(room.width / across, room.height / up, 1);
     if (unit > best.unit) {
       best = { rowCount, unit };
@@ -109,8 +128,41 @@ function fitRows(count, room) {
   return best;
 }
 
+// The room before the feet of the group, for the things that lie there on a phone.
+function getFrontRoom(hits) {
+  if (hits.every(({ name }) => isThing(name))) {
+    return 0;
+  }
+  return Math.max(0, ...hits.map(({ name }) => FRONT_ROOM[name] ?? 0));
+}
+
 function getDepth(rowCount) {
   return Math.max((rowCount - 1) * ROW_STEP, LEAST_DEPTH);
+}
+
+// The dolls that stand in front, at most this many: the player or another tall one for the middle, then the small ones,
+// those with the most copies first.
+function pickFront(dolls, length) {
+  const you = dolls.filter(({ role }) => role === "you");
+  const small = SMALL_ROLES.map((role) => dolls.filter((doll) => doll.role === role))
+    .sort((a, b) => b.length - a.length)
+    .flat();
+  const known = FRONT_ROLES.map((role) => dolls.find((doll) => doll.role === role)).filter(Boolean);
+  const middle = you[0] ?? known[0];
+  const front = [middle, ...you, ...small, ...known].filter(Boolean);
+  return [...new Set(front)].slice(0, length);
+}
+
+// The places of a row, from its middle out: the middle one, then every second one from the one next to it, and then
+// the others. So copies of the first small one never stand next to each other.
+function getPlacesFromMiddle(length) {
+  const middle = Math.ceil(length / 2) - 1;
+  const isNext = (place) => (place - middle) % 2 !== 0;
+  const outwards = Array.from({ length }, (_, place) => place).sort(
+    (a, b) => Math.abs(a - middle) - Math.abs(b - middle),
+  );
+  const others = outwards.filter((place) => !isNext(place));
+  return [others[0], ...outwards.filter(isNext), ...others.slice(1)];
 }
 
 // Puts the dolls in rows, the one in front first. A doll never stands next to or right behind the same
@@ -124,26 +176,23 @@ function makeRows(dolls, rowCount) {
     const length = Math.ceil(rest.length / (rowCount - row));
     const places = Array(length).fill(null);
     if (row === 0) {
-      const middle = (length - 1) / 2;
-      const fromMiddle = [...places.keys()].sort(
-        (a, b) => Math.abs(a - middle) - Math.abs(b - middle),
-      );
-      FRONT_KINDS.map((kind) => rest.find((doll) => getKind(doll) === kind))
-        .filter(Boolean)
-        .slice(0, length)
-        .forEach((doll, index) => (places[fromMiddle[index]] = take(doll)));
+      const fromMiddle = getPlacesFromMiddle(length);
+      pickFront(dolls, length).forEach((doll, index) => (places[fromMiddle[index]] = take(doll)));
     }
     for (const place of places.keys()) {
       if (places[place]) {
         continue;
       }
       const inFront = rows[row - 1] ?? [];
-      const near = [
-        ...[places[place - 1], places[place - 2], places[place + 1]],
-        ...[inFront[place - 1], inFront[place], inFront[place + 1]],
-      ].map((doll) => doll?.name);
+      const getNames = (dolls) => dolls.map((doll) => doll?.name);
+      const beside = getNames([places[place - 1], places[place + 1]]);
+      const near = getNames([
+        places[place - 2],
+        ...inFront.slice(Math.max(0, place - 1), place + 2),
+      ]);
       // The doll with the most copies left goes first, or they would all end up in the last row.
-      const rate = ({ name }) => countLeft(name) - (near.includes(name) ? 100 : 0);
+      const rate = ({ name }) =>
+        countLeft(name) - (near.includes(name) ? 100 : 0) - (beside.includes(name) ? 1000 : 0);
       const best = rest.reduce((first, doll) => (rate(doll) > rate(first) ? doll : first));
       places[place] = take(best);
     }
@@ -158,6 +207,7 @@ function placeDolls(rows) {
     const shift = rows.length === 1 ? 0 : (row % 2 === 0 ? -0.25 : 0.25) * DOLL_GAP;
     return dolls.map((doll, index) => ({
       name: getStandingPicture(doll),
+      scale: getDollScale(doll),
       isDoll: true,
       isYou: doll.name === "you",
       x: (index - (dolls.length - 1) / 2) * DOLL_GAP + shift,
@@ -166,28 +216,38 @@ function placeDolls(rows) {
   });
 }
 
-// The car and the money. More than one of a kind stand one behind the other.
+// Where the car and the money lie.
 // half: half the width of the group. side: the free room next to it. boardHalf: half the width of the board.
-function placeThings(hits, { isWide, half, side, boardHalf }) {
-  const hasDolls = half > 0;
-  // The money lies as low as the board, so it stays next to it.
-  const besideX = Math.max(half + Math.min(300, side - 95), boardHalf + 80);
-  const spots = isWide
-    ? {
-        car: { x: hasDolls ? half + Math.min(175, side - 160) : 0, y: 6 },
-        bag: { x: hasDolls ? besideX : 190, y: hasDolls ? -58 : -20 },
-      }
-    : {
-        car: { x: hasDolls ? 125 - half : -70, y: hasDolls ? -58 : 0 },
-        bag: { x: hasDolls ? half - 95 : 130, y: hasDolls ? -58 : -20 },
-      };
+function getThingSpots({ isWide, half, side, boardHalf }) {
+  if (half === 0) {
+    return isWide
+      ? { car: { x: 0, y: 6 }, bag: { x: 190, y: -20 } }
+      : { car: { x: -70, y: 0 }, bag: { x: 130, y: -20 } };
+  }
+  if (isWide) {
+    // The money lies as low as the board, so it stays next to it.
+    const besideBoard = Math.max(half + Math.min(300, side - 95), boardHalf + 80);
+    return {
+      car: { x: half + Math.min(175, side - 125), y: 6 },
+      bag: { x: besideBoard, y: -58 },
+    };
+  }
+  const reach = Math.max(half, 205);
+  return {
+    car: { x: 125 - reach, y: -FRONT_ROOM.car },
+    bag: { x: reach - 77, y: -FRONT_ROOM.bag },
+  };
+}
+
+// The things on their spots. More than one of a kind stand one behind the other.
+function placeThings(hits, spots) {
   const exCar = hits.find(isExCar);
   const things = hits.filter((hit) => !isExCar(hit) || hit === exCar);
   return Object.keys(THINGS).flatMap((thing) => {
     const count = things.filter(({ name }) => name === thing).length;
     return Array.from({ length: count }, (_, index) => ({
       name: THINGS[thing],
-      x: spots[thing].x - index * 30,
+      x: spots[thing].x,
       y: spots[thing].y + index * 34,
     }));
   });
@@ -206,13 +266,14 @@ function placeThings(hits, { isWide, half, side, boardHalf }) {
 export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight }) {
   const isWide = width >= WIDE;
   const dolls = hits.filter(({ name }) => !isThing(name));
-  const hasThings = dolls.length < hits.length;
-  const boardGap = !isWide && hasThings ? BOARD_GAP_WITH_THINGS : BOARD_GAP;
-  const feetY = height - BOARD_BOTTOM - boardHeight - boardGap;
-  const { rowCount, unit } = fitRows(dolls.length, {
-    width: width * (isWide ? GROUP_SHARE.wide : GROUP_SHARE.narrow),
-    height: feetY,
-  });
+  const bottomY = height - BOARD_BOTTOM - boardHeight - BOARD_GAP;
+  const front = isWide ? 0 : getFrontRoom(hits);
+  const { rowCount, unit } = fitRows(
+    dolls.length,
+    { width: width * (isWide ? 1 - 2 * FADE : GROUP_SHARE), height: bottomY },
+    { side: isWide ? SIDE_ROOM : 0, front },
+  );
+  const feetY = bottomY - front * unit;
 
   const rows = makeRows(dolls, dolls.length === 0 ? 0 : rowCount);
   const half = (Math.max(0, ...rows.map((row) => row.length)) * DOLL_GAP) / 2;
@@ -220,9 +281,10 @@ export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight })
   const depth = getDepth(rowCount);
 
   const boardHalf = boardWidth / 2 / unit;
-  const tramX = -half - Math.min(215, Math.max(side - 195, 150));
+  const tramX = -half - Math.min(215, side - getSprite(TRAM).width / 2);
 
-  const toys = [...placeDolls(rows), ...placeThings(hits, { isWide, half, side, boardHalf })];
+  const spots = getThingSpots({ isWide, half, side, boardHalf });
+  const toys = [...placeDolls(rows), ...placeThings(hits, spots)];
   if (isWide) {
     const hasYou = dolls.some(({ name }) => name === "you");
     const leverX = Math.min(-half - Math.min(170, side / 2), -boardHalf - 105);
@@ -244,10 +306,10 @@ export function getPhotoLayout({ hits, width, height, boardWidth, boardHeight })
   };
 }
 
-function placeToy({ name, x, y, isDoll = false }, { toX, toY, unit }) {
+function placeToy({ name, x, y, isDoll = false, scale = 1 }, { toX, toY, unit }) {
   const sprite = getSprite(name);
-  const width = sprite.width * unit;
-  const height = sprite.height * unit;
+  const width = sprite.width * scale * unit;
+  const height = sprite.height * scale * unit;
   // The shadow of a doll is wider than its feet. The other pictures are as wide as what stands there.
   const shadowWidth = width * (isDoll ? 1.24 : 0.96);
   const shadowHeight = 22 * unit;

@@ -11,8 +11,11 @@ const THING_RULES = [
 // The first rule that matches the label wins, and its dolls repeat to fill the track. "you" only
 // matches the whole label, so "Your child" is a child and "1 + your trial" gets plain dolls.
 // "pregnant" comes before "mother", so "Mother-to-be" is the pregnant doll. The dog comes first, so
-// "Your family dog" is a dog. A person with a dog is not. The ex and the husband are plain people, each with a
-// face that the plain dolls of the questions before them do not have.
+// "Your family dog" is a dog. A person with a dog is not. Somebody special of a starter question never has the face of
+// a stranger or of somebody else there (client/test/cast.test.js), so the ex, the brother, his husband, the dog hater
+// and the mother of the family borrow the doll of another kind of person. The old lady is the grandma: a starter
+// question says so.
+// roles: who the dolls are, when that is not what their name says.
 const DOLL_RULES = [
   { dolls: ["dog"], pattern: /^(?!.*\b(and|with)\b).*\bdogs?\s*$/i },
   { dolls: ["villain"], pattern: /\b(man who tied|captors?|enemy|enemies)\b/i },
@@ -35,13 +38,24 @@ const DOLL_RULES = [
   { dolls: ["boss"], pattern: /\bboss(es)?\b/i },
   { dolls: ["pregnant"], pattern: /\b(pregnant|mothers?-to-be)\b/i },
   { dolls: ["grandma"], pattern: /\bgrand(ma|mother)s?\b/i },
-  { dolls: ["old"], pattern: /\b(aged (8|9)\d|old (lady|ladies|woman|women))\b/i },
-  { dolls: ["mother", "child", "dad", "child", "child"], pattern: /\bfamily\b/i },
+  { dolls: ["old"], pattern: /\baged (8|9)\d\b/i },
+  {
+    dolls: ["grandma", "old"],
+    roles: ["old", "old"],
+    pattern: /\bold (lady|ladies|woman|women)\b/i,
+  },
+  {
+    dolls: ["selfie", "child", "dad", "child", "child"],
+    roles: ["mother", "child", "dad", "child", "child"],
+    pattern: /\bfamily\b/i,
+  },
   { dolls: ["mother"], pattern: /\b(mothers?|moms?)\b/i },
   { dolls: ["dad"], pattern: /\b(fathers?|dads?)\b/i },
   { dolls: ["beggar"], pattern: /\bbegs?\b/i },
-  { dolls: ["doll-4"], pattern: /\bex\s*$/i },
-  { dolls: ["doll-5"], pattern: /\bhusbands?\b/i },
+  { dolls: ["influencer-1"], roles: ["ex"], pattern: /\bex\s*$/i },
+  { dolls: ["teacher"], roles: ["brother"], pattern: /\bbrothers?\b/i },
+  { dolls: ["influencer-2"], roles: ["husband"], pattern: /\bhusbands?\b/i },
+  { dolls: ["influencer-3"], roles: ["hater"], pattern: /\bhaters?\b/i },
   { dolls: ["you"], pattern: /^\s*you\s*$/i },
 ];
 
@@ -78,8 +92,14 @@ export function getPlace(side, label) {
   return "track";
 }
 
+// What repeats on a track: the rule of its label, or the plain dolls. Passengers are always plain people.
+function findPeople(side, label) {
+  const rule = getPlace(side, label) === "tram" ? null : findRule(DOLL_RULES, label ?? "");
+  return rule ?? { dolls: PLAIN_DOLLS[side] };
+}
+
 // The names of the dolls on a track, left to right: one for each person, at most MAX_DOLLS. A
-// thing is always alone, and so is the player at the lever. Passengers are always plain people.
+// thing is always alone, and so is the player at the lever.
 export function getCast(side, label, people) {
   const thingRule = findRule(THING_RULES, label ?? "");
   if (thingRule) {
@@ -89,7 +109,14 @@ export function getCast(side, label, people) {
     return ["you"];
   }
   const count = Math.min(Math.max(people, 1), MAX_DOLLS);
-  const hasRole = getPlace(side, label) === "track";
-  const dolls = (hasRole && findRule(DOLL_RULES, label ?? "")?.dolls) || PLAIN_DOLLS[side];
+  const { dolls } = findPeople(side, label);
   return Array.from({ length: count }, (_, index) => dolls[index % dolls.length]);
+}
+
+// Who each of the names of getCast is, such as "ex", "mother" or "doll". Most dolls are what their name says, without
+// its number.
+export function getRoles(side, label, people) {
+  const names = getCast(side, label, people);
+  const { roles } = isThing(names[0]) ? {} : findPeople(side, label);
+  return names.map((name, index) => roles?.[index % roles.length] ?? name.replace(/-\d$/, ""));
 }
