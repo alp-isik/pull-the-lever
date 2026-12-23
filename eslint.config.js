@@ -19,7 +19,7 @@ export default [
     },
   },
   {
-    files: ["client/src/**/*.jsx"],
+    files: ["client/src/**/*.{js,jsx}"],
     ...reactHooks.configs.flat.recommended,
   },
 
