@@ -155,7 +155,9 @@ async function turnLight() {
     ...getPaintedParts().flatMap(({ addresses }) => addresses),
   ];
   const twins = new Set(inUse.map((address) => getTwinUrl(address, mode)).filter(Boolean));
-  const answers = await Promise.all([...twins].map(loadPicture));
+  // Only what is not there yet, so on a weak line each try gets further.
+  const missing = [...twins].filter((url) => !loaded.has(toAddress(url)));
+  const answers = await Promise.all(missing.map(loadPicture));
   if (answers.every(Boolean) && getPageMode() === mode) {
     turnMode(mode);
   }
