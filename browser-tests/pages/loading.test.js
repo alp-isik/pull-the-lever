@@ -8,6 +8,7 @@ import {
   browser,
   card,
   getFocusedText,
+  getSeenText,
   openPage,
   origin,
   page,
@@ -62,7 +63,7 @@ test("a server that is down behind its host shows the error on every page that l
       json: { status: "error", message: "Application failed to respond" },
     }),
   );
-  const seenError = page.locator("main").getByText("Could not reach the server.");
+  const seenError = getSeenText("Could not reach the server.");
   const friendLink = makeFriendPath("ask", new Map([["classic", 1]]));
   for (const path of ["/play", friendLink]) {
     await page.goto(`${origin}${path}`);
