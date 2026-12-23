@@ -7,8 +7,13 @@ import { textField } from "../../styles/classes.js";
 export default function ShareResult({ result, text, hint }) {
   const fieldId = useId();
   if (!result?.failure) {
-    // An empty line keeps the room for the message, so nothing moves when it comes.
-    return <p className="min-h-5 text-center text-sm text-muted">{result?.message ?? hint}</p>;
+    // An empty line keeps the room for the message, so nothing moves when it comes. On the smallest phones the letters
+    // stand closer, so a hint stays in one line.
+    return (
+      <p className="min-h-5 text-center text-sm text-muted max-[21rem]:tracking-tight">
+        {result?.message ?? hint}
+      </p>
+    );
   }
   return (
     <div className="flex flex-col gap-2 py-2">

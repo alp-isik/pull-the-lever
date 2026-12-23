@@ -25,6 +25,8 @@ async function fillGame(numbers) {
 
 const THREE = [0, 1, 2];
 const ALL = [...starterDilemmas.keys()];
+// The pictures of the scene, by the setting of the device.
+const LIGHTS = { light: "day", dark: "night" };
 
 async function openNewPlayer(viewport = LAPTOP, options = {}) {
   await openEmptyPage({ viewport, colorScheme: "light", ...options });
@@ -194,26 +196,35 @@ test("on a phone on its side the line about the friend stays in one row and off 
       const { top, height } = document.querySelector(".scene-box").getBoundingClientRect();
       return { onLight, scene: { top, height } };
     });
-  for (const [width, height] of [
-    [667, 375],
-    [812, 375],
-    [844, 390],
-    [932, 430],
-  ]) {
-    for (const colorScheme of ["light", "dark"]) {
-      const size = `${width}x${height}, ${colorScheme}`;
-      await openNewPlayer({ width, height }, { colorScheme });
-      await page.goto(`${origin}/play`);
-      await page.locator(".scene-stage").waitFor();
-      const alone = await measure();
-      assert.deepEqual(alone.onLight, [], `alone, ${size}`);
-      await page.goto(link);
-      await page.getByRole("link", { name: "Play", exact: true }).click();
-      await main().getByText("Against your friend: 21 to go").waitFor();
-      assert.deepEqual(await measure(), alone, size);
-      await page.context().close();
+  const measureAll = async () => {
+    const all = {};
+    for (const [width, height] of [
+      [667, 375],
+      [812, 375],
+      [844, 390],
+      [932, 430],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const colorScheme of ["light", "dark"]) {
+        await page.emulateMedia({ colorScheme });
+        await page.locator(`html[data-pictures="${LIGHTS[colorScheme]}"]`).waitFor();
+        all[`${width}x${height}, ${colorScheme}`] = await measure();
+      }
     }
+    return all;
+  };
+
+  await openNewPlayer(PHONE_ON_ITS_SIDE);
+  await page.goto(`${origin}/play`);
+  await page.locator(".scene-stage").waitFor();
+  const alone = await measureAll();
+  for (const [size, { onLight }] of Object.entries(alone)) {
+    assert.deepEqual(onLight, [], `alone, ${size}`);
   }
+  await page.goto(link);
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await main().getByText("Against your friend: 21 to go").waitFor();
+  assert.deepEqual(await measureAll(), alone);
 });
 
 test("the photo goes out with a link too, so who sees it can play against the player", async () => {

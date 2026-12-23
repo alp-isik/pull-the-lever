@@ -27,7 +27,7 @@ process.env.JWT_SECRET = "test-jwt-secret-of-32-characters";
 const { default: app } = await import("../server/src/app.js");
 export const { sequelize, Vote } = await import("../server/src/models/index.js");
 export const { createDilemma, updateDilemma } = await import("../server/src/services/dilemmas.js");
-const { voteLimit } = await import("../server/src/middleware/rateLimits.js");
+const { apiLimit, voteLimit } = await import("../server/src/middleware/rateLimits.js");
 
 // The names of the answer cards, by the track they stand for.
 export const ANSWERS = { top: /Leave it/, bottom: /Pull it/ };
@@ -59,9 +59,11 @@ export async function waitForPictures(page) {
   });
 }
 
-// All votes of a test come from one address, so many of them would reach the limit of 60 a minute.
+// All votes of a test come from one address, so many of them would reach the limit of 60 a minute, or the one of 600
+// requests.
 export async function resetVoteLimit() {
   await voteLimit.resetKey("127.0.0.1");
+  await apiLimit.resetKey("127.0.0.1");
 }
 
 let server;
