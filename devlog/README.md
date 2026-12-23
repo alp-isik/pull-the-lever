@@ -5,8 +5,9 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 ## 2026-12-23, clearer words
 
 - A game by the link of a friend says so, with how many are left, and at the end a closed list has every difference. “Play again” says when the comparison goes too.
-- The trolley button and the ride say what they do, and the photo and the friend link each say what goes out.
-- The first question is 60 KB lighter. When the pictures or the next trolley still take long, a quiet line says so.
+- The trolley button and the ride say what they do, the photo says what goes out, and the friend link says that the friend plays blind. On a phone on its side the line about the friend keeps off the sun.
+- The first question is 60 KB lighter. When the pictures or the next trolley still take long, a quiet line says so. The front page then shows its scene all at once, and no loose pieces. After an answer, a trolley that still loads never leaves by itself later.
+- A rewind of the last question showed the player twice: at the lever, and dead on the grass. Now he lies there until the trolley has gone back over his place.
 
 ![Against your friend, and off to Oslo](images/2026-12-23-against-your-friend.webp)
 
