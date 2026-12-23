@@ -1,5 +1,5 @@
-// A link that holds the answers of a player, such as "/friend#ask=40kk1dbh7": 3 answers in each letter, and 2 letters
-// at the end that check the others. The part after the # stays in the browser: it never goes to the server.
+// A link that holds the answers of a player, such as "/friend#ask=9epdhmepd80b": 3 answers in each letter. The letter before them
+// says how many there are, and the 2 letters behind them check the others. The part after the # stays in the browser: it never goes to the server.
 // Plain JavaScript without React, so the tests can run it without a browser.
 import { pagePaths } from "../../../../shared/pagePaths.js";
 import { LINK_KEYS } from "./linkKeys.js";
@@ -14,13 +14,19 @@ const ANSWERS_PER_LETTER = 3;
 const BASE = DIGITS ** ANSWERS_PER_LETTER;
 const CHECK_LETTERS = 2;
 
-// A letter that is wrong, missing or in another place gives another check.
+// A letter that is wrong or in another place gives another check.
 function getCheckLetters(letters) {
   const sum = [...letters].reduce(
     (total, letter) => (total * 31 + parseInt(letter, BASE) + 1) % BASE ** CHECK_LETTERS,
     0,
   );
   return sum.toString(BASE).padStart(CHECK_LETTERS, "0");
+}
+
+// A chat can cut a link. The check alone lets 1 of 729 cut links through, and the number of letters lets none through.
+function addChecks(letters) {
+  const counted = (letters.length % BASE).toString(BASE) + letters;
+  return counted + getCheckLetters(counted);
 }
 
 // The answers of a player by the key of the dilemma, as the position of the picked option. A dilemma from the admin
@@ -42,7 +48,7 @@ export function makeFriendPath(kind, answers) {
     const [first, second = 0, third = 0] = digits.slice(start, start + ANSWERS_PER_LETTER);
     letters += (first + second * DIGITS + third * DIGITS ** 2).toString(BASE);
   }
-  return `${pagePaths.friend}#${kind}=${letters}${getCheckLetters(letters)}`;
+  return `${pagePaths.friend}#${kind}=${addChecks(letters)}`;
 }
 
 // hash: of the address, with its "#". Returns { kind, answers }, or null when it is not a whole link of the game.
@@ -51,8 +57,8 @@ export function readFriendLink(hash) {
   if (!code) {
     return null;
   }
-  const letters = code.slice(0, -CHECK_LETTERS);
-  if (getCheckLetters(letters) !== code.slice(-CHECK_LETTERS)) {
+  const letters = code.slice(1, -CHECK_LETTERS);
+  if (addChecks(letters) !== code) {
     return null;
   }
   const digits = [...letters].flatMap((letter) => {

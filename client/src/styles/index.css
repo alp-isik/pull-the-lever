@@ -101,6 +101,11 @@ body {
   }
 }
 
+/* A picture until it has loaded (missingPictures.js). One that fails would show the broken icon of the browser. */
+[data-missing] {
+  visibility: hidden;
+}
+
 /* Only <main> scrolls (see Layout.jsx). The stable gutter keeps room for its scroll bar on every page,
    so the content does not move sideways when a scroll bar comes or goes.
    Phones draw the scroll bar over the page, so they get no gutter. */

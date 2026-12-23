@@ -1,4 +1,4 @@
-// Enter that stays down presses one button, once. The page moves the focus on to the next button at some moments, and
+// Enter that stays down presses one button, once, and sends a form once. The page moves the focus on to the next button at some moments, and
 // that one waits for a press of its own. Space presses only when it comes up, so it needs nothing.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -47,6 +47,25 @@ test("Enter held on a button that asks first: the question stays open", async ()
   await holdEnter();
   assert.equal(await question.isVisible(), true);
   assert.equal(await getFocusedText(), "Cancel");
+});
+
+test("Enter held in a field of one line: the form goes out once", async () => {
+  await openPage("/admin");
+  const logins = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/admin/login")) {
+      logins.push(request);
+    }
+  });
+  const field = page.getByLabel("Password", { exact: true });
+  await field.fill("a wrong password");
+  await holdEnter();
+  await page.locator("main").getByText("Wrong password.").waitFor();
+  assert.equal(logins.length, 1);
+
+  await field.press("Enter");
+  await page.waitForTimeout(300);
+  assert.equal(logins.length, 2);
 });
 
 test("a held key still writes in a text field", async () => {

@@ -1,17 +1,27 @@
-// The mode of the page, as the pictures name it: "day" or "night". It comes from <html data-theme="...">, which
-// is "light" or "dark" (public/theme.js and ThemeToggle.jsx set it).
+// The two modes, as the pictures name them: "day" or "night". The page has one, from <html data-theme="...">, which is
+// "light" or "dark". Its pictures have their own, from <html data-pictures="...">: after a flip of the theme switch they
+// follow when those of the new mode are there (missingPictures.js). public/theme.js sets both at the start.
 import { useSyncExternalStore } from "react";
 
-export function getMode() {
+export function getPageMode() {
   if (document.documentElement.dataset.theme === "dark") {
     return "night";
   }
   return "day";
 }
 
+// The mode of the pictures.
+export function getMode() {
+  return document.documentElement.dataset.pictures;
+}
+
+export function turnMode(mode) {
+  document.documentElement.dataset.pictures = mode;
+}
+
 function subscribe(onChange) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  observer.observe(document.documentElement, { attributeFilter: ["data-pictures"] });
   return () => observer.disconnect();
 }
 

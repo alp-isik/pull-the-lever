@@ -23,11 +23,11 @@ import { getTileNumber } from "../components/scene/land/backdrops.js";
 import PaintedScene from "../components/scene/PaintedScene.jsx";
 import {
   loadBackdrop,
-  PicturesToLoad,
   preloadScene,
   preloadTram,
   waitForPictures,
-} from "../components/scene/pictures/sprites.js";
+} from "../components/scene/pictures/loading.js";
+import { PicturesToLoad } from "../components/scene/pictures/sprites.js";
 import { changeTram, getTram, keepTram } from "../components/scene/tram/trams.js";
 import { startMusic, stopMusic } from "../sounds.js";
 import { sceneBox, skyRoom } from "../styles/classes.js";
@@ -92,6 +92,8 @@ export default function PlayPage() {
   const nextBackdrop = useRef(null);
   const isMovingOn = useRef(false);
   const isPageOpen = useRef(false);
+  // The ID of the dilemma whose vote failed last, or null.
+  const failedDilemmaId = useRef(null);
   const questionRef = useRef(null);
   const nextButtonRef = useRef(null);
 
@@ -117,7 +119,7 @@ export default function PlayPage() {
 
   const isLoaded = dilemmas !== null;
   const isInUse = pointedOptionId !== null || pickedOptionId !== null;
-  const { picturesToLoad, canDollsReact, isReady } = usePictureOrder(isLoaded, isInUse);
+  const { picturesToLoad, canDollsReact, isReady, askAgain } = usePictureOrder(isLoaded, isInUse);
   useEffect(() => {
     if (isLoaded) {
       passFocusToHeading();
@@ -281,11 +283,14 @@ export default function PlayPage() {
     }
     startDrive(optionId);
     // The list has a pick of this dilemma only after a rewind. The server keeps that vote until the new one comes.
-    const saveVote = dilemma.pickedOptionId === null ? sendVote : changeVote;
+    // It can also have a vote that failed here, when only its answer got lost. The page asked again, so this one counts.
+    const isAskedAgain = dilemma.pickedOptionId !== null || failedDilemmaId.current === dilemma.id;
+    const saveVote = isAskedAgain ? changeVote : sendVote;
     let voteResults;
     try {
       voteResults = await saveVote(dilemma.id, optionId);
     } catch (error) {
+      failedDilemmaId.current = dilemma.id;
       handleVoteError(error);
       return;
     }
@@ -298,8 +303,9 @@ export default function PlayPage() {
     prepareNextRound(voteResults.pickedOptionId);
   }
 
-  // The tram sets off at once, or when it has arrived.
+  // The tram sets off at once, or when it has arrived and the pictures that failed had one more try.
   function startDrive(optionId) {
+    askAgain();
     setPickedOptionId(optionId);
     setIsRewound(false);
     setIsAnswerLate(false);

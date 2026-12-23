@@ -31,7 +31,7 @@
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"] .scene-cloud-way > .scene-sky-toy {
+:root[data-pictures="night"] .scene-cloud-way > .scene-sky-toy {
   background-image: var(--night);
 }
 
@@ -53,8 +53,8 @@
 
 /* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the
    night by day. */
-:root[data-theme="dark"] :is(.scene-sun, .scene-sky-color.is-day),
-:root:not([data-theme="dark"]) :is(.scene-moon, .scene-stars, .scene-sky-color.is-night) {
+:root[data-pictures="night"] :is(.scene-sun, .scene-sky-color.is-day),
+:root:not([data-pictures="night"]) :is(.scene-moon, .scene-stars, .scene-sky-color.is-night) {
   visibility: hidden;
 }
 
@@ -82,23 +82,23 @@
   --aside: calc(60 * var(--unit));
 }
 
-:root[data-theme="dark"] .has-turned > .scene-sun,
-:root:not([data-theme="dark"]) .has-turned > .scene-moon {
+:root[data-pictures="night"] .has-turned > .scene-sun,
+:root:not([data-pictures="night"]) .has-turned > .scene-moon {
   animation: light-sets 0.55s cubic-bezier(0.5, 0, 0.9, 0.6);
 }
 
-:root[data-theme="dark"] .has-turned > .scene-moon,
-:root:not([data-theme="dark"]) .has-turned > .scene-sun {
+:root[data-pictures="night"] .has-turned > .scene-moon,
+:root:not([data-pictures="night"]) .has-turned > .scene-sun {
   animation: light-rises 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.5s backwards;
 }
 
-:root[data-theme="dark"] .has-turned > .is-day,
-:root:not([data-theme="dark"]) .has-turned > :is(.is-night, .scene-stars) {
+:root[data-pictures="night"] .has-turned > .is-day,
+:root:not([data-pictures="night"]) .has-turned > :is(.is-night, .scene-stars) {
   animation: sky-goes 0.6s ease-in;
 }
 
-:root[data-theme="dark"] .has-turned > :is(.is-night, .scene-stars),
-:root:not([data-theme="dark"]) .has-turned > .is-day {
+:root[data-pictures="night"] .has-turned > :is(.is-night, .scene-stars),
+:root:not([data-pictures="night"]) .has-turned > .is-day {
   animation: sky-comes 0.8s ease-out 0.2s backwards;
 }
 

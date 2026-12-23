@@ -180,6 +180,31 @@ test("a slow vote says that it is being saved, and a vote without an answer ends
   assert.equal(await card(/Leave it/).getAttribute("aria-disabled"), "false");
 });
 
+test("when the answer to a vote gets lost, the pick that the page asks for again counts", async () => {
+  await openPage("/play");
+  await card(/Pull it/).click();
+  await card(/Next dilemma/).click();
+  await page.getByText("Second question?").waitFor();
+  // The server saves the vote, and the player never hears of it.
+  await page.route("**/votes", async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await card(/Leave it/).click();
+  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.unroute("**/votes");
+  await card(/Pull it/).click();
+  await card(/See your results/).waitFor();
+  assert.match(await card(/Pull it/).innerText(), /YOUR PICK/i);
+  assert.equal(await page.getByText("You answered this one before").count(), 0);
+  const summary = await page.request.get(`${origin}/api/players/me/summary`);
+  const { picks } = await summary.json();
+  assert.deepEqual(
+    picks.map(({ pickedPosition }) => pickedPosition),
+    [1, 1],
+  );
+});
+
 test("a tap on a new dilemma counts at once, and the tram arrives first", async () => {
   await openPage("/play", PHONE);
   await card(/Pull it/).click();

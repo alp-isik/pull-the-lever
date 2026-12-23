@@ -23,7 +23,9 @@ A visit loads only the pictures of the current mode, of its own dolls and of its
 3. The hidden ones that can show before a hit, such as the scared faces (`isHidden` in `pictures/Sprite.jsx`).
 4. The ones for after a hit (`isAfterHit`), when the player first points at an answer.
 
-A doll reacts, and the tram starts, only when the pictures for it are there, also after a very early vote (`play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all pictures of the first dilemma up to 350 KB by day and 400 KB by night.
+A doll reacts, and the tram starts, only when the pictures for it are there, also after a very early vote (`play/usePictureOrder.js`). The wait ends after 10 seconds. The limits: one tile up to 300 KB, and all pictures of the first dilemma up to 350 KB by day and 400 KB by night.
+
+**A picture that does not load** is the job of one file, `pictures/missingPictures.js`. It hides every picture until it has loaded, tries again what failed (after 2 seconds, then after longer waits, when the browser is back online, and at the next vote), and turns the light of the scene after a flip of the theme switch, when all the pictures of the new mode are there. So `<html>` has two marks: `data-theme` for the page, and `data-pictures` for the light of the scene, the photo and their styles. A picture in a style sheet must stand in a custom property, such as `--day`: Chrome never asks again for a failed `url()` in a normal rule.
 
 ## The dolls
 

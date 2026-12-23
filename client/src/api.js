@@ -42,8 +42,13 @@ function sendJson(method, path, body) {
   return request(path, { method, body: JSON.stringify(body) });
 }
 
+// Settles when no delete of the player's answers runs any more (deletePlayer). What reads or saves an answer waits for
+// it, so a page never starts from answers that go away, and the delete never takes a new vote with it.
+let openDelete = Promise.resolve();
+
 // The first call on the Play page takes the list that public/early.js asked for, when it came.
 export async function getDilemmas() {
+  await openDelete;
   const early = globalThis.earlyDilemmas;
   globalThis.earlyDilemmas = null;
   return (await early) ?? request("/dilemmas");
@@ -53,7 +58,9 @@ export async function getDilemmas() {
 const openVotes = new Set();
 
 function saveVote(method, dilemmaId, optionId) {
-  const vote = sendJson(method, `/dilemmas/${dilemmaId}/votes`, { optionId });
+  const vote = openDelete.then(() =>
+    sendJson(method, `/dilemmas/${dilemmaId}/votes`, { optionId }),
+  );
   const close = () => openVotes.delete(vote);
   openVotes.add(vote);
   vote.then(close, close);
@@ -64,21 +71,25 @@ export function sendVote(dilemmaId, optionId) {
   return saveVote("POST", dilemmaId, optionId);
 }
 
-// After a rewind: this vote takes the place of the player's old one.
+// After a rewind or a failed vote: this vote takes the place of the player's old one, when there is one.
 export function changeVote(dilemmaId, optionId) {
   return saveVote("PUT", dilemmaId, optionId);
 }
 
-export function getPlayerSummary() {
+export async function getPlayerSummary() {
+  await openDelete;
   return request("/players/me/summary");
 }
 
 // Deletes every answer of this player, and the cookie with the player's ID.
 // It waits for a vote that is still on its way, or the server could save that one after the delete. A vote gives up after
 // ANSWER_LIMIT_MS, so the wait has an end.
-export async function deletePlayer() {
-  await Promise.allSettled(openVotes);
-  return request("/players/me", { method: "DELETE" });
+export function deletePlayer() {
+  const deleted = Promise.allSettled(openVotes).then(() =>
+    request("/players/me", { method: "DELETE" }),
+  );
+  openDelete = deleted.catch(() => {});
+  return deleted;
 }
 
 export function sendSuggestion(text) {

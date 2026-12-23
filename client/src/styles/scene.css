@@ -206,13 +206,18 @@
    the blades, each a painted picture that repeats (scripts/art/paint/ground.js). The sizes are GROUND_SIZES in
    geometry.js. The upper two only make the blades darker. The ground reaches far above and below the stage
    for the steps down. --ground-x, --ground-y (PaintedScene.jsx): how far the game has come, so the waves stay
-   in their place when the stage moves on to the next tile. */
+   in their place when the stage moves on to the next tile. --day, --night: in custom properties, so a picture that
+   failed can load again (missingPictures.js). */
 .scene-ground {
   position: absolute;
   inset: -50% 0;
-  background-image:
+  --day:
     url("../assets/scene/ground/light.webp"), url("../assets/scene/ground/waves/day.webp"),
     url("../assets/scene/ground/blades/day.webp");
+  --night:
+    url("../assets/scene/ground/light.webp"), url("../assets/scene/ground/waves/night.webp"),
+    url("../assets/scene/ground/blades/night.webp");
+  background-image: var(--day);
   background-blend-mode: multiply;
   background-size:
     calc(6516 * var(--unit)) calc(850 * var(--unit)),
@@ -221,10 +226,8 @@
   background-position: calc(var(--ground-x) * var(--unit)) calc(var(--ground-y) * var(--unit));
 }
 
-:root[data-theme="dark"] .scene-ground {
-  background-image:
-    url("../assets/scene/ground/light.webp"), url("../assets/scene/ground/waves/night.webp"),
-    url("../assets/scene/ground/blades/night.webp");
+:root[data-pictures="night"] .scene-ground {
+  background-image: var(--night);
 }
 
 /* The grass gets darker to the front, below the lower track, so the ground has depth. It stays with the
@@ -323,7 +326,7 @@
   background-clip: border-box, content-box;
 }
 
-:root[data-theme="dark"] .scene-tile {
+:root[data-pictures="night"] .scene-tile {
   background-image: var(--border-night), var(--night);
 }
 
@@ -391,7 +394,7 @@
   background-size: 100% 100%;
 }
 
-:root[data-theme="dark"]
+:root[data-pictures="night"]
   :is(.scene-join-end, .scene-border-pillar, .scene-moving, .scene-plant-picture) {
   background-image: var(--night);
 }
@@ -411,15 +414,15 @@
 
 /* At night the sprites get the moonlight filter from PaintedScene.jsx. The grass blades in front of
    them have a night picture of their own, like the ground (GrassFringe.jsx). */
-:root[data-theme="dark"] .scene-sprite {
+:root[data-pictures="night"] .scene-sprite {
   filter: var(--scene-moonlight);
 }
 
-:root[data-theme="dark"] .scene-sprite.scene-grass {
+:root[data-pictures="night"] .scene-sprite.scene-grass {
   filter: none;
 }
 
-:root[data-theme="dark"] .scene-shadow-color {
+:root[data-pictures="night"] .scene-shadow-color {
   stop-color: rgb(0 0 0 / 0.55);
 }
 
@@ -443,7 +446,7 @@
   fill: #6b4a33;
 }
 
-:root[data-theme="dark"] :is(.scene-door-inside, .scene-door-step) {
+:root[data-pictures="night"] :is(.scene-door-inside, .scene-door-step) {
   filter: var(--scene-moonlight);
 }
 

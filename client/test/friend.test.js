@@ -65,15 +65,16 @@ const readPath = (path) => readFriendLink(path.slice(path.indexOf("#")));
 
 describe("the link", () => {
   test("a link that a player sent before still gives the same answers", () => {
+    // The first letter is the number of letters with answers, and the last two check the others.
     // The first game had the 21 dilemmas at the start of LINK_KEYS.
     const firstGame = new Map([...answerAll(LEAVE)].slice(0, 21));
     // Three answers in a letter: "Leave it" is 1, 3 or 9, and "Pull it" twice that. So "d" is 13: three times "Leave it".
-    expect(readFriendLink("#ask=dddddddhh")).toEqual({
+    expect(readFriendLink("#ask=7dddddddn4")).toEqual({
       kind: "ask",
       answers: firstGame,
     });
     // 7 is 1 + 2 * 3: "Leave it", then "Pull it", then no answer.
-    expect(readFriendLink("#back=700000075")).toEqual({
+    expect(readFriendLink("#back=77000000cj")).toEqual({
       kind: "back",
       answers: new Map([
         ["classic", LEAVE],
@@ -90,7 +91,7 @@ describe("the link", () => {
       { key: "you-on-the-track", pickedPosition: PULL },
     ];
     const path = makeFriendPath("ask", getAnswers(picks));
-    expect(path).toMatch(/^\/friend#ask=[0-9a-q]{11}$/);
+    expect(path).toMatch(/^\/friend#ask=[0-9a-q]{12}$/);
     expect(readPath(path)).toEqual({
       kind: "ask",
       answers: new Map([
@@ -105,6 +106,16 @@ describe("the link", () => {
     const path = makeFriendPath("ask", answerAll(PULL));
     expect(readPath(`${path}.`)?.answers).toEqual(answerAll(PULL));
     expect(readPath(`${path}&x=1`)?.answers).toEqual(answerAll(PULL));
+  });
+
+  // A check alone would let a few of these 5000 cut links through.
+  test("no cut of any link gets through", () => {
+    const cuts = Array.from({ length: 500 }, (_, game) => {
+      const answers = new Map(LINK_KEYS.map((key, index) => [key, (game >> (index % 9)) & 1]));
+      const hash = makeFriendPath("ask", answers).slice("/friend".length);
+      return Array.from({ length: 10 }, (_, letters) => hash.slice(0, -1 - letters));
+    }).flat();
+    expect(cuts.filter((cut) => readFriendLink(cut) !== null)).toEqual([]);
   });
 
   test("a link that is cut, changed or made up is no link", () => {

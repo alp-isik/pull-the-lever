@@ -4,7 +4,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 ## A question, from the press to the next one
 
-- **An answer changes only through “Rewind”.** The new vote takes the place of the old one, so a player still counts once. Why: a wrong press happens, and before, only a new game could undo it. Without a new vote the old one stays. Without a rewind the first vote counts, also when a second one comes from another tab.
+- **An answer changes only through “Rewind”.** The new vote takes the place of the old one, so a player still counts once. Why: a wrong press happens, and before, only a new game could undo it. Without a new vote the old one stays. Without a rewind the first vote counts, also when a second one comes from another tab. A vote that failed on the page is no first vote: the page asks again, so the next pick counts, also when the server did save the lost one.
 - **The rewind plays the drive itself backwards,** a bit faster and at most 2.6 seconds, with one soft sound. Why: every kind of question then goes back the way it came, with no second set of motions. With less motion it cuts back.
 - **An answer counts at once,** also while the trolley still drives to the question: the card shows it, and the trolley arrives first. Why: a quick tap got lost with no sign.
 - **A slow or failed vote:** the results come at the hit. With no answer by then, the game says “Saving your vote…”, and after 15 seconds the player can pick again.
@@ -33,7 +33,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **A new dilemma is saved without a transaction too.** When its options fail, it goes again. Only the seed uses a transaction, because nobody votes then.
 - **SQLite, not MySQL.** Why: one small app on one server. It saves over 1,000 votes a second, and there is no second server to run and pay for. MySQL only if more than one server must share the votes.
 - **No account.** A random ID in a cookie keeps the answers, and it comes with the first vote. Accepted: when the answer to the very first vote gets lost, that vote stays, and the next try counts as a new player. A browser that blocks cookies is a new player at each vote, so there a rewind adds a vote.
-- **“Play again” deletes the answers and the cookie.** A player who stops halfway does it with the button on “What we save”. The delete waits for a vote that is still on its way (`client/src/api.js`). Why: the server saved that vote after the delete.
+- **“Play again” deletes the answers and the cookie.** A player who stops halfway does it with the button on “What we save”. The delete waits for a vote that is still on its way, and a new vote waits for the delete (`client/src/api.js`). Why: the server saved the old vote after the delete, or deleted the new one with the others. Accepted: with two tabs, one can delete while the vote of the other one is on its way. That vote then stays in the counts under an ID that no browser has any more. Why: it takes two tabs and a slow line in the same second, and the vote says nothing about anyone.
 - **60 votes a minute and 300 an hour for each IP address.** Why: a script without a cookie is a new player on each request. A school class behind one address shares the limit: raise it if one ever hits it.
 - **20 wrong admin passwords in 15 minutes,** for each address, or for each browser that logged in before. Why: without the second part, others could lock the admin out.
 - **A logout ends the admin session on every device.** The logout time is only in memory, so after a restart an old token works until it expires. Accepted.
@@ -43,6 +43,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **A realistic miniature of painted wood:** a toy with real weight, and everything touches the ground. A flat drawing and a 3D scene were tried, and painted pictures feel better.
 - **The page is white and black,** real white and not cream. The colors of the scene are the only ones on it. Red only means danger, but toys may be red. The car is purple, because no trolley has that color.
+- **After a flip of the theme switch the page changes at once, and the scene when its pictures are there.** Until then it keeps the old light. Why: on a weak line the land was a white field, and a day in a dark page looks better than that. Not picked: load both modes from the start, because it doubles the pictures of a visit.
 - **Day and night are one design:** what is black by day is white at night. The night pictures come from the day ones, so no hue can drift.
 - **The rim of a part says what it is.** Black: press it. Gray: read it. Wide and black: your pick. Why: every part has the same shape, so a sign would look like a button.
 - **A form says everything in one line, with its room there from the start.** Why: a sign pushes the button down, or leaves a hole while there is no message.
@@ -118,7 +119,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 
 - **The answers are in the link itself,** as a few letters and digits after the `#`, the part that a browser never sends to a server. Why: no account, no name and no new table. Accepted: somebody who reads the code can read the answers before playing.
 - **Each question has its own place in the link** (`linkKeys.js`), and the list only grows. Why: the order and the questions may change, and an old link must not say something wrong. Not picked: a version for the whole set, because one new question would end every link. A question from the admin page has no key, so it does not count.
-- **Two letters check the others,** so a link that a chat cut is refused, and never shown as other answers.
+- **The link says how many letters it has, and two more letters check the others,** so a link that a chat cut or changed is refused, and never shown as other answers. Why both: the check alone let 1 of 729 cut links through.
 - **The biggest fights are about your own people first,** then where one of the two is the most alone. Why: your mom is a better fight than three strangers, and this needs no list of questions.
 - **The texts come from the labels of the tracks:** “You hit the stranger to save your ex's car.” So a new question needs no text of its own.
 - **The photo goes out with this link too,** and the text says so. Why: who laughs at the photo wants to play, and then there is somebody to play against. Without a starter question to compare, it is the front page.

@@ -7,8 +7,10 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./styles/index.css";
 import { ignoreHeldEnter } from "./browser/ignoreHeldEnter.js";
 import { sinkOnEnter } from "./browser/sinkOnEnter.js";
+import { watchPictures } from "./components/scene/pictures/missingPictures.js";
 import { startSounds } from "./sounds.js";
 
+watchPictures();
 sinkOnEnter();
 ignoreHeldEnter();
 startSounds();

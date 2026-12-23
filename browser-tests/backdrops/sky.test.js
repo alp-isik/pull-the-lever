@@ -134,6 +134,8 @@ test("with reduced motion the sun and the moon change at once, and the clouds st
       .evaluateAll((clouds) => clouds.map((cloud) => cloud.getBoundingClientRect().left));
   const before = await getClouds();
   await flip();
+  // The scene turns when its pictures of the night are there, and then in one step.
+  await page.waitForFunction(() => document.documentElement.dataset.pictures === "night");
   assert.equal(await getLight("sun"), null);
   assert.ok(await getLight("moon"));
   await page.waitForTimeout(500);
