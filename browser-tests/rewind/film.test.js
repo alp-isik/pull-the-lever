@@ -97,7 +97,10 @@ for (const [name, { side, ...tracks }] of Object.entries(QUESTIONS)) {
     await getAnswer(page, side).click();
     await waitForDrive(page);
     // The faces of the vote come in the first moments, on a clock of their own.
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => {
+      const isFace = ({ transitionProperty }) => transitionProperty === "--picture";
+      return !document.getAnimations().some(isFace);
+    });
     // drivenMs: how long the drive took when the film runs back, or null when it runs forward.
     const readFilm = (drivenMs) =>
       page.evaluate((drivenMs) => {
