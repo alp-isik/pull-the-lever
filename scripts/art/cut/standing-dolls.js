@@ -12,6 +12,7 @@ export async function standUpDolls({
   first,
   gap,
   dolls,
+  clothesLead,
   paints,
   pxPerUnit,
   quality,
@@ -26,8 +27,6 @@ export async function standUpDolls({
   // how soft the change is. The blood never reaches further in.
   const MIRROR_FROM = 0.66;
   const MIRROR_SOFT = 0.1;
-  // As in cutDolls: more than the light green of the clothes.
-  const CLOTHES_LEAD = 110;
 
   // The row of the middle line: where the two sides of the doll look the most alike.
   function findMiddle({ data, width, height }) {
@@ -99,7 +98,7 @@ export async function standUpDolls({
     return { top, bottom };
   }
 
-  const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
+  const sheet = keyGreen(await load(url), false, clothesLead);
   repaint(sheet, paints);
   const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
   const boxes = findBoxes(sheet.width, sheet.height, isSolid, gap).slice(first);

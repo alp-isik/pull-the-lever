@@ -16,6 +16,7 @@ export async function cutDolls({
   deadUnitsPerPixel,
   pxPerUnit,
   edgeBand,
+  clothesLead,
   paints,
   quality,
   helpers,
@@ -27,8 +28,6 @@ export async function cutDolls({
   // surely its head.
   const MARGIN = 2;
   const HEAD_SHARE = 0.3;
-  // The light spots on the green clothes have a green lead of up to about 100 (keyGreen).
-  const CLOTHES_LEAD = 110;
 
   // Where the head starts and ends across the doll: in columns for a living doll, in rows for a dead
   // one, whose head is on the left.
@@ -71,7 +70,7 @@ export async function cutDolls({
 
   const sheets = {};
   for (const [state, url] of Object.entries(urls)) {
-    const sheet = keyGreen(await load(url), false, CLOTHES_LEAD);
+    const sheet = keyGreen(await load(url), false, clothesLead);
     repaint(sheet, paints);
     const isSolid = (x, y) => sheet.pixels[(y * sheet.width + x) * 4 + 3] > 40;
     const start = first[state] ?? 0;

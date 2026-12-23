@@ -40,7 +40,7 @@ import {
   NIGHT_LAND,
   SKIN_PAINTS,
 } from "./palette.js";
-import { DOLL_GROUPS } from "./sheet-map/dolls.js";
+import { CLOTHES_LEAD, DOLL_GROUPS } from "./sheet-map/dolls.js";
 import { GRASS_BLADES, GRASS_STRIPS, GROUND, TRACK_SHADE } from "./sheet-map/grass.js";
 import { PLANT_GROUND, PLANT_PX_PER_UNIT, PLANT_SHEET } from "./sheet-map/plants.js";
 import {
@@ -77,6 +77,11 @@ function saveImage(name, base64) {
 function saveSprite(name, base64, size) {
   saveImage(name, base64);
   sizes.sprites[name] = size;
+}
+
+// Every size in sizes.json is in pixels at PX_PER_UNIT. Some pictures have more pixels than that.
+function toSavedSize(pixels, pxPerUnit) {
+  return Math.round((pixels * PX_PER_UNIT * 10) / pxPerUnit) / 10;
 }
 
 // The day and the night picture of one thing, with the same size.
@@ -131,10 +136,9 @@ async function makeSky(page) {
       helpers,
     });
     for (const { name, base64, size } of pictures) {
-      // Every size is in pixels at PX_PER_UNIT. These pictures have more pixels than that.
       saveSprite(`sky/${name}`, base64, {
-        width: Math.round((size.width * PX_PER_UNIT * 10) / SKY_PX_PER_UNIT) / 10,
-        height: Math.round((size.height * PX_PER_UNIT * 10) / SKY_PX_PER_UNIT) / 10,
+        width: toSavedSize(size.width, SKY_PX_PER_UNIT),
+        height: toSavedSize(size.height, SKY_PX_PER_UNIT),
       });
     }
   }
@@ -153,11 +157,7 @@ async function makePlants(page, middleGrass) {
     helpers,
   });
   for (const { name, day, night, size } of plants) {
-    // Every size is in pixels at PX_PER_UNIT. These pictures have more pixels than that.
-    const toSize = ([key, pixels]) => [
-      key,
-      Math.round((pixels * PX_PER_UNIT * 10) / PLANT_PX_PER_UNIT) / 10,
-    ];
+    const toSize = ([key, pixels]) => [key, toSavedSize(pixels, PLANT_PX_PER_UNIT)];
     saveDayAndNight(`plants/${name}`, {
       day,
       night,
@@ -290,6 +290,7 @@ async function makeDolls(page) {
       deadUnitsPerPixel: deadUnitsPerPixel ?? null,
       pxPerUnit: PX_PER_UNIT,
       edgeBand: EDGE_BAND,
+      clothesLead: CLOTHES_LEAD,
       paints,
       quality: DOLL_QUALITY,
       helpers,
@@ -309,6 +310,7 @@ async function makeDolls(page) {
         length: (dolls[index].dead.size.width - 4) / PX_PER_UNIT,
         hasBlood: !bloodless.includes(name),
       })),
+      clothesLead: CLOTHES_LEAD,
       paints,
       pxPerUnit: STANDING_PX_PER_UNIT,
       quality: DOLL_QUALITY,
@@ -316,10 +318,10 @@ async function makeDolls(page) {
     });
     names.forEach((name, index) => {
       const { base64, width, height } = standing[index];
-      // Every size is in pixels at PX_PER_UNIT. This picture has more pixels than that.
+      // Its size comes in units, so one pixel for each unit.
       saveSprite(`dolls/${folder}/${name}/standing`, base64, {
-        width: Math.round(width * PX_PER_UNIT * 10) / 10,
-        height: Math.round(height * PX_PER_UNIT * 10) / 10,
+        width: toSavedSize(width, 1),
+        height: toSavedSize(height, 1),
       });
     });
   }

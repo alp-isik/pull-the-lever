@@ -1,5 +1,9 @@
 // The sheets with the dolls (cut/dolls.js).
 
+// The light spots on the green clothes beat red and blue by up to about 100, so the green around a doll must
+// beat them by more than this (keyGreen in tools/sheet-tools.js).
+export const CLOTHES_LEAD = 110;
+
 // The dolls: for each group one sheet for each picture, with the same dolls in reading order.
 // folder: "tied" for the people on a track, who lie across the rails, or "untied" for the player at the
 // lever and the passengers in the tram, who stand. An untied doll also has the steps of its hands.
