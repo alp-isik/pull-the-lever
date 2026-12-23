@@ -205,4 +205,4 @@ How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the
 - A trolley-problem voting game with React, Express and SQLite, people tied to a drawn track, and a light and a dark mode.
 - It became a closed game: only the admin adds dilemmas, and players send ideas.
 
-The long version of this devlog, with every detail, is in the git history: `git show 87995bb:devlog/README.md`.
+The long version of this devlog, with every detail, is in the git history: `git show c5102e5:devlog/README.md`.
