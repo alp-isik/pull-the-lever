@@ -24,13 +24,18 @@ async function request(path, options = {}) {
     throw new Error(SERVER_DOWN_MESSAGE);
   }
 
-  if (!response.ok) {
-    // The status lets a page act on the kind of error, for example show the login form on a 401.
-    const error = new Error(data.error);
-    error.status = response.status;
-    throw error;
+  if (response.ok) {
+    return data;
   }
-  return data;
+  // Every error of our server has a text (server/src/errors.js). Without one, the host answered for it, for example
+  // while the server starts again. Then the status says nothing about the request.
+  if (typeof data?.error !== "string") {
+    throw new Error(SERVER_DOWN_MESSAGE);
+  }
+  // The status lets a page act on the kind of error, for example show the login form on a 401.
+  const error = new Error(data.error);
+  error.status = response.status;
+  throw error;
 }
 
 function sendJson(method, path, body) {

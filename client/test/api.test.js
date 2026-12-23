@@ -51,6 +51,22 @@ test("an error from our server keeps its message and its status", async () => {
   expect(error).toMatchObject({ message: "Wait a minute.", status: 429 });
 });
 
+// A host answers for the server when that is down or starts again, in its own form.
+test.each([
+  [502, '{"status":"error","code":502,"message":"Application failed to respond"}'],
+  [404, '{"message":"Not found"}'],
+  [401, '{"error":{"code":"unauthorized"}}'],
+  [503, "null"],
+])(
+  "an error that is not from our server, %i %s: our message, and no status",
+  async (status, body) => {
+    await startServer((req, res) => res.writeHead(status).end(body));
+    const error = await getDilemmas().catch((reason) => reason);
+    expect(error.message).toBe(SERVER_DOWN);
+    expect(error.status).toBeUndefined();
+  },
+);
+
 // What public/early.js leaves for the app: the list, or null when its request failed.
 test("the first call takes the early list, and the next one asks the server", async () => {
   await startServer((req, res) => res.end('["from the server"]'));

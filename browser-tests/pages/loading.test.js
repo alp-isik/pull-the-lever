@@ -2,6 +2,7 @@
 // server that is slow, down or not ours.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { makeFriendPath } from "../../client/src/components/friend/friendLink.js";
 import { holdRequests } from "../helpers/steps.js";
 import {
   browser,
@@ -50,6 +51,28 @@ test("an answer that is not from our server shows the error, not a white page", 
   await page.goto(`${origin}/play`);
   await card("Try again").waitFor();
   assert.match(await page.locator("main").innerText(), /Could not reach the server/);
+});
+
+// The host answers for the server while that is down or starts again: JSON, but not ours.
+test("a server that is down behind its host shows the error on every page that loads something", async () => {
+  await openPage("/");
+  await page.route("**/api/**", (route) =>
+    route.fulfill({
+      status: 502,
+      json: { status: "error", message: "Application failed to respond" },
+    }),
+  );
+  const seenError = page.locator("main").getByText("Could not reach the server.");
+  const friendLink = makeFriendPath("ask", new Map([["classic", 1]]));
+  for (const path of ["/play", friendLink]) {
+    await page.goto(`${origin}${path}`);
+    await seenError.waitFor();
+    await card("Try again").waitFor();
+  }
+  await page.goto(`${origin}/suggest`);
+  await page.getByLabel("Your idea").fill("My cat, or five cats?");
+  await card("Send it").click();
+  await seenError.waitFor();
 });
 
 // What a page has loaded over the network, as { url, isBeforeApp }. The app runs when the browser has read the page to
