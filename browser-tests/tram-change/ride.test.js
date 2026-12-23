@@ -336,6 +336,7 @@ for (const [when, waitMs] of [
     await waitForStart();
     await page.waitForTimeout(waitMs);
     await page.getByRole("link", { name: "Play", exact: true }).click();
+    await getAnswer(page, "top").waitFor();
     await getButton().waitFor();
     assert.deepEqual(await getTrams(), [CITIES[1]]);
     isAlone(await countRiders());

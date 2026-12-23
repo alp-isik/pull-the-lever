@@ -61,7 +61,7 @@ They play the built game in Google Chrome, with a database in memory. Run `npm r
 | `npm run test:photo`     | The group photo of the end screen, and the picture to share.                                                                           |
 | `npm run test:sounds`    | Which sound starts and when, the volume, and a game without its sound files. Chrome is muted.                                          |
 
-GitHub runs the audit of the packages, the lint, the Prettier check, the tests, the build, `test:vote` and `test:pages` on each pull request, and on each push to `main` that changes more than docs (`.github/workflows/test.yml`).
+GitHub runs the audit of the packages, the lint, the Prettier check, the tests, the build, `test:vote` and `test:pages` on each pull request, and on each push to `main` that changes more than docs (`.github/workflows/test.yml`). Once a night, when code changed since the last good run, it plays all the browser tests, split over 10 runners, and what failed gets two more tries (`.github/workflows/browser-tests.yml`). The button “Run workflow” in the Actions tab starts them by hand.
 
 ## Production
 

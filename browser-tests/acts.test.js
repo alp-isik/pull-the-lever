@@ -97,6 +97,15 @@ function getFaces(page, side) {
   return page.evaluate(getFacesInPage, side);
 }
 
+// The pictures of a face come one after the other, and a busy computer takes longer for them.
+async function waitForFace(page, side, face) {
+  const end = Date.now() + 1000;
+  while ((await getFaces(page, side)) !== face) {
+    assert.ok(Date.now() < end, `${await getFaces(page, side)}, not ${face}`);
+    await page.waitForTimeout(20);
+  }
+}
+
 // Notes every face of the people on these tracks, from now on.
 async function recordFaces(page, sides = ["bottom"]) {
   await page.evaluate(
@@ -190,8 +199,12 @@ for (const { key, index, face } of [
       await waitForPictures(page);
       await getAnswer(page, side).click();
       await waitForDrive(page);
-      await page.waitForTimeout(150);
-      assert.equal(await getFaces(page, "bottom"), side === "bottom" ? "watching" : face);
+      if (side === "bottom") {
+        await waitForFace(page, "bottom", "watching");
+      } else {
+        await page.waitForTimeout(150);
+        assert.equal(await getFaces(page, "bottom"), face);
+      }
       await page.getByRole("button", { name: /Next dilemma/ }).waitFor();
       await page.waitForTimeout(500);
       if (side === "top") {
