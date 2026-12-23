@@ -21,7 +21,7 @@ The shares in the pictures come from demo votes, not from real players.
 
 ## Interesting in the code
 
-- **Votes at the same moment are safe.** A unique key in the database blocks a second vote, with no transaction, because on SQLite parallel transactions locked each other ([results.js](server/src/services/results.js), [its test](server/test/parallel-votes.test.js)).
+- **Votes at the same moment are safe.** A unique key in the database blocks a second vote, with no transaction, because on SQLite parallel transactions locked each other ([votes.js](server/src/services/votes.js), [its test](server/test/parallel-votes.test.js)).
 - **It is measured, not guessed.** With 100 players who vote at once, the server answers 1,200 votes a second on one PC, 5 times as many as before, and no vote is lost ([Speed](docs/speed.md)).
 - **Players need no account.** A random ID in a cookie keeps their answers, and it comes only with the first vote ([playerCookie.js](server/src/playerCookie.js)).
 - **Smooth motion.** The trolley's whole drive is worked out when the page loads, and moves only `transform` and `opacity`, so the browser can play it off the main thread ([drive.js](client/src/components/scene/motion/drive.js)).

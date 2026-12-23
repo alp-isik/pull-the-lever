@@ -157,6 +157,12 @@ export function changeVote(playerId, dilemmaId, optionId) {
   return saveAndCount(replaceVote, playerId, dilemmaId, optionId);
 }
 
+// Return a Map of dilemma ID -> the option ID this player picked.
+export async function findPicksByPlayer(playerId) {
+  const votes = await Vote.findAll({ where: { playerId }, raw: true });
+  return new Map(votes.map((vote) => [vote.dilemmaId, vote.optionId]));
+}
+
 export async function deleteVotesOfPlayer(playerId) {
   await Vote.destroy({ where: { playerId } });
 }

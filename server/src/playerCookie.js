@@ -1,7 +1,8 @@
 // Players do not log in. At the first vote, the browser gets a random ID in a cookie, and the votes are
 // saved under it. Who only reads gets no cookie.
 import crypto from "node:crypto";
-import { cookieOptions, ONE_YEAR } from "./cookies.js";
+import { cookieOptions } from "./cookies.js";
+import { ONE_YEAR } from "./times.js";
 
 const PLAYER_COOKIE = "playerId";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

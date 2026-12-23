@@ -1,5 +1,5 @@
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
-import { ONE_HOUR } from "../cookies.js";
+import { ONE_HOUR } from "../times.js";
 import { getKnownBrowserId } from "./admin.js";
 
 const ONE_MINUTE = ONE_HOUR / 60;

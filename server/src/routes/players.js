@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { forgetPlayer, readPlayerId } from "../playerCookie.js";
-import { deleteVotesOfPlayer, getPlayerSummary } from "../services/results.js";
+import { deleteVotesOfPlayer, getPlayerSummary } from "../services/votes.js";
 
 const router = Router();
 

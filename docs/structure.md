@@ -75,10 +75,11 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 | `config.js`                        | Every setting from `.env`.                                                                                                                               |
 | `clientFiles.js`                   | Serves the built client.                                                                                                                                 |
 | `routes/`                          | One file for each group of endpoints: read the request, check it, call a service, answer.                                                                |
-| `services/`                        | The rules of the game: the dilemmas, the votes and their results (`results.js`), the ideas and the reports.                                              |
+| `services/`                        | The rules of the game: the dilemmas, the votes and their results (`votes.js`), the ideas and the reports.                                                |
 | `middleware/`                      | The admin login, and the rate limits.                                                                                                                    |
 | `validation.js`, `errors.js`       | The input checks, and what the client gets when something goes wrong.                                                                                    |
 | `cookies.js`, `playerCookie.js`    | The settings of every cookie, and the random ID of a player.                                                                                             |
+| `times.js`                         | An hour and a year, for the cookies and the rate limits.                                                                                                 |
 | `models/`                          | The tables.                                                                                                                                              |
 | `db/`                              | The connection, the starter dilemmas with the lines about their answers (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
 | `shared/` (at the top of the repo) | The text limits and the paths of the pages, for the client and the server.                                                                               |

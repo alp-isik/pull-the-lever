@@ -1,6 +1,6 @@
 // "with { type: 'json' }" tells Node to load the file as JSON data, not as code.
 import starterDilemmas from "../db/dilemmas.json" with { type: "json" };
-import { Dilemma, Option, Vote } from "../models/index.js";
+import { Dilemma, Option } from "../models/index.js";
 import { deleteRow } from "./rows.js";
 
 // Sort a dilemma's options so the top track's option comes first.
@@ -61,7 +61,7 @@ function isSameTrack(option, track) {
 // another question: it loses both, because the end screen and the credit are about the old one.
 // The text and the labels must be clean already, like in createDilemma.
 // No transaction: on SQLite it opens a second connection, and a vote at the same moment then
-// fails on the lock (see saveFirstVote in results.js).
+// fails on the lock (see saveFirstVote in votes.js).
 // Return null if the dilemma does not exist, also when the admin deleted it during the edit.
 export async function updateDilemma(dilemmaId, text, doNothing, pullTheLever) {
   const dilemma = await findDilemma(dilemmaId);
@@ -122,10 +122,4 @@ export async function findAllDilemmas() {
 // Return false if the dilemma does not exist.
 export async function deleteDilemma(dilemmaId) {
   return deleteRow(Dilemma, dilemmaId);
-}
-
-// Return a Map of dilemma ID -> the option ID this player picked.
-export async function findPicksByPlayer(playerId) {
-  const votes = await Vote.findAll({ where: { playerId }, raw: true });
-  return new Map(votes.map((vote) => [vote.dilemmaId, vote.optionId]));
 }

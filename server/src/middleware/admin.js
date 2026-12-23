@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import config from "../config.js";
-import { cookieOptions, ONE_HOUR, ONE_YEAR } from "../cookies.js";
+import { cookieOptions } from "../cookies.js";
 import { httpError } from "../errors.js";
+import { ONE_HOUR, ONE_YEAR } from "../times.js";
 
 const ADMIN_COOKIE = "adminToken";
 const SESSION_HOURS = 8;

@@ -2,8 +2,8 @@ import { Router } from "express";
 import { httpError } from "../errors.js";
 import { hourlyVoteLimit, voteLimit } from "../middleware/rateLimits.js";
 import { readPlayerId, startPlayer } from "../playerCookie.js";
-import { findAllDilemmas, findPicksByPlayer, toDilemmaJson } from "../services/dilemmas.js";
-import { castVote, changeVote } from "../services/results.js";
+import { findAllDilemmas, toDilemmaJson } from "../services/dilemmas.js";
+import { castVote, changeVote, findPicksByPlayer } from "../services/votes.js";
 import { parseId } from "../validation.js";
 
 const router = Router();
