@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { pageTexts } from "../../../shared/pageTexts.js";
 import {
   deleteDilemma,
   deleteReport,
@@ -56,7 +57,7 @@ export default function AdminPage() {
   const loginHeadingRef = useRef(null);
   const adminHeadingRef = useRef(null);
 
-  usePageTitle("Admin");
+  usePageTitle(pageTexts.admin.title);
 
   function showLoginForm() {
     flushSync(() => setIsAdmin(false));

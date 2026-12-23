@@ -5,6 +5,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
+import { replacePart } from "./replacePart.js";
 
 const EMPTY_ROOT = '<div id="root"></div>';
 const THEME_SCRIPT = '<script src="/theme.js"></script>';
@@ -29,15 +30,6 @@ async function drawFrontPage(clientFolder) {
     await vite.close();
     delete globalThis.window;
   }
-}
-
-// part: a text or a pattern that must be in the page.
-function replacePart(page, part, newText) {
-  const newPage = page.replace(part, () => newText);
-  if (newPage === page) {
-    throw new Error(`index.html has no ${part} for the front page.`);
-  }
-  return newPage;
 }
 
 export default function frontPage() {

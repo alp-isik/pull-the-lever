@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { pageTexts } from "../../../shared/pageTexts.js";
 import { changeVote, getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
 import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
@@ -95,7 +96,7 @@ export default function PlayPage() {
   const nextButtonRef = useRef(null);
 
   const isFinished = dilemmas !== null && dilemmas.length > 0 && currentIndex >= dilemmas.length;
-  usePageTitle(isFinished ? "Your results" : "Play");
+  usePageTitle(isFinished ? "Your results" : pageTexts.play.title);
 
   function loadDilemmas() {
     return getDilemmas()

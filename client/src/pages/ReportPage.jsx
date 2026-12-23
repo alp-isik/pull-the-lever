@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { MAX_REPORT_LENGTH } from "../../../shared/limits.js";
+import { pageTexts } from "../../../shared/pageTexts.js";
 import { sendReport } from "../api.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import TextForm from "../components/forms/TextForm.jsx";
@@ -14,7 +15,7 @@ export default function ReportPage() {
   // Read once, so what the player sees is what the page sends, also after a resize.
   const [facts] = useState(() => collectReportFacts(location.state?.from));
 
-  usePageTitle("Report a problem");
+  usePageTitle(pageTexts.report.title);
 
   return (
     <TextPage

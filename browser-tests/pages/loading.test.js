@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeFriendPath } from "../../client/src/components/friend/friendLink.js";
+import { pagePaths } from "../../shared/pagePaths.js";
 import { PHONE } from "../helpers/screens.js";
 import { holdRequests } from "../helpers/steps.js";
 import {
@@ -213,4 +214,19 @@ test("a player who leaves during a vote on a removed dilemma stays on the other 
   await answered;
   await page.waitForTimeout(200);
   assert.equal(await getFocusedText(), "Suggest a dilemma");
+});
+
+test("each page has its own title and description before the app is there", async () => {
+  await openPage("/");
+  const addresses = [...Object.values(pagePaths), "/nope"];
+  const descriptions = new Set();
+  for (const address of addresses) {
+    const html = await (await page.request.get(`${origin}${address}`)).text();
+    const [, title] = html.match(/<title>([^<]+)<\/title>/);
+    descriptions.add(html.match(/<meta name="description" content="([^"]+)"/)[1]);
+    await page.goto(`${origin}${address}`);
+    await page.locator("main h1").first().waitFor();
+    assert.equal(await page.title(), title, address);
+  }
+  assert.equal(descriptions.size, addresses.length);
 });

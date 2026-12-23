@@ -6,9 +6,6 @@ import express from "express";
 import { pagePaths } from "../../shared/pagePaths.js";
 import config from "./config.js";
 
-// The pages of the React app, such as "/play". They get index.html with status 200.
-const clientPages = Object.values(pagePaths);
-
 // A page route such as /play has no file extension. A file such as /assets/app.js has one.
 function isPageRoute(req) {
   if (path.extname(req.path) === "") {
@@ -56,19 +53,20 @@ export function serveClientFiles(app) {
   app.use(express.static(config.clientBuildFolder, { index: false }));
 
   // React shows the page. Express also matches a page with a trailing slash, as React Router does.
-  // The front page has its texts in the HTML already (client/vite-plugins/front-page.js).
-  app.get(pagePaths.home, (req, res) => {
-    sendPage(res, 200, "front-page.html");
-  });
-  app.get(clientPages, (req, res) => {
-    sendPage(res, 200, "index.html");
-  });
+  // The front page has its texts in the HTML already (client/vite-plugins/front-page.js), and each other page its
+  // title and description (client/vite-plugins/page-texts.js).
+  for (const [name, address] of Object.entries(pagePaths)) {
+    const fileName = name === "home" ? "front-page.html" : `${name}.html`;
+    app.get(address, (req, res) => {
+      sendPage(res, 200, fileName);
+    });
+  }
   // Any other page does not exist: React shows its not-found page, with status 404.
   // A missing file gets a plain 404, not the page.
   app.get("/{*path}", (req, res, next) => {
     if (!isPageRoute(req)) {
       return next();
     }
-    sendPage(res, 404, "index.html");
+    sendPage(res, 404, "notFound.html");
   });
 }

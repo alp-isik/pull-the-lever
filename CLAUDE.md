@@ -9,7 +9,7 @@ Read [docs/structure.md](docs/structure.md) first: the folders, the words in the
 - Shared Tailwind classes go in `client/src/styles/classes.js`. Do not write a new button style in a page. Tailwind also reads the comments: a word such as "ring" there makes a class.
 - Game logic goes in `server/src/services/`. Route files only read the request, check it, call a service and send the response.
 - Throw `httpError(status, message)` for client errors. Express 5 sends errors from async routes to the error handler.
-- What the client and the server both need is in `shared/`: the text limits and the page paths.
+- What the client and the server both need is in `shared/`: the text limits, and the paths and titles of the pages.
 - No transaction around a vote: see [docs/decisions.md](docs/decisions.md#votes-and-players).
 - `demo-pages.json` has the app's main pages, for a live demo. Change it when a page is added, moved or removed.
 

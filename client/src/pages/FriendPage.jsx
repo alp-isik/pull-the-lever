@@ -2,6 +2,7 @@
 // and it says only that a friend asks: the game is played blind. After that, it compares the two.
 import { useEffect, useEffectEvent, useState } from "react";
 import { useLocation } from "react-router";
+import { pageTexts } from "../../../shared/pageTexts.js";
 import { getDilemmas, getPlayerSummary } from "../api.js";
 import { passFocusToHeading } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
@@ -20,7 +21,7 @@ const steps = [
 ];
 
 export default function FriendPage() {
-  usePageTitle("You and your friend");
+  usePageTitle(pageTexts.friend.title);
   const { hash } = useLocation();
   const friend = readFriendLink(hash);
   if (!friend) {

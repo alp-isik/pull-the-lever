@@ -1,3 +1,4 @@
+import { pageTexts } from "../../../shared/pageTexts.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import DeleteMyAnswers from "../components/delete/DeleteMyAnswers.jsx";
 import TextPage from "../components/layout/TextPage.jsx";
@@ -34,7 +35,7 @@ const parts = [
 ];
 
 export default function PrivacyPage() {
-  usePageTitle("What we save");
+  usePageTitle(pageTexts.privacy.title);
 
   return (
     <TextPage

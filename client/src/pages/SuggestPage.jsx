@@ -1,4 +1,5 @@
 import { MAX_SUGGESTION_LENGTH } from "../../../shared/limits.js";
+import { pageTexts } from "../../../shared/pageTexts.js";
 import { sendSuggestion } from "../api.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import GoodQuestion from "../components/forms/GoodQuestion.jsx";
@@ -7,7 +8,7 @@ import TextPage from "../components/layout/TextPage.jsx";
 
 // Players send ideas in their own words. The admin reads them and may turn one into a dilemma.
 export default function SuggestPage() {
-  usePageTitle("Suggest a dilemma");
+  usePageTitle(pageTexts.suggest.title);
 
   return (
     <TextPage

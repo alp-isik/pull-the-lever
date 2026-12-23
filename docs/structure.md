@@ -42,7 +42,7 @@ Paths in this part are inside `client/`.
 | `src/browser/`                | Small helpers around the page: the storage, the focus after a new page, texts for screen readers, day or night.                                        |
 | `src/assets/`                 | The pictures and the sounds. Scripts make the pictures: see [the art](art.md).                                                                         |
 | `public/`                     | The icons, and two scripts that run before the app: `theme.js` (day or night) and `early.js` (asks for the first data and pictures of the Play page).  |
-| `vite-plugins/`               | What the build adds: the front page as ready HTML (`front-page.js`), and the addresses for `early.js` (`backdrop-links.js`).                           |
+| `vite-plugins/`               | What the build adds: the drawn front page (`front-page.js`), the title of each page (`page-texts.js`), links for `early.js` (`backdrop-links.js`).     |
 
 ### The scene
 
@@ -83,7 +83,7 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 | `times.js`                         | An hour and a year, for the cookies and the rate limits.                                                                                                 |
 | `models/`                          | The tables.                                                                                                                                              |
 | `db/`                              | The connection, the starter dilemmas with the lines about their answers (`dilemmas.json`) and the scripts that put them, or demo votes, in the database. |
-| `shared/` (at the top of the repo) | The text limits and the paths of the pages, for the client and the server.                                                                               |
+| `shared/` (at the top of the repo) | The text limits, and the paths and titles of the pages, for the client and the server.                                                                   |
 
 ## The tests
 
@@ -112,4 +112,4 @@ Paths in this part are inside `server/src/`. A request goes through `app.js` > `
 - **a button or a sign:** `styles/classes.js` and `styles/toy.css`.
 - **the speed of the tram:** `stagings.js` (how fast on each route) and `motion/timing.js` (how it speeds up and brakes). The times of the ride: `ride/rideTimes.js`.
 - **what a player may send:** `shared/limits.js` and `server/src/validation.js`.
-- **a page:** `client/src/App.jsx`, `shared/pagePaths.js` and `demo-pages.json`.
+- **a page:** `client/src/App.jsx`, `shared/pagePaths.js`, `shared/pageTexts.js` and `demo-pages.json`.
