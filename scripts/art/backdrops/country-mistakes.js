@@ -11,10 +11,9 @@ import {
   isInWater,
   isOnFront,
 } from "./country-ground.js";
+import { FREE_EDGE } from "./country-land.js";
 import { PATH_FLATNESS, PATH_WIDTH } from "./country.js";
 
-// The outer edges are the same in all tiles of all places, so nothing stands there.
-const FREE_EDGE = 90;
 // The wall stands in front of the land from here on.
 const LAST_ROW = 240;
 // A thing stands this far under the line where its hill starts, at least.
@@ -43,6 +42,17 @@ function getFeet({ left, right, base, fact }) {
   const middle = (left + right) / 2;
   const half = ((right - left) / 2) * (fact.ground ?? 0.92);
   return [middle - half, middle, middle + half].map((x) => [x, base]);
+}
+
+// Spots along the whole way of a path, not only its points.
+function getSpots({ points }) {
+  return points.slice(1).flatMap(([x1, y1], index) => {
+    const [x0, y0] = points[index];
+    return Array.from({ length: 8 }, (_, step) => {
+      const share = (step + 1) / 8;
+      return [x0 + (x1 - x0) * share, y0 + (y1 - y0) * share];
+    });
+  });
 }
 
 // tile: from layOutCountryTile. Returns a text for each mistake, with the name and the place of the toy.
@@ -133,18 +143,11 @@ export function findCountryMistakes({ ground, fields, water, paths, toys }) {
       );
       if (!meets) sayPath(path, "ends in the grass");
     }
-    // Along the whole way, not only at its points.
-    for (let index = 1; index < path.points.length; index++) {
-      const [x0, y0] = path.points[index - 1];
-      const [x1, y1] = path.points[index];
-      for (let step = 1; step <= 8; step++) {
-        const spot = [x0 + ((x1 - x0) * step) / 8, y0 + ((y1 - y0) * step) / 8];
-        if (isOnField(spot))
-          return [...mistakes, `path at ${spot.map(Math.round)}: runs over a field`];
-        if (isWet(spot))
-          return [...mistakes, `path at ${spot.map(Math.round)}: runs into the water`];
-      }
-    }
+    const spots = getSpots(path);
+    const spotOnField = spots.find(isOnField);
+    if (spotOnField) mistakes.push(`path at ${spotOnField.map(Math.round)}: runs over a field`);
+    const wetSpot = spots.find(isWet);
+    if (wetSpot) mistakes.push(`path at ${wetSpot.map(Math.round)}: runs into the water`);
   }
 
   for (const field of fields) {

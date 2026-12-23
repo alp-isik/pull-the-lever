@@ -78,6 +78,13 @@ test.each([
   expect(() => layOut(tile)).toThrow(mistake);
 });
 
+test("the layout names what is wrong after a bad path too", () => {
+  const corn = { crop: "corn", far: [980, 1100, 20], near: [980, 1100, 50] };
+  const crowd = Array.from({ length: 12 }, (_, index) => ["lamb", 300 + index * 40, 236]);
+  const tile = { ...FARM, fields: [...FARM.fields, corn], toys: [...FARM.toys, ...crowd] };
+  expect(() => layOut(tile)).toThrow(/runs over a field[^]*this is a calm place/);
+});
+
 test("a path needs its house", () => {
   expect(() => layOut(withoutToy("barn"))).toThrow('A path from "barn", which is not there.');
 });

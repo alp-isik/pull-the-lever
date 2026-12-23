@@ -19,6 +19,9 @@ const RIDGE = [
   ],
 ];
 
+// The outer edges of a tile, this wide, are the same in all tiles. So nothing stands there.
+export const FREE_EDGE = 90;
+
 function readTrace(trace, x) {
   const at = Math.min(trace.length - 1.001, Math.max(0, x / TRACE_STEP));
   const index = Math.floor(at);
@@ -39,7 +42,8 @@ function readCurve(points, x) {
 // - getSkyline(x), getRidge(x): the rows where the land and the front hills start.
 // - columns: for each column of the tile, the column of the sheet it comes from, and how much lower it lies.
 export function shapeLand({ isMirrored = false, sideways = [], down = [] }) {
-  const closed = (points) => [[0, 0], [90, 0], ...points, [TILE_WIDTH - 90, 0], [TILE_WIDTH, 0]];
+  const rightEdge = TILE_WIDTH - FREE_EDGE;
+  const closed = (points) => [[0, 0], [FREE_EDGE, 0], ...points, [rightEdge, 0], [TILE_WIDTH, 0]];
   const [moves, drops] = [closed(sideways), closed(down)];
   const getSource = (x) => {
     const place = x + readCurve(moves, x);
