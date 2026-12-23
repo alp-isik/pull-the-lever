@@ -21,10 +21,14 @@ import {
 
 // The whole ride, from the click until the player is back at the lever.
 const CHANGE_MS = { least: 2900, most: 3600 };
+// The first part of the ride, in its own clock: the player is in the tram and it leaves, and it is out of sight.
+const AWAY = { leaves: 910, end: 1600 };
 // How far the tram may come forward when it leans, before it backs out, in CSS px.
 const MAX_FORWARD = 6;
-// The track is empty only for a moment, between the two trams.
-const MAX_UNSEEN_MS = 150;
+// The track is empty only for a moment, between the two trams: in the clock of the ride, and the frames in which the
+// ride stands still for its new picture. A slow computer needs longer for a frame, but not more frames.
+const MAX_UNSEEN_MS = 140;
+const MAX_STILL_FRAMES = 4;
 const SMALLEST_BUTTON = 44;
 
 test("five clicks show all five trams, in the order of the list", async () => {
@@ -216,16 +220,25 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
     await page.evaluate(() => {
       const view = document.querySelector(".scene-window").getBoundingClientRect();
       window.frames = [];
+      // The motions of the tram: away, and back with the next one.
+      window.drives = new Set();
       (function look() {
         const pictures = [
           ...document.querySelectorAll('.scene-tram-view[data-view="0"] .scene-tram-picture'),
         ];
         const { left, right, bottom } = pictures[0].getBoundingClientRect();
+        const tram = document.querySelector(".scene-tram");
+        const [drive] = tram.getAnimations();
+        if (drive) {
+          window.drives.add(drive);
+        }
         window.frames.push({
-          time: performance.now(),
+          time: document.timeline.currentTime,
+          // How far this part of the ride is, in ms. Each of the two trams has its own part.
+          clock: drive?.currentTime,
           count: pictures.length,
           city: pictures[0].href.baseVal.match(/\/tram\/([a-z]+)\//)[1],
-          opacity: Number(getComputedStyle(document.querySelector(".scene-tram")).opacity),
+          opacity: Number(getComputedStyle(tram).opacity),
           // Not yet behind the soft edge of the window.
           isSeen: right > view.left + view.width * 0.03,
           left,
@@ -248,10 +261,14 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
     assert.ok(frames.every(({ count, opacity }) => count === 1 && opacity === 1));
     const isNew = ({ city }) => city === CITIES[1];
     const change = frames.findIndex(isNew);
-    assert.ok(
-      !frames[change].isSeen && !frames[change - 1].isSeen,
-      "it changes its colors in sight",
+    // The next one starts out of sight, in the spot where the old one ended. The last frame of the old one can be a
+    // little before that spot, but its part of the ride goes to the end.
+    const [away, back] = await page.evaluate(() =>
+      [...window.drives].map((drive) => drive.effect.getKeyframes().map((pose) => pose.transform)),
     );
+    const last = frames[change - 1];
+    assert.ok(!frames[change].isSeen && away.at(-1) === back[0], "it changes its colors in sight");
+    assert.ok(last.clock + frames[change].time - last.time >= AWAY.end, "it changes too early");
     assert.ok(frames.slice(change).every(isNew));
 
     const width = frames[0].right - frames[0].left;
@@ -259,16 +276,28 @@ for (const [viewport, path] of SCREENS.flatMap((screen) => [
     const furthest = Math.max(...frames.map(({ left }) => left)) - start;
     assert.ok(furthest < MAX_FORWARD + rock, `a tram comes ${furthest} px toward the people`);
     assert.ok(Math.abs(frames.at(-1).left - start) < 1 + rock, "the new one stops somewhere else");
-    // It goes back all the way, and then only forward.
-    const lefts = frames.map(({ left }) => left);
+    // It stays in its place until the player is in it.
+    const ride = frames.filter(({ clock }) => clock !== undefined);
+    const old = ride.filter((frame) => !isNew(frame));
+    const isWaiting = ({ clock }) => clock < AWAY.leaves;
+    const isInPlace = ({ left }) => Math.abs(left - start) < MAX_FORWARD + rock;
+    assert.ok(old.filter(isWaiting).every(isInPlace), "it leaves without the player");
+    // It leans forward, goes back all the way, and the next one only comes forward.
     const wiggle = 2;
-    const back = lefts.slice(lefts.indexOf(Math.max(...lefts.slice(0, change))), change);
-    assert.ok(back.every((left, index) => index === 0 || left <= back[index - 1] + wiggle));
-    const forward = lefts.slice(change);
-    assert.ok(forward.every((left, index) => index === 0 || left >= forward[index - 1] - wiggle));
+    const isOneWay = (way) =>
+      way.every((x, index) => index === 0 || x >= Math.max(...way.slice(0, index)) - wiggle);
+    const lefts = old.filter((frame) => !isWaiting(frame)).map(({ left }) => left);
+    const wayOut = lefts.slice(lefts.indexOf(Math.max(...lefts)));
+    assert.ok(isOneWay(wayOut.map((left) => -left)), "it comes forward on its way out");
+    const wayIn = frames.slice(change).map(({ left }) => left);
+    assert.ok(isOneWay(wayIn), "the new one goes back on its way in");
     // Out of sight only for a moment.
-    const unseen = frames.filter(({ isSeen }) => !isSeen).map(({ time }) => time);
-    const unseenMs = unseen.at(-1) - unseen[0];
+    const goneAt = old.find(({ isSeen }) => !isSeen)?.clock ?? AWAY.end;
+    const backAt = ride.findLast(({ isSeen }) => !isSeen).clock;
+    const unseenMs = AWAY.end - goneAt + backAt;
     assert.ok(unseenMs < MAX_UNSEEN_MS, `no tram is there for ${unseenMs} ms`);
+    const isStill = ({ clock, isSeen }) => !isSeen && (clock === AWAY.end || clock === 0);
+    const still = ride.filter(isStill).length;
+    assert.ok(still <= MAX_STILL_FRAMES, `the ride stands still for ${still} frames`);
   });
 }
