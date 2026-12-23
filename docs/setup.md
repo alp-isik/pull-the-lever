@@ -43,7 +43,7 @@ To play on a phone in the same Wi-Fi: `npm run dev -w server`, and in a second t
 
 ### The browser tests
 
-They play the built game in Google Chrome, with a database in memory. Run `npm run build` first, and use the computer for nothing else: they measure motion. `npm run test:browser` runs all of them, in about 20 minutes: first 6 files at the same time, and then alone the ones that measure moments of the motion and the sound (`ALONE` in `scripts/run-browser-tests.js`). A test that fails only on a busy computer belongs there.
+They play the built game in Google Chrome, with a database in memory. Run `npm run build` first, and use the computer for nothing else: they measure motion. `npm run test:browser` runs all of them, in 20 to 25 minutes: first 6 files at the same time, and then alone the ones that measure moments of the motion and the sound (`ALONE` in `scripts/run-browser-tests.js`). A test that fails only on a busy computer belongs there.
 
 | Command                  | What it checks                                                                                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
