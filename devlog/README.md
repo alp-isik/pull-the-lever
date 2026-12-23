@@ -2,6 +2,14 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, clearer words
+
+- A game by the link of a friend says so, with how many are left, and at the end a closed list has every difference. “Play again” says when the comparison goes too.
+- The trolley button and the ride say what they do, and the photo and the friend link each say what goes out.
+- The first question is 60 KB lighter. When the pictures or the next trolley still take long, a quiet line says so.
+
+![Against your friend, and off to Oslo](images/2026-12-23-against-your-friend.webp)
+
 ## 2026-12-23, one look
 
 - The far trees and houses of the cities stood on the sky, and half of the waves were cut off. Now they stand on grass, and every wave is whole.
