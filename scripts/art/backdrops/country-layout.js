@@ -1,7 +1,7 @@
 // Works out where everything of the countryside stands (country.js), and refuses a tile that could not be real
 // (country-mistakes.js). It needs no picture, so the tests run it too (client/test/country.test.js).
 import { getDoor, getLine, isOnFront } from "./country-ground.js";
-import { shapeLand } from "./country-land.js";
+import { shapeLand } from "./land-shape.js";
 import { findCountryMistakes } from "./country-mistakes.js";
 
 // How big a thing is at a row of the front hills: its full size at the last of these rows, and smaller in a line up

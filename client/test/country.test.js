@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { COUNTRY, COUNTRY_TOYS } from "../../scripts/art/backdrops/country.js";
 import { layOutCountry, layOutCountryTile } from "../../scripts/art/backdrops/country-layout.js";
-import { shapeLand } from "../../scripts/art/backdrops/country-land.js";
+import { shapeLand } from "../../scripts/art/backdrops/land-shape.js";
 
 const FARM = COUNTRY[0];
 const layOut = (tile) => layOutCountryTile(tile, COUNTRY_TOYS);

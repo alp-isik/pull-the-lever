@@ -56,7 +56,7 @@ export const COUNTRY_TOYS = {
 export const PATH_WIDTH = 12;
 export const PATH_FLATNESS = 0.36;
 
-// land: see shapeLand in country-land.js.
+// land: see shapeLand in land-shape.js.
 // fields: each lies on its hill like a cloth: crop (a picture field-<crop>), and its upper and its lower edge (far, near),
 // each from one x to another, this many units under the line where the hill starts. isBehind: on the hills behind.
 // water: [name, x, row]. paths: each from the door of a house through its points. It ends at another

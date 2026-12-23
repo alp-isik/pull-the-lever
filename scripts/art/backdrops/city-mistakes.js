@@ -1,5 +1,5 @@
-// Finds what could not be real in a tile of a city: a house in the water, a boat on land, water that ends in a
-// straight cut, a bridge that does not meet the land, a toy on the wrong ground or in the wrong climate, a
+// Finds what could not be real in a tile of a city: a house in the water or on the sky, a boat on land, water that
+// ends in a straight cut, half a wave, a bridge that does not meet the land, a toy on the wrong ground or in the wrong climate, a
 // mirrored clock, the same toy twice side by side, two toys in one spot, a near thing that hides what is behind
 // it, a roof that reaches up to the sun, or a landmark behind the waiting tram. city-layout.js runs it.
 import { readFileSync } from "node:fs";
@@ -48,9 +48,9 @@ export function getSpan(row) {
   return { left: toys[0].left, right: toys.at(-1).right };
 }
 
-// rows: the placed toys, row by row, from far to near. facts, plants: see layOutTile in city-layout.js.
+// rows: the placed toys, row by row, from far to near. facts, plants, land: see layOutTile in city-layout.js.
 // Returns a text for each mistake, with the name and the place of the toy.
-export function findMistakes(rows, { facts, plants }) {
+export function findMistakes(rows, { facts, plants, land }) {
   const mistakes = [];
   const say = (toy, text) => mistakes.push(`${toy.name} at ${toy.left}: ${text}`);
   const all = rows.flat();
@@ -78,6 +78,9 @@ export function findMistakes(rows, { facts, plants }) {
   function checkGround(toy) {
     const water = waters.find((water) => !isBeside(toy, water));
     if (toy.kind === "land") {
+      if ([toy.left, toy.right].some((x) => land.getSkyline(x) > toy.base)) {
+        say(toy, "stands on the sky");
+      }
       if (water && toy.base > water.shore && !isOnSand(toy)) say(toy, "stands in the water");
       return;
     }
@@ -110,6 +113,21 @@ export function findMistakes(rows, { facts, plants }) {
     if (!isOpen && (!hasEnd(left) || !hasEnd(right))) {
       say(water[0], "water that ends in a straight cut");
     }
+  }
+  // Where two pieces of painted water meet, or a tile ends, each piece is calm. A quay can stop in the middle of a
+  // piece, and there the same water just runs on.
+  for (const water of waterRows) {
+    const isCalm = (toy, share) => facts[toy.name].calm.some(([a, b]) => share >= a && share <= b);
+    water
+      .filter(({ kind }) => kind === "water")
+      .forEach((toy, index, pieces) => {
+        const next = pieces[index + 1];
+        if (next && Math.abs(next.crop[0] - toy.crop[1]) < 0.001) return;
+        if (!isCalm(toy, toy.crop[1]) || (next && !isCalm(next, next.crop[0]))) {
+          say(toy, "half a wave where it ends");
+        }
+      });
+    if (!isCalm(water[0], water[0].crop[0])) say(water[0], "half a wave where it starts");
   }
   // A strip of sand keeps its whole picture at both ends, where its round ends are drawn, and lies
   // along its water: each end is on a shore end of that water.

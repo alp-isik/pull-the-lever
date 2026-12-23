@@ -61,7 +61,7 @@ After a change in `geometry.js`, run `cut-sprites.js` again: the script reads th
 The hills are built like the cities: single painted toys on an empty land. But nothing there stands in rows, so its layout has other rules.
 
 - **`backdrops/country.js`** has the 3 tiles: the sheep farm with the church behind the hills, the mill with the harvest, and the cows at the pond with two small houses. Each thing has only a spot. Its size comes from that spot: the higher on the hill, the further away and the smaller.
-- **One painted land, three shapes.** `country-land.js` moves the columns of the same empty land up, down and sideways, so each tile has hills of its own, and its outer edges stay the same.
+- **One painted land, three shapes.** `land-shape.js` moves the columns of the same empty land up, down and sideways, so each tile has hills of its own, and its outer edges stay the same.
 - **The fields and the paths** are not toys. A painted square of a crop lies on its hill like a cloth (`paint-fields.js`), so its rows run away from us.
 - **`country-mistakes.js` stops the script** when the place could not be real, such as a house without a path to its door, a sheep in the wheat, or a tree in front of a door. `client/test/country.test.js` runs it without the pictures.
 - **Two things move:** the sails of the mill turn, and one sheep lifts its head from time to time. The sheep is a small picture of the same place, over the tile (`cut-country.js`).
@@ -74,9 +74,11 @@ To add a toy: its picture in `art-source/raw/country/`, a line in `COUNTRY_TOYS`
 
 ## The cities
 
-A city is not one painting. Each thing in it is a painted toy of its own, and `backdrops/cities.js` has the rows of toys of each city, from far to near. `city-layout.js` places them, and `city-mistakes.js` stops the script when a city could not be real, such as a house in the water, a bridge that does not meet the land, or a landmark behind the waiting tram. The message names the toy and its place.
+A city is not one painting. Each thing in it is a painted toy of its own, and `backdrops/cities.js` has the rows of toys of each city, from far to near. `city-layout.js` places them, and `city-mistakes.js` stops the script when a city could not be real, such as a house in the water or on the sky, half a wave, a bridge that does not meet the land, or a landmark behind the waiting tram. The message names the toy and its place.
 
 - **Every tile joins every other tile.** The outer edges of a tile are those of the countryside, and in every city the same river with a low quay runs through all 3 tiles at the same height.
+- **No valley behind a city is lower than its furthest houses** (`fillValleys` in `land-shape.js`), so they stand on grass.
+- **The river** is pieces of one painted strip. Each piece starts and ends between two waves (`CALM_WATER` in `cities.js`).
 - **A border** splits each backdrop from the grass (`BORDERS` in `cities.js`, `cut-borders.js`): a quay along water, and a wall on land. The script repeats one period of a painted strip a whole number of times across a tile, so it runs on over each join.
 - **Far things are paler and softer** (`FAR_AIR`, and `BORDER_AIR` for the border).
 

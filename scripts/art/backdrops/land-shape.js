@@ -1,6 +1,7 @@
-// The shape of the empty hills behind the countryside tram. All 3 tiles come from the same painted land, and each tile
-// moves its columns sideways, up and down, so each one has hills of its own. The outer edges stay as they are
-// painted, so any two tiles join. country-layout.js asks here where the ground is.
+// The shape of the empty hills behind the tram. All tiles come from the same painted land. A tile of the countryside
+// moves its columns sideways, up and down, so each one has hills of its own, and a city fills the valleys. The outer
+// edges stay as they are painted, so any two tiles join. country-layout.js and city-layout.js ask here where the
+// ground is.
 import { TILE_WIDTH } from "../../../client/src/components/scene/geometry.js";
 
 // Where the painted land starts, traced on the sheet every 40 pixels, in its pixels: against the sky (the
@@ -56,6 +57,26 @@ export function shapeLand({ isMirrored = false, sideways = [], down = [] }) {
     columns: Array.from({ length: TILE_WIDTH }, (_, x) => ({
       from: getSource(x),
       drop: getDrop(x),
+    })),
+  };
+}
+
+// How soft the line is where a hill goes down into a filled valley, in rows.
+const VALLEY_SOFTNESS = 16;
+
+// The land behind a city: no valley is lower than this row, so the furthest houses and trees stand on grass and not
+// on the sky. The hills stay as they are painted.
+export function fillValleys(row) {
+  const getSkyline = (x) => {
+    const painted = readTrace(SKYLINE, x);
+    const near = Math.max(0, VALLEY_SOFTNESS - Math.abs(painted - row)) / VALLEY_SOFTNESS;
+    return Math.min(painted, row) - (near * near * VALLEY_SOFTNESS) / 4;
+  };
+  return {
+    getSkyline,
+    columns: Array.from({ length: TILE_WIDTH }, (_, x) => ({
+      from: x,
+      drop: getSkyline(x) - readTrace(SKYLINE, x),
     })),
   };
 }

@@ -15,6 +15,9 @@ export const CITY_QUALITY = 0.62;
 // The line on which the near houses stand, and where the deck of a bridge lies.
 export const CITY_GROUND = 232;
 
+// The far land is never lower than this row (fillValleys): a little above the foot of the furthest houses.
+export const LOWEST_SKYLINE = 130;
+
 // The rows by how far away they are.
 // fillEnds: the rows whose free ends get trees up to the edges of the tile, at this share of their size.
 const getFarRow = (toys) => ({
@@ -66,12 +69,25 @@ const getBoat = (left, name, height, options) => ({
 const LANDMARKS = ["oslo", "istanbul", "lisbon", "melbourne"].flatMap((city) =>
   [1, 2, 3, 4, 5, 6].map((number) => `${city}-1/${number}`),
 );
+const CALM_WATER = [
+  [0.2445, 0.25],
+  [0.343, 0.364],
+  [0.431, 0.45],
+  [0.518, 0.53],
+  [0.596, 0.633],
+  [0.698, 0.724],
+  [0.788, 0.812],
+];
 export const TOY_FACTS = {
   ...Object.fromEntries(LANDMARKS.map((name) => [name, { noFlip: true, landmark: true }])),
   "melbourne-2/2": { ground: "sand" },
   "melbourne-2/3": { noFlip: true },
   // The towers of the city centre fill the far rows: not one landmark.
   "melbourne-1/6": { noFlip: true },
+  // The painted water has the same waves in both strips. calm: the parts between two waves, as shares of the
+  // strip. Only there a piece may start or end, or it cuts a wave in half.
+  "shore/1": { calm: CALM_WATER },
+  "shore/2": { calm: CALM_WATER },
 };
 
 // The trees at the ends of the rows of each city, at their size in a near row, used in turn.
@@ -129,7 +145,11 @@ export const BORDERS = {
 const getWater = ({ name, height, count, parts, ...row }) => ({
   kind: "water",
   ...row,
-  toys: Array.from({ length: count }, (_, index) => [name, height, { crop: parts[index % 2] }]),
+  toys: Array.from({ length: count }, (_, index) => [
+    name,
+    height,
+    { crop: parts[index % parts.length] },
+  ]),
 });
 
 // A tile with a river or a harbor lies this much higher: all its toys, also the water and its quay, so a
@@ -146,8 +166,10 @@ const QUAY_STRIP = {
   name: "shore/1",
   height: 60,
   parts: [
-    [0.2, 0.475],
-    [0.525, 0.8],
+    [0.248, 0.363],
+    [0.5225, 0.8035],
+    [0.248, 0.4485],
+    [0.5225, 0.8035],
   ],
 };
 
@@ -159,7 +181,7 @@ export const WATER_LINE = Math.round(
 
 // The river that runs through all 3 tiles of a city, from edge to edge, so the water never stops. It is the
 // same in every city, so after a derail the tiles of two cities with water join too.
-const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 13, through: true });
+const RIVER = getWater({ ...QUAY_STRIP, left: 0, count: 16, through: true });
 // Where the river starts at the top, with its quay: below this row the edges of a tile are its water.
 export const RIVER_TOP = QUAY_STRIP.base - QUAY_STRIP.height - RIVER_LIFT;
 
@@ -180,7 +202,7 @@ const getBay = (left, count) =>
     height: 88,
     count,
     parts: [
-      [0.2, 0.3],
+      [0.2445, 0.3445],
       [0.6, 0.7],
     ],
   });

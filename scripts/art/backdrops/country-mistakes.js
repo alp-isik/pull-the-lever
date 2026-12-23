@@ -11,7 +11,7 @@ import {
   isInWater,
   isOnFront,
 } from "./country-ground.js";
-import { FREE_EDGE } from "./country-land.js";
+import { FREE_EDGE } from "./land-shape.js";
 import { PATH_FLATNESS, PATH_WIDTH } from "./country.js";
 
 // The wall stands in front of the land from here on.

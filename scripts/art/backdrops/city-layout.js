@@ -227,8 +227,9 @@ function getSpanAt(placed, left, kinds) {
 
 // The toys of a tile in drawing order. ground: the line on which the near houses stand, where the deck of a
 // bridge lies. facts: what each toy needs (its ground, if it may be mirrored, if it is a landmark). plants:
-// the nature toys that grow in this city. trees: the trees at the free ends of its rows.
-function layOutTile(rows, { ground, facts, plants, trees }) {
+// the nature toys that grow in this city. trees: the trees at the free ends of its rows. land: the far land behind
+// it (fillValleys).
+function layOutTile(rows, { ground, facts, plants, trees, land }) {
   const placed = rows.map((row) => {
     if (row.kind === "bridge") return [];
     const toys = placeRow(row).map((toy) => ({ ...toy, shore: row.shore, through: row.through }));
@@ -253,7 +254,7 @@ function layOutTile(rows, { ground, facts, plants, trees }) {
   fillEnds(placed, rows, trees);
   const lift = Math.max(0, ...rows.map((row) => row.lift ?? 0));
   const lifted = placed.map((row) => row.map((toy) => deepenWater(liftToy(toy, lift))));
-  const mistakes = findMistakes(lifted, { facts, plants });
+  const mistakes = findMistakes(lifted, { facts, plants, land });
   if (mistakes.length > 0) throw new Error(`Not a real city:\n${mistakes.join("\n")}`);
   return lifted.flat();
 }

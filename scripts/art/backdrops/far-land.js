@@ -3,8 +3,8 @@
 
 // Runs in the browser. Cuts the far land off a painted panorama: the rows above the horizon, which fade out from
 // horizon[0] to horizon[1], with the plain sky keyed out. clouds: boxes around the clouds of the painting, which
-// go: the sky of the scene has its own. columns: where each column of the tile comes from (country-land.js), or null
-// for the land as it is painted. The tile gets the outer edges of another one (edgeUrl), up to the columns of edge,
+// go: the sky of the scene has its own. columns: where each column of the tile comes from, and how much lower
+// it lies (land-shape.js). The tile gets the outer edges of another one (edgeUrl), up to the columns of edge,
 // so any two tiles join. Makes the night version from it. Returns both, for blendSeams, placeToys and saveTiles.
 export async function cutFarTile({
   url,
@@ -55,7 +55,6 @@ export async function cutFarTile({
     for (const { left, top, right, bottom } of clouds) {
       landContext.fillRect(left, top, right - left, bottom - top);
     }
-    if (!columns) return land;
     const moved = new OffscreenCanvas(width, height);
     const movedContext = moved.getContext("2d");
     movedContext.fillStyle = landContext.fillStyle;
