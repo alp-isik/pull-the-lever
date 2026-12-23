@@ -350,18 +350,13 @@ test("the bubble comes after the tram, stays while the player points, and goes a
   await waitForPictures(page);
   await getAnswer(page, "top").click();
   await page.getByRole("button", { name: /Next dilemma/ }).click();
-  await page.locator(".scene-shout").waitFor({ state: "attached" });
-  // The most that the bubble shows while the tram drives.
+  await page.locator(".scene-rider").waitFor({ state: "attached" });
+  // The most that the bubble shows until the player is at the lever.
   const mostOnTheWay = await page.evaluate(async () => {
-    const isDriving = () =>
-      document
-        .querySelector(".scene-tram-move")
-        .getAnimations()
-        .some((animation) => animation.playState === "running" && !animation.animationName);
-    const words = document.querySelector(".toy-bubble");
     let most = 0;
-    while (isDriving()) {
-      most = Math.max(most, getComputedStyle(words).opacity);
+    while (document.querySelector(".scene-rider")) {
+      const words = document.querySelector(".toy-bubble");
+      most = Math.max(most, words ? getComputedStyle(words).opacity : 0);
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
     return most;
@@ -401,8 +396,9 @@ test("an answer while the tram still comes: no bubble flashes up", async () => {
   await waitForPictures(page);
   await getAnswer(page, "top").click();
   await page.getByRole("button", { name: /Next dilemma/ }).click();
-  await page.locator(".scene-shout").waitFor({ state: "attached" });
+  await page.locator(".scene-rider").waitFor({ state: "attached" });
   await getAnswer(page, "top").click();
+  await page.locator(".scene-shout").waitFor({ state: "attached" });
   const most = await page.evaluate(async () => {
     const bubble = document.querySelector(".scene-shout");
     const isOver = () => bubble.classList.contains("is-over");

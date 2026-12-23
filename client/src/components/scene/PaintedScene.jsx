@@ -363,7 +363,7 @@ function Scene({
                     isOnTrack={roundBefore.lineups.bottom.place === "lever"}
                     isPicked
                     isPulled={roundBefore.isPulled}
-                    isAway={isRidingOn}
+                    isAway={arrival.hasRidden}
                     shadowFill={shadowFill}
                   />
                 </g>

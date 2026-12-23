@@ -47,6 +47,7 @@ function watchPresses(hurry) {
 // onArrived: runs when everybody is in place.
 // Returns:
 // - rider: the parts of ride/ride.js while the player is away, or null.
+// - hasRidden: he left the lever of the round before with the tram.
 // - nextRide: the same parts when the ride to the next question has loaded, or null.
 // - seconds: how long the tram drives on without him, 0 when it does not.
 export default function useArrival({
@@ -123,5 +124,10 @@ export default function useArrival({
     };
   }, [canRideNext]);
 
-  return { rider: isRiding ? ride : null, nextRide: canRideNext ? nextRide : null, seconds };
+  return {
+    rider: isRiding ? ride : null,
+    hasRidden: ride !== null,
+    nextRide: canRideNext ? nextRide : null,
+    seconds,
+  };
 }

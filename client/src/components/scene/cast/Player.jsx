@@ -71,7 +71,7 @@ function HandsUp() {
 // isOnTrack: the lineup of the lower track has the place "lever" (lineup.js). There the player
 // trembles while the player points at "Pull it" (face), like the other dolls, and raises the
 // hands until the vote (isPicked). The vote needs a hand for the lever at once.
-// isPulled: the round is over and the lever was pulled. isAway: it is over, and he runs to the tram (ride/).
+// isPulled: the round is over and the lever was pulled. isAway: it is over, and he left with the tram (ride/).
 // handFrame: the frame that shows before the pull.
 export default function Player({
   isOnTrack,
