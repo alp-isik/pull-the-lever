@@ -84,7 +84,8 @@ test("a friend plays blind, both see where they differ, and the friend sends the
     seen.push(await main().innerText());
     await card(/Next dilemma|See your verdict/).click();
   }
-  assert.doesNotMatch(seen.join("\n"), /friend/i, "nothing about the friend before the end");
+  const withoutCount = seen.join("\n").replaceAll(/Against your friend: (\d to go|all done)/g, "");
+  assert.doesNotMatch(withoutCount, /friend/i, "nothing about the friend's answers before the end");
 
   await main().getByText("You agree on 1 of 3.").waitFor();
   await page.getByRole("link", { name: "See where you differ" }).click();
@@ -108,6 +109,60 @@ test("a friend plays blind, both see where they differ, and the friend sends the
   await firstMain.getByText("Your friend hit their grandma to save the baby.").waitFor();
   assert.equal(await firstPlayer.getByRole("button", { name: "Send your answers" }).count(), 0);
   await firstPlayer.context().close();
+});
+
+test("the player sees that the game is against a friend and how much is left, and nothing gets smaller for it", async () => {
+  await fillGame(THREE);
+  const link = await getLinkOfFriend([1, 0, 1]);
+  await page.context().close();
+  const getPlaces = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("main .scene-box, main h1, main a, main button")].map(
+        (part) => {
+          const { x, y, width, height } = part.getBoundingClientRect();
+          return [x, y, width, height];
+        },
+      ),
+    );
+  const getLine = () => main().getByText("Against your friend").filter({ visible: true });
+  for (const viewport of [LAPTOP, PHONE, SMALL_PHONE, PHONE_ON_ITS_SIDE]) {
+    const size = `${viewport.width}px`;
+    // Without a friend.
+    await openNewPlayer(viewport);
+    const places = {};
+    for (const path of ["/", "/play"]) {
+      await page.goto(`${origin}${path}`);
+      await page.waitForLoadState("networkidle");
+      assert.equal(await getLine().count(), 0);
+      places[path] = await getPlaces();
+    }
+    await page.context().close();
+
+    await openNewPlayer(viewport);
+    await page.goto(link);
+    await page.getByRole("link", { name: "Play", exact: true }).waitFor();
+    for (const path of ["/", "/play"]) {
+      await page.goto(`${origin}${path}`);
+      await getLine().waitFor();
+      await page.waitForLoadState("networkidle");
+      assert.match(await getLine().innerText(), /Against your friend: 3 to go$/i);
+      assert.deepEqual(await getPlaces(), places[path], `${path} at ${size}`);
+      const { x, width } = await getLine().boundingBox();
+      assert.ok(x >= 0 && x + width <= viewport.width, size);
+    }
+    // It counts down with the results, and back up after a rewind.
+    await card(/Pull it/).click();
+    await card(/Next dilemma/).waitFor();
+    assert.match(await getLine().innerText(), /2 to go$/);
+    await card(/Rewind/).click();
+    await main().getByText("3 to go").waitFor();
+    await page.goto("about:blank");
+    await answer([1, 1, 1]);
+    await page.goto(origin);
+    await main().getByText("Against your friend: all done").waitFor();
+    await page.context().close();
+    await resetVoteLimit();
+  }
 });
 
 test("the photo goes out with a link too, so who sees it can play against the player", async () => {

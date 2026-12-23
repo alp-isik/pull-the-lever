@@ -19,9 +19,13 @@ export function keepPick(dilemmas, dilemmaId, pickedOptionId) {
   );
 }
 
+export function countUnanswered(dilemmas) {
+  return dilemmas.filter((dilemma) => dilemma.pickedOptionId === null).length;
+}
+
 // The text of the button that starts the game or goes on with it, from the list with the player's picks.
 export function describeGame(dilemmas) {
-  const answered = dilemmas.filter((dilemma) => dilemma.pickedOptionId !== null).length;
+  const answered = dilemmas.length - countUnanswered(dilemmas);
   if (answered === 0) {
     return "Play";
   }

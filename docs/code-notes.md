@@ -57,7 +57,7 @@ A doll reacts, and the tram starts, only when the pictures for it are there, als
 
 ## Two friends
 
-In `friend/`. `friendLink.js` turns the answers into the letters of a link and back, by the places in `linkKeys.js`. `pages/FriendPage.jsx` reads the link and picks what to show: the first screen of the game, the comparison, or why the link compares nothing. `savedFriend.js` keeps the last link in the browser until the end of the game, where `FriendSign.jsx` uses it. The own answers always come from the server, so the page and the end screen agree.
+In `friend/`. `friendLink.js` turns the answers into the letters of a link and back, by the places in `linkKeys.js`. `pages/FriendPage.jsx` reads the link and picks what to show: the first screen of the game, the comparison, or why the link compares nothing. `savedFriend.js` keeps the last link in the browser until the end of the game, where `FriendSign.jsx` uses it. During the game, `gameAgainstFriend.js` only counts. The own answers always come from the server, so the page and the end screen agree.
 
 ## The toy parts
 

@@ -5,11 +5,12 @@ import { changeVote, getDilemmas, sendVote } from "../api.js";
 import { announce } from "../browser/announce.js";
 import { passFocusToHeading, showPageTop } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
+import { describeGameAgainstFriend } from "../components/friend/gameAgainstFriend.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import preloadPhoto from "../components/photo/preloadPhoto.js";
 import AnswerCards from "../components/play/AnswerCards.jsx";
-import { findUnansweredIndex, keepPick } from "../components/play/dilemmaList.js";
+import { countUnanswered, findUnansweredIndex, keepPick } from "../components/play/dilemmaList.js";
 import Question from "../components/play/Question.jsx";
 import { getResultsDelay, getSide, getStakes } from "../components/play/sides.js";
 import SummaryScreen from "../components/play/SummaryScreen.jsx";
@@ -220,6 +221,9 @@ export default function PlayPage() {
   const nextIndex = findUnansweredIndex(dilemmas, currentIndex + 1);
   const isLastDilemma = nextIndex === dilemmas.length;
   const nextTile = getTileNumber(tile, 1);
+  // It counts down when the results show.
+  const openOthers = countUnanswered(dilemmas.filter((item) => item !== dilemma));
+  const friendText = describeGameAgainstFriend(dilemmas, openOthers + (areResultsShown ? 0 : 1));
 
   // How every question starts: no pick, and no results. The end of a question is getRoundEnd (cast/lineup.js).
   function clearAnswer() {
@@ -422,8 +426,13 @@ export default function PlayPage() {
     // their children are then laid out as if the boxes were not there.
     <section className="relative flex flex-1 flex-col justify-center gap-2 max-sm:-mb-3 sm:gap-4 sm:short:gap-2 short-wide:flex-row short-wide:gap-5">
       <div className="contents short-wide:flex short-wide:flex-1 short-wide:flex-col short-wide:gap-2">
-        <p className="relative z-1 text-center text-sm font-semibold text-muted max-sm:-order-2">
-          Dilemma {currentIndex + 1} of {dilemmas.length}
+        <p className="relative z-1 text-center text-sm font-semibold text-muted tabular-nums max-sm:-order-2">
+          {/* On a small phone the line has room for one of the two. */}
+          <span className={friendText ? "max-[24rem]:sr-only" : ""}>
+            Dilemma {currentIndex + 1} of {dilemmas.length}
+            {friendText && " · "}
+          </span>
+          {friendText}
         </p>
 
         <div className={`${sceneBox} ${skyRoom.behindQuestion} short-wide:mx-0`}>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { getDilemmas } from "../api.js";
 import usePageTitle from "../browser/usePageTitle.js";
+import { describeGameAgainstFriend } from "../components/friend/gameAgainstFriend.js";
 import FrontScreen from "../components/front/FrontScreen.jsx";
-import { describeGame } from "../components/play/dilemmaList.js";
+import { countUnanswered, describeGame } from "../components/play/dilemmaList.js";
 
 const steps = [
   { title: "Pick a track", text: "Leave it, or pull it. No right answers." },
@@ -17,17 +18,22 @@ export default function HomePage() {
   // The front page has only the app name as its title.
   usePageTitle(null);
   const [gameText, setGameText] = useState("Play");
+  // null without a friend whose link the player opened.
+  const [friendText, setFriendText] = useState(null);
 
   useEffect(() => {
     getDilemmas()
-      .then((dilemmas) => setGameText(describeGame(dilemmas)))
+      .then((dilemmas) => {
+        setGameText(describeGame(dilemmas));
+        setFriendText(describeGameAgainstFriend(dilemmas, countUnanswered(dilemmas)));
+      })
       // Without an answer it stays "Play", which goes on with the game too.
       .catch(() => {});
   }, []);
 
   return (
     <FrontScreen
-      eyebrow="A game of trolley problems"
+      eyebrow={friendText ?? "A game of trolley problems"}
       title="Would you pull the lever?"
       steps={steps}
       gameText={gameText}
