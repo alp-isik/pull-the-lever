@@ -40,10 +40,7 @@ const ROLES = [
   ["Your dog", "dog"],
   ["1 who begs", "beggar"],
   ["5 helpers", "teacher", "nurse", "firefighter", "teacher", "nurse"],
-  ["Your ex", "influencer-1"],
-  ["Your brother", "teacher"],
-  ["His husband", "influencer-2"],
-  ["1 dog hater", "influencer-3"],
+  ["5 influencers", "influencer-1", "influencer-2", "influencer-3", "influencer-1", "influencer-2"],
   ["Family of 5", "selfie", "child", "dad", "child", "child"],
 ];
 
@@ -92,6 +89,22 @@ for (const [label, ...dolls] of ROLES) {
       await checkRoles({ side, label, roles: roles.slice(0, 1) });
       await checkRoles({ side, label, roles });
       await checkRoles({ side, label, roles, screen: PHONE });
+    }
+  });
+}
+
+// Each of them is only ever alone on a track.
+for (const [label, role] of [
+  ["Your ex", "influencer-1"],
+  ["Your brother", "teacher"],
+  ["His husband", "influencer-2"],
+  ["1 dog hater", "influencer-3"],
+]) {
+  test(`"${label}" lands as their own dead doll, on both tracks`, async () => {
+    for (const side of ["top", "bottom"]) {
+      for (const screen of [undefined, PHONE]) {
+        await checkRoles({ side, label, roles: [role], screen });
+      }
     }
   });
 }

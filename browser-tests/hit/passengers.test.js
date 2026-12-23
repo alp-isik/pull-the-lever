@@ -72,20 +72,28 @@ test("passengers: the tram that goes straight on hits the people on the main tra
   assert.deepEqual([...findLandingProblems(hit.landings), ...findPlaceProblems(hit)], []);
 });
 
-test("passengers who lived fade out when the tram drives on", async () => {
+test("passengers who lived sit down when the tram drives on", async () => {
   const page = await openPlayPage({ side: "bottom", ...PASSENGERS });
   await page.getByRole("button", { name: ANSWERS.top }).click();
   await page.getByRole("button", { name: /Next dilemma/ }).click();
-  const getOpacityAt = (ms) =>
-    page.locator(".scene-passengers-before").evaluate((passengers, ms) => {
-      const [fade] = passengers.getAnimations();
-      fade.pause();
-      fade.currentTime = ms;
-      return Number(getComputedStyle(passengers).opacity);
-    }, ms);
-  assert.equal(await getOpacityAt(0), 1);
-  assert.equal(await getOpacityAt(125), 0.5);
-  assert.equal(await getOpacityAt(250), 0);
+  // How high they are over the lower edge of their windows, in px, when the share of the way down is done.
+  const getHeightsAt = (share) =>
+    page.locator(".scene-passengers-before .scene-passenger").evaluateAll(
+      (passengers, share) =>
+        passengers.map((passenger) => {
+          const [way] = passenger.getAnimations();
+          const { delay, duration } = way.effect.getComputedTiming();
+          way.pause();
+          way.currentTime = delay + share * duration;
+          const { top } = passenger.getBoundingClientRect();
+          const glass = passenger.parentElement.parentElement.querySelector(".scene-window-glass");
+          return glass.getBoundingClientRect().bottom - top;
+        }),
+      share,
+    );
+  const isInWindow = (height) => height > 0;
+  assert.equal((await getHeightsAt(0)).filter(isInWindow).length, 2);
+  assert.equal((await getHeightsAt(1)).filter(isInWindow).length, 0);
   await page.context().close();
 });
 
