@@ -17,7 +17,8 @@ beforeAll(async () => {
   dilemma = await createFiveOrOneDilemma();
 });
 
-describe("rate limits", () => {
+// Hundreds of requests take a busy computer longer than the 5 seconds that Vitest gives a test.
+describe("rate limits", { timeout: 30_000 }, () => {
   test("blocks votes after 60 in a minute, even from new players", async () => {
     const [doNothing] = dilemma.Options;
     for (let vote = 0; vote < 60; vote++) {
