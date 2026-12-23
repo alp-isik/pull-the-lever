@@ -2,6 +2,16 @@
 
 How the game grew, newest first. Open work is in the [plan](../PLAN.md), and the choices with their reasons are in [Decisions](../docs/decisions.md).
 
+## 2026-12-23, every picture makes sense
+
+- In the last question you stand on the track with your lever. The trolley drove straight through that lever, and now it throws it into the grass.
+- In the group photo the whole trolley, the car and everybody show, also with 58 on it. The two passengers were giants, and are as tall as the rest now. Children and dogs stand in front.
+- Your ex, your brother and his husband were also strangers in other questions. Now each has a doll of their own, and the old lady of question 2 really is your grandma in question 3.
+- On the ride to the next question, the player had a ghost in the grass and lost his feet at the lower edge. Both are fixed, and the passengers look out until their trolley leaves.
+- In a low window the number of the dilemma lay on the roofs. It has its own piece of sky now.
+
+![The trolley throws the lever, and the group photo shows everybody](images/2026-12-23-right-pictures.webp)
+
 ## 2026-12-23, a clean-up that nobody sees
 
 - The game plays the same, and the code says fewer things twice: one copy button for both links, one long text field, one helper for lists in a sentence, and one place for the votes on the server.
