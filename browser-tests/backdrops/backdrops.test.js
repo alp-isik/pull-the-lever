@@ -11,7 +11,7 @@ import { waitForPictures } from "../../scripts/start-game.js";
 import { getAnswer, holdRequests } from "../helpers/steps.js";
 import { openPage, origin, page } from "./player.js";
 
-const getTramButton = () => page.getByRole("button", { name: "Ride to the next city" });
+const getTramButton = () => page.getByRole("button", { name: "Change the trolley and the city" });
 
 // The pictures on the stage, from left to right, such as ["hills/day-1"]. The mirrored tile at the start
 // of a game counts too.

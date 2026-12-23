@@ -24,7 +24,7 @@ import {
 const MAX_GONE_MS = 500;
 // The picture of the player changes at the lever, but he does not jump.
 const MAX_JUMP = 3;
-const AWAY_TEXT = "You are on the trolley. Pick when you are back.";
+const AWAY_TEXT = "Off to Oslo. Pick when you are back.";
 
 function isAlone(count) {
   assert.equal(count, 0, "a part of the ride is still on the page");
@@ -134,7 +134,7 @@ for (const waitMs of [0, 8, 20, 40, 80]) {
     await getButton().hover();
     await page.waitForTimeout(400);
     await page.evaluate((waitMs) => {
-      document.querySelector('[title="Ride to the next city"]').click();
+      document.querySelector('[title="Change the trolley and the city"]').click();
       const answer = [...document.querySelectorAll("main button")].find((button) =>
         button.textContent.includes("Leave it"),
       );
@@ -223,12 +223,37 @@ test("the player on the track stays there: the tram changes without him", async 
   await recordRider(page);
   await getButton().click();
   await waitForStart();
-  await page.getByText("The next trolley is on its way.").waitFor();
+  await page.getByText("The trolley of Oslo is on its way. Pick when it is here.").waitFor();
   assert.equal(await getAnswer(page, "top").getAttribute("aria-disabled"), "true");
   await waitForTram(CITIES[1]);
   await waitForStop();
   assert.deepEqual(getStations(await stopRecord(page)), ["lever"]);
   await page.getByText("Pick a track.").waitFor();
+});
+
+test("on the front page the line over the title says where the ride goes, and nothing moves", async () => {
+  for (const viewport of SCREENS) {
+    await openFrontPage({ viewport });
+    // The next one is the longest name.
+    await page.evaluate(() => localStorage.setItem("tram", "melbourne"));
+    await page.reload();
+    await getButton().waitFor();
+    const getPlaces = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("header, main p, main h1, main a, .scene-box")].map(
+          (part) => part.getBoundingClientRect().top,
+        ),
+      );
+    const before = await getPlaces();
+    await getButton().click();
+    await waitForStart();
+    await page.getByText("Off to the countryside").waitFor();
+    assert.deepEqual(await getPlaces(), before, `${viewport.width}px`);
+    await waitForTram("countryside");
+    await waitForStop();
+    await page.getByText("A game of trolley problems").waitFor();
+    await page.context().close();
+  }
 });
 
 test("with the keyboard: a press, a hurry, and the focus stays on the trolley", async () => {

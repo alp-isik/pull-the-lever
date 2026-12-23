@@ -38,7 +38,7 @@ test("five clicks show all five trams, in the order of the list", async () => {
   for (const city of [...CITIES.slice(1), CITIES[0]]) {
     // From the click to the last frame of the drive, in the clock of the page.
     const change = page.evaluate(async () => {
-      const button = document.querySelector('[title="Ride to the next city"]');
+      const button = document.querySelector('[title="Change the trolley and the city"]');
       const start = await new Promise((resolve) =>
         button.addEventListener("click", ({ timeStamp }) => resolve(timeStamp), { once: true }),
       );

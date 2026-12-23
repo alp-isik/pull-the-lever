@@ -163,7 +163,7 @@ test("a turn of the phone in the middle of a pull shows its end, and the game go
 
 test("a turn into another staging in the middle of a ride: the player is back, and an answer counts", async () => {
   const page = await openPlayPage({ side: "bottom", ...FIVE_PEOPLE, screen: PHONE });
-  await page.getByRole("button", { name: "Ride to the next city" }).click();
+  await page.getByRole("button", { name: "Change the trolley and the city" }).click();
   await page.locator(".scene-rider").waitFor({ state: "attached" });
   await page.waitForTimeout(500);
   const savedTram = await page.evaluate(() => localStorage.getItem("tram"));

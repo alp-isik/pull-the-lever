@@ -54,7 +54,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 // onRewound: runs when it is back, and takes pickedSide away.
 // tram: the city whose colors the tram has (trams.js), and that lies behind the tracks (backdrops.js).
 // onTramChange: gets the new city after a ride. null while the tram can not change now.
-// onRide: gets { hasRider, hurry } when the player leaves for a ride in the tram, and null when he is back
+// onRide: gets { hasRider, place, hurry } when the player leaves for a ride in the tram, and null when he is back
 // (useTramChange.js). The parent takes no answer in between.
 // tile: which panorama tile this dilemma has, from 0. arrivingFrom: the round before, as
 // { stakes, pickedSide, tram }, when the tram drives on from it, or null. onArrived: runs when the tram and the player

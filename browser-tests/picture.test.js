@@ -45,7 +45,9 @@ async function openScene(path, device) {
   await page.goto(origin + path);
   await page.locator(".scene-stage").waitFor();
   await waitForPictures(page);
-  await page.getByRole("button", { name: "Ride to the next city", disabled: false }).waitFor();
+  await page
+    .getByRole("button", { name: "Change the trolley and the city", disabled: false })
+    .waitFor();
   return page;
 }
 

@@ -58,7 +58,7 @@ A friend who played before sees the page at once. A link that lost a letter says
 
 Each new game gets a trolley in the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne, or the dark blue one of the countryside. It drives through its own place.
 
-Press the small trolley in the header, on the front page or before you answer, and you ride to the next city. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the dilemma where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
+The small trolley in the header changes the trolley and the city. Press it on the front page or before you answer, and you ride to the next city: a line of text says which one. You run over, squeeze in through the front door and wave from the window while it backs out. The trolley of the next city rolls in with you, and you run back to the lever. Until then no answer counts. Another press makes the rest go at double speed. In the dilemma where you stand on the track, the trolley changes without you. With less motion set on your device, it changes at once.
 
 ## The sound
 

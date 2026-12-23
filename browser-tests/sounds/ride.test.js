@@ -11,7 +11,7 @@ import {
 } from "./player.js";
 
 const RIDE_FILES = 6;
-const getButton = (page) => page.getByRole("button", { name: "Ride to the next city" });
+const getButton = (page) => page.getByRole("button", { name: "Change the trolley and the city" });
 
 // Rides once. Returns the sounds, with their times from the bell. isHurried: a second press.
 async function ride(page, isHurried) {

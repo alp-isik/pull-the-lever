@@ -30,16 +30,20 @@ const classicStakes = {
   bottom: { label: "", people: 1 },
 };
 
-// eyebrow: the small line over the title. steps: three, each as { title, text }. gameText: of the big button.
+// eyebrow: the small line over the title. During a ride it says where the trolley goes. steps: three, each as { title, text }. gameText: of the big button.
 export default function FrontScreen({ eyebrow, title, steps, gameText }) {
   const isAppRunning = useIsAppRunning();
   // The tram of the game that the big button starts or goes on with. A ride changes it.
   const [tram, setTram] = useState(getTram);
+  // From useTramChange.js, or null.
+  const [ride, setRide] = useState(null);
 
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 text-center max-sm:gap-4 max-sm:pt-2 sm:pt-8 short:gap-3 short:pt-0 short-wide:grid short-wide:grid-cols-[minmax(0,1fr)_52%] short-wide:gap-x-5">
       <div className="relative z-1 flex flex-col items-center gap-4 short:gap-1 short-wide:col-start-2 short-wide:self-end">
-        <p className="text-sm font-bold tracking-widest text-muted uppercase">{eyebrow}</p>
+        <p className="text-sm font-bold tracking-widest text-muted uppercase">
+          {ride ? `Off to ${ride.place}` : eyebrow}
+        </p>
         <h1
           tabIndex={-1}
           className={`${pageTitle} max-w-2xl text-balance sm:text-6xl short:text-4xl`}
@@ -54,7 +58,14 @@ export default function FrontScreen({ eyebrow, title, steps, gameText }) {
       <div
         className={`${sceneBox} ${skyRoom.behindTitle} self-stretch max-sm:min-h-[min(84vw,60dvh)] short-wide:row-span-2 short-wide:row-start-1 short-wide:mx-0 short-wide:min-h-[calc(100dvh-5rem)]`}
       >
-        {isAppRunning && <PaintedScene stakes={classicStakes} tram={tram} onTramChange={setTram} />}
+        {isAppRunning && (
+          <PaintedScene
+            stakes={classicStakes}
+            tram={tram}
+            onTramChange={setTram}
+            onRide={setRide}
+          />
+        )}
       </div>
 
       <div className={`${bigButtons} short-wide:col-start-2 short-wide:grid short-wide:self-start`}>

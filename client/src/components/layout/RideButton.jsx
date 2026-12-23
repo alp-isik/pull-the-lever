@@ -1,11 +1,12 @@
 // The button in the header, next to the sound, on the pages with a scene: the player rides with the trolley to the next
 // city, and another press on the way makes him hurry (scene/tram/useTramChange.js). It is off while the trolley can
-// not change, such as after a vote. It keeps its room and its focus then, so nothing moves.
+// not change, such as after a vote. It keeps its room and its focus then, so nothing moves. The page says in words where
+// the ride goes.
 import { rideButton } from "../../styles/classes.js";
 import { TrolleyIcon } from "../icons.jsx";
 import { useRideControl } from "../scene/tram/rideControl.js";
 
-const NAME = "Ride to the next city";
+const NAME = "Change the trolley and the city";
 
 export default function RideButton() {
   const { control, isHidden } = useRideControl();

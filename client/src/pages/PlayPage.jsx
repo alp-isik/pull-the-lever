@@ -41,8 +41,12 @@ const SAVING_TEXT = "Saving your vote…";
 const REWOUND_TEXT = "The dilemma is open again. Pick a track.";
 // While the player is away with the trolley, and in a question where he stays on the track (ride/).
 const RIDE_TEXT_ID = "ride-text";
-const RIDE_TEXT = "You are on the trolley. Pick when you are back.";
-const TRAM_CHANGE_TEXT = "The next trolley is on its way. Pick when it is here.";
+
+function describeRide({ hasRider, place }) {
+  return hasRider
+    ? `Off to ${place}. Pick when you are back.`
+    : `The trolley of ${place} is on its way. Pick when it is here.`;
+}
 
 // SAVING_TEXT waits this long after the hit, so it does not flash.
 const SAVING_WAIT_MS = 500;
@@ -84,7 +88,7 @@ export default function PlayPage() {
   // True until the tram and the player are at this dilemma's tile. An answer counts at once, but the tram takes it only
   // when they are there, so a fast click can not skip the drive. It makes them hurry (useArrival.js).
   const [isArriving, setIsArriving] = useState(false);
-  // While the player rides away and back (RideButton.jsx): { hasRider, hurry } (useTramChange.js), or
+  // While the player rides away and back (RideButton.jsx): { hasRider, place, hurry } (useTramChange.js), or
   // null. No answer counts then, because nobody is at the lever.
   const [ride, setRide] = useState(null);
   // The backdrop that the next tram drives into after a derail, as a promise, or null. And if the game
@@ -468,7 +472,7 @@ export default function PlayPage() {
 
           {ride && (
             <p id={RIDE_TEXT_ID} className="text-balance text-muted">
-              {ride.hasRider ? RIDE_TEXT : TRAM_CHANGE_TEXT}
+              {describeRide(ride)}
             </p>
           )}
           {!hasPicked && !message && !ride && <p className="text-muted">Pick a track.</p>}

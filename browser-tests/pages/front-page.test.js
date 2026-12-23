@@ -86,7 +86,7 @@ test("the front page says who made it, and the links leave the scene its size", 
 
 test("an address with a slash at its end or in capitals is the same page, with the same buttons", async () => {
   await openPage("/");
-  const rideButton = card("Ride to the next city");
+  const rideButton = card("Change the trolley and the city");
   for (const path of ["/play/", "/PLAY"]) {
     await page.goto(`${origin}${path}`);
     await card(/Switch to (day|night) mode/).waitFor();

@@ -24,8 +24,8 @@ const CITY_NAMES = {
 
 // stageRef: the stage of the scene. tile: its panorama tile, from 0. tramBefore: the tram of the tile before
 // it, or null. hasRider: the player stands next to the tracks, and rides along. onTramChange: gets the name of
-// the new city, or null while the tram can not change. onRide: gets { hasRider, hurry } when the ride starts,
-// and null when the player is back.
+// the new city, or null while the tram can not change. onRide: gets { hasRider, place, hurry } when the ride starts,
+// and null when the player is back. place: the city in words, such as "Oslo".
 // Returns the parts of ride/ride.js that the scene shows, from the press until the player is back at the lever
 // and the pictures for the next drive are there. null before and after that.
 export default function useTramChange({
@@ -85,7 +85,7 @@ export default function useTramChange({
     // At once, so the motion finds the pictures of the player, and no answer counts any more.
     flushSync(() => {
       setRideParts({ ...parts, runs: getRuns(getStaging().player) });
-      onRide?.({ hasRider, hurry: () => ride.current?.hurry() });
+      onRide?.({ hasRider, place: CITY_NAMES[newTram], hurry: () => ride.current?.hurry() });
     });
     preloadTram(newTram);
     let whenLoaded;

@@ -83,7 +83,7 @@ export async function openQuestion(options) {
   await getButton().waitFor();
 }
 
-const RIDE = "Ride to the next city";
+const RIDE = "Change the trolley and the city";
 // The button in the header while it works, and while it is off.
 export const getButton = () => page.getByRole("button", { name: RIDE, disabled: false });
 export const getOffButton = () => page.getByRole("button", { name: RIDE, disabled: true });

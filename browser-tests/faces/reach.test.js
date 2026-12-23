@@ -195,7 +195,7 @@ test("with less motion: two still pictures", async () => {
 
 test("while he is away nothing reaches, and when he is back the hand does", async () => {
   const page = await openPlayPage();
-  await page.getByRole("button", { name: "Ride to the next city" }).click();
+  await page.getByRole("button", { name: "Change the trolley and the city" }).click();
   await page.locator(".scene-rider").waitFor({ state: "attached" });
   await getPull(page).hover();
   await page.waitForTimeout(800);

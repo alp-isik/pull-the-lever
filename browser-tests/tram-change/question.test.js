@@ -24,7 +24,7 @@ import {
   waitForTram,
 } from "./player.js";
 
-const getAnyButton = () => page.locator('[title="Ride to the next city"]');
+const getAnyButton = () => page.locator('[title="Change the trolley and the city"]');
 const getNextButton = () => page.getByRole("button", { name: /Next dilemma|See your verdict/ });
 
 // Notes each frame of the scene in window.frames: the city of the tram, where the tram is, if it drives after
@@ -230,14 +230,14 @@ test("with the keyboard: the button is in the header, and the answers come right
   await page.keyboard.press("Enter");
   await waitForTram(CITIES[1]);
   await waitForStop();
-  assert.equal(await getFocused(), "Ride to the next city");
+  assert.equal(await getFocused(), "Change the trolley and the city");
   await page.keyboard.press("Tab");
   assert.equal(await getFocused(), "Turn the sound off");
   // The focus is still there when the button is off, and a key does nothing then.
   await getButton().focus();
   await getAnswer(page, "top").evaluate((card) => card.click());
   await getOffButton().waitFor();
-  assert.equal(await getFocused(), "Ride to the next city");
+  assert.equal(await getFocused(), "Change the trolley and the city");
   await page.keyboard.press("Enter");
   await getNextButton().waitFor();
   assert.deepEqual(await getTrams(), [CITIES[1]]);
