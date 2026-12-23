@@ -161,6 +161,28 @@ test("after a vote that failed the lever goes back, and then the hand is free ag
   await page.context().close();
 });
 
+// On a busy computer the first frame of a motion comes late, and so does its end.
+test("a lever that goes back late: the hand waits for it", async () => {
+  const page = await openPlayPage();
+  await page.route("**/votes", (route) => route.abort());
+  await page.evaluate(() => {
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (keyframes, options) {
+      const isLeverBack = options.direction === "reverse" && this.matches(".scene-player-frame");
+      return animate.call(this, keyframes, isLeverBack ? { ...options, delay: 300 } : options);
+    };
+  });
+  await getPull(page).hover();
+  await page.waitForTimeout(WHOLE_WAY_MS);
+  await recordFrames(page);
+  await getPull(page).click();
+  await page.locator("main").getByText("Could not reach the server.").waitFor();
+  await page.waitForTimeout(1500);
+  assertSmallSteps((await getFrames(page)).slice(1));
+  assert.equal(await getFrame(page), GRIP);
+  await page.context().close();
+});
+
 test("a finger: he reaches at the press, and a tap pulls", async () => {
   const page = await openPlayPage({ device: TOUCH_PHONE });
   const cdp = await page.context().newCDPSession(page);

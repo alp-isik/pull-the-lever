@@ -135,9 +135,11 @@ function Scene({
   // Nobody is in danger while no answer counts.
   const atRiskSide = rideParts ? null : pointedSide;
   // On the track he puts his hands up in place of it.
+  const [isLeverReturning, setIsLeverReturning] = useState(false);
   const handFrame = useReach({
     isPointed: (waitingSide ?? atRiskSide) === "bottom" && lineups.bottom.place !== "lever",
     isPulled: pickedSide === "bottom",
+    isLeverReturning,
     isRewound,
   });
   // useId gives IDs that no other element on the page has.
@@ -173,7 +175,8 @@ function Scene({
       stopSounds?.();
       // A rewind has put the lever back already.
       if (pickedSide === "bottom" && !hasRewound()) {
-        animateLeverBack(stage);
+        setIsLeverReturning(true);
+        animateLeverBack(stage).then(() => setIsLeverReturning(false));
         animateBlades(stage, true);
       }
     };

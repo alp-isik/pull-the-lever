@@ -120,17 +120,20 @@ export function animateLever(root, handFrame) {
   );
 }
 
-// The lever goes back and the player lets go, after a vote that failed. Then his hand is free again (useReach.js).
+// The lever goes back and the player lets go, after a vote that failed. The promise tells when both
+// are back: then his hand is free again (useReach.js).
 export function animateLeverBack(root) {
   const animations = playPictures(
     findFrames(root),
     PLAYER_FRAMES.map((_, frame) => frame),
     true,
   );
-  animations.forEach((animation) =>
-    animation.finished.then(
-      () => animation.cancel(),
-      () => {},
+  return Promise.all(
+    animations.map((animation) =>
+      animation.finished.then(
+        () => animation.cancel(),
+        () => {},
+      ),
     ),
   );
 }
