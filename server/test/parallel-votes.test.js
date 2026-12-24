@@ -9,14 +9,16 @@ import request from "supertest";
 // for everything, so votes at the same moment cannot lock each other, and the tests always pass.
 const databaseFolder = fs.mkdtempSync(path.join(os.tmpdir(), "pull-the-lever-test-"));
 process.env.DATABASE_FILE = path.join(databaseFolder, "game.db");
+// The app believes the address in X-Forwarded-For, so each new player below has their own.
+process.env.TRUST_PROXY = "1";
 
-// Import the app after the setting above, because the database connection reads it at import.
+// Import the app after the settings above, because it reads them at import.
 const { default: app } = await import("../src/app.js");
 const { sequelize, Vote } = await import("../src/models/index.js");
 const { changeVote, createFiveOrOneDilemma, sendVote } = await import("./helpers.js");
 
-// Every request here comes from one IP address. Keep the votes in this file (now 52) under the
-// vote limit of 60 a minute, or the last ones get 429.
+// The requests of one player come from one IP address. Keep them (now 22) under the vote limit of
+// 60 a minute, or the last ones get 429.
 let server;
 let dilemma;
 let otherDilemma;
@@ -37,17 +39,19 @@ afterAll(async () => {
 });
 
 describe("votes at the same moment", () => {
-  test("saves the vote of every new player", async () => {
+  test("saves the vote of 100 new players", async () => {
     const [doNothing] = dilemma.Options;
     // request(server) sends no cookie, so each request is a new player.
-    const players = Array.from({ length: 30 }, () => request(server));
+    const players = Array.from({ length: 100 }, () => request(server));
 
     const responses = await Promise.all(
-      players.map((player) => sendVote(player, dilemma, doNothing)),
+      players.map((player, index) =>
+        sendVote(player, dilemma, doNothing).set("X-Forwarded-For", `10.0.0.${index}`),
+      ),
     );
 
-    expect(responses.map((response) => response.status)).toEqual(Array(30).fill(200));
-    expect(await Vote.count({ where: { dilemmaId: dilemma.id } })).toBe(30);
+    expect(responses.map((response) => response.status)).toEqual(Array(100).fill(200));
+    expect(await Vote.count({ where: { dilemmaId: dilemma.id } })).toBe(100);
   });
 
   test("keeps one vote when one player sends many", async () => {
