@@ -134,6 +134,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 ## The sound
 
 - **All of it is soft,** and the top of the slider is the normal level. No limiter, because it makes soft sounds louder.
+- **A sneaky tune, not a calm waltz.** Why: people are about to die.
 - **Music only on the Play page and its end screen.** The other pages are for reading and writing. It is away from the answer until after the hit, so the hit is heard alone.
 - **The bell rings after a vote and for a ride,** not when the trolley arrives: twice for each question gets annoying.
 - **Each doll has a voice of its own,** and people together are single voices at once, not a recording of a crowd. In a row, only the first hit is loud. Every grown woman speaks higher than every man.
