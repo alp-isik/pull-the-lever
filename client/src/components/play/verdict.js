@@ -105,6 +105,18 @@ const TITLES = [
       answers.get("strangers-or-mom") === LEAVE && answers.get("mom-shouts") === PULL,
   },
   {
+    title: "Certified psycho",
+    fits: ({ answers }) =>
+      answers.get("stranger-or-money") === LEAVE && answers.get("stranger-or-car") === LEAVE,
+  },
+  {
+    title: "Out of the will",
+    fits: (player) =>
+      hasGivenUpMom(player) &&
+      player.answers.has("mom-shouts") &&
+      player.answers.get("you-on-the-track") === LEAVE,
+  },
+  {
     title: "Open to offers",
     fits: ({ answers }) => answers.get("stranger-or-money") === LEAVE,
   },
@@ -121,6 +133,10 @@ const TITLES = [
     title: "Dog person",
     fits: ({ answers }) =>
       answers.get("strangers-or-dog") === LEAVE && answers.get("dogs-or-hater") !== LEAVE,
+  },
+  {
+    title: "Just here for the crash",
+    fits: ({ answers }) => answers.get("three-or-three") === PULL,
   },
   { title: "Still thinking about it", fits: hasChangedMind },
   // Never and always are ruled out above, so this player did both.

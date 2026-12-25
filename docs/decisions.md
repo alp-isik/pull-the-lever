@@ -115,6 +115,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 ## The end screen
 
 - **The verdict comes from the player's own answers,** by rules in one file without React (`verdict.js`).
+- **The first title that fits wins, so the order counts.** A title that needs two or three answers stands before one that needs only a part of them, such as “Certified psycho” (kept the money and the car) before “Open to offers” (kept the money). “Just here for the crash” needs one pull that says little, so it stands near the end. Why: a wide rule at the top hides the ones behind it. After a change, count the titles over every mix of answers.
 - **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, and it is funny and not gross. Up to 58 bodies in blood would be gross, and living faces would look saved.
 - **Yourself and the dog count apart,** because they are not “people” like the others. The board says who was spared only when no thing was hit. The car of the ex is on two tracks but is one car: the photo shows one wreck, and the board says “twice”.
 - **Everybody is as tall as on the track, and the small ones stand in front.** Why: a child in the second row is only hair. The whole trolley and the whole car show, so the group gets a little smaller next to them.

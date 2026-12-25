@@ -20,6 +20,11 @@ function answerAll(answer, changes = {}) {
   return toPicks({ ...Object.fromEntries(ALL_KEYS.map((key) => [key, answer])), ...changes });
 }
 
+// Pulls, but not when mom shouts and not on the player, so none of the first titles fits.
+function pullExceptMomAndYou(changes = {}) {
+  return answerAll("pull", { "mom-shouts": "leave", "you-on-the-track": "leave", ...changes });
+}
+
 // Picks on dilemmas from the admin form.
 function customPicks(...answers) {
   return answers.map((answer) => ({ key: null, pickedPosition: POSITIONS[answer] }));
@@ -42,6 +47,11 @@ describe("the verdict title", () => {
     ["Full-time lever puller", answerAll("pull")],
     ["Strictly by the numbers", savesMostPeople],
     ["Does what Mom says", answerAll("pull", { "strangers-or-mom": "leave" })],
+    [
+      "Certified psycho",
+      answerAll("pull", { "stranger-or-money": "leave", "stranger-or-car": "leave" }),
+    ],
+    ["Out of the will", answerAll("pull", { "you-on-the-track": "leave" })],
     ["Open to offers", answerAll("pull", { "stranger-or-money": "leave" })],
     [
       "Takes one for the team",
@@ -52,20 +62,21 @@ describe("the verdict title", () => {
       answerAll("leave", { "stranger-or-money": "pull", "grandma-or-baby": "pull" }),
     ],
     ["Mom's bodyguard", answerAll("leave", { "stranger-or-money": "pull" })],
-    ["Dog person", answerAll("pull", { "strangers-or-dog": "leave", "you-on-the-track": "leave" })],
+    ["Dog person", pullExceptMomAndYou({ "strangers-or-dog": "leave" })],
+    ["Just here for the crash", pullExceptMomAndYou()],
     [
       "Case by case",
-      answerAll("pull", {
+      pullExceptMomAndYou({
         "strangers-or-dog": "leave",
         "dogs-or-hater": "leave",
-        "you-on-the-track": "leave",
+        "three-or-three": "leave",
       }),
     ],
     [
       "Still thinking about it",
-      answerAll("pull", { "classic-again": "leave", "you-on-the-track": "leave" }),
+      pullExceptMomAndYou({ "three-or-three": "leave", "classic-again": "leave" }),
     ],
-    ["Case by case", answerAll("pull", { "you-on-the-track": "leave" })],
+    ["Case by case", pullExceptMomAndYou({ "three-or-three": "leave" })],
   ])("%s", (title, picks) => {
     expect(getVerdict(picks).title).toBe(title);
   });
@@ -87,6 +98,27 @@ describe("the verdict title", () => {
     expect(getVerdict(picks).title).toBe("Does what Mom says");
     expect(getVerdict(toPicks({ "strangers-or-mom": "leave" })).title).toBe("Mom's bodyguard");
     expect(getVerdict(toPicks({ "mom-shouts": "leave" })).title).toBeNull();
+  });
+
+  test("a psycho keeps both the money and the car, and one of them is not enough", () => {
+    const both = { "stranger-or-money": "leave", "stranger-or-car": "leave" };
+    expect(getVerdict(toPicks(both)).title).toBe("Certified psycho");
+    expect(getVerdict(toPicks({ ...both, "stranger-or-car": "pull" })).title).toBe(
+      "Open to offers",
+    );
+    expect(getVerdict(toPicks({ ...both, "stranger-or-money": "pull" })).title).toBeNull();
+  });
+
+  test("out of the will needs mom given up twice, and the player spared", () => {
+    const twice = { "strangers-or-mom": "pull", "mom-shouts": "pull" };
+    const spared = { "you-on-the-track": "leave" };
+    expect(getVerdict(toPicks({ ...twice, ...spared })).title).toBe("Out of the will");
+    expect(getVerdict(toPicks({ "strangers-or-mom": "pull", ...spared })).title).toBeNull();
+    expect(getVerdict(toPicks({ "mom-shouts": "pull", ...spared })).title).toBeNull();
+    expect(getVerdict(toPicks(twice)).title).toBeNull();
+    expect(getVerdict(toPicks({ ...twice, "you-on-the-track": "pull" })).title).toBe(
+      "Takes one for the team",
+    );
   });
 
   test("never, always and case by case need 5 answers, also from dilemmas without a key", () => {
