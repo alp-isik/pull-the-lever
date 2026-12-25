@@ -94,20 +94,66 @@ function hasPulledForFive({ answers }) {
   return answers.get(START_KEY) === PULL && answers.get(END_KEY) !== LEAVE;
 }
 
+function hasGivenUpEverything({ answers }) {
+  return (
+    answers.get("stranger-or-money") === PULL &&
+    THINGS_AGAINST_STRANGERS.every(({ key }) => answers.get(key) !== LEAVE)
+  );
+}
+
+// The homeless man lives and not the CEO, the robber lives and not the boss.
+function hasTakenFromTheRich({ answers }) {
+  return answers.get("homeless-or-ceo") === PULL && answers.get(BOSS_KEY) === PULL;
+}
+
+function hasSavedTheRich({ answers }) {
+  return answers.get("homeless-or-ceo") === LEAVE && answers.get(BOSS_KEY) === LEAVE;
+}
+
+function hasSavedEveryKid({ answers }) {
+  return (
+    answers.get("old-lady-or-baby") === LEAVE &&
+    answers.get("grandma-or-baby") === LEAVE &&
+    answers.get("firefighter-or-kid") === LEAVE &&
+    answers.get("family-or-strangers") === PULL
+  );
+}
+
 // The first rule that fits gives the title.
-const TITLES = [
+// describeWhy: the line that explains the title. It always shows, also when stronger lines fill the list.
+// tellsAnswerTo: the dilemma that this line tells already, so no other line tells it again.
+export const TITLES = [
   { title: "Hands off the lever", fits: hasNeverPulled },
   { title: "Full-time lever puller", fits: hasAlwaysPulled },
   { title: "Strictly by the numbers", fits: hasAlwaysSavedBiggerGroup },
   {
-    title: "Does what Mom says",
-    fits: ({ answers }) =>
-      answers.get("strangers-or-mom") === LEAVE && answers.get("mom-shouts") === PULL,
+    title: "Absolute legend",
+    fits: (player) =>
+      hasGivenUpEverything(player) && player.answers.get("you-on-the-track") === PULL,
+    describeWhy: describeYourself,
+  },
+  {
+    title: "Hero of the playground",
+    fits: hasSavedEveryKid,
+    describeWhy: () =>
+      "The baby, the kid from the fire, the family's little kid: you saved every one of them.",
   },
   {
     title: "Certified psycho",
     fits: ({ answers }) =>
       answers.get("stranger-or-money") === LEAVE && answers.get("stranger-or-car") === LEAVE,
+    describeWhy: describeThings,
+  },
+  {
+    title: "Just here for the crash",
+    fits: ({ answers }) => answers.get("three-or-three") === PULL,
+    describeWhy: describeThreeOrThree,
+  },
+  {
+    title: "Not over your ex",
+    fits: ({ answers }) =>
+      answers.get("stranger-or-car") === LEAVE && answers.get("ex-or-car") === PULL,
+    describeWhy: describeEx,
   },
   {
     title: "Out of the will",
@@ -117,28 +163,58 @@ const TITLES = [
       player.answers.get("you-on-the-track") === LEAVE,
   },
   {
+    title: "Robin Hood",
+    fits: hasTakenFromTheRich,
+    describeWhy: () =>
+      "You saved a homeless man and a robber. A rich CEO and your boss paid for it.",
+    tellsAnswerTo: BOSS_KEY,
+  },
+  {
+    title: "Family first",
+    fits: (player) => hasKeptMom(player) && player.answers.get("grandma-or-baby") === PULL,
+  },
+  {
+    title: "Leader of the pack",
+    fits: ({ answers }) =>
+      answers.get("strangers-or-dog") === LEAVE && answers.get("dogs-or-hater") === PULL,
+    describeWhy: describeDogs,
+  },
+  {
+    title: "Can't be bought",
+    fits: hasGivenUpEverything,
+    describeWhy: describeThings,
+  },
+  {
+    title: "Employee of the month",
+    fits: hasSavedTheRich,
+    describeWhy: () => "You saved your boss and a rich CEO. Somebody wants that promotion.",
+    tellsAnswerTo: BOSS_KEY,
+  },
+  {
+    title: "Still thinking about it",
+    fits: hasChangedMind,
+    describeWhy: describeChangedMind,
+  },
+  {
+    title: "Does what Mom says",
+    fits: ({ answers }) =>
+      answers.get("strangers-or-mom") === LEAVE && answers.get("mom-shouts") === PULL,
+  },
+  { title: "Mom's bodyguard", fits: hasKeptMom },
+  {
     title: "Open to offers",
     fits: ({ answers }) => answers.get("stranger-or-money") === LEAVE,
+    describeWhy: describeThings,
   },
   {
     title: "Takes one for the team",
     fits: ({ answers }) => answers.get("you-on-the-track") === PULL,
   },
   {
-    title: "Family first",
-    fits: (player) => hasKeptMom(player) && player.answers.get("grandma-or-baby") === PULL,
+    title: "Grandma's favorite",
+    fits: ({ answers }) => answers.get("grandma-or-baby") === PULL,
+    describeWhy: describeGrandma,
   },
-  { title: "Mom's bodyguard", fits: hasKeptMom },
-  {
-    title: "Dog person",
-    fits: ({ answers }) =>
-      answers.get("strangers-or-dog") === LEAVE && answers.get("dogs-or-hater") !== LEAVE,
-  },
-  {
-    title: "Just here for the crash",
-    fits: ({ answers }) => answers.get("three-or-three") === PULL,
-  },
-  { title: "Still thinking about it", fits: hasChangedMind },
   // Never and always are ruled out above, so this player did both.
   { title: "Case by case", fits: ({ picks }) => picks.length >= MIN_ANSWERS_FOR_HABIT },
 ];
@@ -392,13 +468,16 @@ export function getVerdict(picks) {
   );
   const player = { picks, answers };
   const rule = TITLES.find(({ fits }) => fits(player));
-  const lines = hasNeverPulled(player) ? NEVER_PULLED_LINES : LINES;
+  const answersToTell = new Map(answers);
+  answersToTell.delete(rule?.tellsAnswerTo);
+  const lines = (hasNeverPulled(player) ? NEVER_PULLED_LINES : LINES)
+    .map((describe) => describe({ picks, answers: answersToTell }))
+    .filter((line) => line !== null)
+    .slice(0, MAX_LINES);
+  const why = rule?.describeWhy?.(player);
   return {
     title: rule ? rule.title : null,
-    lines: lines
-      .map((describe) => describe(player))
-      .filter((line) => line !== null)
-      .slice(0, MAX_LINES),
+    lines: why && !lines.includes(why) ? [why, ...lines].slice(0, MAX_LINES) : lines,
   };
 }
 

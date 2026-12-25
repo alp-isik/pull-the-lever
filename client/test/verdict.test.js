@@ -2,7 +2,7 @@
 // (client/src/components/play/verdict.js).
 import { describe, expect, test } from "vitest";
 import starterDilemmas from "../../server/src/db/dilemmas.json" with { type: "json" };
-import { compareWithStart, getVerdict } from "../src/components/play/verdict.js";
+import { compareWithStart, getVerdict, TITLES } from "../src/components/play/verdict.js";
 
 const POSITIONS = { leave: 0, pull: 1 };
 const ALL_KEYS = starterDilemmas.map((dilemma) => dilemma.key);
@@ -20,9 +20,18 @@ function answerAll(answer, changes = {}) {
   return toPicks({ ...Object.fromEntries(ALL_KEYS.map((key) => [key, answer])), ...changes });
 }
 
-// Pulls, but not when mom shouts and not on the player, so none of the first titles fits.
-function pullExceptMomAndYou(changes = {}) {
-  return answerAll("pull", { "mom-shouts": "leave", "you-on-the-track": "leave", ...changes });
+// Answers that fit no title but the last one, "Case by case". One or two changes lead to another title.
+function answerPlainly(changes = {}) {
+  return answerAll("pull", {
+    "grandma-or-baby": "leave",
+    "three-or-three": "leave",
+    "robber-or-boss": "leave",
+    "strangers-or-dog": "leave",
+    "dogs-or-hater": "leave",
+    "mom-shouts": "leave",
+    "you-on-the-track": "leave",
+    ...changes,
+  });
 }
 
 // Picks on dilemmas from the admin form.
@@ -40,45 +49,78 @@ const savesMostPeople = toPicks(
   ),
 );
 
+// For each title a player who answers all 21 starter dilemmas and gets it.
+const TITLE_EXAMPLES = [
+  ["Hands off the lever", answerAll("leave")],
+  ["Full-time lever puller", answerAll("pull")],
+  ["Strictly by the numbers", savesMostPeople],
+  ["Absolute legend", answerPlainly({ "strangers-or-dog": "pull", "you-on-the-track": "pull" })],
+  [
+    "Hero of the playground",
+    answerPlainly({ "old-lady-or-baby": "leave", "firefighter-or-kid": "leave" }),
+  ],
+  ["Certified psycho", answerPlainly({ "stranger-or-money": "leave", "stranger-or-car": "leave" })],
+  ["Just here for the crash", answerPlainly({ "three-or-three": "pull" })],
+  ["Not over your ex", answerPlainly({ "stranger-or-car": "leave" })],
+  ["Out of the will", answerPlainly({ "mom-shouts": "pull" })],
+  ["Robin Hood", answerPlainly({ "robber-or-boss": "pull" })],
+  ["Family first", answerPlainly({ "strangers-or-mom": "leave", "grandma-or-baby": "pull" })],
+  ["Leader of the pack", answerPlainly({ "dogs-or-hater": "pull" })],
+  ["Can't be bought", answerPlainly({ "strangers-or-dog": "pull" })],
+  ["Employee of the month", answerPlainly({ "homeless-or-ceo": "leave" })],
+  ["Still thinking about it", answerPlainly({ "classic-again": "leave" })],
+  ["Does what Mom says", answerPlainly({ "strangers-or-mom": "leave", "mom-shouts": "pull" })],
+  ["Mom's bodyguard", answerPlainly({ "strangers-or-mom": "leave" })],
+  ["Open to offers", answerPlainly({ "stranger-or-money": "leave" })],
+  ["Takes one for the team", answerPlainly({ "you-on-the-track": "pull" })],
+  ["Grandma's favorite", answerPlainly({ "grandma-or-baby": "pull" })],
+  ["Case by case", answerPlainly()],
+];
+
 describe("the verdict title", () => {
-  // Each player answers all 21 starter dilemmas.
-  test.each([
-    ["Hands off the lever", answerAll("leave")],
-    ["Full-time lever puller", answerAll("pull")],
-    ["Strictly by the numbers", savesMostPeople],
-    ["Does what Mom says", answerAll("pull", { "strangers-or-mom": "leave" })],
-    [
-      "Certified psycho",
-      answerAll("pull", { "stranger-or-money": "leave", "stranger-or-car": "leave" }),
-    ],
-    ["Out of the will", answerAll("pull", { "you-on-the-track": "leave" })],
-    ["Open to offers", answerAll("pull", { "stranger-or-money": "leave" })],
-    [
-      "Takes one for the team",
-      answerAll("leave", { "stranger-or-money": "pull", "you-on-the-track": "pull" }),
-    ],
-    [
-      "Family first",
-      answerAll("leave", { "stranger-or-money": "pull", "grandma-or-baby": "pull" }),
-    ],
-    ["Mom's bodyguard", answerAll("leave", { "stranger-or-money": "pull" })],
-    ["Dog person", pullExceptMomAndYou({ "strangers-or-dog": "leave" })],
-    ["Just here for the crash", pullExceptMomAndYou()],
-    [
-      "Case by case",
-      pullExceptMomAndYou({
-        "strangers-or-dog": "leave",
-        "dogs-or-hater": "leave",
-        "three-or-three": "leave",
-      }),
-    ],
-    [
-      "Still thinking about it",
-      pullExceptMomAndYou({ "three-or-three": "leave", "classic-again": "leave" }),
-    ],
-    ["Case by case", pullExceptMomAndYou({ "three-or-three": "leave" })],
-  ])("%s", (title, picks) => {
+  test.each(TITLE_EXAMPLES)("%s", (title, picks) => {
     expect(getVerdict(picks).title).toBe(title);
+  });
+
+  test("every title has an example, in the same order", () => {
+    expect(TITLE_EXAMPLES.map(([title]) => title)).toEqual(TITLES.map(({ title }) => title));
+  });
+
+  // The answers that each of these titles stands for. With the other answer to one of them it is gone.
+  test.each([
+    [
+      "Absolute legend",
+      {
+        "stranger-or-money": "pull",
+        "stranger-or-car": "pull",
+        "strangers-or-dog": "pull",
+        "you-on-the-track": "pull",
+      },
+    ],
+    [
+      "Hero of the playground",
+      {
+        "old-lady-or-baby": "leave",
+        "grandma-or-baby": "leave",
+        "firefighter-or-kid": "leave",
+        "family-or-strangers": "pull",
+      },
+    ],
+    ["Not over your ex", { "stranger-or-car": "leave", "ex-or-car": "pull" }],
+    ["Robin Hood", { "homeless-or-ceo": "pull", "robber-or-boss": "pull" }],
+    ["Leader of the pack", { "strangers-or-dog": "leave", "dogs-or-hater": "pull" }],
+    [
+      "Can't be bought",
+      { "stranger-or-money": "pull", "stranger-or-car": "pull", "strangers-or-dog": "pull" },
+    ],
+    ["Employee of the month", { "homeless-or-ceo": "leave", "robber-or-boss": "leave" }],
+    ["Grandma's favorite", { "grandma-or-baby": "pull" }],
+  ])("%s needs all its answers", (title, answers) => {
+    expect(getVerdict(toPicks(answers)).title).toBe(title);
+    for (const [key, answer] of Object.entries(answers)) {
+      const other = answer === "pull" ? "leave" : "pull";
+      expect(getVerdict(toPicks({ ...answers, [key]: other })).title).not.toBe(title);
+    }
   });
 
   test("the first rule that fits wins", () => {
@@ -448,33 +490,87 @@ describe("the verdict lines", () => {
     expect(getVerdict(customPicks("pull", "leave", "leave"))).toEqual({ title: null, lines: [] });
   });
 
-  // Every player who answers all 21 gets a title and 3 to 5 different lines.
-  test("every mix of answers gives a title and 3 to 5 lines", () => {
+  test("the boss is told once when the title is about the boss", () => {
+    const employee = { "homeless-or-ceo": "leave", "robber-or-boss": "leave" };
+    expect(getVerdict(toPicks({ ...employee, "stranger-or-car": "pull" }))).toEqual({
+      title: "Employee of the month",
+      lines: [
+        "You saved your boss and a rich CEO. Somebody wants that promotion.",
+        "You gave up your ex's car to save a stranger.",
+      ],
+    });
+    const thief = { "homeless-or-ceo": "pull", "robber-or-boss": "pull" };
+    expect(getVerdict(toPicks({ ...thief, "stranger-or-car": "leave" }))).toEqual({
+      title: "Robin Hood",
+      lines: [
+        "You saved a homeless man and a robber. A rich CEO and your boss paid for it.",
+        "You chose your ex's car over a stranger.",
+      ],
+    });
+  });
+
+  // What the explaining line of a title says, for each title that promises one.
+  const EXPLAINING_LINES = {
+    "Absolute legend": /^You'd give your own life|^Five strangers can have your life/,
+    "Hero of the playground": /^The baby, the kid from the fire, the family's little kid/,
+    "Certified psycho": /^You chose .*a million dollars/,
+    "Just here for the crash": /^Three strangers or three strangers, and you still pulled/,
+    "Not over your ex": /^A stranger was not worth your ex's car\. Your ex was\./,
+    "Robin Hood": /^You saved a homeless man and a robber/,
+    "Leader of the pack": /^You saved all six dogs/,
+    "Can't be bought": /^You gave up .*a million dollars/,
+    "Employee of the month": /^You saved your boss and a rich CEO/,
+    "Still thinking about it":
+      /^The first dilemma came back near the end, and you changed your mind/,
+    "Open to offers": /^You chose .*a million dollars/,
+    "Grandma's favorite": /^You chose your grandma|not against your grandma|^The baby lost twice/,
+  };
+
+  test("each title that promises an explaining line is in the list above", () => {
+    const promised = TITLES.filter(({ describeWhy }) => describeWhy).map(({ title }) => title);
+    expect(Object.keys(EXPLAINING_LINES)).toEqual(promised);
+  });
+
+  // Every player who answers all 21 gets a title, 3 to 5 different lines, and the line that explains the title.
+  // The 4 dilemmas that are not here change no title and no line, except by the habit and the bigger group.
+  test("every mix of answers gives a title and 3 to 5 lines, with the explaining one", () => {
     const keys = [
       "classic",
       "old-lady-or-baby",
       "grandma-or-baby",
       "three-or-three",
       "strangers-or-dog",
+      "stranger-or-money",
       "stranger-or-car",
       "ex-or-car",
       "dogs-or-hater",
       "robber-or-boss",
+      "homeless-or-ceo",
+      "firefighter-or-kid",
+      "family-or-strangers",
       "strangers-or-mom",
       "mom-shouts",
       "you-on-the-track",
       "classic-again",
     ];
+    const isRight = ({ title, lines }) =>
+      title !== null &&
+      lines.length >= 3 &&
+      lines.length <= 5 &&
+      new Set(lines).size === lines.length &&
+      (!EXPLAINING_LINES[title] || lines.some((line) => EXPLAINING_LINES[title].test(line)));
+
+    const wrong = [];
     for (let mix = 0; mix < 2 ** keys.length; mix += 1) {
       const changes = Object.fromEntries(
         keys.map((key, index) => [key, (mix >> index) % 2 === 1 ? "pull" : "leave"]),
       );
-      const { title, lines } = getVerdict(answerAll("leave", changes));
-      expect(title).not.toBeNull();
-      expect(lines.length).toBeGreaterThanOrEqual(3);
-      expect(lines.length).toBeLessThanOrEqual(5);
-      expect(new Set(lines).size).toBe(lines.length);
+      const verdict = getVerdict(answerAll("leave", changes));
+      if (!isRight(verdict)) {
+        wrong.push(verdict);
+      }
     }
+    expect(wrong).toEqual([]);
   });
 });
 
