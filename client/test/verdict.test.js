@@ -329,7 +329,26 @@ describe("the verdict lines", () => {
         "stranger-or-car": "leave",
         "robber-or-boss": "leave",
       },
-      ["You chose your dog, a million dollars and your ex's car over strangers."],
+      [
+        "You kept a million dollars and your ex's car. It cost two strangers.",
+        "You chose your dog over two strangers.",
+      ],
+    ],
+    [
+      {
+        "old-lady-or-baby": "leave",
+        "grandma-or-baby": "leave",
+        "firefighter-or-kid": "leave",
+        "family-or-strangers": "pull",
+        "strangers-or-dog": "leave",
+        "stranger-or-money": "leave",
+        "stranger-or-car": "leave",
+      },
+      [
+        "The baby, the kid from the fire, the family's little kid: you saved every one of them.",
+        "You chose the baby both times, even over your own grandma.",
+        "You chose your dog, a million dollars and your ex's car over strangers.",
+      ],
     ],
     [
       {
@@ -395,8 +414,8 @@ describe("the verdict lines", () => {
         "ex-or-car": "leave",
       },
       [
-        "You gave up your ex's car for a stranger, but not for your ex.",
         "You saved all six dogs. It cost three people.",
+        "You gave up your ex's car for a stranger, but not for your ex.",
         "You chose a million dollars over a stranger.",
       ],
     ],
@@ -478,11 +497,33 @@ describe("the verdict lines", () => {
     }
   });
 
-  test("a changed mind comes before the pull at three or three", () => {
-    const answers = { classic: "pull", "classic-again": "leave", "three-or-three": "pull" };
-    expect(getVerdict(toPicks(answers)).lines[0]).toMatch(/changed your mind/);
-    const sameAnswer = { classic: "pull", "classic-again": "pull", "three-or-three": "pull" };
-    expect(getVerdict(toPicks(sameAnswer)).lines[0]).toMatch(/still pulled/);
+  test("the line of the title comes first, and then a changed mind before the things", () => {
+    const answers = { classic: "pull", "three-or-three": "pull", "stranger-or-car": "pull" };
+    const pulledAtThree =
+      "Three strangers or three strangers, and you still pulled. Just to see if it works?";
+    const gaveUpCar = "You gave up your ex's car to save a stranger.";
+    expect(getVerdict(toPicks({ ...answers, "classic-again": "leave" }))).toEqual({
+      title: "Just here for the crash",
+      lines: [
+        pulledAtThree,
+        "The first dilemma came back near the end, and you changed your mind.",
+        gaveUpCar,
+      ],
+    });
+    expect(getVerdict(toPicks({ ...answers, "classic-again": "pull" })).lines).toEqual([
+      pulledAtThree,
+      gaveUpCar,
+      "The first dilemma came back near the end, and you gave the same answer.",
+    ]);
+  });
+
+  test("a psycho hears about the money and the car once", () => {
+    const { title, lines } = getVerdict(
+      answerPlainly({ "stranger-or-money": "leave", "stranger-or-car": "leave" }),
+    );
+    expect(title).toBe("Certified psycho");
+    expect(lines[0]).toBe("You kept a million dollars and your ex's car. It cost two strangers.");
+    expect(lines.slice(1).join(" ")).not.toMatch(/million|car/);
   });
 
   test("says nothing without an answer to a starter dilemma", () => {
@@ -509,31 +550,42 @@ describe("the verdict lines", () => {
     });
   });
 
-  // What the explaining line of a title says, for each title that promises one.
+  // The first line of each title: it explains the title, also in the shared text. "Case by case" has none.
   const EXPLAINING_LINES = {
+    "Hands off the lever": /^\d+ dilemmas, and the lever never moved/,
+    "Full-time lever puller": /^\d+ dilemmas, \d+ pulls/,
+    "Strictly by the numbers": /^You saved the bigger group of people every single time/,
     "Absolute legend": /^You'd give your own life|^Five strangers can have your life/,
     "Hero of the playground": /^The baby, the kid from the fire, the family's little kid/,
-    "Certified psycho": /^You chose .*a million dollars/,
+    "Certified psycho": /^You kept a million dollars and your ex's car/,
     "Just here for the crash": /^Three strangers or three strangers, and you still pulled/,
     "Not over your ex": /^A stranger was not worth your ex's car\. Your ex was\./,
+    "Out of the will": /^You chose five strangers over your mom, twice/,
     "Robin Hood": /^You saved a homeless man and a robber/,
+    "Family first": /^You chose your mom over five|^You'll pull .* not if it costs you your mom/,
     "Leader of the pack": /^You saved all six dogs/,
     "Can't be bought": /^You gave up .*a million dollars/,
     "Employee of the month": /^You saved your boss and a rich CEO/,
     "Still thinking about it":
       /^The first dilemma came back near the end, and you changed your mind/,
+    "Does what Mom says": /^You kept your mom safe until she shouted/,
+    "Mom's bodyguard": /^You chose your mom over five|^You'll pull .* not if it costs you your mom/,
     "Open to offers": /^You chose .*a million dollars/,
+    "Takes one for the team": /^You'd give your own life/,
     "Grandma's favorite": /^You chose your grandma|not against your grandma|^The baby lost twice/,
   };
 
-  test("each title that promises an explaining line is in the list above", () => {
-    const promised = TITLES.filter(({ describeWhy }) => describeWhy).map(({ title }) => title);
-    expect(Object.keys(EXPLAINING_LINES)).toEqual(promised);
+  test("the first line explains the title, for each title but the last one", () => {
+    const titles = TITLES.map(({ title }) => title);
+    expect([...Object.keys(EXPLAINING_LINES), "Case by case"]).toEqual(titles);
+    for (const [title, picks] of TITLE_EXAMPLES.slice(0, -1)) {
+      expect(getVerdict(picks).lines[0]).toMatch(EXPLAINING_LINES[title]);
+    }
   });
 
-  // Every player who answers all 21 gets a title, 3 to 5 different lines, and the line that explains the title.
+  // Every player who answers all 21 gets a title, 3 to 5 different lines, and first the one that explains the title.
   // The 4 dilemmas that are not here change no title and no line, except by the habit and the bigger group.
-  test("every mix of answers gives a title and 3 to 5 lines, with the explaining one", () => {
+  test("every mix of answers gives a title and 3 to 5 lines, the explaining one first", () => {
     const keys = [
       "classic",
       "old-lady-or-baby",
@@ -558,7 +610,7 @@ describe("the verdict lines", () => {
       lines.length >= 3 &&
       lines.length <= 5 &&
       new Set(lines).size === lines.length &&
-      (!EXPLAINING_LINES[title] || lines.some((line) => EXPLAINING_LINES[title].test(line)));
+      (title === "Case by case" || EXPLAINING_LINES[title].test(lines[0]));
 
     const wrong = [];
     for (let mix = 0; mix < 2 ** keys.length; mix += 1) {

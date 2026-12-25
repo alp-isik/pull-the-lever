@@ -117,7 +117,7 @@ Back to the [README](../README.md). What was decided, and why. What comes next i
 - **The verdict comes from the player's own answers,** by rules in one file without React (`verdict.js`).
 - **The first title that fits wins, so the order counts.** A rare title stands before a wide one, such as “Certified psycho” (kept the money and the car) before “Open to offers” (kept the money). “Just here for the crash” stands near the top, because few people pull at three strangers or three strangers. Why: a wide title at the top hides the ones behind it. After a change, count the titles over every mix of answers.
 - **There is a title for every kind of player, kind or mean.** Why: a kind player gets a cool title too.
-- **The line that explains the title always shows,** also when 5 stronger lines fill the list. Why: a title without its reason looks random.
+- **The line that explains the title always comes first.** Why: a title without its reason looks random, and the shared text takes only the first line.
 - **Everyone you hit stands for a class photo, dead, with X eyes.** Why: it shows what the player did at one look, and it is funny and not gross. Up to 58 bodies in blood would be gross, and living faces would look saved.
 - **Yourself and the dog count apart,** because they are not “people” like the others. The board says who was spared only when no thing was hit. The car of the ex is on two tracks but is one car: the photo shows one wreck, and the board says “twice”.
 - **Everybody is as tall as on the track, and the small ones stand in front.** Why: a child in the second row is only hair. The whole trolley and the whole car show, so the group gets a little smaller next to them.

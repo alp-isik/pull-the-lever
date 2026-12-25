@@ -120,8 +120,9 @@ function hasSavedEveryKid({ answers }) {
 }
 
 // The first rule that fits gives the title.
-// describeWhy: the line that explains the title. It always shows, also when stronger lines fill the list.
-// tellsAnswerTo: the dilemma that this line tells already, so no other line tells it again.
+// describeWhy: the line that explains the title. It always comes first, because the shared text takes only the
+// first line. A title without it is explained by the first line of LINES or NEVER_PULLED_LINES that fits.
+// tellsAnswersTo: the dilemmas that this line tells already, so no other line tells them again.
 export const TITLES = [
   { title: "Hands off the lever", fits: hasNeverPulled },
   { title: "Full-time lever puller", fits: hasAlwaysPulled },
@@ -142,7 +143,8 @@ export const TITLES = [
     title: "Certified psycho",
     fits: ({ answers }) =>
       answers.get("stranger-or-money") === LEAVE && answers.get("stranger-or-car") === LEAVE,
-    describeWhy: describeThings,
+    describeWhy: () => "You kept a million dollars and your ex's car. It cost two strangers.",
+    tellsAnswersTo: ["stranger-or-money", "stranger-or-car"],
   },
   {
     title: "Just here for the crash",
@@ -167,7 +169,7 @@ export const TITLES = [
     fits: hasTakenFromTheRich,
     describeWhy: () =>
       "You saved a homeless man and a robber. A rich CEO and your boss paid for it.",
-    tellsAnswerTo: BOSS_KEY,
+    tellsAnswersTo: [BOSS_KEY],
   },
   {
     title: "Family first",
@@ -188,7 +190,7 @@ export const TITLES = [
     title: "Employee of the month",
     fits: hasSavedTheRich,
     describeWhy: () => "You saved your boss and a rich CEO. Somebody wants that promotion.",
-    tellsAnswerTo: BOSS_KEY,
+    tellsAnswersTo: [BOSS_KEY],
   },
   {
     title: "Still thinking about it",
@@ -209,6 +211,7 @@ export const TITLES = [
   {
     title: "Takes one for the team",
     fits: ({ answers }) => answers.get("you-on-the-track") === PULL,
+    describeWhy: describeYourself,
   },
   {
     title: "Grandma's favorite",
@@ -468,16 +471,15 @@ export function getVerdict(picks) {
   );
   const player = { picks, answers };
   const rule = TITLES.find(({ fits }) => fits(player));
-  const answersToTell = new Map(answers);
-  answersToTell.delete(rule?.tellsAnswerTo);
+  const why = rule?.describeWhy?.(player) ?? null;
+  const toldKeys = rule?.tellsAnswersTo ?? [];
+  const answersToTell = new Map([...answers].filter(([key]) => !toldKeys.includes(key)));
   const lines = (hasNeverPulled(player) ? NEVER_PULLED_LINES : LINES)
     .map((describe) => describe({ picks, answers: answersToTell }))
-    .filter((line) => line !== null)
-    .slice(0, MAX_LINES);
-  const why = rule?.describeWhy?.(player);
+    .filter((line) => line !== null && line !== why);
   return {
     title: rule ? rule.title : null,
-    lines: why && !lines.includes(why) ? [why, ...lines].slice(0, MAX_LINES) : lines,
+    lines: (why ? [why, ...lines] : lines).slice(0, MAX_LINES),
   };
 }
 
