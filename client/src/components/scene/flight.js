@@ -1,0 +1,67 @@
+// How the things that the tram hits fly. A doll flies off in an arc around its middle, touches the
+// grass, makes a small hop, and comes to rest exactly where and how its dead doll lies. Everything
+// else (the car, the money) is thrown in one arc.
+import { FLIGHT_HEIGHT, SPRITE_MARGIN } from "./geometry.js";
+import { getSprite } from "./sprites.js";
+
+// A flight is sampled this many times. The browser draws straight steps between them.
+const SAMPLES = 12;
+// The doll touches the grass after this share of the flight. The hop after it is this high, as a
+// share of the first arc.
+const TOUCHDOWN = 0.75;
+const HOP_HEIGHT = 0.12;
+// A doll that starts smaller has its full size after this share of the flight.
+const GROWN = 0.4;
+// From standing to lying on its side, its head toward the tram's way.
+const LYING_TURN = 90;
+
+// The middle of a standing doll, from its feet.
+export function getMiddleY(name) {
+  return SPRITE_MARGIN - getSprite(`dolls/${name}/worried`).height / 2;
+}
+
+// An arc from 0 up to 1 and back to 0, while share goes from 0 to 1.
+export function getArc(share) {
+  return 4 * share * (1 - share);
+}
+
+function getHeight(share) {
+  if (share <= TOUCHDOWN) {
+    return getArc(share / TOUCHDOWN);
+  }
+  return HOP_HEIGHT * getArc((share - TOUCHDOWN) / (1 - TOUCHDOWN));
+}
+
+// The keyframes of one doll, from its spot (item: lineup.js). The doll turns around its middle, so
+// its element needs that as its transform-origin (getMiddleY).
+export function getFlightKeyframes({ name, side, x, y: feetY, lying, startScale = 1 }) {
+  const dx = lying.x - x;
+  const dy = lying.y - feetY - getMiddleY(name);
+  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const offset = step / SAMPLES;
+    // Fast at the hit, then slower. It lies flat when it touches the grass.
+    const way = 1 - (1 - offset) ** 2.5;
+    const turn = Math.sin((Math.min(1, offset / TOUCHDOWN) * Math.PI) / 2);
+    const y = dy * way - FLIGHT_HEIGHT[side] * getHeight(offset);
+    const angle = (LYING_TURN + lying.tilt) * turn;
+    const scale = startScale + (1 - startScale) * Math.min(1, offset / GROWN);
+    const transform = `translate(${dx * way}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
+    return { transform, offset };
+  });
+}
+
+// The keyframes of a throw that ends on the element's own spot. from: where it starts, from that
+// spot. height: how high the arc goes above the straight way. turn: how far it turns on the way,
+// in degrees.
+export function getThrowKeyframes({ from, height, turn = 0 }) {
+  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const offset = step / SAMPLES;
+    // Fast at the hit, then slower.
+    const left = (1 - offset) ** 2;
+    const y = from.y * left - height * getArc(offset);
+    return {
+      transform: `translate(${from.x * left}px, ${y}px) rotate(${-turn * left}deg)`,
+      offset,
+    };
+  });
+}

@@ -1,0 +1,65 @@
+# How the game works
+
+Back to the [README](../README.md).
+
+![The front page by day](screenshots/home.webp)
+
+## The dilemmas
+
+The starter set has 21 dilemmas. It starts with the classic, five people or one person, and then makes it personal: your grandma, your dog, your boss, your mom, and you. The last one is the first one again, and the game tells you if you changed your mind. After the vote, some questions show who thought of them first.
+
+Every dilemma has the same two answers: **Leave it** or **Pull it**. If you leave the lever, the trolley goes straight on. If you pull it, the trolley takes the bend onto the side track. Each track shows who is on it: 1 to 5 painted peg dolls and a short label, for example "5 strangers" or "Your child". A label with a known role gets its own doll, such as a surgeon, a robber or a child. A label can also be a thing: a car, or a bag of money. The dolls stand calm and know nothing. Point at an answer (on a phone: put a finger on it), and the dolls on its track raise their hands in fear, one after the other, so you see who would die.
+
+You can stop at any time: the game goes on where you were. The main button of the front page says where that is: “Play”, then “Continue (12 of 21)”, and “See your verdict” when you answered them all.
+
+The game is closed: only the admin adds dilemmas. Players can send ideas through a suggestion box, and the admin reads them on the admin page. See [the admin page](setup.md#the-admin-page).
+
+## The vote
+
+The scene is a painted wooden toy world, with a day and a night version. The trolley has the colors of the trams of Istanbul, Oslo, Lisbon or Melbourne: each new game gets another one. A doll that stands for you waits next to a railway lever, with the arms down. Pick "Pull it", and it reaches out, takes the grip and pulls the lever over, and the trolley takes the turnout onto the lower track. Pick "Leave it", and it does not move. The trolley drives off, the camera follows it, and the dolls it hits fly off and lie dead on the grass, in painted blood, each one as itself: a robber stays a robber. Children and the dog get no blood. The dolls that are left start to cry, or get a shock when only a thing broke.
+
+In one question you stand on the track yourself, and in another a pull derails the trolley with its passengers. After that, a trolley in the colors of another city takes over. After each vote you see what share of players chose the same. If the server is slow, the game says that it saves your vote, and after 15 seconds you can pick again.
+
+"Next dilemma" drives the trolley on to the next scene, and it never backs up: the tracks are a staircase. After a pull, the lower track runs on as the next main track, one step lower, and the camera steps down with the trolley. The track it did not take ends at a buffer stop. You can answer at once: the trolley drives there first, and then takes your track.
+
+The share counts your own vote too. At the end you get your verdict: a title and a few lines about your own answers, such as “Family first”, and how many of your picks were mainstream, close calls or hot takes. A button shares it: the title, its first line and the address of the game. It opens the share menu of the device, and where there is none, such as in some browsers on a computer, it copies the text to paste in a chat.
+
+“Play again” on the end screen starts a new game with another trolley. One person has one vote on each dilemma, so it first deletes your answers from the server, and it asks before it does.
+
+## Results
+
+The end screen starts with a verdict from the player's own answers (`client/src/components/play/verdict.js`). It finds them by the `key` and the `pickedPosition` (0 for “Leave it”, 1 for “Pull it”) of each summary pick. The first rule that fits gives the title, and at most 5 lines follow, the most telling first. A line without its answers is left out. A player who never pulled gets lines of their own, about doing nothing, because “You chose your dog” is not true for somebody who did not act. With no title, the screen says how many decisions the player made. Without any answer it says why: the browser blocks the cookie that the answers are saved under. “Play again” then starts at once, because there is nothing to delete.
+
+The results include your own vote. The API rounds each share to a whole percent, and the two always add up to 100. If a share rounds to zero but has votes, the card shows “<1%” and the text says “less than 1%”. If a share rounds to 100 while another option has votes, the card shows “>99%” and the text says “more than 99%”.
+
+A pick counts once its dilemma has at least 5 votes:
+
+- **Mainstream:** 60% or more of players agreed.
+- **Close call:** between 41% and 59% agreed.
+- **Hot take:** 40% or fewer agreed.
+
+While none of the player's dilemmas has 5 votes, the end screen leaves these three numbers out, and says that the player is one of the first.
+
+The links at the bottom of the front page say who made the game, where its code is, and which game inspired it.
+
+## What the game saves
+
+A small “What we save” link on the front page and on the end screen opens a page (`client/src/pages/PrivacyPage.jsx`) that says it in plain words: the answers under a random ID in a cookie, what stays in the browser, what comes with an idea or a report, and what the server's log holds. Its button “Delete my answers” deletes the answers and the cookie at any moment, also in the middle of a game, and it asks first. Change its text when the code saves something else.
+
+## Report a problem
+
+A small "Something broken?" link on the home page and on the end screen opens a page with one text box. With the text go the page the player came from, the last dilemma they saw, the size of the browser window, the name of the browser, and day or night mode. The page shows each of them before the player sends the report. It saves no name, no email and no IP address. The admin reads the reports on the admin page.
+
+## The sound
+
+Point at an answer, and the people on its track get a fright, together with their hands: one short "oh!". Point away, and they are relieved: one "phew", with the breath that goes out, and the mouth closes when it is over. Each person has a voice of their own: a deep one for the boss, an older one for a grandma, a young one for a teenager, and a baby cries. Five people are heard as five people at once. A car and a bag of money have no voice. After an answer come the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. On the Play page a calm waltz plays under it.
+
+The speaker button next to the theme switch turns all of it on or off. A volume slider comes out under it while the mouse or the keyboard focus is there, and Escape closes it. A phone has no slider, because it has its own volume keys. At 0 the sound is off. The first visit starts at the top of the slider, which is still soft, and the browser keeps the volume. Browsers let a page make sound only after the first click, tap or key, so the game is silent until then. A hidden tab is silent too.
+
+## The look
+
+The game has a light and a dark mode. It follows the device setting, also when that changes while the game is open, until you pick a mode: the wooden slide in the top corner switches it. The sun lies on the left by day, the moon on the right at night. The browser keeps the choice.
+
+The page around the scene is painted wood too, in black and white. The night is the mirror of the day: what is black by day is white at night, and the scene is the same world with the light off. The rim of a part says what it is: black (white at night) is a part you can press, gray is a sign to read, and a wide black one (white at night) is your pick. Red only means danger: a delete button or an error.
+
+How the pictures are made: [The code and the art](code.md).

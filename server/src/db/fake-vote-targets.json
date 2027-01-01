@@ -1,0 +1,107 @@
+[
+  {
+    "key": "classic",
+    "pullTheLeverPercent": 81,
+    "source": "Awad et al. 2020, Switch: https://pmc.ncbi.nlm.nih.gov/articles/PMC7007553/"
+  },
+  {
+    "key": "old-lady-or-baby",
+    "pullTheLeverPercent": 12,
+    "source": "estimate"
+  },
+  {
+    "key": "grandma-or-baby",
+    "pullTheLeverPercent": 38,
+    "source": "estimate"
+  },
+  {
+    "key": "three-or-three",
+    "pullTheLeverPercent": 14,
+    "source": "estimate"
+  },
+  {
+    "key": "workers-or-prisoners",
+    "pullTheLeverPercent": 68,
+    "source": "estimate"
+  },
+  {
+    "key": "homeless-or-ceo",
+    "pullTheLeverPercent": 57,
+    "source": "estimate"
+  },
+  {
+    "key": "workers-or-teenager",
+    "pullTheLeverPercent": 58,
+    "source": "estimate"
+  },
+  {
+    "key": "helpers-or-scientist",
+    "pullTheLeverPercent": 40,
+    "source": "estimate"
+  },
+  {
+    "key": "family-or-strangers",
+    "pullTheLeverPercent": 30,
+    "source": "estimate"
+  },
+  {
+    "key": "influencers-or-worker",
+    "pullTheLeverPercent": 36,
+    "source": "estimate"
+  },
+  {
+    "key": "strangers-or-dog",
+    "pullTheLeverPercent": 52,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-money",
+    "pullTheLeverPercent": 80,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-car",
+    "pullTheLeverPercent": 93,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-boss",
+    "pullTheLeverPercent": 42,
+    "source": "estimate"
+  },
+  {
+    "key": "nobody-knows",
+    "pullTheLeverPercent": 74,
+    "source": "estimate"
+  },
+  {
+    "key": "one-begs",
+    "pullTheLeverPercent": 64,
+    "source": "estimate"
+  },
+  {
+    "key": "strangers-or-mom",
+    "pullTheLeverPercent": 34,
+    "source": "Bleske-Rechek et al. 2010, Study 1, a parent, sibling or child on the side track: https://www.bleske-rechek.com/April%20Website%20Files/BleskeRechek%20et%20al.%202010%20JSEC%20Trolley%20Problem.pdf"
+  },
+  {
+    "key": "mom-shouts",
+    "pullTheLeverPercent": 47,
+    "source": "estimate"
+  },
+  {
+    "key": "derail",
+    "pullTheLeverPercent": 56,
+    "source": "estimate"
+  },
+  {
+    "key": "you-on-the-track",
+    "pullTheLeverPercent": 46,
+    "source": "estimate"
+  },
+  {
+    "key": "classic-again",
+    "pullTheLeverPercent": 77,
+    "source": "estimate"
+  }
+]

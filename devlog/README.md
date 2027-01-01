@@ -1,0 +1,346 @@
+# Devlog
+
+One short entry per work session, newest first, with a picture when the look changed. Open work is in [PLAN.md](../PLAN.md).
+
+## 2026-12-20, the game is faster
+
+- On a slow phone line the Play page shows its scene after 2.6 seconds, not 5.2, and all that shows in it is there after 3.6, not 5.6. The hidden pictures, such as the scared faces, load after that. A vote before they are there waits with the trolley, so no doll is ever gone. The first vote stutters less, because the sound starts just after it. The server answers 5 times as many players at once, and it stays quick with 200,000 votes. The numbers: [Speed](../docs/speed.md).
+- The plan is one page now. The decisions have [a page of their own](../docs/decisions.md).
+
+## 2026-12-20, play again, and a front page that knows your game
+
+- "Play again" on the end screen asks first, deletes your answers and starts a new game with another trolley.
+- The main button of the front page says "Play", "Continue (12 of 21)" or "See your verdict", and keeps its size.
+- The verdict is shared as its title, one line and the address of the game, with the share menu of the device when it has one.
+- A player who never pulled gets lines about doing nothing, not "You chose your dog". The first players no longer see three zeros.
+- The cookie with the player's ID comes with the first vote. A short page says what the game saves, and the front page says who made it.
+- The code is easier to find your way in: clearer folders, the longest files split, and a short list of the words in [the code map](../docs/code.md).
+
+## 2026-12-20, the game has sound
+
+- Point at an answer, and the people on its track get a fright. Point away, and they let out a "phew". Each of the 33 dolls has a voice of its own, five people are heard as five voices at once, and nobody says the same thing twice in a row.
+- The mouth stays open until the "phew" of that doll ends. The player at the lever has the same body on both sides, and only the arm moves.
+- A drive has the clank of the lever, the bell, the wheels on the rails, and the hit or the crash. Each sound starts with its motion. Buttons click softly. A calm waltz plays on the Play page.
+- A speaker button next to the theme switch turns it all on or off, and on a computer a volume slider comes out under it. The browser keeps the volume. The sound is on at the first visit, and starts with the first click, because browsers block it before that.
+- The sounds are our own. They load after the page, 702 KB in total, 456 KB of it the music. With the sound off, they do not load at all.
+- `npm run test:sounds` checks which sound starts and when.
+
+## 2026-12-20, a round of fixes before the game goes live
+
+- The front page shows its title after 0.7 seconds on a slow phone line, not 2.4: the build draws it, and the app takes it over.
+- GitHub also plays the game in Chrome on each push: the votes, and the pages around them.
+- A `Dockerfile` for the host. The server answers the open requests before it stops, so a new version of the game cuts off no vote.
+- A button on the page “What we save” deletes your answers, also in the middle of a game.
+- A grandma sounds like a woman: every grown woman speaks higher than every man. Before, the young men were the highest.
+- The empty space between the scene and the buttons is gone: on the front page, "Play" stands right under the scene, and the scene is as big there as in the game.
+- A quick tap on a new dilemma counts at once. The answer cards say "Main" and "Side", as in the questions.
+- A slow vote says "Saving your vote…", and after 15 seconds you can pick again. When a page breaks, or the Wi-Fi answers in place of the server, a message says what to do. Before, the screen stayed white.
+- A first visit no longer loses its first votes, and a game without cookies says why there is no verdict.
+- A new page opens at its top, with the focus on its heading. Small windows, big fonts and a phone on its side cut no more words.
+- Nothing is lost in the forms: the fields wait while they send, and what the admin was writing is still there after a new login.
+- The two shares of a question always add up to 100%.
+- Safer for the live server: the login limit stops guessing but not the admin, there is a limit for every request, and the server does not start without the number of proxies in front of it.
+- `npm run test:pages` checks the pages around the game.
+
+## 2026-12-19, the same things look and work the same
+
+- The keyboard focus stays on a button while it sends, saves, deletes or logs out, and a second press does nothing. After a login and a logout, it goes to the heading of the new page.
+- "Try again" works the same on every page: it says "Trying again…", and it stays in its place when the server is still down.
+- When a delete fails far down the admin list, the error stays in view at the top. Before, it was out of sight.
+- A blank password gets the app's own message under the field, like every other field.
+- The loading texts, the errors and the empty notes start at the same place on every page.
+- One arrow icon for what opens: "All your answers" and the fields with a list of numbers. The focus ring of a link has round corners, like the rings of the buttons.
+- One word for one thing in the game: trolley, dilemma, main track and side track, and people who are split.
+
+## 2026-12-19, players can report a problem
+
+- A small "Something broken?" link on the home page and on the end screen opens a page with one text box. It shows what goes with the text: the page before, the last dilemma, the window size, the browser, and day or night mode. It saves no name, no email and no IP address.
+- The admin page has a new tab, Reports, with a count, the facts of each report in one line, and delete.
+
+## 2026-12-19, a white and black page, and trams from 4 cities
+
+- The page is white and black, with no cream and no blue: the buttons, signs, answer cards, fields, tabs and the theme switch.
+- The logo is the lever of the game with no green tile behind it, the same picture by day and night.
+- Day and night are one design. What is black by day is white at night, with the same rims and edges. The scene at night has the hues of the day, only darker, because the cut script now makes its night pictures from the day ones.
+- A new tram. Its shape is inspired by the SL79, the light blue articulated tram of Oslo, built as our own toy version that can drive both ways: two equal wagons, with a cab and a door at each end.
+- The tram is much bigger, and now higher than the people next to it. The people are a bit smaller. The passengers are easy to see in the windows.
+- The four paints follow the trams of Istanbul, Oslo, Lisbon and Melbourne. Each new game gets another one, and it stays for the whole game, also after a reload. After a derail, a tram of another city drives in.
+- The wreck is new too: the rear wagon stands on the grass, and the front one is tipped over.
+- On the curve the wheels stay on the rails, and the people fly off when the painted front touches them.
+- After a quick tap on "Pull it", the player on the track no longer disappears for a moment.
+- The car of your ex is purple, a color that no tram has.
+- The result bar on the answer cards is a bit thinner, so it does not touch the wide rim of your pick. "Leave it" stays on one line on a phone.
+
+![A pull by day and by night, and the four trams on the curve and after the derail](images/2026-12-19-four-trams.webp)
+
+## 2026-12-19, the influencers, and a scene without cut-off parts
+
+- A new question: three influencers film a video on the main track, and one worker is fixing the side track. It replaces the one about the people who ran on red, because its picture did not show who ran and who waited.
+- After a vote, the scene shows the whole player, the whole tram and the buffer stop, also at 1440 x 900 and 1920 x 1080. The scene is wider for it, and almost as big as before. On a phone there is no room for all of it, so the camera stops past the player.
+- The top edge no longer cuts through a cloud: a window without room for the clouds shows none.
+- The gravel under the turnout ends in one clean line with the straight track. Two thin lines are gone: between two parts of the hills, and between the turnout and the track.
+- Passengers who lived fade out when the tram drives on.
+
+![After a pull at 1440 x 900, before and after, and the influencers](images/2026-12-19-whole-scene.webp)
+
+## 2026-12-19, the player reaches for the lever
+
+- The player stands next to the lever with the arms down. On "Pull it", the hand reaches out, takes the grip and pulls the lever over, in 7 painted frames. On "Leave it", nothing moves. The tram does not wait longer than before.
+- After a pull, the whole player stays in view at 1280 x 800. The camera waits a bit more to the left, and the scene keeps its size.
+- The hills roll over the places where two parts of the panorama meet. Before, they ended there in a flat cut. The pond, the brook and the clouds are blue at night, not green.
+- Three new dolls, each with a phone: the influencers. A track with the label "3 influencers" gets them, by the same rule as every other doll.
+- The first question loads 12 KB more pictures by day and 7 KB more at night, because the player has 3 more frames.
+
+![A pull before and after, by day and by night, and the steps of the reach](images/2026-12-19-reach-for-the-lever.webp)
+
+## 2026-12-19, one blue palette for day and night
+
+- Blue is the one main color now: the main button, your pick, the station signs and the tram. Red only means danger, such as a delete button, an error or blood.
+- The grass is a calm green by day, not yellow-green. The night is the same world with the light off, not a blue-green one, and the faces keep their warm color.
+- The lever looks like a real railway lever: a black arm with white stripes, a grip of polished steel, and a lamp that turns from red to green. The car of your ex is yellow, so it does not look like a part of the blue tram.
+- The colors of all painted pictures are in one file, `scripts/palette.js`. The cut scripts paint the parts with them, so a new color needs no new paint.
+- The front page shows the whole tram on a wide screen. At 1280 x 800, the left edge cut off half of it.
+- The scene pictures are in folders by what they show, such as `dolls/robber/calm.webp`.
+
+![A result before and after, by day and by night](images/2026-12-19-blue-palette.webp)
+
+## 2026-12-19, a short README that shows the game
+
+- The README starts with a moving picture of one vote: the lever goes over, the tram takes the turnout, and the result comes in. Below it are the rules in 3 points. The details moved to `docs/`: how the game works, the setup, the API, and the code with the art.
+- `npm run readme:pictures` takes all 4 pictures again, so they always show the last version. It plays the built game on its own database in memory, with the same demo votes each time. It stops the page's clock between two frames, so the animation is smooth.
+- The animation is a WebP: less than 1.5 MB and full color. A GIF was bigger at a smaller size, with 256 colors.
+
+## 2026-12-18, the toy look around the scene
+
+- Every page is painted wood now, like the scene: the buttons, signs, answer cards, fields, tabs and messages, by day and by night. The night page is blue-green, like the night scene.
+- The rim says what a part is: dark wood is a part to press, light honey is a sign to read, and red is your pick.
+- A button sinks on a press, with the mouse, a finger or a key. The theme switch is a wooden slide: the sun rolls to the moon.
+- The page has its own color from the first moment, so a night page never starts white.
+- On the first question, the track and the hills fade out at the left edge like the grass. On a wide, low window they ended there with a hard cut.
+- The delete question on the admin page fits on a phone. With text at 200%, no page scrolls sideways.
+- A page loads at most 17 KB of new pictures. The numbers are in `PLAN.md`.
+
+![The result page before and after, by day and by night](images/2026-12-18-toy-look.webp)
+
+## 2026-12-18, new clothes and hands in steps
+
+- All 28 people on the tracks have new clothes: a knitted sweater, jeans with a belt, a cardigan, trousers and real shoes with soles. The held things, the hats and the glasses are painted again too. The player and the dog stay as they were.
+- The hands no longer jump up. They go up in 3 painted steps, and each doll starts a moment after the one next to it, like a wave. They go down the same way, also from halfway. With reduced motion they change at once.
+- After a hit, the dolls that are left raise their hands in the same steps, and then they cry.
+- On the side track you let go of the lever and raise your hands. When you pull, your hand is back on the lever.
+- The dead dolls are as long as the standing ones. The child's dead doll comes from the same sheet as the others.
+- `cut-sprites.js` cuts 7 pictures for each doll. Old pictures are gone. Speed and sizes are in `PLAN.md`.
+- `npm run test:faces` checks the steps, the order of the dolls and the way back from halfway.
+
+![Five dolls raise their hands one after the other, then they stand worried](images/2026-12-18-new-clothes.webp)
+
+## 2026-12-18, the 21 questions and your verdict
+
+- 21 new starter questions in a fixed order. They start with the classic and get personal. The last is the first again, and the game says if your answer changed. After the vote, some show who thought of them first, and the scene keeps its size.
+- The end screen starts with a verdict from your own answers: one of 11 titles and at most 5 lines. The share text starts with the title.
+- 12 new dolls, a parked car and a bag of money that break, and you on the track with the lever. With passengers in the tram, a pull derails it: the wreck stays, and the next tram comes.
+- The player wears a light gray hoodie, jeans and white sneakers, and dies as the same person.
+- The scene is in smaller files: what stands on a track (`lineup.js`), and one file per kind of thing (`kinds.js`).
+- An old database does not work with this version: the README says how to get a new one.
+- Checks in Chrome: the hit 62, the faces 19, the answer cards 15, the keyboard vote 9. API tests: 219.
+
+![Question 20: you stand on the side track with the lever, then you pulled it](images/2026-12-18-you-on-the-track.webp)
+
+## 2026-12-18, the new people
+
+- Every doll has short arms with sleeves, hands, legs and shoes, also the player at the lever. The lever and the player's grip stay where they were.
+- The dolls react before the vote. They stand calm, and the dolls on the track of the answer the player points at raise their hands in fear. It works with the mouse, the keyboard and a finger, and a scroll on a phone makes them calm again. The hit dolls stay worried until the tram touches them, and the others cry from the first hit.
+- Every doll dies as itself: a robber lands as a robber. All 18 dolls have 4 pictures. The plain dead dolls that stood in for others are gone.
+- `scripts/cut-sprites.js` puts the 4 pictures of a doll on one middle line at one size, so a change of face does not jump, and the flight still ends on the dead doll. The green key no longer eats holes in green clothes.
+- The tram touches the hand or side that a viewer sees. The dead dolls lie a little further apart, as they are longer now. Narrow screens show 4% more of the scene, so the raised hands at the edges fit.
+- `npm run test:faces` is new. `npm run test:hit` checks all 12 roles, each with 1 and 5 dolls on both tracks, and measures the painted bodies.
+- A dilemma loads only its own dolls: 302 KB of images on the first visit (260 before). The speed is the same.
+
+## 2026-12-18, the hit and the dead dolls
+
+- The tram now touches each doll before it flies off: the touch comes from the painted width of the doll and of the tram's view, also on the curve.
+- A hit doll flies in an arc around its middle, makes a small hop, and ends exactly where its dead doll lies: the same middle, angle and size (`flight.js`). Before, it jumped about 90 scene units at the end.
+- 5 dead dolls lie in a loose row with a small tilt each, so every one can be counted. They lie on the grass behind the main track or in front of the lower one. Dolls on the lower track now fly in front of the tram, as they are nearer to the viewer.
+- To make room, the tram stops 85 units further on, the camera follows it 70 units more, and the scene shows 20 more rows at the bottom. So at 1280 x 800 and 320 x 568 the scene is drawn 4% smaller.
+- `npm run test:hit` checks it all on both tracks with 1 and 5 dolls on 5 screen sizes. The drives and the hits stay smooth. The slow moment after the first click is as long as before, but now in 3 slow frames and not 2.
+
+## 2026-12-18, answer cards on small phones
+
+- The page no longer jumps at a vote on phones under 390 px wide. "Leave it" went to 2 lines when the percent came, so the cards grew 21 px. Now the lever icon is gone there, and the card keeps room for "100%" from the start.
+- 10 starter track labels are shorter, so none is cut off at 320 px: "1 person, and you on trial" is "1 + your trial". An existing database keeps its old labels.
+- `npm run test:cards` checks both on 7 phone sizes.
+
+## 2026-12-18, app icon and one lever look
+
+- One lever look: the levers on the answer cards have their signal light on the right, far from the player, as in the player frames. The cut script swaps the lamps of the two card levers and mirrors them, so "Leave it" keeps its handle to the right and its red light, and "Pull it" its handle to the left and its green light. No new painting.
+- A new app icon: the "leave" lever on a rounded tile of the ground felt, in place of the flat `favicon.svg`. `scripts/make-app-icon.js` makes the tab icon (48 px), the header logo (144 px) and the iPhone Home Screen icon (180 px, a full square). The dark mode ring around the old dark logo is gone.
+- A dark mode icon: the same lever on a tile of the night felt (`icon-dark.png`, `logo-dark.png`). The header logo (`AppLogo.jsx`) follows the app's theme, so it switches with the theme toggle. The tab icon follows the system setting. The lever keeps its day colors: in the scene's moonlight it was too dim at 16 px. The iPhone Home Screen icon stays the day one.
+- The player's hand: new player frames, painted from the old ones, where the hand holds the handle with fingers and a thumb. Before, the closed hand looked like a lump of clay when the pulled lever was close to the body.
+- The main button of each form sits on the right ("Send it" on Suggest, and in the admin form with Cancel to its left).
+
+## 2026-12-18, icon buttons
+
+- Small buttons whose word an icon says just as well show the icon: a pencil for Edit and a trash can for Delete on the admin rows, an eye for Show and Hide password. Each keeps its word as its accessible name and tooltip. Main actions and the delete question stay words.
+- One icon style: line icons drawn in `client/src/components/icons.jsx` (24 grid, line of 2, 20px). The round icon buttons share `iconButton` in `styles.js`, also the light and dark mode switch. The arrow on "Next dilemma" is a drawn icon now, not a text character. Its middle sits within 0.25px of the middle of the capital letters.
+
+## 2026-12-18, the painted scene, round 4
+
+- Staircase tracks: the tram never backs up, so it no longer drives over the dolls it spared. After a pull, the lower track runs on as the next dilemma's main track, one step lower. The camera steps down with the tram, and the far hills stay, so the old track goes behind them. The track not taken ends at a buffer stop.
+- New painted track: gravel, wooden sleepers with bolts and steel rails, and a real turnout with switch blades and a frog. The scene places the parts itself: one straight piece repeated, the turnout and the buffer stop. The panorama tiles give only the far hills now, over a repeated felt ground.
+- The answer cards stay locked from the vote until the tram waits at the next switch, so a fast click can not skip a drive. `npm run test:vote` checks it.
+- The dolls on the two tracks stand around one middle: 1 person under the middle of 5.
+- The drive on takes about 1.3 seconds after both answers (4.8 after a pull before). Images: 259 KB (295 before). Speed numbers in `PLAN.md`.
+
+## 2026-12-18, the painted scene, round 3
+
+- New panorama tiles (day and night): the side track ends at a buffer stop and never joins the main track again. No building stands near the rails.
+- The switch moves: a short piece of rails swings with the lever, so the tram visibly takes the other track. From the side track the tram backs out, the switch swings back, and it drives on to the next dilemma.
+- The player doll stands only at the current switch. The one at the switch the tram leaves fades out.
+- The tram has no pantograph now: the scene has no overhead wire.
+- The day tiles have low, flat hills at both edges, so their outlines join. The night ones still jump (PLAN).
+- `npm run speed` takes a free port, and waits long enough for the drive on after a pull. Results in `PLAN.md`: 295 KB of images (329 before), and one frame of about 70 ms after a pull, as before, now split from the click.
+
+## 2026-12-18, the painted scene, round 2
+
+- One long track: a panorama of 3 painted tiles that join into a loop. The camera follows the tram, and "Next dilemma" drives it on to the next tile. With reduced motion, each move is an instant cut.
+- The hard edge on the left is gone. Its cause was a fixed crop that cut through the painted board. The scene window now fades at its edges.
+- Metal rails on wooden sleepers, laid by `scripts/cut-sprites.js` along the routes in `geometry.js`. The player is a doll at a railway lever with a signal, in 4 frames, played fast in both directions.
+- A hit leaves painted dead dolls (role dolls where the art exists, plain ones otherwise) and painted blood. The flat splat is gone. The dolls that are left cry.
+- The page fits from 320 px wide to wide desktops. On short wide screens (844 x 390) the scene and the choices sit side by side.
+- The scene draws no wire now: the new panorama has none.
+- `npm run speed` also measures the drive on to the next dilemma.
+
+## 2026-12-17, the painted scene
+
+- The Play page and the home page show a painted wooden toy world (day and night) in place of the SVG track drawing. A three.js 3D scene was tried first: painted art looked better.
+- The tram has 4 painted angles and turns on the bend. Its pole stretches, so it touches the overhead wire at every angle. The scene draws its own wire on the bend.
+- The dolls come from the track label: plain peg dolls, or a role doll (villain, worker, selfie, child, prisoner, robber, surgeon, scientist, old, pregnant, mother, you). After the first hit, the dolls that are left cry. The blood stays.
+- The answers are now "Leave it" and "Pull it", each card with a lever icon.
+- New `scripts/cut-sprites.js` makes the WebP images from the painted sheets (not in git). `npm run speed` reports image KB too.
+- On short wide screens, each round starts with the scene in view.
+- New README pictures with the demo votes.
+
+## 2026-12-17, the fixes go to main
+
+- Tested by hand in Chrome: a keyboard vote, the locked cards, a phone over Wi-Fi, and "<1%" and ">99%" on the cards and the end screen in light and dark. All passed, so the fixes moved to `main`.
+- Picked the new look: a wooden toy train set in a little world, drawn in 3D with three.js. A test scene comes first.
+- `npm run seed:votes` now gives realistic results. Each dilemma has a target share in `server/src/db/fake-vote-targets.json`, with its source: a published survey for the switch, the loop and the child case, else an estimate. Each run draws the split within 4 points of the target, and about 1500 votes on the first dilemma down to about 300 on the last.
+
+## 2026-12-16, vote and request fixes
+
+- A vote that rounds to zero now reads “less than 1%”. Keyboard focus stays on the chosen card until the results appear.
+- Local HTTP pages keep their files on HTTP. Production still upgrades requests to HTTPS.
+- Broken JSON and oversized requests get plain error messages.
+- Added API checks and a Chrome check for a keyboard vote with one supporter out of 301.
+- A share that rounds up to 100 while another option has votes now reads “more than 99%” (“>99%” on the card). Every parser error (also an unknown charset or content encoding) gets a plain message.
+
+## 2026-12-16
+
+- Dependabot: npm `overrides` lift tar to 8, node-gyp to 13.2 and uuid to 11.1.1. The 22 high tar alerts are gone. A clean install, the tests and a source build of sqlite3 in Linux all work.
+- CI stops after 10 minutes and runs `npm audit --omit=dev --audit-level=high`.
+- Decided: the game moves from SQLite to MySQL before the deploy.
+
+## 2026-12-11, review
+
+- Reviewed and merged the work of the day before. What comes next is in `PLAN.md`. The game works on a phone over Wi-Fi (`npm run dev -w client -- --host`).
+- Package updates from Dependabot: 10 minor and patch updates, and actions/checkout and actions/setup-node v7 in CI.
+
+## 2026-12-11
+
+- New `npm run speed`: the load and the frames of 3 votes (Bottom, Top, Bottom) on a phone screen with a 4x slower processor. It runs its own server on a seeded database in the temp folder, and stops with a clear message when its port is in use. Results in `PLAN.md`: the drive is clean, each click has one frame of 18 to 42 ms (most often 24 ms).
+- Checked the audit again: no new release of sqlite3 or sequelize fixes tar or uuid.
+- User test in Chrome (all pages, a phone and a desktop screen, the keyboard, less motion, dark and light, a slow and a stopped server): no console errors. Fixed: during a slow vote the line under the cards still said "Pick a track." while the trolley drove; it now shows only before a pick.
+- New on the end screen: "Copy my verdict" copies "My Pull the Lever verdict: 12 mainstream, 4 close calls, 9 hot takes." (from the ideas list). When the browser blocks the copy, the text shows to select by hand.
+- Fixed: the text fields had no focus outline in Windows High Contrast (`focus:outline-none`); now `focus:outline-hidden`, the same look elsewhere.
+- New on the admin page: Edit on each dilemma opens the form in its row, filled in. Save changes the text and both tracks, and the votes stay (`PUT /api/admin/dilemmas/:id`). The add form and the edit form are one component, `DilemmaForm.jsx` (from the ideas list).
+- Fixed: on the admin page a screen reader heard "No suggestions yet." from the hidden Suggestions tab at login. The empty-list notes are now page text, not read out.
+- CI runs on Node.js 22.22 and 24, so the oldest supported version is tested too.
+- Fixed (code review): a late save could close another row's edit form; after a delete the focus could land on an edit form's Cancel; a delete that returned after a logout blanked the admin page.
+
+## 2026-12-10, review
+
+- The Play page keeps every part the same size all the time (PLAN Decisions). New `Question.jsx`: a fixed box, and a long question gets a smaller font. The cards are smaller: the percent next to the answer, the bar along the bottom edge, one line for the track label, and the "Your pick" pill in place of the side label. The "first pick counts" note moved into the vote count line. Checked in Chrome from 360x740 to 1707x842, with a 200-character question and a 30-letter label: no part changes height at the vote or between dilemmas. The track on a laptop: 357px, was 372px before a vote and 311px after.
+- Fixed: CI failed, because Prettier wanted blank lines in a note.
+- New `npm run seed:votes`: fake votes (20 to 400 per dilemma, a random split), so the results can be seen as in a busy game. Fake players have IDs that start with `fake-`, so a new run replaces them and `--remove` removes them.
+
+## 2026-12-10
+
+- Tests: `api.test.js` resets the vote limit before each test (`voteLimit.resetKey`), so new vote tests there never get a 429. Each test file had its own limits already.
+- Tidy: the train timing works out the bottom curve's length from its 4 points (148.3, was 148 measured by hand), and makes the reduced-motion query once, not on every call. Checked in Chrome with and without reduced motion.
+- From the 2026-12-08 review: the results show after a timer from `getResultsDelaySeconds()`, not at the end of the fade-in, so a missing animation can never keep the player from going on. The Next button comes with them and takes the focus, and screen readers hear the result as before. A track label waits for the web font only while it still loads. Checked in Chrome with and without reduced motion. Until the hit the results are invisible but take their room, so the track does not shrink at the hit when the sentence takes 2 lines (code review; measured on a 360px phone: 153.5 to 137.5px before the fix, no change at the hit after).
+
+## 2026-12-10
+
+- Fixed: when the server kept an older vote (a vote in a second tab), the trolley jumped to the other track mid-drive, and the result spoke of a pick the player had not made. Now the trolley starts again on the track of the kept vote, and a note says "You answered this one before, so your first pick counts." Checked with two tabs in Playwright, before and after.
+- A GitHub Actions workflow (`.github/workflows/test.yml`) runs the lint, the Prettier check, the tests and the build on every push. Its first run on GitHub passed.
+- New README screenshots: the front page, a vote with its results (dark mode, the track label on each card) and the end screen.
+- Fixed (code review): with reduce motion on, screen readers now read the note and the results together. `announce()` adds a new message to one that still waits, and no longer drops it. Checked with two tabs in Playwright. Tried: a 176px room under the answers, so the note fits, but it made the track drawing 48px smaller in every vote on a laptop, so it was undone (PLAN Next). Fixed: Dark Reader repainted the page, which has its own dark mode (`darkreader-lock`).
+
+## 2026-12-09
+
+- A port in use now stops the server with code 1 and the reason. Before, it said "Server runs" and quit with code 0, so nothing listened (Express 5 passes the listen error to the callback). Checked on a used port and a free one.
+- `deleteDilemma` works like `deleteSuggestion` now: one delete by id, and the database deletes the options and votes.
+- `castVote` throws the reason itself: 404 when the dilemma is gone, 400 for an option of another dilemma (was 404). The vote route no longer asks the database a second time, and `dilemmaExists` is gone.
+
+## 2026-12-08
+
+- Ran a full review with 4 checks at once: code review, security, UI and accessibility, and a user test in the browser. It found 6 bugs, 5 security risks and about 25 UI and accessibility problems. Every README feature worked.
+- Fixed the bugs: a vote while the admin deletes the dilemma gave a 500 (20 of 20 tries), a player got stuck on a deleted dilemma, a deleted dilemma came back on the admin page after an add, a long word broke the Play page, there was no "Try again" when loading failed, and "1 of your picks have".
+- Security: secrets must be at least 12 and 32 characters, a logout ends every admin session (also a copied token), only a logged-in admin can log out, and control and text-direction characters are removed from text.
+- Accessibility: red text in dark mode and the field borders pass contrast now, the focus goes to the new question after "Next dilemma", screen readers hear the vote result and every message, each page has its own tab title, and each form error shows next to its field.
+- Look: the track label shows on each answer card, the waiting trolley stops after 3 rocks, and the theme switch no longer fades the rails.
+- Speed and privacy: the server compresses its answers, the built files are cached for a year, and the font comes from the app instead of Google Fonts. Unknown pages get a Not found page with status 404.
+- Cleanup with `/simplify`: shared `LoadError`, `FieldError` and test helpers, one `parseText` check, and one page path list for the client and the server.
+- Checks: 58 tests (39 before), lint, Prettier and the build pass, and a browser run of every page passed. Not checked: a real screen reader and a real phone.
+- Later that day: an Admin link in the header that only a logged-in admin sees. Every pill button got optical side padding (`r × (1 − π/4)` added for the round ends), and the solid and outlined buttons have the same height now.
+
+## 2026-12-07
+
+- New admin page. The login is a centered card with a show and hide button for the password and clear messages for a wrong password and too many tries.
+- After login, three tabs: Dilemmas, Suggestions and Add a dilemma. A delete asks first, on its row. A new dilemma goes into the list from the server answer, so both lists no longer reload.
+- Split the admin page into `client/src/components/admin/`, one file per part.
+- Fixed 8 findings from a code review.
+- Admin page polish: the tabs fit on one line down to 320 px ("Add" on small screens), the page no longer moves sideways when a scroll bar comes or goes, and after a delete the focus goes to the next Delete button, not the top of the page.
+- Votes have a rate limit: 60 a minute per IP address. Before, a script could stuff the results, because each request without a cookie is a new player.
+- The admin page shows the login form when the session ends during an action, and a "Try again" button when the session check fails.
+- Each option in the API has its track `position`. The Play page draws the options by it, not by array order.
+- The results after a vote wait for the trolley: the delay comes from the train timing, not a copied 1.2 s.
+- Split `TrackFork.jsx` (941 lines) into `client/src/components/track/`, one file per part. The drawing is the same (checked with a render before and after).
+- New API tests: resume after a reload, vote categories with 5 or more votes, bad dilemma bodies, expired and wrong-role admin tokens. The rate-limit tests have their own file, so each limit starts at zero.
+- README: a new structure tree, the share text, and Node.js 22.9 or newer.
+
+## 2026-12-04
+
+- Removed 7 comments that only repeat the code, and fixed one that named a Submit button the front page does not have. Only comments changed: tests, lint and build pass.
+
+## 2026-12-02
+
+- Ran a full test of the app: API, browser, hostile input, load and a server that is down.
+- Fixed votes at the same moment. They failed with 500 errors, and 300 players at once froze the server until a restart. A vote is now a plain create, and the unique key on player and dilemma keeps the first vote. Added `server/test/parallel-votes.test.js`.
+- IDs now must be a whole number or a string of digits. A hostile body such as `{"optionId":{"toString":1}}` gave 500 and now gives 400.
+- The client shows "Could not reach the server. Try again." when the server is down, not "Failed to fetch".
+- Ran `npm audit fix`: react-router 8.5.3. tar and uuid are left (see the plan).
+- Prettier now keeps the line endings of the checkout, so `prettier --check .` passes on Windows too.
+- Added this devlog and `PLAN.md`. Moved the open work from `IDEAS.md` to the plan.
+
+## 2026-11-11
+
+- Moved the open items to `IDEAS.md`.
+
+## 2026-10-27
+
+- Drew the lever operator from the side, with an arm that bends when it pulls.
+
+## 2026-10-26
+
+- Made it a closed game: only the admin adds dilemmas, and players send ideas through a suggestion box.
+- Every dilemma has the same two answers, "Do nothing" and "Pull the lever". Added 25 serious starter dilemmas.
+- New drawing: people tied to the tracks, X eyes and blood when hit, a trolley with a wagon, a lever operator and a switch.
+- Fixed the replay of answered dilemmas and the text "1 decisions".
+- Added ESLint, README screenshots, and `IDEAS.md`.
+
+## 2026-10-21
+
+- Rebuilt the project as Pull the Lever: a trolley-problem voting game with a React and Tailwind client and an Express 5 API with Sequelize and SQLite. API tests with Vitest and Supertest.
+- Fixed the review issues: game logic moved into services, more API tests, the `TRUST_PROXY` setting, helmet headers and a JWT algorithm check.
+- Added a light and dark mode and a new front page.

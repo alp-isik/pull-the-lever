@@ -1,0 +1,149 @@
+# The code and the art
+
+Back to the [README](../README.md).
+
+## The words in the code
+
+- **dilemma:** one question with its two answers. The database calls an answer an **option**.
+- **pick:** the answer that the player chose.
+- **main track, side track:** the tram goes straight on over the main track, and a pull sends it to the side track. The code calls the sides `top` and `bottom` (`play/sides.js`), and the scene also says "lower track" for the side track, because it lies lower.
+- **tram:** the vehicle. The players read "trolley", as in the trolley problem.
+- **turnout:** the place where the side track leaves the main track.
+- **lever:** what the player pulls to set the turnout.
+- **doll:** a wooden figure, for a person or an animal. A **thing** is what is not alive: the car or the bag of money.
+- **stakes:** the label and the number of people of both tracks. The **lineup** (`lineup.js`) is the dolls and things that this puts on one track, each with its spot.
+- **scene unit:** the length that all places in the scene are counted in (`geometry.js`).
+- **tile:** the part of the scene that belongs to one dilemma, 2172 units wide. The tiles join side by side, and the tram drives from one to the next.
+- **round:** all that moves on one tile: the dolls, the things and the player. The last round stays in the scene until the tram has driven on.
+- **sheet:** a large painting with many pictures. The art scripts cut it into **sprites**, one picture each.
+
+## The scene images
+
+The scene images in `client/src/assets/scene/` are in git. Their source art is not: large painted PNG sheets on a green background, in `art-source/raw/`, which git ignores. To make the images again, put the sheets there and run `node scripts/art/cut-sprites.js` (it needs Google Chrome). It cuts each sheet into sprites, removes the green, and writes WebP files at 2x their size on a sharp laptop screen, with their sizes in `sizes.json`. That file also has the painted outline of the tram's front and of the side of each doll that the tram comes from, so the drive knows when they touch.
+
+The files lie in folders by what they show, and the code finds a picture by its folder and its name, such as `getSprite("dolls/robber/calm")`:
+
+```
+dolls/<name>/   the 7 pictures of one doll
+player/         the player from rest to the pulled lever, and that lever alone
+lever/          the lever icons of the answer cards
+tram/<city>/    the 4 views of that city's tram, and its wreck
+tracks/         a straight piece, the turnout and the buffer stop
+hills/          the far hills: 3 tiles by day and 3 by night
+ground/         the felt grass by day and by night
+things/         the car, the bag of money and its notes
+effects/        the blood and the dust
+```
+
+Each of the 33 dolls has 7 pictures: calm, 3 steps of the hands on their way up (a quarter, half, three quarters), worried, crying and dead. Only the dog has no steps. The script puts the pictures of a doll on one middle line and gives them the same length, so a doll does not jump when its face changes or when it lands. A new doll needs a place in a sheet for each of the 7 (`DOLL_GROUPS` in `scripts/art/sheet-map.js`) and a rule in `client/src/components/scene/cast.js`. `StandingDoll.jsx` in the same folder and `client/src/scene.css` play the steps. A new kind of thing, like the car, needs its own file and a line in `kinds.js` there.
+
+The far hills are a panorama of 3 tiles that join into one loop. The script keeps only the hills of each painted tile, keys out the sky, and blends the colors where two tiles meet. The ground under them is one piece of painted felt, repeated. The tracks are painted parts that the scene places: a straight piece of 3 sleepers, repeated, a turnout, and a buffer stop. Their places and the tram's routes are in `client/src/components/scene/geometry.js`, and the routes follow the painted turnout. After a change there, run the script again. The lever sheet has its signal light on the left, so the script swaps the lamps of the two card levers and mirrors them: the light is on the right, as in the player frames.
+
+The sheets keep the colors they were painted in, and the script gives the parts other colors: the grass and the hills, the tram, the car, the skin of the dolls and the lever. All these colors are in `scripts/art/palette.js`, each as a "from" and a "to". A lighter or darker spot of a part stays lighter or darker, so the light and the grain of the paint stay. To change a color, change its "to" there and run the cut scripts and `make-app-icon.js` again.
+
+The night is the day with the light off. The cut script makes the night pictures of the hills and the grass from the day ones: the same hues, only darker (`NIGHT_LAND` in the palette). The windows of the houses keep their light, so `TILES` in `sheet-map.js` knows where they are, and also where the clouds are. New tiles need new places there. At night the sprites get darker in the browser (`moonlight.js`), so they need no second picture.
+
+The tram has one painted sheet, and the script paints it once for each city (`TRAM_PAINTS` in the palette), so every city has the same shape: two equal wagons with a cab at each end, inspired by the SL79 of Oslo. The places of its windows and wheels are in `client/src/components/scene/tram-pose.js`. `client/src/components/scene/trams.js` picks the tram of a game and saves it in the browser under the key `tram`. The browser checks and the README pictures save a city there first, so they always show the same tram. A new city needs its colors in the palette, its name in `trams.js` and a run of the cut script.
+
+The app icon is the "leave" lever with nothing behind it, so one picture works in light and dark mode. After a new cut, run `node scripts/art/make-app-icon.js`: it writes the tab icon, the header logo and the iPhone Home Screen icon (on the page color of the day, because iOS paints see-through pixels black) in `client/public/`.
+
+The box of the scene takes the free height of the page, but at most what the scene can fill at that width (`.scene-box` in `scene.css`). What is left over is shared above and below the whole page. The scene shows part of the stage through a window with soft edges, and the camera follows the tram. After the drive it shows the whole round when the window is wide enough, and else it stops past the player, so the edge never cuts through a doll at the lever. When the camera steps down after a pull, the ground and the tracks move up and the far hills stay, so the old track goes behind them. A visit loads only the tiles of the current mode (day or night): the tile of the current dilemma, and the next one after the vote. A visit that starts on the Play page always starts with the first tile, so `client/public/early.js` asks for it before the app is there. A player whose game is finished then loads this one picture for nothing. It also loads only the pictures of its own dolls, about 4 KB each, and of its own tram. On the Play page the pictures that show load first, and then the hidden ones, such as the other faces of the dolls (`isHidden` in `Sprite.jsx`). Until these are there, the dolls stay calm and the tram waits, also after a very early vote (`client/src/components/play/usePictureOrder.js`). The limits: one tile up to 300 KB, and all scene images of the first dilemma up to 350 KB by day and 400 KB by night.
+
+## The toy parts
+
+The signs, the answer cards and the sun and moon of the theme switch are painted pictures in `client/src/assets/toy/`, cut by `scripts/art/cut-toy-parts.js` from the sheets in `art-source/raw/round10/`. CSS draws the rest: the buttons, the fields and the tabs. Both parts of the look are in `client/src/toy.css`, with a plain color under each picture for the moment before it loads. `client/src/components/styles.js` gives the parts their names. A page loads only the pictures it shows in the current mode: at most 17 KB for a whole game.
+
+The colors are at the top of `client/src/index.css`, as pairs for day and night: black, white and gray, and red for danger. `toy.css` uses only these, so a part has the same rules in both modes. The painted signs get their faces and rims from `SIGN_COLORS` in `scripts/art/palette.js`, and `index.css` has the same colors (`--color-face`, `--color-main`, `--color-quiet`): change both together.
+
+## How sound works
+
+The browser has its own sound tools, the Web Audio API, so the game needs no library. `client/src/sounds.js` holds all of it, and `client/src/components/scene/sceneSounds.js` says when the scene makes which sound.
+
+1. **Load:** the page fetches each MP3 from `client/src/assets/sounds/`, one after the other, and decodes it once into a buffer: the sound itself, as a long list of numbers. A file that does not load is asked for again the next time that the game needs it.
+2. **Play:** each play makes a new source that reads the buffer. The source goes through a gain (its own volume) to the master gain (the volume of everything), and from there to the speakers. A fade moves the number of a gain softly.
+3. **The volume:** a phone has only the sound button, because it has its own volume keys. The slider and the sound button move only the master gain, so they count for everything at once. The gain is the square of the slider, because the ear hears half the gain as only a bit softer. At 100 it is `MAX_GAIN`, the loudest that the game gets.
+4. **Blocked at first:** a browser gives a page no sound before the first click, tap or key. So the `AudioContext`, which runs all of this, starts just after that moment (`wakeUp`): a slow phone needs about 30 ms to make it, and the click gets its frame first. The very first tap therefore makes no click sound, but the lever, the tram and the voices after it are heard.
+5. **Loops:** an MP3 has a moment of silence at its ends. So the rails and the music repeat only a part inside the file, and no gap is heard.
+6. **When:** the scene asks `timing.js` when the tram starts and hits, the same times that the motion uses, and plays each sound with a timer. Each sound starts with its motion. The sound of a thing is over with it, or at most about 0.1 seconds later, and a voice speaks to its end. `npm run test:sounds` checks this against the real animations.
+7. **The voices:** `client/src/components/scene/voices.js` is a table with the voice of each doll: which files it speaks with, and its pitch. A higher pitch plays the file faster, so the voice also gets shorter and sounds like a smaller person. Five people are five voices at once. They start almost at once, because bigger steps sound like a stutter, and each one is softer than a voice alone, so together they are not louder. When one doll fills more places, each place gets its own pitch. One touch gives one fright and one release gives one "phew", and a voice that still speaks then goes softly into the next one. While a doll breathes out, `--breath` in `scene.css` holds the picture with the open mouth, for the length of its own voice (`getReliefSeconds`).
+
+A new version of a sound needs only a file with the next number, such as `hit-4.mp3`. The volume of a file is in the file, and `MAX_GAIN` sets all of them together. A new kind of doll needs a line in `voices.js`.
+
+## Project structure
+
+```
+Dockerfile                 The game for a hosting service (see setup.md)
+client/                    React app
+  front-page-plugin.js     Draws the front page at the build (src/drawFrontPage.jsx), so it shows before the app
+  public/theme.js          Sets the light or dark mode before the page draws
+  public/early.js          Asks for the dilemmas and the first hills of the Play page while the app still loads
+  public/icon.png and more The app icon: tab icon, header logo, Home Screen icon (scripts/art/make-app-icon.js)
+  src/api.js               Every call to the API
+  src/sounds.js            Every sound: loading, playing, the music, the volume (see "How sound works")
+  src/index.css            The colors of both modes, the font, and the small motions of the pages
+  src/scene.css            The layout and the motion of the painted scene
+  src/toy.css              The painted toy look: signs, buttons, fields, tabs, the theme switch, the sound button and the volume slider
+  src/browser/             Small helpers for the browser around the pages
+    announce.js            Reads messages out to screen readers
+    pageStart.js           Where the keyboard focus and the scroll go when another page shows
+    sinkOnEnter.js         Makes a button sink with the Enter key too
+    storage.js             Keeps small things in the browser: the theme, the volume, the tram, the last dilemma
+    useIsAppRunning.js     Says if the app runs, or if the build draws the front page
+    usePageTitle.js        Sets the browser tab title for each page
+  src/pages/               One file for each page (Home, Play, Suggest, Report, What we save, Admin, Not found)
+  src/components/          Parts that several pages share: layout, logo, the message for a page that broke, the button that waits for the server, the question before a delete, the delete of the player's answers (useDeleteAnswers.js), text form, styles, line icons
+  src/components/play/     The parts of the Play page: the question, the answer cards and their tracks (sides.js), the results in words (voteTexts.js, percent.js), the order in which the pictures load (usePictureOrder.js), the end screen and its verdict (verdict.js)
+  src/components/report/   What a problem report adds to the player's text: the last dilemma, the window and the browser
+  src/components/admin/    The admin page parts: login, tabs, lists, add and edit form, delete confirm
+  src/components/scene/    The painted scene: hills, ground, tracks, tram, dolls, lever, drive, timing, the moments of the sounds and the voice of each doll
+  src/assets/scene/        The scene images (WebP) and their sizes, made by scripts/art/cut-sprites.js
+  src/assets/toy/          The pictures of the signs and the theme switch, made by scripts/art/cut-toy-parts.js
+  src/assets/sounds/       The voices, the things and the music (MP3)
+  test/                    Tests of the client files without React: the sounds, the dolls, the trams, the verdict
+server/                    Express API
+  src/app.js               Routes and middleware
+  src/server.js            Starts the server
+  src/config.js            Every setting from .env
+  src/cookies.js           Cookie settings
+  src/playerCookie.js      The random ID of a player, in a cookie from the first vote on
+  src/errors.js            httpError and the error handler
+  src/validation.js        Input checks
+  src/middleware/          Admin login check, rate limits
+  src/models/              Dilemma, Option, Vote, Suggestion and Report tables
+  src/routes/              One file for each group of endpoints
+  src/services/            Game logic: dilemmas, votes and results, suggestions, reports
+  src/db/connection.js     The SQLite connection, and the settings that make a vote fast to save
+  src/db/dilemmas.json     The starter dilemmas, each with its key and sometimes a credit
+  src/db/seed.js           Adds the starter dilemmas (npm run seed)
+  src/db/seed-votes.js     Adds demo votes for local work (npm run seed:votes)
+  src/db/fake-vote-*       The target share of each dilemma, with its source, and the vote math
+  test/                    Tests of the API and the server
+shared/                    What the client and the server both need
+  pagePaths.js             The paths of the pages
+  limits.js                The text limits, and how many people fit on a track
+.github/workflows/test.yml The checks GitHub runs on every push
+scripts/art/               Makes the pictures of the game from the source art
+  cut-sprites.js           Cuts the source art into the scene images (see "The scene images")
+  cut-toy-parts.js         Cuts the source art into the signs and the theme switch
+  make-app-icon.js         Makes the app icon from the scene images
+  sheet-map.js             What lies where on the sheets, and how big each picture gets
+  palette.js               The colors of the painted pictures
+  sheet-tools.js           What these scripts share: read a sheet, remove the green, find the parts, save
+  paint-tools.js           Gives the parts of a sheet the colors of the palette
+scripts/browser-tests/     Check the built game in Chrome, with a database in memory
+  test-vote.js             A game with only the keyboard, and rare vote shares (npm run test:vote)
+  test-pages.js            The pages around the game (npm run test:pages)
+  test-phone-cards.js      The answer cards and the size of the scene (npm run test:cards)
+  test-hit.js              The hit and the dead dolls (npm run test:hit)
+  hit-measures.js          How test-hit.js measures the scene, in the page
+  test-faces.js            The faces of the dolls (npm run test:faces)
+  test-sounds.js           The sounds (npm run test:sounds)
+  watch-sounds.js          How test-sounds.js notes each sound, in the page
+scripts/start-game.js      Starts the built game and Chrome for the checks and the README pictures
+scripts/measure-speed.js   The speed check (npm run speed)
+scripts/make-readme-pictures.js Takes the pictures of the README (npm run readme:pictures)
+docs/                      This file, the decisions, the speed, and how the game, the setup and the API work
+docs/screenshots/          The pictures of the README
+PLAN.md                    What comes next
+devlog/README.md           What happened in each work session
+```

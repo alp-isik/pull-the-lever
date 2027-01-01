@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "./toy.css" layer(components);
+@import "./scene.css";
+
+/* A short screen (a small phone), and a short wide one (a phone on its side): the Play page packs
+   its parts closer, and on a short wide screen it puts the scene next to the choices. Under 41rem
+   the choices have no room there, for example at a zoom of 200%. */
+@custom-variant short (@media (max-height: 40rem));
+@custom-variant short-wide (@media (min-width: 41rem) and (max-height: 30rem));
+
+/* Colors and font for the whole app. Tailwind makes classes from these, for example bg-paper and text-ink. */
+@theme {
+  /* main.jsx loads the font files from @fontsource-variable/bricolage-grotesque, so no request goes
+     to another site. */
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The size of the page titles. The limit only counts for very large text on a small phone, where
+     a long word would run out of the page. */
+  --text-4xl: min(2.25rem, 18vw);
+  /* The page has no hue, only a gray scale, and the night is the mirror of the day: what is black by
+     day is white at night. So each color here has a partner of the same strength in the dark block
+     below. The one hue is red, for danger, and it is the same red in both modes.
+     index.html has the two paper colors too, for the moment before this file is in. */
+  --color-paper: #f6f6f6;
+  --color-ink: #1c1c1c;
+  --color-muted: #595959;
+  --color-line: #d2d2d2;
+  /* The main parts: the main button, the rim of a part to press, the player's pick and the station
+     signs, with the text on them and the shade of their thick lower edge. */
+  --color-main: #2b2b2b;
+  /* The top of the main button, where the light falls on the paint. */
+  --color-main-top: #5a5a5a;
+  --color-on-main: #ffffff;
+  --color-main-edge: #000000;
+  /* The face of a sign, a card and the other buttons, and the rim and the lower edge of a part that
+     is only there to read. */
+  --color-face: #ffffff;
+  --color-quiet: #bdbdbd;
+  --color-quiet-edge: #8e8e8e;
+  /* A hollow, such as the groove of a result bar, and the shadow inside it. */
+  --color-groove: #dadada;
+  --color-hollow: rgb(0 0 0 / 0.16);
+  /* A middle gray that shows in both modes: the result bar of the answer the player did not pick, the
+     edge of a text field and the posts of the station signs. It needs 3:1 against what is around it
+     (WCAG). */
+  --color-middle: #757575;
+  /* Red means danger, and only that: the delete button and the errors. */
+  --color-danger: #d32f3b;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fbe4e5;
+  --color-danger-text: #b81f2b;
+}
+
+/* public/theme.js sets <html data-theme="light"> or "dark" before the page draws.
+   Dark mode changes only the color values, so every class still works.
+   color-scheme makes native parts, such as scroll bars and form fields, follow the same mode. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #141414;
+  --color-ink: #f2f2f2;
+  --color-muted: #a6a6a6;
+  --color-line: #3a3a3a;
+  --color-main: #f2f2f2;
+  --color-main-top: #ffffff;
+  --color-on-main: #1a1a1a;
+  --color-main-edge: #bdbdbd;
+  --color-face: #1f1f1f;
+  --color-quiet: #4a4a4a;
+  --color-quiet-edge: #333333;
+  --color-groove: #0a0a0a;
+  --color-hollow: rgb(0 0 0 / 0.4);
+  --color-middle: #858585;
+  --color-danger-soft: #43191d;
+  --color-danger-text: #ff8f95;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* One focus ring for everything that takes the keyboard focus. In the base layer, so a class can
+   take it away, as on a heading that only the page itself gives the focus. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* The ring follows the corners, so a plain link gets round ones, like every other part. */
+  a,
+  summary {
+    border-radius: 6px;
+  }
+}
+
+/* Only <main> scrolls (see Layout.jsx). The stable gutter keeps room for its scroll bar on every page,
+   so the content does not move sideways when a scroll bar comes or goes.
+   Phones draw the scroll bar over the page, so they get no gutter. */
+main {
+  scrollbar-gutter: stable;
+}
+
+/* On a wide screen the content sits in the middle. A gutter of the same width on the left
+   keeps it in line with the header. */
+@media (min-width: 60rem) {
+  main {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+/* Result bars grow from 0 to the width set in their style attribute. They wait --results-delay,
+   until the tram hits the first doll. PlayPage.jsx sets it from scene/timing.js. */
+.bar-grow {
+  animation: bar-grow 0.7s ease-out var(--results-delay, 0s) backwards;
+}
+
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+
+/* Short fade-in for things that appear after a vote. PlayPage.jsx shows the results text when
+   the tram hits, so it fades in at once. */
+.fade-up {
+  animation: fade-up 0.4s ease-out backwards;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ThemeToggle.jsx sets this class for one moment while it switches the mode.
+   Then every color flips at once, and nothing fades from the old colors. */
+.no-transitions,
+.no-transitions * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow,
+  .fade-up {
+    animation-duration: 1ms;
+  }
+}
