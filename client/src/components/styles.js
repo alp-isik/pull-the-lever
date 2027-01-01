@@ -1,0 +1,72 @@
+// Tailwind classes that several pages share, so every button and field looks the same. The toy-
+// classes draw the painted wood: see toy.css. A new button style goes here, never in a page.
+
+// The primary and secondary button are 52px tall. The thick lower edge is inside the
+// box, so the bottom padding is bigger, and the text sits in the middle of the face.
+const bigButton =
+  "toy-button toy-press inline-flex items-center justify-center gap-2 px-8 pt-[11.5px] pb-[16.5px] font-semibold";
+
+export const primaryButton = `toy-main ${bigButton}`;
+
+export const secondaryButton = `toy-second ${bigButton}`;
+
+// Bigger versions for the main choices on a screen, such as Play and Suggest on the front page.
+export const largePrimaryButton = `${primaryButton} px-12 text-lg`;
+
+export const largeSecondaryButton = `${secondaryButton} text-lg`;
+
+// The small buttons are 36px or 40px tall with their lower edge (3px, a margin in toy.css).
+const smallButton =
+  "toy-small toy-press inline-flex items-center justify-center text-sm font-semibold";
+
+// A smaller version for actions inside a list, such as Cancel in a delete question.
+export const smallSecondaryButton = `toy-second ${smallButton} h-[33px] px-4`;
+
+// The red button that says yes to a delete, so it does not look like the other actions.
+export const smallDangerButton = `toy-danger ${smallButton} h-[33px] px-4`;
+
+// A button that shows only an icon from icons.jsx, such as Edit and Delete in a list row. Its word
+// goes in aria-label and title.
+export const iconButton = `toy-second ${smallButton} h-[37px] w-10 shrink-0`;
+
+// A text button with the same height as iconButton, such as the Admin link in the header.
+export const headerButton = `toy-second ${smallButton} h-[37px] px-4`;
+
+// The light and dark mode switch in the header (ThemeToggle.jsx).
+export const themeSlide = "toy-slide toy-press shrink-0";
+
+// The buttons at the end of a list row, such as Edit and Delete. On a phone they are on their own
+// line, no wider than the row.
+export const rowActions =
+  "flex max-w-full items-end justify-end gap-2 self-end sm:shrink-0 sm:self-start";
+
+// A delete question with its two buttons, in the place of the Delete button. It wraps on a phone.
+export const rowQuestion = "flex min-w-0 flex-wrap items-center justify-end gap-2";
+
+export const textField = "toy-field w-full px-4 py-3 text-base placeholder:text-muted";
+
+// An icon button inside the right end of a text field, such as Show on the password field.
+// It is 40px wide with 6px next to it, so the field needs pr-14.
+export const inFieldButton = `${iconButton} absolute top-1.5 right-1.5`;
+
+// A message under a form field that the user must fix.
+export const fieldError = "text-sm font-semibold text-danger-text";
+
+// The tabs of a page, such as the sections of the admin page: pieces in a wooden tray. The selected
+// one stands up, and the others lie flat.
+export const tabTray = "toy-tray flex flex-wrap gap-0.5 p-0.5 sm:self-start";
+
+const tab =
+  "flex min-h-7.5 grow items-center justify-center rounded-[13px] px-1.5 text-sm font-semibold whitespace-nowrap max-[360px]:text-xs sm:px-5 sm:text-base";
+
+export const selectedTab = `toy-small toy-second ${tab}`;
+
+export const unselectedTab = `${tab} mb-[3px] cursor-pointer text-muted hover:text-ink`;
+
+// A wooden sign: a part to read. The padding makes room for the painted rim and the lower edge.
+export const card = "toy-board toy-sign px-[25px] pt-[23px] pb-[27px]";
+
+// A smaller sign for one message (Notice.jsx), and the same sign for an error.
+export const messageBox = "toy-board toy-sign px-[17px] pt-[10px] pb-[16px] text-sm";
+
+export const errorBox = `${messageBox} toy-board-error`;

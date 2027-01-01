@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import PaintedScene from "../components/scene/PaintedScene.jsx";
+import { getTram } from "../components/scene/trams.js";
+import { pagePaths } from "../pagePaths.js";
+import { largePrimaryButton, largeSecondaryButton } from "../components/styles.js";
+import usePageTitle from "../usePageTitle.js";
+
+const steps = [
+  { title: "Pick a track", text: "Leave it, or pull it. No right answers." },
+  { title: "See the split", text: "Find out how many people chose the same as you." },
+  {
+    title: "Get your verdict",
+    text: "At the end, see if you are mainstream or full of hot takes.",
+  },
+];
+
+// The classic trolley problem: five people straight ahead, one on the side track.
+const classicStakes = {
+  top: { label: "", people: 5 },
+  bottom: { label: "", people: 1 },
+};
+
+export default function HomePage() {
+  // The front page has only the app name as its title.
+  usePageTitle(null);
+  // The tram of the game that "Play" starts or goes on with.
+  const [tram] = useState(getTram);
+
+  return (
+    <section className="flex flex-1 flex-col items-center gap-6 pt-4 text-center sm:pt-8">
+      <div className="flex flex-col items-center gap-4">
+        <p className="text-sm font-bold tracking-widest text-muted uppercase">
+          A game of trolley problems
+        </p>
+        <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
+          Would you pull the lever?
+        </h1>
+      </div>
+
+      {/* Same as on the Play page: the scene takes the height that is left over. */}
+      <div className="relative min-h-24 w-full flex-1">
+        <PaintedScene stakes={classicStakes} tram={tram} />
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link to={pagePaths.play} className={largePrimaryButton}>
+          Play
+        </Link>
+        <Link to={pagePaths.suggest} className={largeSecondaryButton}>
+          Suggest a dilemma
+        </Link>
+      </div>
+
+      <ol className="grid w-full gap-4 pt-6 text-left sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <li key={step.title} className="flex gap-3">
+            <span className="station-sign shrink-0 font-bold">{index + 1}</span>
+            <span>
+              <span className="block font-semibold">{step.title}</span>
+              <span className="text-sm text-muted">{step.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

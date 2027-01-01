@@ -1,0 +1,18 @@
+# Dependabot: a weekly pull request with package updates, and an alert with a fix when a package has a
+# known security hole.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Waits 7 days before a version update, so a bad release is caught first. Security updates come at once.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

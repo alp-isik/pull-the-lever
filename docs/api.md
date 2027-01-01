@@ -1,0 +1,44 @@
+# API
+
+Back to the [README](../README.md).
+
+All endpoints start with `/api`. Errors come back as `{ "error": "message" }`.
+
+| Method | Path                     | What it does                                                              |
+| ------ | ------------------------ | ------------------------------------------------------------------------- |
+| GET    | `/dilemmas`              | Lists every dilemma, with the option this player picked.                  |
+| POST   | `/dilemmas/:id/votes`    | Saves a vote: `{ "optionId": 1 }`. Returns the results.                   |
+| GET    | `/players/me/summary`    | Lists this player's picks, and how often they agreed with everyone else.  |
+| POST   | `/suggestions`           | Sends an idea for a dilemma: `{ "text": "..." }`, up to 300 chars.        |
+| POST   | `/admin/login`           | Logs in as admin: `{ "password": "..." }`.                                |
+| POST   | `/admin/logout`          | Logs out on every device. Without a valid admin cookie, it does nothing.  |
+| GET    | `/admin/session`         | Returns `{ "isAdmin": true }` or `{ "isAdmin": false }`.                  |
+| POST   | `/admin/dilemmas`        | Admin only. Adds a dilemma. See the body below.                           |
+| PUT    | `/admin/dilemmas/:id`    | Admin only. Changes a dilemma, with the same body as the add. Votes stay. |
+| DELETE | `/admin/dilemmas/:id`    | Admin only. Deletes a dilemma and its votes.                              |
+| GET    | `/admin/suggestions`     | Admin only. Lists the players' suggestions, oldest first.                 |
+| DELETE | `/admin/suggestions/:id` | Admin only. Deletes a suggestion when the admin is done with it.          |
+
+Each option in `/dilemmas` has a `position`: 0 for the top (straight) track, 1 for the bottom (side) track. The client draws each option on its track from this field.
+
+Each dilemma also has a `key` and a `credit`. The `key` is the fixed name of a starter dilemma, such as `"strangers-or-mom"`. The `credit` says who thought of the question first, such as `"Based on the Moral Machine, 2018"`. The seed sets them. Both are `null` for a dilemma from the admin page. A new text keeps them. A new track label or number of people sets both to `null`, because it is then another question.
+
+A player can vote only once on each dilemma. A second vote keeps the first answer. A vote on a dilemma that the admin deleted gets a 404, and the Play page moves on to the next one. An option of another dilemma gets a 400.
+
+A page path that the game does not have gets the Not found page with HTTP status 404.
+
+An ID must be a whole number, sent as a number (`3`) or a string of digits (`"3"`). Any other ID gets a 400 error.
+
+A new or changed dilemma has its text (up to 200 characters) and who is on each track. Each track needs a `trackLabel` (up to 30 characters) and `peopleOnTrack` (1 to 5). The server adds the two answers itself.
+
+```json
+{
+  "text": "A trolley is heading toward five people. Pull the lever and it hits one person instead.",
+  "doNothing": { "trackLabel": "5 people", "peopleOnTrack": 5 },
+  "pullTheLever": { "trackLabel": "1 person", "peopleOnTrack": 1 }
+}
+```
+
+## Shares
+
+The results include the player's own vote. The API rounds each share to a whole percent. Each summary pick has the vote counts (`agreeVotes`, `totalVotes`) as well as the rounded share (`agreePercent`). What the game shows for them, and when a pick is mainstream, a close call or a hot take: [Results](features.md#results).

@@ -1,0 +1,70 @@
+// The client has a copy of these limits in client/src/limits.js. Change both together.
+export const MAX_DILEMMA_LENGTH = 200;
+// What stands on a track, for example "5 people". The game draws 1 to 5 people on each track.
+export const MAX_TRACK_LABEL_LENGTH = 30;
+export const MIN_PEOPLE_ON_TRACK = 1;
+export const MAX_PEOPLE_ON_TRACK = 5;
+export const MAX_SUGGESTION_LENGTH = 300;
+
+const DIGITS_ONLY = /^[0-9]+$/;
+// The text shows on one line, so a line break or a tab becomes a space.
+const LINE_BREAKS_AND_TABS = /[\t\n\v\f\r]/g;
+// Other control characters, and the characters that flip the direction of the text around them
+// (U+202A to U+202E, U+2066 to U+2069). They could hide or reorder text on the admin page.
+const HIDDEN_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
+
+// Turn a route parameter or body value into a positive whole number, or null.
+// Accept only a number, such as 3, or a string of digits, such as "3".
+// Anything else is not an ID: "1e0", "0x1", " 1", "1.0", [3] or an object.
+export function parseId(value) {
+  let id = null;
+  if (typeof value === "number") {
+    id = value;
+  } else if (typeof value === "string" && DIGITS_ONLY.test(value)) {
+    id = Number(value);
+  }
+
+  if (Number.isSafeInteger(id) && id > 0) {
+    return id;
+  }
+  return null;
+}
+
+// Remove the characters above and the spaces at both ends.
+function cleanText(text) {
+  return text.replace(LINE_BREAKS_AND_TABS, " ").replace(HIDDEN_CHARACTERS, "").trim();
+}
+
+// Turn a body value into clean text, or null.
+// null when it is not a string, is empty once cleaned, or is longer than maxLength once cleaned.
+export function parseText(value, maxLength) {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const text = cleanText(value);
+  if (text.length === 0 || text.length > maxLength) {
+    return null;
+  }
+  return text;
+}
+
+function isValidPeopleCount(value) {
+  if (Number.isInteger(value) && value >= MIN_PEOPLE_ON_TRACK && value <= MAX_PEOPLE_ON_TRACK) {
+    return true;
+  }
+  return false;
+}
+
+// Turn a track from the body into { trackLabel, peopleOnTrack } with a clean label, or null.
+export function parseTrack(track) {
+  if (typeof track !== "object" || track === null) {
+    return null;
+  }
+
+  const trackLabel = parseText(track.trackLabel, MAX_TRACK_LABEL_LENGTH);
+  if (!trackLabel || !isValidPeopleCount(track.peopleOnTrack)) {
+    return null;
+  }
+  return { trackLabel, peopleOnTrack: track.peopleOnTrack };
+}
