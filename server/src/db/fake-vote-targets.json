@@ -1,0 +1,102 @@
+[
+  {
+    "key": "classic",
+    "pullTheLeverPercent": 81,
+    "source": "Awad et al. 2020, Switch: https://pmc.ncbi.nlm.nih.gov/articles/PMC7007553/"
+  },
+  {
+    "key": "old-lady-or-baby",
+    "pullTheLeverPercent": 12,
+    "source": "estimate"
+  },
+  {
+    "key": "grandma-or-baby",
+    "pullTheLeverPercent": 38,
+    "source": "estimate"
+  },
+  {
+    "key": "robber-or-boss",
+    "pullTheLeverPercent": 34,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-money",
+    "pullTheLeverPercent": 80,
+    "source": "estimate"
+  },
+  {
+    "key": "brother-or-husband",
+    "pullTheLeverPercent": 41,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-car",
+    "pullTheLeverPercent": 93,
+    "source": "estimate"
+  },
+  {
+    "key": "ex-or-car",
+    "pullTheLeverPercent": 61,
+    "source": "estimate"
+  },
+  {
+    "key": "homeless-or-ceo",
+    "pullTheLeverPercent": 57,
+    "source": "estimate"
+  },
+  {
+    "key": "stranger-or-robot-mom",
+    "pullTheLeverPercent": 62,
+    "source": "estimate"
+  },
+  {
+    "key": "dogs-or-hater",
+    "pullTheLeverPercent": 58,
+    "source": "estimate"
+  },
+  {
+    "key": "strangers-or-dog",
+    "pullTheLeverPercent": 52,
+    "source": "estimate"
+  },
+  {
+    "key": "hunters-or-robot",
+    "pullTheLeverPercent": 41,
+    "source": "estimate"
+  },
+  {
+    "key": "who-is-human",
+    "pullTheLeverPercent": 48,
+    "source": "estimate"
+  },
+  {
+    "key": "firefighter-or-kid",
+    "pullTheLeverPercent": 22,
+    "source": "estimate"
+  },
+  {
+    "key": "strangers-or-mom",
+    "pullTheLeverPercent": 34,
+    "source": "Bleske-Rechek et al. 2010, Study 1, a parent, sibling or child on the side track: https://www.bleske-rechek.com/April%20Website%20Files/BleskeRechek%20et%20al.%202010%20JSEC%20Trolley%20Problem.pdf"
+  },
+  {
+    "key": "mom-shouts",
+    "pullTheLeverPercent": 47,
+    "source": "estimate"
+  },
+  {
+    "key": "derail",
+    "pullTheLeverPercent": 56,
+    "source": "estimate"
+  },
+  {
+    "key": "classic-again",
+    "pullTheLeverPercent": 77,
+    "source": "estimate"
+  },
+  {
+    "key": "you-on-the-track",
+    "pullTheLeverPercent": 46,
+    "source": "estimate"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  { "name": "Home", "path": "/" },
+  { "name": "Play", "path": "/play" },
+  {
+    "name": "The end",
+    "path": "/play?end",
+    "note": "Your verdict, with random answers for the open dilemmas."
+  },
+  { "name": "A friend asks", "path": "/friend#ask=api0o1lnphll4" },
+  { "name": "Suggest", "path": "/suggest" },
+  { "name": "Report", "path": "/report" },
+  { "name": "What the game saves", "path": "/privacy" },
+  { "name": "Admin", "path": "/admin" }
+]

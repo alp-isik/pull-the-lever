@@ -1,0 +1,46 @@
+# Every browser test: the whole built game in Chrome, split over runners.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
+name: Browser tests
+
+on:
+  workflow_dispatch:
+
+# A newer run stops the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Each runner plays a part of the test files.
+  browser:
+    runs-on: ubuntu-latest
+    # A stuck browser fails soon instead of running for hours.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # These tests measure motion, and a runner is slow at times. So a file that failed gets two more tries.
+      - run: |
+          status=0
+          for file in $(find browser-tests -name "*.test.js" | sort | awk "NR % 10 == ${{ matrix.part }} % 10"); do
+            for try in 1 2 3; do
+              if node --test --test-concurrency=1 "$file"; then
+                continue 2
+              fi
+              echo "::warning::$file failed, try $try of 3"
+            done
+            status=1
+          done
+          exit $status

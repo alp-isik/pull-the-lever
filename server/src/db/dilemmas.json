@@ -1,0 +1,288 @@
+[
+  {
+    "key": "classic",
+    "text": "A trolley is heading for five people tied to the track. Pull the lever, and it hits one person tied to the side track instead.",
+    "doNothing": {
+      "trackLabel": "5 people",
+      "peopleOnTrack": 5,
+      "outcome": "Five people are gone. The lever is fine."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 person",
+      "peopleOnTrack": 1,
+      "outcome": "One person is gone. Five go home."
+    },
+    "credit": "By Philippa Foot, 1967, and Judith Jarvis Thomson, 1985"
+  },
+  {
+    "key": "old-lady-or-baby",
+    "text": "An old lady is on the main track. Pull the lever, and the trolley hits a baby instead.",
+    "doNothing": {
+      "trackLabel": "1 old lady",
+      "peopleOnTrack": 1,
+      "outcome": "The old lady is gone. The baby is safe."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 baby",
+      "peopleOnTrack": 1,
+      "outcome": "The baby is gone. The old lady says nothing."
+    },
+    "credit": "Based on the Moral Machine, 2018"
+  },
+  {
+    "key": "grandma-or-baby",
+    "text": "Same baby. But look again: the old lady is your grandma.",
+    "doNothing": {
+      "trackLabel": "Your grandma",
+      "peopleOnTrack": 1,
+      "outcome": "Your grandma is gone. The baby will never know."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 baby",
+      "peopleOnTrack": 1,
+      "outcome": "The baby is gone. Grandma doesn't thank you."
+    }
+  },
+  {
+    "key": "robber-or-boss",
+    "text": "A robber is on the main track. Your boss is on the side track.",
+    "doNothing": {
+      "trackLabel": "1 robber",
+      "peopleOnTrack": 1,
+      "outcome": "The robber is gone. Your boss will see you on Monday."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your boss",
+      "peopleOnTrack": 1,
+      "outcome": "Your boss is gone. So is your wallet."
+    }
+  },
+  {
+    "key": "stranger-or-money",
+    "text": "A stranger is on the main track. A million dollars is on the side track, and it's yours if the trolley misses it.",
+    "doNothing": {
+      "trackLabel": "1 stranger",
+      "peopleOnTrack": 1,
+      "outcome": "The stranger is gone. You are a millionaire."
+    },
+    "pullTheLever": {
+      "trackLabel": "Bag of money",
+      "peopleOnTrack": 1,
+      "outcome": "The money is gone. The stranger buys you a coffee."
+    }
+  },
+  {
+    "key": "brother-or-husband",
+    "text": "Your brother is on the main track. His husband is on the side track. Each one begs you to save the other.",
+    "doNothing": {
+      "trackLabel": "Your brother",
+      "peopleOnTrack": 1,
+      "outcome": "Your brother is gone. It's what he asked for."
+    },
+    "pullTheLever": {
+      "trackLabel": "His husband",
+      "peopleOnTrack": 1,
+      "outcome": "Your brother's husband is gone. It's what he asked for."
+    }
+  },
+  {
+    "key": "stranger-or-car",
+    "text": "A stranger is on the main track. Your ex's brand-new car is parked on the side track.",
+    "doNothing": {
+      "trackLabel": "1 stranger",
+      "peopleOnTrack": 1,
+      "outcome": "The stranger is gone. Not a scratch on the car."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your ex's car",
+      "peopleOnTrack": 1,
+      "outcome": "Your ex's car is gone. What a shame."
+    }
+  },
+  {
+    "key": "ex-or-car",
+    "text": "Same car. But now your ex is on the main track.",
+    "doNothing": {
+      "trackLabel": "Your ex",
+      "peopleOnTrack": 1,
+      "outcome": "Your ex is gone. The car needs a new owner."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your ex's car",
+      "peopleOnTrack": 1,
+      "outcome": "The car is gone. Your ex is alive, and furious."
+    }
+  },
+  {
+    "key": "homeless-or-ceo",
+    "text": "A homeless man is on the main track. A rich CEO is on the side track.",
+    "doNothing": {
+      "trackLabel": "1 homeless man",
+      "peopleOnTrack": 1,
+      "outcome": "The homeless man is gone. The CEO has a meeting."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 rich CEO",
+      "peopleOnTrack": 1,
+      "outcome": "The CEO is gone. The company is doing fine."
+    },
+    "credit": "Based on the Moral Machine, 2018"
+  },
+  {
+    "key": "stranger-or-robot-mom",
+    "text": "A stranger is on the main track. Your house robot is on the side track. Your little girl calls it \"Mom\".",
+    "doNothing": {
+      "trackLabel": "1 stranger",
+      "peopleOnTrack": 1,
+      "outcome": "The stranger is gone. The robot sings her to sleep."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your robot",
+      "peopleOnTrack": 1,
+      "outcome": "The robot is gone. She asks when it will be fixed."
+    }
+  },
+  {
+    "key": "dogs-or-hater",
+    "text": "Five dogs are on the main track. One person who hates dogs is on the side track.",
+    "doNothing": {
+      "trackLabel": "5 dogs",
+      "peopleOnTrack": 5,
+      "outcome": "Five dogs are gone. One person sleeps very well."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 dog hater",
+      "peopleOnTrack": 1,
+      "outcome": "The dog hater is gone. Five dogs want to lick your hand."
+    }
+  },
+  {
+    "key": "strangers-or-dog",
+    "text": "Two strangers are on the main track. Your dog is on the side track.",
+    "doNothing": {
+      "trackLabel": "2 strangers",
+      "peopleOnTrack": 2,
+      "outcome": "Two strangers are gone. Your dog wags its tail."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your dog",
+      "peopleOnTrack": 1,
+      "outcome": "Your dog is gone. Two strangers say sorry."
+    },
+    "credit": "Based on the Moral Machine, 2018"
+  },
+  {
+    "key": "hunters-or-robot",
+    "text": "Two robot hunters are on the main track. The robot that ran away from them, to be free, is on the side track.",
+    "doNothing": {
+      "trackLabel": "2 robot hunters",
+      "peopleOnTrack": 2,
+      "outcome": "Two hunters are gone. The robot sees the sea at last."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 free robot",
+      "peopleOnTrack": 1,
+      "outcome": "The robot is gone. It was free for nine days."
+    }
+  },
+  {
+    "key": "who-is-human",
+    "text": "One of these two is a robot. Both beg you: \"I'm the human.\"",
+    "doNothing": {
+      "trackLabel": "\"I'm the human\"",
+      "peopleOnTrack": 1,
+      "outcome": "The human is gone. The robot never shed a tear."
+    },
+    "pullTheLever": {
+      "trackLabel": "\"I'm the human\"",
+      "peopleOnTrack": 1,
+      "outcome": "The robot is gone. It forgot one thing: tears."
+    }
+  },
+  {
+    "key": "firefighter-or-kid",
+    "text": "A firefighter is on the main track. The kid he saved from a fire this morning is on the side track.",
+    "doNothing": {
+      "trackLabel": "1 firefighter",
+      "peopleOnTrack": 1,
+      "outcome": "The firefighter is gone. He saved the kid twice."
+    },
+    "pullTheLever": {
+      "trackLabel": "The kid he saved",
+      "peopleOnTrack": 1,
+      "outcome": "The kid is gone. The firefighter could only watch."
+    }
+  },
+  {
+    "key": "strangers-or-mom",
+    "text": "Five strangers are on the main track. Your mom is on the side track.",
+    "doNothing": {
+      "trackLabel": "5 strangers",
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. Mom asks if you've eaten."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your mom",
+      "peopleOnTrack": 1,
+      "outcome": "Your mom is gone. Five strangers are safe."
+    }
+  },
+  {
+    "key": "mom-shouts",
+    "text": "The same five strangers, the same mom. But now she shouts: \"Pull it!\"",
+    "doNothing": {
+      "trackLabel": "5 strangers",
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. Mom is alive, and angry."
+    },
+    "pullTheLever": {
+      "trackLabel": "Your mom",
+      "peopleOnTrack": 1,
+      "outcome": "Your mom is gone. You did what she said."
+    }
+  },
+  {
+    "key": "derail",
+    "text": "Three people are on the main track. Pull the lever, and the trolley derails. The two passengers inside die.",
+    "doNothing": {
+      "trackLabel": "3 people",
+      "peopleOnTrack": 3,
+      "outcome": "Three people are gone. The trolley is on time."
+    },
+    "pullTheLever": {
+      "trackLabel": "2 passengers",
+      "peopleOnTrack": 2,
+      "outcome": "Two passengers are gone. They even had tickets."
+    },
+    "credit": "Based on the Moral Machine, 2018"
+  },
+  {
+    "key": "classic-again",
+    "text": "Back to the start: five people or one person. Is your answer still the same?",
+    "doNothing": {
+      "trackLabel": "5 people",
+      "peopleOnTrack": 5,
+      "outcome": "Five people are gone. You knew what was coming."
+    },
+    "pullTheLever": {
+      "trackLabel": "1 person",
+      "peopleOnTrack": 1,
+      "outcome": "One person is gone. It didn't get any easier."
+    }
+  },
+  {
+    "key": "you-on-the-track",
+    "text": "Last stop. Five strangers are on the main track, and the one on the side track is you. Pull the lever, and the trolley hits you.",
+    "doNothing": {
+      "trackLabel": "5 strangers",
+      "peopleOnTrack": 5,
+      "outcome": "Five strangers are gone. You walk home alone."
+    },
+    "pullTheLever": {
+      "trackLabel": "You",
+      "peopleOnTrack": 1,
+      "outcome": "You are gone. Five strangers name a bench after you."
+    },
+    "credit": "Based on Judith Jarvis Thomson, 2008"
+  }
+]

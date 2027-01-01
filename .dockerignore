@@ -1,0 +1,13 @@
+# Only what the Dockerfile copies goes to Docker: no secrets, no database, no packages of this computer.
+**/node_modules
+**/.env
+**/*.db
+**/*.db-*
+**/*.local.md
+**/test
+.git
+browser-tests
+client/dist
+devlog
+docs
+scripts

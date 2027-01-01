@@ -1,0 +1,35 @@
+// The page of a link that compares nothing: a part of it is missing, or the game has other dilemmas now.
+import { Link } from "react-router";
+import { pagePaths } from "../../../../shared/pagePaths.js";
+import { largePrimaryButton, largeSecondaryButton } from "../../styles/classes.js";
+import MessagePage from "../MessagePage.jsx";
+import { useHiddenTramButton } from "../scene/tram/tramControl.js";
+
+const TEXTS = {
+  broken: {
+    title: "This link took the wrong track.",
+    text: "Part of it got lost on the way. Ask your friend to send it again, or play first: your answers stay, so you can compare later.",
+  },
+  old: {
+    title: "This link is from an older game.",
+    text: "All the dilemmas in it have changed since then, so there's nothing to compare. Play the new ones, and ask your friend to do the same.",
+  },
+};
+
+// reason: "broken" or "old".
+export default function DeadLink({ reason }) {
+  const { title, text } = TEXTS[reason];
+
+  useHiddenTramButton();
+
+  return (
+    <MessagePage title={title} text={text}>
+      <Link to={pagePaths.play} className={largePrimaryButton}>
+        Play
+      </Link>
+      <Link to={pagePaths.home} className={largeSecondaryButton}>
+        Back to the start
+      </Link>
+    </MessagePage>
+  );
+}

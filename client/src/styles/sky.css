@@ -1,0 +1,162 @@
+/* The sky of the painted scene (components/scene/land/Sky.jsx), behind the land. It has no edge of its own: its color
+   comes out of the page at the top, and the window fades out at its sides (scene.css). */
+:root {
+  --sky-day: rgb(126 190 232 / 0.55);
+  --sky-night: rgb(46 74 126 / 0.55);
+}
+
+.scene-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-sky-color {
+  position: absolute;
+  inset: 0 0 auto;
+  /* Down to row 160, behind the bushes: the far shore of a painting is lower than the hills. */
+  height: calc(var(--stage-top) + 160 * var(--unit));
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--sky) calc(0.7 * (var(--stage-top) + 130 * var(--unit)))
+  );
+}
+
+.scene-sky-color.is-day {
+  --sky: var(--sky-day);
+}
+
+.scene-sky-color.is-night {
+  --sky: var(--sky-night);
+}
+
+.scene-sky-toy {
+  position: absolute;
+  background-image: var(--day);
+  background-size: 100% 100%;
+}
+
+:root[data-pictures="night"] .scene-cloud-way > .scene-sky-toy {
+  background-image: var(--night);
+}
+
+/* The sun and the moon: in the middle between the top of the window and the highest roofs of the cities, on row 2 of
+   the stage. The sun is 66 units high. A low window has only 57 rows of sky, so there the foot of the sun is
+   behind the far roofs. */
+.scene-sun,
+.scene-moon {
+  top: max(0px, (var(--stage-top) + (2 - 66) * var(--unit)) / 2);
+}
+
+/* On a phone the roofs under them reach up to row -34 (the castle of Lisbon). */
+@media (height <= 30rem) {
+  .scene-sun,
+  .scene-moon {
+    top: max(0px, (var(--stage-top) + (-34 - 60) * var(--unit)) / 2);
+  }
+}
+
+/* On an upright phone the text is over the scene, so they stand under it. */
+@media (width < 40rem) {
+  .scene-sun,
+  .scene-moon {
+    top: max(
+      var(--text-room, 0px),
+      (var(--text-room, 0px) + var(--stage-top) + (-34 - 60) * var(--unit)) / 2
+    );
+  }
+}
+
+/* After a flip of the theme switch, the one that has gone: the sun and the day at night, the moon, the stars and the
+   night by day. */
+:root[data-pictures="night"] :is(.scene-sun, .scene-sky-color.is-day),
+:root:not([data-pictures="night"]) :is(.scene-moon, .scene-stars, .scene-sky-color.is-night) {
+  visibility: hidden;
+}
+
+/* A cloud drifts from one side of the window to the other, and starts again. */
+.scene-cloud-way {
+  position: absolute;
+  inset: 0;
+  animation: cloud-drift linear infinite;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(112%);
+  }
+}
+
+/* A flip of the theme switch: the sun goes down behind the land on the left, and the moon comes up from the right, or
+   the other way round. The color of the sky and the stars change with them. All of it takes 1.2 seconds. The one
+   that goes stays visible until it is gone. */
+.has-turned {
+  --down: calc(170 * var(--unit));
+  --aside: calc(60 * var(--unit));
+}
+
+:root[data-pictures="night"] .has-turned > .scene-sun,
+:root:not([data-pictures="night"]) .has-turned > .scene-moon {
+  animation: light-sets 0.55s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+:root[data-pictures="night"] .has-turned > .scene-moon,
+:root:not([data-pictures="night"]) .has-turned > .scene-sun {
+  animation: light-rises 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.5s backwards;
+}
+
+:root[data-pictures="night"] .has-turned > .is-day,
+:root:not([data-pictures="night"]) .has-turned > :is(.is-night, .scene-stars) {
+  animation: sky-goes 0.6s ease-in;
+}
+
+:root[data-pictures="night"] .has-turned > :is(.is-night, .scene-stars),
+:root:not([data-pictures="night"]) .has-turned > .is-day {
+  animation: sky-comes 0.8s ease-out 0.2s backwards;
+}
+
+@keyframes light-sets {
+  from,
+  to {
+    visibility: visible;
+  }
+  to {
+    transform: translate(calc(-1 * var(--aside)), var(--down));
+  }
+}
+
+@keyframes light-rises {
+  from {
+    transform: translate(var(--aside), var(--down));
+  }
+}
+
+@keyframes sky-goes {
+  from,
+  to {
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sky-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+/* With less motion, the sun and the moon change at once, and the clouds stand still where they are. */
+@media (prefers-reduced-motion: reduce) {
+  .has-turned > :not(.scene-cloud-way) {
+    animation: none !important;
+  }
+
+  .scene-cloud-way {
+    animation-play-state: paused;
+  }
+}

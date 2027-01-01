@@ -1,0 +1,30 @@
+# Pull the Lever: plan
+
+What comes next. What was decided, and why: [Decisions](docs/decisions.md). Done work moves to the [devlog](devlog/README.md).
+
+## Next
+
+1. **Go live:**
+   1. One full game on a computer and on a real phone, also in Safari and Firefox, and one with a screen reader (NVDA).
+   2. The deploy on Railway (Hobby), with the `Dockerfile`: [the settings](docs/setup.md#with-docker), and [the check of `TRUST_PROXY`](docs/setup.md#the-first-deploy). Look if the host keeps IP addresses in a log of its own. If it does, correct the page “What the game saves”.
+   3. The live link and an `og:image` (1200 x 630) in the README and the page, then one full game on the live site.
+2. **Small things from the review:**
+   - **Google Translate on the whole game,** in Norwegian and German. Look for a crash when a translated text changes, for texts that no longer fit, and for dolls that change.
+   - A sliver in the bar for “<1%”, and client tests of the vote flow with Testing Library.
+
+## Later, with real players
+
+- **Database migrations** with umzug, at the first change of a model after the deploy. Today such a change means a new database, so all votes are lost. Why umzug and not sequelize-cli: it uses the app's own connection and ES modules, with one small script.
+- **Shorter rounds** of 10 dilemmas, when there are more than about 30.
+- `npm run seed:votes -- --remove` when real numbers count. The `uuid` override goes when Sequelize takes uuid 11.
+
+## Ideas
+
+- **A cat** sits in the grass next to the lever and does not care: people scream, and it licks its paw. Never on the rails, and nobody can press it. It needs painted frames: sit, lick, look, tail.
+- **“You drive the tram” questions:** on some questions the player drives the tram. A small window shows the player in the cab, who switches the track from inside. Real trams can set some switches from the cab, and the first trolley problem had a driver. The other questions keep the lever, because a bystander who steps in is the harder choice. It still needs: a painted cab seen from inside (calm, and a hand on the switch, by day and by night), a place for that window on a phone, a mark on the question that says who decides, the words of the two answers, and what the player does after the hit.
+- **Pick your character** from the dolls the game has already. Each one needs its own painted frames with the lever for the last question, so only a few at first.
+- **Sets to pick:** the classics, or the questions that players sent in.
+- **Both tracks at once:** pull the lever at the last moment, and the trolley goes sideways and hits everyone.
+- **A car:** the player drives a car whose brakes fail, and people cross the road. Nobody needs a reason to stand still.
+- **Zoom out:** the real number of people on a track, also 100.
+- A lever that feels good (a buzz on a phone), a second crash with the trolley on its side.

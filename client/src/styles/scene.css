@@ -1,0 +1,459 @@
+/* The painted scene (components/scene/PaintedScene.jsx). It fits inside the free room of the page. The rows in this file
+   are those of the stage.
+
+   --unit: how many CSS px one scene unit gets. As many as fit, so the window shows at least
+   - 1040 units across: the lever, every doll and a part of the tram
+   - the 700 rows from -55 to 645: the sun or the moon, the roofs, the flight of the dolls and the wreck in front of the
+     lower track, with room for the soft edge at the bottom
+   But no more than the images have pixels for (pxPerUnit in sizes.json), so they stay sharp.
+
+   The window is then as big as the room lets it be, up to 2000 by 860 units: the 724 rows of the stage, the 86 rows of
+   the far layer above it (geometry.js: FAR_LIFT), and more sky.
+
+   --sky-room: how far the sky goes up over the box, behind the text above it (skyRoom in classes.js). */
+.scene-fit {
+  position: absolute;
+  inset: calc(-1 * var(--sky-room, 0px)) 0 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* The box around the scene, on the front page and the Play page. It takes the free height, but not
+   more than the scene can fill at this width, or there would be a hole above and below it: the 810
+   rows of the stage and the far layer, at the --unit that .scene-window gets below. --scene-width: the
+   width of the box (sceneBox in classes.js). */
+.scene-box {
+  --unit-limit: 0.85px;
+  --scene-width: 100vw;
+  --units-across: 1040;
+  max-height: calc(810 * min(var(--scene-width) / var(--units-across), var(--unit-limit)));
+}
+
+@media (min-width: 40rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 54rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .scene-box {
+    --scene-width: min(100vw - 2rem, 96rem);
+    --units-across: 1340;
+  }
+}
+
+/* Next to the choices, the box is as high as the page. The same media as the short-wide variant in
+   index.css: Vite also loads this file alone, where that variant does not exist. */
+@media (min-width: 41rem) and (max-height: 30rem) {
+  .scene-box {
+    max-height: none;
+  }
+}
+
+/* As lengths, the browser works these out once for the window. Without a type it works out the whole
+   formula again in every keyframe of the camera (camera.js: getCameraRests), about 20 ms for each vote
+   on a slow phone. */
+@property --unit {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --camera-after {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --camera-derail {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* --stage-top: where the top of the stage lies in the window. Rows -55 to 645 are in the middle, with
+   the sky and the whole city in them. The window never shows past the stage at the bottom.
+   --text-room: how much of --sky-room the text over the scene takes (skyRoom in classes.js). The land and the clouds
+   lie under it. --land-room: what the free place then has for them, and --land-height: what the window uses of it.
+   --more-sky: this many rows more over the land, where no text takes them (skyRoom in classes.js). */
+.scene-window {
+  --rows: calc(700 + var(--more-sky, 0));
+  --land-room: calc(100cqh - var(--text-room, 0px));
+  --unit: min(100cqw / 1040, var(--land-room) / var(--rows), var(--unit-limit));
+  --land-height: min(var(--land-room), 860 * var(--unit));
+  --window-height: calc(var(--land-height) + var(--text-room, 0px));
+  --stage-top: calc(
+    var(--text-room, 0px) +
+      max(
+        var(--land-height) - 724 * var(--unit),
+        min(
+          0.5 * var(--land-height) + (0.5 * var(--rows) - 645) * var(--unit),
+          var(--land-height) - 645 * var(--unit)
+        )
+      )
+  );
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, 2000 * var(--unit));
+  height: var(--window-height);
+  /* The scene runs on past the sides and the bottom, so they fade out. At the sides the fade starts and ends slowly, or
+     the dark rails would still look cut off on the light page. At the top the sky comes out of the page (sky.css). */
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.16) 1%,
+      rgb(0 0 0 / 0.5) 2%,
+      rgb(0 0 0 / 0.84) 3%,
+      #000 4%,
+      #000 96%,
+      rgb(0 0 0 / 0.84) 97%,
+      rgb(0 0 0 / 0.5) 98%,
+      rgb(0 0 0 / 0.16) 99%,
+      transparent
+    ),
+    linear-gradient(to bottom, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+/* A wide window also shows the whole waiting tram at its left side, which takes 1340 units across. */
+@container (width >= 50rem) {
+  .scene-window {
+    --unit: min(100cqw / 1340, var(--land-room) / var(--rows), var(--unit-limit));
+  }
+}
+
+/* After a drive, a window that shows 1790 units across has room for the whole lever, the tram and
+   the buffer stop (geometry.js: WHOLE_ROUND). From 1790 / 700 = 2.56 on, the window shows that much.
+   When only a little is missing, the scene gets smaller for it, by 3% at most. */
+@container (width >= 50rem) and (aspect-ratio >= 2.5) {
+  .scene-window {
+    --unit: min(100cqw / 1790, var(--land-room) / var(--rows), var(--unit-limit));
+  }
+}
+
+/* A sharp screen has 2 or 3 device pixels per CSS px, so a scene unit gets fewer CSS px there. */
+@media (resolution >= 1.5dppx) {
+  .scene-box {
+    --unit-limit: 0.6px;
+  }
+}
+
+/* A phone, upright or on its side (useStaging.js has the same media): the window shows 950 units across, from the
+   front wagon of the waiting tram to the last doll, and 797 rows: the clouds, the land and the lever in front. Room
+   that is left goes to the sky and to the grass. On an upright phone the window is as wide as the screen, so its
+   sides need no fade. */
+@media (width < 40rem), (height <= 30rem) {
+  .scene-box {
+    max-height: none;
+  }
+
+  .scene-window {
+    --rows: calc(797 + var(--more-sky, 0));
+    --unit: min(100cqw / 950, var(--land-room) / var(--rows), var(--unit-limit));
+    --window-height: 100cqh;
+    --stage-top: calc(
+      var(--text-room, 0px) + (var(--land-room) - var(--rows) * var(--unit)) / 2 +
+        (var(--rows) - 735) * var(--unit)
+    );
+  }
+}
+
+/* Not in a low window, which would show more than the world is wide: it keeps its soft sides. */
+@media (width < 40rem) {
+  @container (aspect-ratio < 1.3) {
+    .scene-window {
+      width: 100cqw;
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+    }
+  }
+}
+
+/* The stage holds 3 tiles (geometry.js: STAGE). Its left edge sits in the middle of the window,
+   and drive.js moves it, so the camera's spot is in the middle. Up and down, see --stage-top. */
+.scene-stage {
+  position: absolute;
+  left: 50%;
+  top: var(--stage-top);
+  width: calc(6516 * var(--unit));
+  height: calc(724 * var(--unit));
+}
+
+/* The ground with the tracks lies under the backdrop. It fades in from row 124 to 154, just above the
+   rows where the land there fades out (geometry.js: MEADOW_FADE - FAR_LIFT, 167 to 175), so a track that
+   moves up with a step down goes behind it. */
+.scene-near {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(124 * var(--unit)),
+    #000 calc(154 * var(--unit))
+  );
+}
+
+/* The ground and the sprites: drive.js moves them up when the camera steps down. */
+.scene-drop {
+  position: absolute;
+  inset: 0;
+}
+
+/* On a phone the ground reaches further down than the stage. */
+@media (width < 40rem), (height <= 30rem) {
+  .scene-near {
+    bottom: calc(-262 * var(--unit));
+  }
+
+  .scene-near .scene-drop {
+    bottom: calc(262 * var(--unit));
+  }
+}
+
+/* The grass, a summer meadow: a soft light over the whole stage, waves of sun and shade across a tile, and
+   the blades, each a painted picture that repeats. The sizes are GROUND_SIZES in
+   geometry.js. The upper two only make the blades darker. The ground reaches far above and below the stage
+   for the steps down. --ground-x, --ground-y (PaintedScene.jsx): how far the game has come, so the waves stay
+   in their place when the stage moves on to the next tile. --day, --night: in custom properties, so a picture that
+   failed can load again (missingPictures.js). */
+.scene-ground {
+  position: absolute;
+  inset: -50% 0;
+  --day:
+    url("../assets/scene/ground/light.webp"), url("../assets/scene/ground/waves/day.webp"),
+    url("../assets/scene/ground/blades/day.webp");
+  --night:
+    url("../assets/scene/ground/light.webp"), url("../assets/scene/ground/waves/night.webp"),
+    url("../assets/scene/ground/blades/night.webp");
+  background-image: var(--day);
+  background-blend-mode: multiply;
+  background-size:
+    calc(6516 * var(--unit)) calc(850 * var(--unit)),
+    calc(2172 * var(--unit)) calc(680 * var(--unit)),
+    calc(724 * var(--blade-size, 1) * var(--unit)) calc(340 * var(--blade-size, 1) * var(--unit));
+  background-position: calc(var(--ground-x) * var(--unit)) calc(var(--ground-y) * var(--unit));
+}
+
+:root[data-pictures="night"] .scene-ground {
+  background-image: var(--night);
+}
+
+/* The grass behind the main track goes back to the town: over the ground lies the same grass with smaller blades, and
+   over that an even smaller one, each with a soft edge. The light and the waves stay in their place, so only the
+   blades change. At the top it gets as pale as the meadow of the paintings. The edges stay with the window, and
+   the grass in them moves with the tracks.
+   --blade-size: 9 divided by it is a whole number, so the panorama loops. */
+.scene-far-grass {
+  --blade-size: 0.25;
+  --haze: rgb(166 191 124 / 0.8);
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(186 * var(--unit)),
+    transparent calc(228 * var(--unit))
+  );
+}
+
+.scene-far-grass.is-middle {
+  --blade-size: 0.5;
+  --haze: rgb(166 191 124 / 0.4);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(214 * var(--unit)),
+    transparent calc(270 * var(--unit))
+  );
+}
+
+.scene-far-grass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to bottom,
+    var(--haze) calc(176 * var(--unit)),
+    transparent calc(250 * var(--unit))
+  );
+}
+
+:root[data-pictures="night"] .scene-far-grass {
+  --haze: rgb(62 86 75 / 0.8);
+}
+
+:root[data-pictures="night"] .scene-far-grass.is-middle {
+  --haze: rgb(62 86 75 / 0.4);
+}
+
+/* The grass gets darker to the front, below the lower track, so the ground has depth. It stays with the
+   window when the tracks go a step down. */
+.scene-near::after {
+  content: "";
+  position: absolute;
+  inset: calc(500 * var(--unit)) 0 0;
+  background-image: linear-gradient(to bottom, transparent, rgb(10 30 5 / 0.23));
+}
+
+/* What lies behind the tracks (Backdrop.jsx), 86 rows higher than the ground (geometry.js: FAR_LIFT). */
+.scene-backdrops {
+  position: absolute;
+  inset: calc(-86 * var(--unit)) 0 calc(86 * var(--unit));
+}
+
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+/* The next city and its tram fade in, and the old ones, which stand first, fade out (PaintedScene.jsx). The light of both
+   adds up, so nothing gets see-through. */
+.is-fading {
+  isolation: isolate;
+}
+
+.is-fading > * {
+  mix-blend-mode: plus-lighter;
+  animation: place-fade 450ms ease-in-out both;
+}
+
+.is-fading > :first-child {
+  animation-direction: reverse;
+}
+
+@keyframes place-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-fading > * {
+    animation-duration: 0s;
+  }
+}
+
+/* A painting (Backdrop.jsx). Its meadow goes over into the pale far grass of the ground in rows 253 to 261
+   (geometry.js: MEADOW_FADE), so both are one meadow. It is one mask over all tiles, because half clear pixels
+   would show twice where two tiles lie over each other.
+   --side: where one place blends into the next one, over 150 units from the left edge of this dilemma's tile, which
+   is a third of the stage away from its own. */
+.scene-land {
+  --side: linear-gradient(#000, #000);
+  position: absolute;
+  inset: 0;
+  mask-image:
+    var(--side),
+    linear-gradient(to bottom, #000 calc(253 * var(--unit)), transparent calc(261 * var(--unit)));
+  mask-composite: intersect;
+}
+
+.scene-land.fades-out {
+  --side: linear-gradient(
+    to right,
+    #000 calc(100% / 3),
+    transparent calc(100% / 3 + 150 * var(--unit))
+  );
+}
+
+.scene-land.fades-in {
+  --side: linear-gradient(
+    to right,
+    transparent calc(100% / 3),
+    #000 calc(100% / 3 + 150 * var(--unit))
+  );
+}
+
+/* Each tile goes 4 units under the next one and shows the same there (geometry.js: PAINTING_OVERLAP), so nothing shows
+   of the join, also on a fraction of a pixel. Only the tiles on the stage load, in the current mode: the browser
+   fetches a background image only when a rule that applies uses it. */
+.scene-tile {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 3 + 4 * var(--unit));
+  height: calc(272 * var(--unit));
+  background: var(--day) 0 0 / 100% 100% no-repeat;
+}
+
+:root[data-pictures="night"] .scene-tile {
+  background-image: var(--night);
+}
+
+/* The tile before the first one of a round. The start of the painting lies right on the left edge of the first tile. */
+.scene-tile.is-mirrored {
+  scale: -1 1;
+  translate: calc(-2 * var(--unit)) 0;
+}
+
+/* The light of both adds up, so the land never gets see-through. */
+.scene-blend {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.scene-blend > .scene-land {
+  mix-blend-mode: plus-lighter;
+}
+
+/* A soft band where the ground will be, while the images load. It starts at the row where the ground covers it.
+   Higher up it would show through the sky as a line. */
+.scene-skeleton {
+  position: absolute;
+  inset: calc(var(--stage-top) + 154 * var(--unit)) 0 8%;
+  background-color: var(--color-line);
+  opacity: 0.5;
+}
+
+/* The scene without its pictures (EmptyScene.jsx): under the sky lies one color, the middle one of the grass. */
+.scene-empty-ground {
+  position: absolute;
+  inset: calc(var(--stage-top) + 130 * var(--unit)) 0 0;
+  background-color: rgb(126 158 92);
+}
+
+:root[data-pictures="night"] .scene-empty-ground {
+  background-color: rgb(47 71 55);
+}
+
+/* The painted scene behind it, which is out of sight until it is whole. Not fully: the browser skips a part with
+   opacity 0 when it paints, and then its pictures would come one after the other in the first frames. */
+.scene-unseen {
+  opacity: 0.004;
+}
+
+.scene-shadow-color {
+  stop-color: rgb(0 0 0 / 0.38);
+}
+
+/* At night the sprites get the moonlight filter from PaintedScene.jsx. The grass blades in front of
+   them have a night picture of their own, like the ground (GrassFringe.jsx). */
+:root[data-pictures="night"] .scene-sprite {
+  filter: var(--scene-moonlight);
+}
+
+:root[data-pictures="night"] .scene-sprite.scene-grass {
+  filter: none;
+}
+
+:root[data-pictures="night"] .scene-shadow-color {
+  stop-color: rgb(0 0 0 / 0.55);
+}
+
+/* A blood piece pops from its middle (Doll.jsx). */
+.scene-blood {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* What a robot loses: the same pieces, as dark oil. */
+.scene-sprite.scene-oil {
+  filter: grayscale(1) brightness(0.55);
+}
+
+:root[data-pictures="night"] .scene-sprite.scene-oil {
+  filter: grayscale(1) brightness(0.4);
+}
+
+/* A passenger sits behind the glass of a tram window. */
+.scene-window-glass {
+  fill: rgb(70 35 10 / 0.16);
+}
