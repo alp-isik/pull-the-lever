@@ -37,7 +37,7 @@ export function startGame(dilemmas, tram) {
     pointedOptionId: null,
     // The tram in the scene. After a derail the next one shows when the player goes on.
     tram,
-    // The panorama tile of this dilemma's scene. Each next dilemma goes on to the next tile.
+    // The tile of this dilemma's scene. Each next dilemma goes on to the next tile.
     tile: 0,
     // How many steps down the tracks have gone: one for each pull (geometry.js: STEP).
     steps: 0,
