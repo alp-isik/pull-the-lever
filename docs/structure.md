@@ -40,7 +40,7 @@ The files in `src/` that end with `.js` and use no React are plain JavaScript, s
 | `src/components/front/`       | The first screen of the game, for the front page and for the link of a friend.                                                                                     |
 | `src/components/scene/`       | The painted scene: [see below](#the-scene).                                                                                                                        |
 | `src/components/report/`      | The facts that go with a problem report.                                                                                                                           |
-| `src/components/admin/`       | The login, the tabs, the lists and the dilemma form of the admin page.                                                                                             |
+| `src/components/admin/`       | The login, the tabs, the lists (`useAdminLists.js` loads and changes them) and the dilemma form of the admin page.                                                 |
 | `src/styles/`                 | `index.css` (the colors and the font), the CSS of the toy parts, the scene and the photo, and `classes.js`: the class names that the components share.             |
 | `src/browser/`                | Small helpers around the page: the load of its data (`useLoad.js`), the storage, the focus after a new page, texts for screen readers, day or night, double taps.  |
 | `src/assets/`                 | The pictures, which are finished files (see [the art](art.md)), and the sounds.                                                                                    |

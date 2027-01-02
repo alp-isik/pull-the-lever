@@ -1,14 +1,9 @@
+// The admin page: the login, and after it the tabs with the lists and the form for a new dilemma. useAdminLists.js loads
+// and changes the lists.
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { pageTexts } from "../../../shared/pageTexts.js";
-import {
-  deleteDilemma,
-  deleteMessage,
-  getAdminSession,
-  getDilemmas,
-  getMessages,
-  logoutAdmin,
-} from "../api.js";
+import { getAdminSession, logoutAdmin } from "../api.js";
 import { passFocusToHeading } from "../browser/pageStart.js";
 import usePageTitle from "../browser/usePageTitle.js";
 import ActionButton from "../components/ActionButton.jsx";
@@ -18,6 +13,7 @@ import DilemmaList from "../components/admin/DilemmaList.jsx";
 import LoginForm from "../components/admin/LoginForm.jsx";
 import MessageList from "../components/admin/MessageList.jsx";
 import { isSessionEnded } from "../components/admin/session.js";
+import useAdminLists from "../components/admin/useAdminLists.js";
 import LoadError from "../components/LoadError.jsx";
 import Notice from "../components/Notice.jsx";
 import { pageTitle, secondaryButton } from "../styles/classes.js";
@@ -25,10 +21,6 @@ import { pageTitle, secondaryButton } from "../styles/classes.js";
 export default function AdminPage() {
   // null while we check the session, then true or false.
   const [isAdmin, setIsAdmin] = useState(null);
-  // null until all three lists have loaded.
-  const [dilemmas, setDilemmas] = useState(null);
-  const [suggestions, setSuggestions] = useState(null);
-  const [reports, setReports] = useState(null);
   const [activeTab, setActiveTab] = useState("dilemmas");
   // The ID of the dilemma the admin just added, for the success message.
   const [addedDilemmaId, setAddedDilemmaId] = useState(null);
@@ -39,9 +31,18 @@ export default function AdminPage() {
   // They are empty when the admin left the page during the call to the server.
   const loginHeadingRef = useRef(null);
   const adminHeadingRef = useRef(null);
-  // How often the lists were asked for, and how often the admin changed one: see loadLists.
-  const loadCount = useRef(0);
-  const changeCount = useRef(0);
+  const {
+    dilemmas,
+    suggestions,
+    reports,
+    loadLists,
+    refreshLists,
+    clearLists,
+    appendDilemma,
+    replaceDilemma,
+    removeDilemma,
+    removeMessage,
+  } = useAdminLists(showError);
 
   usePageTitle(pageTexts.admin.title);
 
@@ -59,47 +60,6 @@ export default function AdminPage() {
       return;
     }
     setErrorMessage(error.message);
-  }
-
-  // Changes one of the lists: the newest one, not the list from the time of the click. So a delete and an add that
-  // run at the same time do not undo each other. Without a list, the admin logged out in the meantime.
-  function changeList(setItems, change) {
-    changeCount.current += 1;
-    setItems((items) => (items === null ? null : change(items)));
-  }
-
-  async function loadLists() {
-    loadCount.current += 1;
-    const load = loadCount.current;
-    const changes = changeCount.current;
-    // The admin logged out, or a newer load runs.
-    const isOld = () => load !== loadCount.current;
-    let lists;
-    try {
-      lists = await Promise.all([getMessages("suggestion"), getMessages("report"), getDilemmas()]);
-    } catch (error) {
-      if (isOld()) {
-        return;
-      }
-      throw error;
-    }
-    if (isOld()) {
-      return;
-    }
-    // These lists can be from before a change, such as a delete.
-    if (changes !== changeCount.current) {
-      await loadLists();
-      return;
-    }
-    const [suggestionList, reportList, dilemmaList] = lists;
-    setSuggestions(suggestionList);
-    setReports(reportList);
-    setDilemmas(dilemmaList);
-  }
-
-  // For lists that may be old, after an error. The message of that error stays, also when this fails too.
-  function refreshLists() {
-    loadLists().catch(() => {});
   }
 
   async function loadAdminData() {
@@ -151,11 +111,7 @@ export default function AdminPage() {
     setIsLoggingOut(true);
     try {
       await logoutAdmin();
-      // A load that still runs puts nothing on the page.
-      loadCount.current += 1;
-      setDilemmas(null);
-      setSuggestions(null);
-      setReports(null);
+      clearLists();
       setActiveTab("dilemmas");
       setAddedDilemmaId(null);
       showLoginForm();
@@ -173,7 +129,7 @@ export default function AdminPage() {
   }
 
   function handleAdded(dilemma) {
-    changeList(setDilemmas, (list) => [...list, dilemma]);
+    appendDilemma(dilemma);
     setAddedDilemmaId(dilemma.id);
     setActiveTab("dilemmas");
     focusTab("dilemmas");
@@ -181,47 +137,21 @@ export default function AdminPage() {
 
   function handleEdited(editedDilemma) {
     setErrorMessage(null);
-    changeList(setDilemmas, (list) =>
-      list.map((dilemma) => (dilemma.id === editedDilemma.id ? editedDilemma : dilemma)),
-    );
-  }
-
-  // Delete one item on the server with sendDelete, then take it out of its list with setItems.
-  // Return true if the item is gone.
-  async function deleteItem(itemId, sendDelete, setItems) {
-    const removeFromList = () =>
-      changeList(setItems, (list) => list.filter((item) => item.id !== itemId));
-    setErrorMessage(null);
-    try {
-      await sendDelete(itemId);
-      removeFromList();
-      return true;
-    } catch (error) {
-      showError(error);
-      if (isSessionEnded(error)) {
-        return false;
-      }
-      // 404: it is gone already, for example after a delete in another tab. It leaves the list here,
-      // because the reload below can fail.
-      const isGone = error.status === 404;
-      if (isGone) {
-        removeFromList();
-      }
-      refreshLists();
-      return isGone;
-    }
+    replaceDilemma(editedDilemma);
   }
 
   async function handleDeleteDilemma(dilemmaId) {
-    const isDeleted = await deleteItem(dilemmaId, deleteDilemma, setDilemmas);
+    setErrorMessage(null);
+    const isDeleted = await removeDilemma(dilemmaId);
     if (isDeleted) {
       setAddedDilemmaId(null);
     }
     return isDeleted;
   }
 
-  function handleDeleteMessage(kind, messageId, setMessages) {
-    return deleteItem(messageId, (id) => deleteMessage(kind, id), setMessages);
+  function handleDeleteMessage(kind, messageId) {
+    setErrorMessage(null);
+    return removeMessage(kind, messageId);
   }
 
   const isLoaded = dilemmas !== null;
@@ -306,7 +236,7 @@ export default function AdminPage() {
                 kind="suggestion"
                 messages={suggestions}
                 dilemmas={dilemmas}
-                onDelete={(id) => handleDeleteMessage("suggestion", id, setSuggestions)}
+                onDelete={(id) => handleDeleteMessage("suggestion", id)}
               />
             </TabPanel>
 
@@ -315,7 +245,7 @@ export default function AdminPage() {
                 kind="report"
                 messages={reports}
                 dilemmas={dilemmas}
-                onDelete={(id) => handleDeleteMessage("report", id, setReports)}
+                onDelete={(id) => handleDeleteMessage("report", id)}
               />
             </TabPanel>
 
