@@ -112,6 +112,54 @@ test("after a delete the focus is on the heading of the list, also when that was
   }
 });
 
+// The addresses of the deletes that the page sends from now on.
+function watchDeletes() {
+  const deletes = [];
+  page.on("request", (request) => {
+    if (request.method() === "DELETE") {
+      deletes.push(request.url());
+    }
+  });
+  return deletes;
+}
+
+async function getMiddle(button) {
+  await button.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await button.boundingBox();
+  return [x + width / 2, y + height / 2];
+}
+
+for (const viewport of [LAPTOP, PHONE]) {
+  test(`a double tap on the trash can only asks, on ${viewport.width}px`, async () => {
+    await openPage("/admin", viewport);
+    await logIn();
+    const deletes = watchDeletes();
+    await page.mouse.dblclick(...(await getMiddle(card("Delete dilemma 1"))));
+    await page.waitForTimeout(300);
+    assert.equal(await page.getByText("Delete this dilemma and its votes?").count(), 1);
+    assert.deepEqual(deletes, []);
+  });
+
+  test(`a double tap on the red Delete deletes one dilemma, on ${viewport.width}px`, async () => {
+    await openPage("/admin", viewport);
+    await logIn();
+    const deletes = watchDeletes();
+    await card("Delete dilemma 1").click();
+    const spot = await getMiddle(card(/^Delete dilemma$/));
+    // The second tap comes while the server still works.
+    const letGo = await holdNextAnswer("**/api/admin/dilemmas/*");
+    await page.mouse.dblclick(...spot);
+    await card("Deleting…").waitFor();
+    letGo();
+    await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
+    // One more, when the next dilemma has taken the place of the first one.
+    await page.mouse.click(...spot);
+    await page.waitForTimeout(300);
+    assert.equal(deletes.length, 1);
+    await getSeenText("Second question?").waitFor();
+  });
+}
+
 test("a list that comes late does not bring a deleted dilemma back", async () => {
   await openPage("/admin");
   await logIn();
