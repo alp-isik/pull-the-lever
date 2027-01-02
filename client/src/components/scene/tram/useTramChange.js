@@ -10,7 +10,7 @@ import { getNextTram, keepTram, PLACES } from "./trams.js";
 
 const FAILED_TEXT = "Couldn't load the next city.";
 
-// tram: the one of now. isFading: it still fades in. tile: the panorama tile of the scene, from 0. tramBefore: the tram
+// tram: the one of now. isFading: it still fades in. tile: the tile of the scene, from 0. tramBefore: the tram
 // of the tile before it, or null. onTramChange: gets the name of the new city, or null while the tram can not change.
 // onTramPress: runs at each press. Returns a text when the pictures take long or do not come, or null.
 export default function useTramChange({

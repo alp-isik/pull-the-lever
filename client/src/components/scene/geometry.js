@@ -25,7 +25,7 @@ export const TRACK_GRASS_PIECES = TILE_WIDTH / TRACK_PIECE_WIDTH;
 // buffer stop.
 export const SHADE_ROOM = 48;
 // The three pictures of the grass, on top of each other (.scene-ground in scene.css, which copies these sizes). A width
-// goes a whole number of times into 3 tiles, so the panorama loops.
+// goes a whole number of times into 3 tiles, so the grass loops with the backdrop.
 export const GROUND_SIZES = {
   light: { width: STAGE.width, height: 5 * STEP },
   waves: { width: TILE_WIDTH, height: 4 * STEP },

@@ -242,7 +242,7 @@
    over that an even smaller one, each with a soft edge. The light and the waves stay in their place, so only the
    blades change. At the top it gets as pale as the meadow of the paintings. The edges stay with the window, and
    the grass in them moves with the tracks.
-   --blade-size: 9 divided by it is a whole number, so the panorama loops. */
+   --blade-size: 9 divided by it is a whole number, so the grass loops with the backdrop. */
 .scene-far-grass {
   --blade-size: 0.25;
   --haze: rgb(166 191 124 / 0.8);

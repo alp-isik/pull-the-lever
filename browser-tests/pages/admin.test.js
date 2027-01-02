@@ -71,6 +71,23 @@ test("what the admin writes is still there after the session ends", async () => 
   assert.equal(await page.getByLabel("The dilemma").count(), 0);
 });
 
+test("a session that ends during an edit keeps the edit, and the focus is on the heading", async () => {
+  await openPage("/admin");
+  await logIn();
+  await card("Edit dilemma 1").click();
+  await page.getByLabel("The dilemma").first().fill("Changed question?");
+  await page.context().clearCookies();
+  await card("Save changes").click();
+  await getSeenText("Your session ended. Log in again.").waitFor();
+  assert.equal(await getFocusedText(), "Admin");
+
+  await logIn();
+  assert.equal(await getFocusedText(), "Admin");
+  assert.equal(await page.getByLabel("The dilemma").first().inputValue(), "Changed question?");
+  await card("Save changes").click();
+  await getSeenText("Changed question?").waitFor();
+});
+
 test("after a failed delete, the admin sees the list as it is now", async () => {
   await openPage("/admin");
   await logIn();
@@ -112,6 +129,54 @@ test("after a delete the focus is on the heading of the list, also when that was
   }
 });
 
+// The addresses of the deletes that the page sends from now on.
+function watchDeletes() {
+  const deletes = [];
+  page.on("request", (request) => {
+    if (request.method() === "DELETE") {
+      deletes.push(request.url());
+    }
+  });
+  return deletes;
+}
+
+async function getMiddle(button) {
+  await button.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await button.boundingBox();
+  return [x + width / 2, y + height / 2];
+}
+
+for (const viewport of [LAPTOP, PHONE]) {
+  test(`a double tap on the trash can only asks, on ${viewport.width}px`, async () => {
+    await openPage("/admin", viewport);
+    await logIn();
+    const deletes = watchDeletes();
+    await page.mouse.dblclick(...(await getMiddle(card("Delete dilemma 1"))));
+    await page.waitForTimeout(300);
+    assert.equal(await page.getByText("Delete this dilemma and its votes?").count(), 1);
+    assert.deepEqual(deletes, []);
+  });
+
+  test(`a double tap on the red Delete deletes one dilemma, on ${viewport.width}px`, async () => {
+    await openPage("/admin", viewport);
+    await logIn();
+    const deletes = watchDeletes();
+    await card("Delete dilemma 1").click();
+    const spot = await getMiddle(card(/^Delete dilemma$/));
+    // The second tap comes while the server still works.
+    const letGo = await holdNextAnswer("**/api/admin/dilemmas/*");
+    await page.mouse.dblclick(...spot);
+    await card("Deleting…").waitFor();
+    letGo();
+    await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
+    // One more, when the next dilemma has taken the place of the first one.
+    await page.mouse.click(...spot);
+    await page.waitForTimeout(300);
+    assert.equal(deletes.length, 1);
+    await getSeenText("Second question?").waitFor();
+  });
+}
+
 test("a list that comes late does not bring a deleted dilemma back", async () => {
   await openPage("/admin");
   await logIn();
@@ -130,6 +195,44 @@ test("a list that comes late does not bring a deleted dilemma back", async () =>
   await page.waitForTimeout(500);
   assert.equal(await page.getByText("Second question?").count(), 0);
   assert.equal(await page.getByText("First question?").count(), 1);
+});
+
+test("a delete takes a message out of its own list, and the other list stays", async () => {
+  await openPage("/admin");
+  for (const address of ["suggestions", "reports"]) {
+    for (const text of [`First of the ${address}`, `Second of the ${address}`]) {
+      const sent = await page.request.post(`${origin}/api/${address}`, { data: { text } });
+      assert.equal(sent.status(), 201);
+    }
+  }
+  await logIn();
+  for (const { tab, kind, otherTab } of [
+    { tab: "Suggestions", kind: "suggestion", otherTab: "Reports (2)" },
+    { tab: "Reports", kind: "report", otherTab: "Suggestions (1)" },
+  ]) {
+    await page.getByRole("tab", { name: `${tab} (2)` }).click();
+    await card(`Delete ${kind} 1`).click();
+    await card(new RegExp(`^Delete ${kind}$`)).click();
+    await page.getByRole("tab", { name: `${tab} (1)` }).waitFor();
+    await page.getByRole("tab", { name: otherTab }).waitFor();
+    await getSeenText(`Second of the ${kind}s`).waitFor();
+    assert.equal(await page.getByText(`First of the ${kind}s`).count(), 0);
+  }
+});
+
+test("a delete that ends after the logout brings no list back", async () => {
+  await openPage("/admin");
+  await logIn();
+  const letGo = await holdNextAnswer("**/api/admin/dilemmas/*");
+  await card("Delete dilemma 1").click();
+  await card(/^Delete dilemma$/).click();
+  await card("Log out").click();
+  await page.getByLabel("Password", { exact: true }).waitFor();
+  letGo();
+  await page.waitForTimeout(300);
+  assert.equal(await page.getByText("Second question?").count(), 0);
+  await logIn();
+  await page.getByRole("tab", { name: "Dilemmas (1)" }).waitFor();
 });
 
 test("lists that come after the logout stay off the page", async () => {

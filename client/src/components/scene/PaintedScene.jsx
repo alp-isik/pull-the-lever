@@ -44,7 +44,7 @@ import useStaging, { getStaging } from "./useStaging.js";
 // onWait: gets a short text when pictures take long or a city did not load, and null when that is over.
 // atRiskSide: the side the player points at before the vote, or null.
 // waitingSide: the picked side while the tram can not go yet, or null. pickedSide comes when it goes.
-// tile: which panorama tile this dilemma has, from 0. steps: how many steps down the tracks have gone in this game. With
+// tile: which tile this dilemma has, from 0. steps: how many steps down the tracks have gone in this game. With
 // both, the grass stays in its place when the stage moves on to the next tile.
 // previousRound: the round before, as { stakes, pickedSide, tram }, when the tram drives on from it, or null.
 // onArrived: runs when the tram is there.
@@ -222,7 +222,7 @@ function Scene({
         className="scene-window"
         style={{ "--scene-moonlight": `url(#${baseId}-moonlight)`, ...getCameraRests() }}
       >
-        {/* Shows while the panorama loads, or if it does not. The panorama covers it. */}
+        {/* Shows while the backdrop loads, or if it does not. The backdrop covers it. */}
         <div className="scene-skeleton" />
         <Sky />
         <div
@@ -278,7 +278,7 @@ function Scene({
                   <stop offset="0" className="scene-shadow-color" />
                   <stop offset="1" className="scene-shadow-color" stopOpacity="0" />
                 </radialGradient>
-                {/* At night the sprites get darker, like the panorama. */}
+                {/* At night the sprites get darker, like the backdrop. */}
                 <filter id={`${baseId}-moonlight`} colorInterpolationFilters="sRGB">
                   <feColorMatrix type="matrix" values={MOONLIGHT_MATRIX.flat().join(" ")} />
                 </filter>
