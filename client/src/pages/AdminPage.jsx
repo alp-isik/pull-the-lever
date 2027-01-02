@@ -62,12 +62,22 @@ export default function AdminPage() {
     setErrorMessage(error.message);
   }
 
+  // Returns true if it worked. It takes no error away: a delete can fail while the lists load again after a login.
   async function loadAdminData() {
     try {
       await loadLists();
-      setErrorMessage(null);
+      return true;
     } catch (error) {
       showError(error);
+      return false;
+    }
+  }
+
+  // The error on the page is the one of the load before.
+  async function handleTryAgain() {
+    const isLoadedNow = await loadAdminData();
+    if (isLoadedNow) {
+      setErrorMessage(null);
     }
   }
 
@@ -196,7 +206,7 @@ export default function AdminPage() {
           />
         </header>
 
-        {isAdmin && canTryAgain && <LoadError message={errorMessage} onTryAgain={loadAdminData} />}
+        {isAdmin && canTryAgain && <LoadError message={errorMessage} onTryAgain={handleTryAgain} />}
         {/* It stays in view: a delete can fail far down the list. */}
         {isAdmin && errorMessage && !canTryAgain && (
           <div className="sticky top-2 z-10">

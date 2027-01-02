@@ -177,6 +177,26 @@ for (const viewport of [LAPTOP, PHONE]) {
   });
 }
 
+test("an error of a delete stays when the lists of the login before it arrive", async () => {
+  await openPage("/admin");
+  await logIn();
+  await page.context().clearCookies();
+  await card("Delete dilemma 1").click();
+  await card(/^Delete dilemma$/).click();
+  await getSeenText("Your session ended. Log in again.").waitFor();
+
+  const letGo = await holdNextAnswer("**/api/admin/suggestions");
+  await logIn();
+  // Not only once: the end of the last route would also let the held answer go.
+  await page.route("**/api/admin/dilemmas/*", (route) => route.abort());
+  await card("Delete dilemma 1").click();
+  await card(/^Delete dilemma$/).click();
+  await getSeenText("Couldn't reach the server.").waitFor();
+  letGo();
+  await page.waitForTimeout(300);
+  assert.equal(await getSeenText("Couldn't reach the server.").count(), 1);
+});
+
 test("a list that comes late does not bring a deleted dilemma back", async () => {
   await openPage("/admin");
   await logIn();
